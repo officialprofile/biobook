@@ -1,0 +1,19 @@
+---
+interface Props {
+  num?: string;
+  caption?: string;
+  wide?: boolean;
+  id?: string;
+}
+const { num, caption, wide = false, id } = Astro.props;
+---
+<figure class:list={['fig', { wide }]} id={id}>
+  <slot />
+  {(caption || Astro.slots.has('caption')) && (
+    <figcaption>
+      {num && <span class="num">Rys. {num}.</span>}
+      {caption}
+      <slot name="caption" />
+    </figcaption>
+  )}
+</figure>

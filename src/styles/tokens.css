@@ -1,0 +1,97 @@
+/* Kolory i typografia całej książki. Rysunki SVG używają tych samych zmiennych,
+   więc motyw zmienia tekst i rysunki jednocześnie.
+   Każdy kolor to light-dark(jasny, ciemny). Który obowiązuje, decyduje
+   color-scheme: domyślnie według systemu, a przełącznik w nagłówku ustawia
+   data-theme="light" albo "dark" na <html>. */
+
+:root {
+  color-scheme: light dark;
+
+  --paper: light-dark(#faf8f3, #1c1b19);
+  --paper-deep: light-dark(#f2eee5, #26241f);
+  --ink: light-dark(#22201c, #ece6da);
+  --ink-2: light-dark(#4a463f, #c9c2b5);
+  --ink-3: light-dark(#7a746a, #9a9387);
+  --rule: light-dark(#ddd6c8, #3a3732);
+  --accent: light-dark(#b5532f, #e48d69);
+  --accent-soft: light-dark(#e9b9a2, #7a4a37);
+  --marker: light-dark(rgb(236 205 110 / 0.55), rgb(176 146 58 / 0.45));
+
+  /* Płaskie plamy koloru na rysunkach */
+  --clay: light-dark(#e3a486, #9c6650);
+  --terra: light-dark(#d27d5e, #a8634a);
+  --sage: light-dark(#afc19a, #6e7f5e);
+  --moss: light-dark(#8fa87a, #5f7350);
+  --sky: light-dark(#a9c4d8, #5d7a8f);
+  --denim: light-dark(#7f9fbf, #556e8a);
+  --oat: light-dark(#e8dec9, #4a4438);
+  --sand: light-dark(#d9c9a8, #5a5040);
+  --plum: light-dark(#b798b2, #775e73);
+  --lav: light-dark(#cbc0e0, #6c6488);
+  --mustard: light-dark(#e6c66e, #9a8243);
+  --rose: light-dark(#edb9bc, #8f6466);
+  --slate: light-dark(#bcc3c9, #5e656b);
+  --teal: light-dark(#8dbfb5, #4f7a72);
+
+  /* Nukleotydy: litery (kontrast >= 4.5 na --paper) i wypełnienia */
+  /* palette checked with the dataviz validator (light: all checks pass) */
+  --nt-a: light-dark(#3e7a2e, #46a66e);
+  --nt-c: light-dark(#2f64a0, #7a90f2);
+  --nt-g: light-dark(#b8860b, #c38d12);
+  --nt-t: light-dark(#a8326e, #da5a9a);
+  --nt-a-f: light-dark(#b9d6a9, #3e6b4f);
+  --nt-c-f: light-dark(#aec4e6, #4a5c8f);
+  --nt-g-f: light-dark(#ecd08a, #7d6224);
+  --nt-t-f: light-dark(#e3a7c0, #7f4060);
+
+  /* Elementy konstruktu biblioteki (te same barwy co w raportach klusek, przygaszone) */
+  --c-p5p7: light-dark(#c9cdd2, #5b6066);
+  --c-index: light-dark(#8dbfb5, #4f7a72);
+  --c-ad1: light-dark(#a592c9, #6c5d8c);
+  --c-me: light-dark(#cbc0e0, #5f5880);
+  --c-ad2: light-dark(#8c77b5, #5a4b7d);
+  --c-tso: light-dark(#e29a8c, #8f5a50);
+  --c-cdna: light-dark(#a9c4d8, #4f6b80);
+  --c-polyt: light-dark(#ebd27a, #8a7a3e);
+  --c-umi: light-dark(#a9c79a, #5d7550);
+  --c-bc: light-dark(#ebaa74, #93633d);
+  --c-linker: light-dark(#c9c1b3, #5c564c);
+
+  /* Barwienie H&E: rysunek skrawka ma własne szkiełko, więc kolory są wspólne dla obu motywów */
+  --he-slide: #fbf6f7;
+  --he-eosin: #ebb3c8;
+  --he-eosin-deep: #d98aa8;
+  --he-hema: #5e4a8b;
+  --he-hema-light: #8e7db8;
+  --paraffin: light-dark(#f1e6c8, #8a7d5c);
+
+  /* Prążki chromosomów (barwienie Giemsy) mają stałe kolory w obu motywach:
+     ciemne pasmo ma zostać ciemne. */
+  --band-gneg: #f6f1e7;
+  --band-gpos25: #e2d8c4;
+  --band-gpos50: #c6b89c;
+  --band-gpos75: #8f826c;
+  --band-gpos100: #4a4238;
+  --band-acen: #d27d5e;
+  --band-gvar: #b9c0c6;
+  --band-mom: #f0c3c5;
+  --band-dad: #bcd3e6;
+
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
+
+  --text-w: 40rem;
+  --gap-w: 2.75rem;
+  --margin-w: 15.5rem;
+  --side-w: 15rem;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

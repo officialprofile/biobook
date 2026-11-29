@@ -1,0 +1,37 @@
+---
+import Book from '../components/layout/Book.astro';
+import Toc from '../components/layout/Toc.astro';
+---
+<Book title="Biobook">
+  <article class="chapter home" data-pagefind-body>
+    <header class="chapter-head">
+      <p class="kicker">Praktyczny podręcznik biologii</p>
+      <h1>Biobook</h1>
+      <p class="lead">
+        Od cząsteczek i reakcji w probówce do tego, co widać w odczytach, macierzach zliczeń i obrazach tkanek.
+      </p>
+    </header>
+    <div class="prose">
+      <p>
+        Każdy rozdział zaczyna się od zjawiska, które widać w danych, i cofa się do cząsteczek i reakcji, które je
+        wytworzyły. Każde trudniejsze pojęcie jest wyjaśnione w tekście, a jego krótka definicja stoi na marginesie.
+      </p>
+      <p>Rozdziały bez linku są w przygotowaniu.</p>
+      <div class="home-toc"><Toc /></div>
+    </div>
+  </article>
+</Book>
+<style>
+  .home-toc :global(.toc) {
+    font-size: 1rem;
+    columns: 2 18rem;
+    column-gap: 2.5rem;
+  }
+  .home-toc :global(.toc h2) {
+    break-after: avoid;
+  }
+  .home-toc :global(.toc ol) {
+    break-inside: avoid;
+    margin-bottom: 0.6rem;
+  }
+</style>

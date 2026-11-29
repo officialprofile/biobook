@@ -1,0 +1,98 @@
+---
+lead: "DNA w jądrze jest nawinięte na białka jak nitka na szpulki. Odsłonięte odcinki pokazują, które geny komórka może włączyć, i właśnie je mierzy ATAC-seq."
+---
+
+Dwa metry DNA z jednej komórki mieszczą się w jądrze o średnicy kilku mikrometrów, bo są nawinięte na białka. DNA razem z tymi białkami to <T id="chromatyna">chromatyna</T>. Sposób nawinięcia nie jest wszędzie taki sam: w jednych miejscach DNA jest ciasno upakowane i niedostępne, w innych odsłonięte. Każdy typ komórki włącza inny zestaw <T id="gen">genów</T>, a gen da się włączyć tylko wtedy, gdy białka, które nim sterują, dotrą do jego DNA. Dlatego z mapy odsłoniętych miejsc można odczytać, jakim typem komórki jest dana komórka.
+
+## Nukleosom: szpulka z ośmiu białek
+
+Podstawową jednostką chromatyny jest <T id="nukleosom">nukleosom</T>. Jego rdzeń tworzy osiem białek, <T id="histon">histonów</T>: po dwie kopie histonów H2A, H2B, H3 i H4. Wokół tego rdzenia owinięte jest 147 par zasad DNA, w około 1,65 obrotu. Między kolejnymi nukleosomami biegnie odcinek wolnego DNA, <T id="dna-lacznikowe">DNA łącznikowe</T>, zwykle długości 20–80 par zasad. W komórkach człowieka nukleosomy powtarzają się mniej więcej co 180–200 par zasad.
+
+<Figure caption="Jeden nukleosom. DNA owija się wokół rdzenia z histonów i odchodzi z niego jako DNA łącznikowe. Z rdzenia wystają ogony histonów; me oznacza grupę metylową.">
+  <Nucleosome />
+</Figure>
+
+DNA nawinięte na nukleosom jest częściowo zasłonięte: większość białek, które czytają lub tną DNA, ma do niego utrudniony dostęp. DNA łącznikowe i odcinki bez nukleosomów są odsłonięte. Na tej różnicy opierają się metody pomiaru chromatyny: ATAC-seq, opisany niżej, a także starsze DNase-seq i MNase-seq, które używają innych enzymów tnących.
+
+## Chromatyna otwarta i zamknięta
+
+W części genomu nukleosomy leżą bardzo gęsto. To <T id="heterochromatyna">heterochromatyna</T>, chromatyna zamknięta. Geny w takich odcinkach są wyłączone. W innych częściach nukleosomy są rozłożone luźniej, a w pewnych miejscach ich brak. To <T id="euchromatyna">euchromatyna</T>, chromatyna otwarta.
+
+<Figure caption="Odcinek chromatyny: nukleosomy ciasno upakowane, promotor genu bez nukleosomów z przyłączonym czynnikiem transkrypcyjnym i nukleosomy w regularnych odstępach.">
+  <ChromatinFiber />
+</Figure>
+
+Najbardziej odsłonięte są miejsca, które sterują genami. Przepisywanie genu z DNA na RNA to <T id="transkrypcja">transkrypcja</T>. Przed początkiem każdego genu leży <T id="promotor">promotor</T>, odcinek o długości kilkuset par zasad, z którego rusza transkrypcja. Pozycja, od której zaczyna się RNA, to <T id="tss">miejsce startu transkrypcji</T> (TSS). Tuż przed TSS aktywnego genu jest zwykle odcinek bez nukleosomów, a po obu jego stronach leżą nukleosomy w stałych pozycjach.
+
+W odsłoniętych miejscach przyłączają się <T id="czynnik-transkrypcyjny">czynniki transkrypcyjne</T>, czyli białka, które włączają lub wyłączają geny. Każdy czynnik transkrypcyjny rozpoznaje krótką sekwencję DNA, swój <T id="motyw">motyw</T>, zwykle o długości 6–20 par zasad. Czynniki transkrypcyjne działają w promotorach i w <T id="enhancer">enhancerach</T>, odcinkach regulatorowych oddalonych od genu nawet o setki tysięcy par zasad. Enhancer działa, bo cząsteczka DNA tworzy pętlę i przybliża go do promotora.
+
+## Znaczniki na histonach i na DNA
+
+Ogony histonów wystają z nukleosomu i komórka przyczepia do nich małe grupy chemiczne. Te <T id="modyfikacja-histonu">modyfikacje histonów</T> działają jak etykiety: mówią innym białkom, czy chromatyna ma być otwarta, czy zamknięta. Nazwa modyfikacji podaje histon, aminokwas i rodzaj grupy. H3K27me3 to histon H3, lizyna (K) w pozycji 27, trzy grupy metylowe (me3). Końcówka „ac” oznacza grupę acetylową. Najczęściej spotykane w danych to:
+
+| Znacznik | Gdzie występuje | Co oznacza |
+|---|---|---|
+| H3K4me3 | promotory | gen aktywny lub gotowy do włączenia |
+| H3K27ac | aktywne promotory i enhancery | odcinek regulatorowy w użyciu |
+| H3K27me3 | szerokie odcinki wokół wyłączonych genów | wyłączenie przez białka z grupy Polycomb |
+| H3K9me3 | powtórzenia, okolice centromerów | trwale zamknięta heterochromatyna |
+
+Znaczniki zostawia się też na samym DNA. <T id="metylacja-dna">Metylacja DNA</T> to dołączenie grupy metylowej do cytozyny, prawie zawsze tam, gdzie po C następuje G (pozycja <T id="cpg">CpG</T>). U ssaków zmetylowanych jest 70–80 % pozycji CpG. Metylacja promotora zwykle towarzyszy wyłączeniu genu. Wyjątkiem są <T id="wyspa-cpg">wyspy CpG</T>, odcinki bogate w CpG w promotorach wielu genów. Zwykle pozostają niezmetylowane, nawet gdy gen jest wyłączony; zmetylowane bywają m.in. na nieaktywnym chromosomie X i w komórkach nowotworu.
+
+## Jak zmierzyć dostępność: Tn5 i ATAC-seq
+
+Najczęściej używaną metodą pomiaru otwartej chromatyny jest <T id="atac-seq">ATAC-seq</T>. Wykorzystuje <T id="tn5">transpozazę Tn5</T>, enzym, który jednocześnie przecina DNA i dokleja do obu powstałych końców krótkie <T id="adapter">adaptery</T>, potrzebne do <T id="sekwencjonowanie">sekwencjonowania</T>. Ten jednoczesny proces nazywa się <T id="tagmentacja">tagmentacją</T>. Tn5 jest dużym białkiem i prawie nie dociera do DNA nawiniętego na nukleosomy, więc tnie głównie w DNA łącznikowym i w odcinkach bez nukleosomów.
+
+<Figure caption="Te same miejsca co wyżej, ze wskazanymi miejscami, w których Tn5 może przeciąć DNA.">
+  <ChromatinFiber tn5 labels={false} />
+</Figure>
+
+Każdy fragment DNA, który trafia do sekwencjonowania, leży między dwoma sąsiednimi cięciami. Jego długość zależy więc od tego, co leżało między cięciami. Dwa cięcia w tym samym odcinku bez nukleosomów dają fragment krótszy niż 100 par zasad. Cięcia po obu stronach jednego nukleosomu dają fragment około 150–300 par zasad: 147 par zasad nawiniętych na nukleosom i kawałki DNA łącznikowego. Fragment obejmujący dwa nukleosomy jest około dwa razy dłuższy.
+
+Sprawdź to na symulacji. Program rozkłada nukleosomy wzdłuż 400 000 par zasad DNA, a Tn5 tnie prawie wyłącznie odsłonięte DNA. Histogram zbiera długości fragmentów między kolejnymi cięciami. Zmień gęstość cięć i udział otwartej chromatyny i zobacz, które szczyty rosną.
+
+<TagmentationSim />
+
+## Jak to wygląda w danych
+
+Prawdziwa <T id="biblioteka">biblioteka</T> ATAC-seq daje ten sam wzór. Rysunek poniżej pokazuje długości 3 milionów fragmentów z chromosomu 1 z publicznego zbioru firmy 10x Genomics. Próbka to białe krwinki zdrowej osoby, z których usunięto granulocyty.
+
+<Figure caption="Długości fragmentów w bibliotece ATAC-seq z komórek krwi (10x Genomics, PBMC 3k, chromosom 1, 3 mln fragmentów).">
+  <FragmentLengths />
+</Figure>
+
+41 % fragmentów jest krótszych niż 100 par zasad, a 34 % ma od 147 do 294 par zasad, czyli obejmuje jeden nukleosom. Szczyt dla dwóch nukleosomów jest niższy i szerszy. Taki wykres to pierwsza kontrola jakości każdej biblioteki ATAC. Gdy szczytów nukleosomowych nie widać, struktura chromatyny rozpadła się przed cięciem, na przykład w źle przechowanej próbce, albo Tn5 było za dużo w stosunku do liczby jąder i pocięło DNA na drobne kawałki.
+
+Krótkie fragmenty mają też drobne ząbki co około 10,5 pary zasad, czyli co jeden obrót helisy DNA. Co pełen obrót ta sama strona helisy jest zwrócona na zewnątrz i Tn5 łatwiej ją przecina.
+
+Inne miary, które zobaczysz w raportach:
+
+- <T id="tss-enrichment">TSS enrichment</T> porównuje liczbę cięć tuż przy miejscach startu transkrypcji z liczbą cięć około 2000 par zasad od nich. Według wytycznych projektu ENCODE dla GRCh38 wartość poniżej 5 jest niepokojąca, a powyżej 7 dobra. Wartość zależy od zestawu TSS użytego do obliczeń, więc porównuj tylko liczby policzone tym samym narzędziem.
+- <T id="frip">FRiP</T> to odsetek fragmentów, które trafiają w <T id="pik">piki</T>, czyli w odcinki o wyraźnie podwyższonej liczbie cięć. ENCODE uznaje wartość powyżej 0,3 za dobrą, a powyżej 0,2 za dopuszczalną.
+- DNA mitochondrialne nie ma nukleosomów, więc Tn5 tnie je bardzo chętnie. W bibliotekach ATAC z całych komórek odczyty z `chrM` potrafią stanowić kilkadziesiąt procent wszystkich odczytów.
+- Niektóre odcinki genomu dają dużo odczytów w każdej bibliotece, niezależnie od komórek, na przykład powtórzenia przy centromerach i rDNA. Projekt ENCODE zebrał je w <T id="blacklista">czarnej liście</T> (ang. *blacklist*), a odczyty z tych odcinków usuwa się przed analizą.
+
+W pojedynczej komórce każde miejsce genomu występuje tylko w dwóch kopiach. Z jednego miejsca można więc odczytać najwyżej kilka fragmentów, a zwykle zero albo jeden. Dlatego dane ATAC-seq z pojedynczych komórek (scATAC-seq) są prawie zero-jedynkowe i bardzo rzadkie: typowa komórka daje kilka do kilkudziesięciu tysięcy fragmentów na ponad 3 miliardy par zasad. Opisuje to <Ch slug="scatac-seq">rozdział</Ch>.
+
+## Na co uważać
+
+- Tn5 przecina obie nici DNA w miejscach odległych o 9 par zasad. Narzędzia do ATAC przesuwają więc pozycje odczytów (o +4 na nici plus i −5 na nici minus), żeby wskazać środek miejsca cięcia. Sprawdź, czy twoje narzędzie już to zrobiło, zanim zrobisz to drugi raz.
+- Otwarty promotor oznacza, że gen można włączyć. Czy rzeczywiście działa, pokaże dopiero <T id="ekspresja">ekspresja</T>, czyli ilość jego RNA.
+- Metody mierzące modyfikacje histonów, takie jak CUT&Tag, też używają Tn5. Tam Tn5 jest połączona z białkiem, które wiąże <T id="przeciwcialo">przeciwciało</T> rozpoznające jeden konkretny znacznik. Fragmenty mają podobny rozkład długości, ale sygnał pochodzi z miejsc z tym znacznikiem.
+
+## Źródła
+
+<div class="sources">
+
+1. Luger K. i in. Crystal structure of the nucleosome core particle at 2.8 Å resolution. *Nature* 389, 251–260 (1997). [doi:10.1038/38444](https://doi.org/10.1038/38444)
+2. Davey C. A. i in. Solvent mediated interactions in the structure of the nucleosome core particle at 1.9 Å resolution. *Journal of Molecular Biology* 319, 1097–1113 (2002). [doi:10.1016/S0022-2836(02)00386-8](https://doi.org/10.1016/S0022-2836(02)00386-8)
+3. Ou H. D. i in. ChromEMT: visualizing 3D chromatin structure and compaction in interphase and mitotic cells. *Science* 357, eaag0025 (2017). [doi:10.1126/science.aag0025](https://doi.org/10.1126/science.aag0025)
+4. Deaton A. M., Bird A. CpG islands and the regulation of transcription. *Genes & Development* 25, 1010–1022 (2011). [doi:10.1101/gad.2037511](https://doi.org/10.1101/gad.2037511)
+5. Buenrostro J. D. i in. Transposition of native chromatin for fast and sensitive epigenomic profiling of open chromatin, DNA-binding proteins and nucleosome position. *Nature Methods* 10, 1213–1218 (2013). [doi:10.1038/nmeth.2688](https://doi.org/10.1038/nmeth.2688)
+6. Corces M. R. i in. An improved ATAC-seq protocol reduces background and enables interrogation of frozen tissues. *Nature Methods* 14, 959–962 (2017). [doi:10.1038/nmeth.4396](https://doi.org/10.1038/nmeth.4396)
+7. Amemiya H. M., Kundaje A., Boyle A. P. The ENCODE Blacklist: identification of problematic regions of the genome. *Scientific Reports* 9, 9354 (2019). [doi:10.1038/s41598-019-45839-z](https://doi.org/10.1038/s41598-019-45839-z)
+8. ENCODE. ATAC-seq data standards and processing pipeline. [encodeproject.org/atac-seq](https://www.encodeproject.org/atac-seq/)
+9. Kaya-Okur H. S. i in. CUT&Tag for efficient epigenomic profiling of small samples and single cells. *Nature Communications* 10, 1930 (2019). [doi:10.1038/s41467-019-09982-5](https://doi.org/10.1038/s41467-019-09982-5)
+10. Dane: 10x Genomics, *PBMC from a healthy donor - granulocytes removed through cell sorting (3k)*, Cell Ranger ARC 2.0.0, licencja CC BY 4.0.
+
+</div>

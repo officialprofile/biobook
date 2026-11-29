@@ -1,0 +1,17 @@
+---
+// Cross-reference to another chapter by slug: <Ch slug="ffpe">rozdziale</Ch>
+// renders "rozdziale 29", linked when that chapter already has a page. The word
+// form comes from the slot so Polish cases read naturally.
+import { getCollection } from 'astro:content';
+import { rozdzialPoSlugu } from '../../data/spis.mjs';
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const r = rozdzialPoSlugu[slug];
+if (!r) throw new Error(`<Ch slug="${slug}">: nie ma takiego rozdziału w spis.mjs`);
+const exists = (await getCollection('rozdzialy')).some((e) => e.id === slug);
+const word = (await Astro.slots.render('default')).trim() || 'rozdział';
+const href = `${import.meta.env.BASE_URL}${slug}/`;
+---
+{exists ? <a href={href}>{word} {r.nr}</a> : <span>{word} {r.nr}</span>}

@@ -1,0 +1,115 @@
+---
+// Human karyotype from hg38 ideograms, to scale. By default 23 pairs: the copy
+// from the mother and the copy from the father side by side, told apart by the
+// tint of their light bands.
+import { ink, blob, roundRect } from '../../lib/sketch';
+import { chromosomes, ideogram, polyPath } from '../../lib/chromosome';
+
+interface Mark {
+  chrom: string;
+  start: number; // Mb
+  end: number; // Mb
+  label?: string;
+  fill?: string;
+}
+interface Props {
+  width?: number;
+  pairs?: boolean;
+  sex?: 'XX' | 'XY';
+  marks?: Mark[];
+  title?: string;
+}
+const { width = 680, pairs = true, sex = 'XY', marks = [], title = 'Kariotyp człowieka' } = Astro.props;
+const MOM = 'var(--band-mom)';
+const DAD = 'var(--band-dad)';
+const byName = Object.fromEntries(chromosomes.map((c) => [c.name, c]));
+const auto = Array.from({ length: 22 }, (_, i) => String(i + 1));
+type Slot = { label: string; copies: { name: string; tint?: string }[] };
+const slots: Slot[] = pairs
+  ? [
+      ...auto.map((n) => ({ label: n, copies: [{ name: n, tint: MOM }, { name: n, tint: DAD }] })),
+      { label: sex === 'XX' ? 'XX' : 'XY', copies: [{ name: 'X', tint: MOM }, { name: sex === 'XX' ? 'X' : 'Y', tint: DAD }] },
+    ]
+  : [...auto, 'X', 'Y'].map((n) => ({ label: n, copies: [{ name: n }] }));
+const perRow = 12;
+const rows = [slots.slice(0, perRow), slots.slice(perRow)];
+const scale = pairs ? 0.56 : 0.62;
+const w = pairs ? 10 : 13;
+const gap = 3;
+const col = (width - 20) / perRow;
+const legend = pairs ? 30 : 0;
+const rowTop = [18 + legend];
+rowTop.push(rowTop[0] + byName['1'].length * scale + 44);
+const H = rowTop[1] + Math.max(...rows[1].flatMap((s) => s.copies.map((c) => byName[c.name].length))) * scale + 38;
+const items = rows.flatMap((row, ri) =>
+  row.flatMap((s, ci) => {
+    const span = s.copies.length * w + (s.copies.length - 1) * gap;
+    const left = 10 + col * ci + (col - span) / 2;
+    return s.copies.map((cp, k) => {
+      const c = byName[cp.name];
+      const x = left + k * (w + gap);
+      const seed = `kar-${s.label}-${k}`;
+      const g = ideogram(c, { scale, width: w, x, y: rowTop[ri], seed, tint: cp.tint });
+      return {
+        c,
+        slot: s,
+        k,
+        id: `kar-clip-${s.label}-${k}`,
+        outline: polyPath(g.outline),
+        ink: ink(g.outline, { size: 1.7, closed: true, seed, amp: 0.45, taper: 2 }),
+        bands: g.bands.map((b) => ({ d: polyPath(b.pts), fill: b.fill })),
+        g,
+        x,
+      };
+    });
+  }),
+);
+const labels = rows.flatMap((row, ri) =>
+  row.map((s, ci) => {
+    const tallest = Math.max(...s.copies.map((c) => byName[c.name].length)) * scale;
+    return { t: s.label, x: 10 + col * ci + col / 2, y: rowTop[ri] + tallest + 18 };
+  }),
+);
+const markShapes = marks.map((m, k) => {
+  const it = items.filter((i) => i.c.name === m.chrom).at(-1)!;
+  const a = it.g.at(m.start, w / 2 + 5);
+  const b = it.g.at(m.end, w / 2 + 5);
+  return {
+    d: ink([a, [a[0] + 4, a[1]], [b[0] + 4, b[1]], b], { size: 2.4, seed: `karm${k}`, amp: 0.3, taper: 1 }),
+    fill: m.fill ?? 'var(--accent)',
+    label: m.label,
+    lx: a[0] + 8,
+    ly: (a[1] + b[1]) / 2 + 5,
+  };
+});
+const swatch = (x: number, seed: string) => blob(roundRect(x, 8, 22, 12, 4), { seed, amp: 0.5, shift: [0, 0] });
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <defs>
+    {items.map((it) => <clipPath id={it.id}><path d={it.outline} /></clipPath>)}
+  </defs>
+  {pairs && (
+    <g>
+      <path d={swatch(width - 250, 'sw-m')} fill={MOM} />
+      <text class="lbl-s" x={width - 222} y="18">kopia od matki</text>
+      <path d={swatch(width - 120, 'sw-o')} fill={DAD} />
+      <text class="lbl-s" x={width - 92} y="18">kopia od ojca</text>
+    </g>
+  )}
+  {items.map((it) => (
+    <g>
+      <g clip-path={`url(#${it.id})`} transform="translate(1.2 1)">
+        {it.bands.map((b) => <path d={b.d} fill={b.fill} />)}
+      </g>
+      <path d={it.ink} fill="var(--ink)" />
+    </g>
+  ))}
+  {labels.map((l) => <text class="lbl" x={l.x} y={l.y} text-anchor="middle">{l.t}</text>)}
+  {markShapes.map((m) => (
+    <g>
+      <path d={m.d} fill={m.fill} />
+      {m.label && <text class="hand" x={m.lx} y={m.ly} fill={m.fill}>{m.label}</text>}
+    </g>
+  ))}
+</svg>

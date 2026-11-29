@@ -1,0 +1,168 @@
+---
+// Type a DNA sequence; show it with its complementary strand, as a reverse
+// complement, or split into codons of a chosen reading frame with amino acids.
+interface Props {
+  seq?: string;
+  id?: string;
+}
+const { seq = 'ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG', id = 'seqx' } = Astro.props;
+---
+<div class="widget seqx" data-widget="seqx" id={id}>
+  <label class="in">sekwencja <input type="text" name="seq" value={seq} maxlength="60" spellcheck="false" autocomplete="off" /></label>
+  <div class="view" aria-live="polite"></div>
+  <div class="controls">
+    <span class="grp" role="group" aria-label="widok">
+      <button type="button" data-mode="one" aria-pressed="true">jedna nić</button>
+      <button type="button" data-mode="two" aria-pressed="false">dwie nici</button>
+      <button type="button" data-mode="rc" aria-pressed="false">odwrotne dopełnienie</button>
+    </span>
+    <span class="grp" role="group" aria-label="ramka odczytu">
+      ramka
+      <button type="button" data-frame="0" aria-pressed="true">brak</button>
+      <button type="button" data-frame="1" aria-pressed="false">1</button>
+      <button type="button" data-frame="2" aria-pressed="false">2</button>
+      <button type="button" data-frame="3" aria-pressed="false">3</button>
+    </span>
+  </div>
+</div>
+
+<style>
+  .seqx .in {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    color: var(--ink-2);
+  }
+  .seqx input[type='text'] {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    padding: 0.35rem 0.6rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    text-transform: uppercase;
+  }
+  .seqx .view {
+    margin-top: 0.9rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .seqx .row {
+    display: flex;
+    align-items: baseline;
+    white-space: pre;
+  }
+  .seqx .end {
+    width: 2.2ch;
+    flex: none;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+  .seqx .end.r {
+    text-align: right;
+    margin-left: 0.3ch;
+  }
+  .seqx .bars {
+    color: var(--ink-3);
+  }
+  .seqx .cod {
+    display: inline-block;
+    border-radius: 4px;
+  }
+  .seqx .cod.even {
+    background: var(--marker);
+  }
+  .seqx .aa {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .seqx .aa .stop {
+    color: var(--accent);
+  }
+  .seqx .grp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+</style>
+
+<script>
+  import { onVisible } from '../../lib/widget';
+  import { complement, revcomp, codon } from '../../lib/seq';
+
+  const COL: Record<string, string> = { A: 'var(--nt-a)', C: 'var(--nt-c)', G: 'var(--nt-g)', T: 'var(--nt-t)' };
+  const letters = (s: string) => [...s].map((c) => `<span style="color:${COL[c] ?? 'inherit'}">${c}</span>`).join('');
+  const row = (l: string, body: string, r: string) => `<div class="row"><span class="end">${l}</span><span>${body}</span><span class="end r">${r}</span></div>`;
+
+  function codons(s: string, frame: number) {
+    const off = frame - 1;
+    let top = letters(s.slice(0, off));
+    let aa = ' '.repeat(off);
+    let k = 0;
+    for (let i = off; i + 3 <= s.length; i += 3, k++) {
+      const c = s.slice(i, i + 3);
+      const a = codon(c);
+      top += `<span class="cod${k % 2 ? '' : ' even'}">${letters(c)}</span>`;
+      aa += ` ${a === '*' ? '<span class="stop">*</span>' : a} `;
+    }
+    const rest = (s.length - off) % 3;
+    if (rest) top += letters(s.slice(s.length - rest));
+    return { top, aa };
+  }
+
+  function render(el: HTMLElement, s: string, mode: string, frame: number) {
+    const view = el.querySelector('.view') as HTMLElement;
+    const shown = mode === 'rc' ? revcomp(s) : s;
+    const out: string[] = [];
+    if (frame) {
+      const { top, aa } = codons(shown, frame);
+      out.push(row('5′', top, '3′'));
+      out.push(row('', `<span class="aa">${aa}</span>`, ''));
+    } else {
+      out.push(row('5′', letters(shown), '3′'));
+    }
+    if (mode === 'two') {
+      out.push(row('', `<span class="bars">${'|'.repeat(s.length)}</span>`, ''));
+      out.push(row('3′', letters(complement(s)), '5′'));
+    }
+    view.innerHTML = out.join('');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-widget="seqx"]').forEach((el) => {
+    onVisible(el, () => {
+      const input = el.querySelector('input[name="seq"]') as HTMLInputElement;
+      let mode = 'one';
+      let frame = 0;
+      const clean = () => input.value.toUpperCase().replace(/[^ACGT]/g, '');
+      const press = (sel: string, btn: HTMLElement) =>
+        el.querySelectorAll<HTMLElement>(sel).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      const run = () => render(el, clean(), mode, frame);
+      input.addEventListener('input', run);
+      el.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) =>
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode!;
+          press('[data-mode]', b);
+          run();
+        }),
+      );
+      el.querySelectorAll<HTMLElement>('[data-frame]').forEach((b) =>
+        b.addEventListener('click', () => {
+          frame = +b.dataset.frame!;
+          press('[data-frame]', b);
+          run();
+        }),
+      );
+      run();
+    });
+  });
+</script>

@@ -1,0 +1,145 @@
+---
+// Close-up of one nucleosome: histone octamer as a disk, 147 bp of DNA wrapped
+// about 1.65 times around its side, linker DNA leaving on both sides and
+// histone tails sticking out (where chemical marks are attached).
+import { ink, blob, ellipse, arrowHead, spline, type Pt } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  labels?: boolean;
+  title?: string;
+}
+const { width = 680, labels = true, title = 'Nukleosom' } = Astro.props;
+const cx = width / 2;
+const rx = 92;
+const ry = 30;
+const yTop = 112;
+const h = 74;
+const yBot = yTop + h;
+const H = 310;
+
+// Histone disk
+const bodyPts: Pt[] = [
+  ...ellipse(cx, yBot, rx, ry, { from: 0, sweep: Math.PI, n: 40 }),
+  [cx - rx, yTop],
+  ...ellipse(cx, yTop, rx, ry, { from: Math.PI, sweep: Math.PI, n: 40 }),
+  [cx + rx, yBot],
+];
+const disk = {
+  body: blob(bodyPts, { seed: 'nuc-body', amp: 1 }),
+  top: blob(ellipse(cx, yTop, rx, ry, { n: 60 }), { seed: 'nuc-top', amp: 0.8 }),
+  mid: ink(ellipse(cx, yTop + h / 2, rx, ry, { from: 0.12, sweep: Math.PI - 0.24, n: 30 }), { size: 1.2, seed: 'nuc-mid', amp: 0.6, taper: 4 }),
+  rim: ink(ellipse(cx, yTop, rx, ry, { n: 60 }), { size: 2.2, closed: true, seed: 'nuc-rim', amp: 0.8 }),
+  left: ink([[cx - rx, yTop], [cx - rx, yBot]], { size: 2.2, seed: 'nuc-l', amp: 0.5, taper: 1 }),
+  right: ink([[cx + rx, yTop], [cx + rx, yBot]], { size: 2.2, seed: 'nuc-r', amp: 0.5, taper: 1 }),
+  bottom: ink(ellipse(cx, yBot, rx, ry, { from: 0, sweep: Math.PI, n: 40 }), { size: 2.2, seed: 'nuc-b', amp: 0.8 }),
+};
+
+// DNA superhelix: 1.65 turns descending along the side of the disk.
+const R = rx + 9;
+const RY = ry + 6;
+const th0 = Math.PI;
+const turns = 1.65;
+const y0 = yTop + 16;
+const pitch = 30;
+const pt = (t: number): Pt => [cx + R * Math.cos(t), y0 + ((t - th0) / (Math.PI * 2)) * pitch + RY * Math.sin(t)];
+const wrap: { pts: Pt[]; front: boolean }[] = [];
+for (let t = th0; t <= th0 + turns * Math.PI * 2 + 1e-6; t += 0.04) {
+  const front = Math.sin(t) > 0;
+  const last = wrap[wrap.length - 1];
+  if (!last || last.front !== front) wrap.push({ pts: last ? [last.pts[last.pts.length - 1]] : [], front });
+  wrap[wrap.length - 1].pts.push(pt(t));
+}
+const startP = pt(th0);
+const endT = th0 + turns * Math.PI * 2;
+const endP = pt(endT);
+const endDir: Pt = [-Math.sin(endT) * R, Math.cos(endT) * RY + pitch / (Math.PI * 2)];
+const endLen = Math.hypot(endDir[0], endDir[1]);
+const linkIn = spline([[34, startP[1] - 70], [cx - R - 110, startP[1] - 40], [cx - R - 36, startP[1] - 8], startP], false, 14);
+const linkOut = spline([endP, [endP[0] + (endDir[0] / endLen) * 60, endP[1] + (endDir[1] / endLen) * 60], [cx - R - 70, yBot + 58], [34, H - 26]], false, 14);
+
+function ribbon(pts: Pt[], seed: string, faded: boolean) {
+  const w = 6;
+  const left: Pt[] = [];
+  const right: Pt[] = [];
+  pts.forEach((p, i) => {
+    const a = pts[Math.max(0, i - 1)];
+    const b = pts[Math.min(pts.length - 1, i + 1)];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const nx = -(b[1] - a[1]) / l;
+    const ny = (b[0] - a[0]) / l;
+    left.push([p[0] + nx * w, p[1] + ny * w]);
+    right.push([p[0] - nx * w, p[1] - ny * w]);
+  });
+  return {
+    fill: blob([...left, ...[...right].reverse(), left[0]], { seed: `${seed}f`, amp: 0.5, shift: [1, 1] }),
+    a: ink(left, { size: faded ? 1.3 : 1.9, seed: `${seed}a`, amp: 0.4, taper: 2 }),
+    b: ink(right, { size: faded ? 1.3 : 1.9, seed: `${seed}b`, amp: 0.4, taper: 2 }),
+    faded,
+  };
+}
+const backRibbons = wrap.filter((r) => !r.front && r.pts.length > 2).map((r, i) => ribbon(r.pts, `nuc-bk${i}`, true));
+const frontRibbons = [
+  ...wrap.filter((r) => r.front && r.pts.length > 2).map((r, i) => ribbon(r.pts, `nuc-fr${i}`, false)),
+  ribbon(linkIn, 'nuc-in', false),
+  ribbon(linkOut, 'nuc-out', false),
+];
+
+// Histone tails: wiggly lines out of the top face; one carries a mark.
+const tails = [
+  [[cx - 30, yTop - 8], [cx - 44, yTop - 30], [cx - 36, yTop - 48], [cx - 52, yTop - 66]],
+  [[cx + 18, yTop - 10], [cx + 26, yTop - 34], [cx + 16, yTop - 52], [cx + 30, yTop - 74]],
+  [[cx + 54, yTop - 2], [cx + 76, yTop - 20], [cx + 96, yTop - 16], [cx + 118, yTop - 34]],
+].map((p, i) => ink(spline(p as Pt[], false, 10), { size: 2, seed: `nuc-tail${i}`, amp: 1, taper: 6 }));
+const flag = { x: cx + 30, y: yTop - 74 };
+
+const notes: { pts: Pt[]; text: string; tx: number; ty: number; anchor: string }[] = labels
+  ? [
+      { pts: [[cx - 176, 40], [cx - 120, 52], [cx - 52, yTop - 4]], text: 'oktamer histonów (8 białek)', tx: cx - 330, ty: 36, anchor: 'start' },
+      { pts: [[cx + 150, 40], [cx + 136, 52], [cx + 112, yTop - 30]], text: 'ogony histonów', tx: cx + 150, ty: 34, anchor: 'start' },
+      { pts: [[cx + 176, yBot + 62], [cx + 150, yBot + 48], [cx + 96, yBot + 12]], text: '147 par zasad DNA, ok. 1,65 obrotu', tx: cx + 120, ty: yBot + 82, anchor: 'start' },
+      { pts: [[96, H - 6], [80, H - 40], [62, H - 64]], text: 'DNA łącznikowe', tx: 104, ty: H - 4, anchor: 'start' },
+    ]
+  : [];
+const noteInk = notes.map((n, i) => ({
+  ...n,
+  line: ink(n.pts, { size: 1.4, seed: `nuc-n${i}`, amp: 0.6, taper: 2 }),
+  head: arrowHead(n.pts, 8).map((p, k) => ink(p, { size: 1.3, seed: `nuc-nh${i}${k}`, amp: 0.2, taper: 1 })),
+}));
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {backRibbons.map((r) => (
+    <g opacity="0.5">
+      <path d={r.fill} fill="var(--sky)" />
+      <path d={r.a} fill="var(--ink-3)" />
+      <path d={r.b} fill="var(--ink-3)" />
+    </g>
+  ))}
+  {tails.map((d) => <path d={d} fill="var(--terra)" />)}
+  <path d={disk.body} fill="var(--clay)" />
+  <path d={disk.top} fill="var(--rose)" />
+  <path d={disk.mid} fill="var(--ink-2)" />
+  <path d={disk.rim} fill="var(--ink)" />
+  <path d={disk.left} fill="var(--ink)" />
+  <path d={disk.right} fill="var(--ink)" />
+  <path d={disk.bottom} fill="var(--ink)" />
+  {frontRibbons.map((r) => (
+    <g>
+      <path d={r.fill} fill="var(--sky)" />
+      <path d={r.a} fill="var(--ink)" />
+      <path d={r.b} fill="var(--ink)" />
+    </g>
+  ))}
+  <g>
+    <circle cx={flag.x} cy={flag.y - 7} r="9" fill="var(--mustard)" />
+    <text class="lbl-s" x={flag.x} y={flag.y - 3} text-anchor="middle" font-weight="600">me</text>
+  </g>
+  {noteInk.map((n) => (
+    <g>
+      <path d={n.line} fill="var(--ink-2)" />
+      {n.head.map((d) => <path d={d} fill="var(--ink-2)" />)}
+      <text class="hand" x={n.tx} y={n.ty} text-anchor={n.anchor}>{n.text}</text>
+    </g>
+  ))}
+</svg>

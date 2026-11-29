@@ -1,0 +1,101 @@
+---
+lead: "Sekwenator odczytuje DNA jako ciąg liter zapisany w jednym kierunku. Ten kierunek i reguła parowania dwóch nici tłumaczą, dlaczego ten sam kawałek DNA można zapisać na dwa sposoby."
+---
+
+DNA to długa cząsteczka zbudowana z czterech rodzajów cegiełek, które zapisujemy literami A, C, G i T. Komórka człowieka ma ich ponad 12 miliardów, ułożonych w dwie nici sklejone ze sobą jak zamek błyskawiczny. <T id="sekwencjonowanie">Sekwencjonowanie</T> odczytuje kolejność liter na milionach krótkich kawałków, a programy składają z nich obraz całości. Każdy taki <T id="odczyt">odczyt</T> pochodzi z jednej nici i jest zapisany w ustalonym kierunku.
+
+## Z czego zbudowana jest nić
+
+Pojedyncza cegiełka DNA to <T id="nukleotyd">nukleotyd</T>. Każdy nukleotyd ma trzy części: cukier (w DNA jest to <T id="deoksyryboza">deoksyryboza</T>), resztę fosforanową i <T id="zasada-azotowa">zasadę azotową</T>. Zasady są cztery: adenina (A), cytozyna (C), guanina (G) i tymina (T). Cukier i fosforan są w każdym nukleotydzie takie same, więc informację niesie tylko zasada.
+
+Nukleotydy łączą się w łańcuch przez fosforany: fosforan jednego nukleotydu wiąże się z cukrem następnego. Atomy węgla w cukrze mają numery, a dwa z nich biorą udział w połączeniu: węgiel 5′ (czytaj „pięć prim”) i węgiel 3′. Fosforan łączy węgiel 5′ jednego cukru z węglem 3′ cukru sąsiada. Dlatego nić ma dwa różne końce: na jednym zostaje wolny węgiel 5′, na drugim wolny węgiel 3′. Tę asymetrię nazywamy <T id="kierunek-nici">kierunkiem nici</T> i sekwencję zawsze zapisuje się od końca 5′ do końca 3′.
+
+<Figure caption="Dwie nici DNA. Każda ma szkielet z fosforanów (P) i cukrów, a do każdego cukru przyczepiona jest jedna zasada. Nici biegną w przeciwnych kierunkach.">
+  <NucleotideChain seq="ACG" />
+</Figure>
+
+Kierunek ma znaczenie praktyczne. Enzymy, które kopiują DNA, czyli <T id="polimeraza">polimerazy</T>, dokładają nowe nukleotydy tylko do końca 3′. W każdej reakcji kopiowania, od przepisywania RNA na DNA po <T id="pcr">PCR</T>, nowa nić rośnie więc od 5′ do 3′. Sekwenator też dobudowuje nić polimerazą i odczytuje litery w kolejności ich dokładania, dlatego każdy odczyt w pliku FASTQ jest zapisany od 5′ do 3′.
+
+## Dwie nici i reguła parowania
+
+W komórce DNA występuje jako dwie nici owinięte wokół wspólnej osi, czyli <T id="podwojna-helisa">podwójna helisa</T>. Nici trzyma razem parowanie zasad: A zawsze łączy się z T, a G z C. Takie dopasowanie nazywa się <T id="komplementarnosc">komplementarnością</T>. Para A–T trzyma się na dwóch <T id="wiazanie-wodorowe">wiązaniach wodorowych</T>, para G–C na trzech. Odcinki bogate w G i C rozdzielają się w wyższej temperaturze, głównie dlatego, że pary G–C mocniej przylegają do sąsiednich par w helisie.
+
+<Figure caption="Podwójna helisa. Szczeble to pary zasad, każda połówka w kolorze swojej litery. Na jeden obrót helisy przypada około 10,5 pary zasad.">
+  <DoubleHelix />
+</Figure>
+
+Długość DNA mierzy się w <T id="para-zasad">parach zasad</T> (pz, ang. bp). Tysiąc par zasad to kilobaza (kb), milion to megabaza (Mb). Jedna para zasad zajmuje 0,34 nm długości helisy, więc 6,2 miliarda par zasad z jednej komórki człowieka to około 2 metrów DNA. Mieści się to w jądrze o średnicy kilku mikrometrów dzięki nawinięciu na białka, o czym jest <Ch slug="chromatyna-i-nukleosomy">rozdział</Ch>.
+
+Druga ważna cecha podwójnej helisy to <T id="antyrownoleglosc">antyrównoległość</T>: nici biegną w przeciwnych kierunkach. Tam, gdzie górna nić ma koniec 5′, dolna ma koniec 3′. Jeśli znasz jedną nić, znasz też drugą: wystarczy zamienić każdą literę na jej parę i czytać od drugiego końca.
+
+<Figure caption="Ta sama cząsteczka zapisana jako dwie nici. Pary zasad połączone kreskami.">
+  <Sequence seq="ATGGCCATTGTAATGGGCCGC" paired />
+</Figure>
+
+## Odwrotne dopełnienie
+
+Zapis drugiej nici od jej końca 5′ do końca 3′ to <T id="odwrotne-dopelnienie">odwrotne dopełnienie</T> (ang. *reverse complement*). Dla sekwencji `ATGGCC` dopełnienie to `TACCGG`, a odwrotne dopełnienie, czyli to samo czytane od tyłu, to `GGCCAT`. W Pythonie wygląda to tak:
+
+```python
+pary = str.maketrans("ACGTN", "TGCAN")
+
+def odwrotne_dopelnienie(s: str) -> str:
+    return s.translate(pary)[::-1]
+
+odwrotne_dopelnienie("ATGGCC")  # 'GGCCAT'
+```
+
+Ta operacja wraca przy prawie każdej pracy z odczytami. Sekwenator zwykle czyta fragment DNA z obu końców, więc z jednego fragmentu powstają dwa odczyty, R1 i R2, każdy z innej nici. <T id="mapowanie">Mapowanie</T>, czyli szukanie miejsca w genomie, z którego pochodzi odczyt, umieszcza więc jeden odczyt pary na nici plus, a drugi na nici minus, i oba są skierowane ku sobie. Program mapujący zapisuje wynik w pliku BAM. Jeśli odczyt pasuje do nici minus, program zapisuje w kolumnie z sekwencją (SEQ) jego odwrotne dopełnienie i zaznacza to bitem 16 w liczbie nazywanej flagą. Sekwencja w pliku BAM zgadza się wtedy z genomem, ale różni się od tej z pliku FASTQ.
+
+Wypróbuj to poniżej: wpisz własną sekwencję i przełączaj widoki.
+
+<SequenceExplorer />
+
+## Nić plus, nić minus i geny
+
+<T id="genom-referencyjny">Genom referencyjny</T> zapisuje dla każdego <T id="chromosom">chromosomu</T> tylko jedną nić, nazywaną nicią plus. Druga nić, minus, jest jej odwrotnym dopełnieniem i nie trzeba jej przechowywać. <T id="gen">Geny</T> leżą na obu niciach. Gen na nici minus czyta się od większych numerów pozycji do mniejszych, więc w przeglądarce genomu (programie, który rysuje odczyty i geny wzdłuż chromosomu, np. IGV) jego strzałka wskazuje w lewo.
+
+Gdy komórka korzysta z genu, przepisuje go na RNA. Ten proces to <T id="transkrypcja">transkrypcja</T>. RNA ma te same litery co DNA, z jedną różnicą: zamiast tyminy ma uracyl (U). Enzym buduje RNA jako dopełnienie jednej nici genu, <T id="nic-matrycowa">nici matrycowej</T>. Gotowe RNA ma więc taką samą sekwencję jak druga nić, <T id="nic-sensowna">nić sensowna</T>, tylko z U zamiast T.
+
+Ma to znaczenie przy bibliotekach RNA, które zachowują informację o nici. W takiej bibliotece wiadomo, na której nici powinien leżeć każdy odczyt z genu. W popularnym protokole dUTP (np. zestawy Illumina TruSeq Stranded) odczyt R1 leży na nici przeciwnej do nici sensownej genu, a R2 na zgodnej; inne protokoły mają to odwrotnie. Odczyty leżące na nici „niewłaściwej” dla danego protokołu pochodzą z innego źródła, na przykład z <T id="dna-genomowe">DNA genomowego</T>, które dostało się do próbki, albo z <T id="transkrypt-antysensowny">transkryptu antysensownego</T>.
+
+## Od liter do białka
+
+Komórka czyta RNA genu trójkami liter. Każda trójka, <T id="kodon">kodon</T>, oznacza jeden <T id="aminokwas">aminokwas</T> albo sygnał końca. Trzy litery dają 64 kombinacje, a standardowych aminokwasów jest 20, więc większość aminokwasów ma kilka kodonów. Zapisane literami DNA: kodon `ATG` (w RNA `AUG`) rozpoczyna prawie wszystkie białka, a `TAA`, `TAG` i `TGA` je kończą.
+
+Tę samą sekwencję można czytać trójkami od pierwszej, drugiej albo trzeciej litery. Każdy z tych wariantów to <T id="ramka-odczytu">ramka odczytu</T>. Na jednej nici są trzy ramki, na obu sześć. W widżecie powyżej wybierz ramkę 1: sekwencja przykładowa zaczyna się od `ATG` i koduje krótkie białko zakończone kodonem stop. Przesunięcie o jedną literę daje zupełnie inne aminokwasy, dlatego wstawienie lub usunięcie jednej zasady w genie zwykle niszczy białko.
+
+## Jak to wygląda w danych
+
+Plik FASTQ przechowuje każdy odczyt w czterech liniach: nazwę, sekwencję, separator i jakość każdej litery.
+
+```text
+@odczyt_1
+GATTTGGGGTTCAAAGCAGTATCGATCAAATAGTAAATCCATTTGTTCAACTCACAGTTT
++
+IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+```
+
+Poza A, C, G i T w sekwencjach pojawia się litera N, która oznacza zasadę nieodczytaną. Pliki referencyjne używają też innych <T id="kody-iupac">kodów IUPAC</T> dla miejsc niejednoznacznych, na przykład R dla „A lub G”. W genomach pobranych z serwisu UCSC (jednego z głównych źródeł genomów) część liter jest mała (`acgt`). To <T id="maskowanie-powtorzen">maskowanie powtórzeń</T>: małe litery oznaczają sekwencje powtarzalne, zasada jest ta sama. Programy mapujące zwykle traktują małe litery jak wielkie. We własnym kodzie zamień litery na wielkie przed porównaniem (`s.upper()`).
+
+Udział par G–C w sekwencji, czyli <T id="zawartosc-gc">zawartość GC</T>, wynosi w genomie człowieka około 41 %. Odcinki bardzo bogate w GC albo bardzo ubogie gorzej się powielają w PCR i słabiej sekwencjonują, więc <T id="pokrycie">pokrycie</T> odczytami bywa w nich niższe. Gdy porównujesz pokrycie między regionami, sprawdź, czy różnica nie idzie w parze z zawartością GC.
+
+## Na co uważać
+
+- Zanim porównasz sekwencję z odczytu z sekwencją z bazy danych, sprawdź, czy obie są zapisane na tej samej nici. Wyszukiwanie motywu w odczytach bez sprawdzenia odwrotnego dopełnienia gubi połowę trafień.
+- Kolumna SEQ w pliku BAM dla odczytów z flagą 16 jest już odwrócona i dopełniona. Jeśli potrzebujesz sekwencji w postaci, w jakiej wyszła z sekwenatora, odwróć ją z powrotem albo weź ją z pliku FASTQ.
+- Nić plus to nić zapisana w genomie referencyjnym. Która nić jest sensowna dla danego genu, mówi dopiero <T id="adnotacja">adnotacja genów</T>.
+
+## Źródła
+
+<div class="sources">
+
+1. Watson J. D., Crick F. H. C. Molecular structure of nucleic acids: a structure for deoxyribose nucleic acid. *Nature* 171, 737–738 (1953). [doi:10.1038/171737a0](https://doi.org/10.1038/171737a0)
+2. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdział 4: DNA, chromosomy i genomy.
+3. Yakovchuk P., Protozanova E., Frank-Kamenetskii M. D. Base-stacking and base-pairing contributions into thermal stability of the DNA double helix. *Nucleic Acids Research* 34, 564–574 (2006). [doi:10.1093/nar/gkj454](https://doi.org/10.1093/nar/gkj454)
+4. International Human Genome Sequencing Consortium. Initial sequencing and analysis of the human genome. *Nature* 409, 860–921 (2001). [doi:10.1038/35057062](https://doi.org/10.1038/35057062)
+5. Levin J. Z. i in. Comprehensive comparative analysis of strand-specific RNA sequencing methods. *Nature Methods* 7, 709–715 (2010). [doi:10.1038/nmeth.1491](https://doi.org/10.1038/nmeth.1491)
+6. Cornish-Bowden A. Nomenclature for incompletely specified bases in nucleic acid sequences: recommendations 1984. *Nucleic Acids Research* 13, 3021–3030 (1985). [doi:10.1093/nar/13.9.3021](https://doi.org/10.1093/nar/13.9.3021)
+7. The SAM/BAM Format Specification Working Group. *Sequence Alignment/Map Format Specification*. [samtools.github.io/hts-specs/SAMv1.pdf](https://samtools.github.io/hts-specs/SAMv1.pdf)
+
+</div>

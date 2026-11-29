@@ -1,0 +1,74 @@
+---
+// What formalin does to molecules in tissue: (1) methylene bridges tie RNA and
+// DNA to proteins and proteins to each other, (2) RNA breaks into pieces,
+// (3) some C bases lose an amino group and read as T after sequencing.
+import { ink, blob, spline, rng, roundRect, type Pt } from '../../lib/sketch';
+import { proteinBlob } from '../../lib/shapes';
+import { ntText } from '../../lib/palette';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Co formalina robi z cząsteczkami' } = Astro.props;
+const H = 250;
+const col = width / 3;
+type S = { d: string; fill: string };
+const sh: S[] = [];
+const rnaLine = (pts: Pt[], seed: string) => sh.push({ d: ink(spline(pts, false, 10), { size: 3, seed, amp: 0.4, taper: 3 }), fill: 'var(--plum)' });
+const bridge = (a: Pt, b: Pt, seed: string) => {
+  const m: Pt = [(a[0] + b[0]) / 2 + 3, (a[1] + b[1]) / 2];
+  sh.push({ d: ink([a, m, b], { size: 2, seed, amp: 0.2, taper: 0.5 }), fill: 'var(--accent)' });
+};
+// panel 1: crosslinks
+{
+  const cx = col / 2;
+  sh.push(...proteinBlob(cx - 46, 92, 24, 'cl-p1', 'var(--sage)'));
+  sh.push(...proteinBlob(cx + 40, 74, 20, 'cl-p2', 'var(--teal)'));
+  sh.push(...proteinBlob(cx + 26, 142, 18, 'cl-p3', 'var(--sage)'));
+  rnaLine([[cx - 92, 168], [cx - 50, 140], [cx - 10, 150], [cx + 30, 110], [cx + 80, 120], [cx + 96, 170]], 'cl-r1');
+  bridge([cx - 40, 116], [cx - 34, 144], 'cl-b1');
+  bridge([cx - 22, 90], [cx + 20, 80], 'cl-b2');
+  bridge([cx + 28, 124], [cx + 30, 112], 'cl-b3');
+  bridge([cx + 60, 92], [cx + 70, 116], 'cl-b4');
+}
+// panel 2: broken RNA
+{
+  const cx = col + col / 2;
+  const r = rng('cl-frag');
+  const pieces = [[[-90, 0], [-60, -10], [-36, 4]], [[-26, -8], [0, 6], [20, -6]], [[32, 4], [52, -8]], [[62, 2], [80, -10], [94, 4]]];
+  pieces.forEach((pc, i) => {
+    const y = 156 + (r() - 0.5) * 24;
+    rnaLine(pc.map(([x, yy]) => [cx + x, y + yy] as Pt), `cl-f${i}`);
+  });
+  sh.push({ d: ink(spline([[cx - 90, 96], [cx - 40, 86], [cx + 10, 100], [cx + 60, 86], [cx + 94, 96]], false, 10), { size: 3, seed: 'cl-whole', amp: 0.4, taper: 3 }), fill: 'var(--plum)' });
+}
+// panel 3: deamination C -> U
+const x3 = 2 * col + 24;
+const seqBefore = 'ACCTGCA';
+const seqAfter = 'ACCTGTA';
+const k = 5;
+const hl = blob(roundRect(x3 + k * 22 - 3, 88, 26, 78, 6), { seed: 'cl-hl', amp: 0.6 });
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <path d={hl} fill="var(--marker)" />
+  {sh.map((s) => <path d={s.d} fill={s.fill} />)}
+  <text class="hand" x={col / 2} y="40" text-anchor="middle" fill="var(--accent)">mostki –CH₂–</text>
+  <text class="hand" x={col + col / 2} y="66" text-anchor="middle" font-size="16">świeża tkanka</text>
+  <text class="hand" x={col + col / 2} y="128" text-anchor="middle" font-size="16">po utrwaleniu i latach w bloku</text>
+  <g class="mono" font-size="18" font-weight="600">
+    {[...seqBefore].map((c, i) => <text x={x3 + i * 22 + 10} y="112" text-anchor="middle" fill={ntText[c]}>{c}</text>)}
+    {[...seqAfter].map((c, i) => <text x={x3 + i * 22 + 10} y="156" text-anchor="middle" fill={ntText[c]}>{c}</text>)}
+  </g>
+  <text class="lbl-s" x={x3} y="88">w tkance</text>
+  <text class="lbl-s" x={x3} y="180">w odczytach</text>
+  <g class="lbl-s" text-anchor="middle">
+    <text x={col / 2} y={H - 34} class="lbl-b">1. wiązania krzyżowe</text>
+    <text x={col / 2} y={H - 18}>RNA i DNA przyklejone do białek</text>
+    <text x={col + col / 2} y={H - 34} class="lbl-b">2. pęknięcia</text>
+    <text x={col + col / 2} y={H - 18}>RNA rozpada się na krótkie kawałki</text>
+    <text x={2 * col + col / 2} y={H - 34} class="lbl-b">3. zmiana zasady</text>
+    <text x={2 * col + col / 2} y={H - 18}>C traci grupę aminową i czyta się jako T</text>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+---
+import { haslo } from '../../lib/slownik';
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const h = haslo(id);
+const href = `${import.meta.env.BASE_URL}slownik/#${id}`;
+---
+<div class="note"><p><b>{h.termin}</b>{h.ang && <span> (ang. <i>{h.ang}</i>)</span>}. {h.krotko} <a href={href}>słownik →</a></p></div>

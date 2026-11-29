@@ -1,0 +1,107 @@
+---
+lead: "Każda komórka człowieka ma dwa zestawy DNA, jeden od matki i jeden od ojca. Z tego faktu wynika wiele zjawisk widocznych w danych: warianty obecne w połowie odczytów, różnice między płciami, zmiany liczby kopii."
+---
+
+<T id="genom">Genom</T> to pełen zestaw DNA organizmu. U człowieka liczy około 3,1 miliarda par zasad i jest pocięty na 23 osobne cząsteczki, <T id="chromosom">chromosomy</T>. Komórki ciała mają dwa takie zestawy, razem 46 chromosomów. Zapisany jako zwykły tekst, bez kompresji, jeden zestaw zajmuje około 3,1 GB.
+
+## Dlaczego chromosomy są parami
+
+Człowiek powstaje z połączenia dwóch komórek: jajowej od matki i plemnika od ojca. Każda z nich niesie jeden zestaw 23 chromosomów. Taka komórka z jednym zestawem jest <T id="haploidalny">haploidalna</T>. Po zapłodnieniu powstaje komórka z dwoma zestawami, <T id="diploidalny">diploidalna</T>, i wszystkie komórki ciała dziedziczą po niej oba zestawy.
+
+Chromosomy o tym samym numerze w obu zestawach tworzą parę <T id="chromosomy-homologiczne">chromosomów homologicznych</T>: chromosom 1 od matki i chromosom 1 od ojca, chromosom 2 od matki i od ojca, i tak dalej. Pary od 1 do 22 to <T id="autosom">autosomy</T>, numerowane mniej więcej od największego (chromosom 1, 249 Mb) do najmniejszego. Dwudziesta trzecia para to <T id="chromosomy-plci">chromosomy płci</T>, X i Y. Komplet chromosomów ułożony w pary to <T id="kariotyp">kariotyp</T>.
+
+<Figure caption="Kariotyp mężczyzny: 22 pary autosomów i para XY, w skali długości chromosomów. W każdej parze kopia od matki ma jasne pasma w kolorze różowym, kopia od ojca w niebieskim." wide>
+  <Karyotype sex="XY" />
+</Figure>
+
+## Te same geny, inne litery
+
+Oba chromosomy pary mają te same <T id="gen">geny</T> w tej samej kolejności, dlatego pod mikroskopem wyglądają tak samo. Różnią się drobnymi zmianami w sekwencji. Wersja danego miejsca genomu to <T id="allel">allel</T>. Jeśli matka i ojciec przekazali w danym miejscu tę samą literę, komórka jest w tym miejscu <T id="homozygota">homozygotyczna</T>. Jeśli różne, jest <T id="heterozygota">heterozygotyczna</T>.
+
+<Figure caption="Para chromosomów 7. Ten sam gen (CFTR) leży na obu kopiach w tym samym miejscu. W części pozycji obie kopie mają tę samą literę, w części różne (żółte tło).">
+  <HomologPair />
+</Figure>
+
+Dwie kopie chromosomu różnią się mniej więcej w jednym miejscu na 1000–2000 par zasad, zależnie od pochodzenia osoby. W całym genomie daje to około 1,5–3 miliona miejsc heterozygotycznych. Większość z nich nie zmienia działania genów, ale wszystkie są widoczne w odczytach: w miejscu heterozygotycznym mniej więcej połowa odczytów pokazuje literę od matki, a połowa literę od ojca.
+
+Miejsce, w którym sekwencja z próbki różni się od <T id="genom-referencyjny">genomu referencyjnego</T>, nazywa się <T id="wariant">wariantem</T>. Odsetek odczytów z wariantem mówi, ile kopii go niesie. Około 50 % oznacza zwykle wariant heterozygotyczny, prawie 100 % homozygotyczny. Wariant w 5 % odczytów to albo błąd sekwencjonowania, albo zmiana obecna tylko w części komórek, na przykład w <T id="klon">klonie</T> komórek nowotworu, które mają wspólną <T id="mutacja">mutację</T>.
+
+## X i Y
+
+Kobiety mają dwa chromosomy X, mężczyźni jeden X (od matki) i jeden Y (od ojca). Chromosom Y jest mały (57 Mb) i ma tylko kilkadziesiąt genów kodujących białka, chromosom X ma 156 Mb i ponad 800 takich genów. Na obu końcach X i Y leżą krótkie odcinki o tej samej sekwencji, <T id="region-pseudoautosomalny">regiony pseudoautosomalne</T> (PAR1 około 2,7 Mb i PAR2 około 0,3 Mb). Poza nimi mężczyzna ma każdy gen z X w jednej kopii, więc na chromosomie X nie ma u niego miejsc heterozygotycznych.
+
+U kobiet geny na jednym z dwóch chromosomów X są w większości wyłączone; włączone pozostaje około 15–25 % z nich. Wyłączenie zapewnia RNA genu <i>XIST</i>, które powstaje tylko z nieaktywnego X i go oblepia. Dlatego <T id="ekspresja">ekspresja</T> <i>XIST</i>, czyli ilość jego RNA, to najprostszy znacznik płci w danych RNA: wysoka u kobiet, bliska zera u mężczyzn. Odczyty z genów chromosomu Y, takich jak <i>RPS4Y1</i>, <i>DDX3Y</i> czy <i>KDM5D</i>, wskazują na mężczyznę.
+
+## Skąd kształt litery X
+
+Na schematach chromosom ma zwykle kształt litery X. Taki rysunek przedstawia jeden chromosom tuż przed podziałem komórki. Przez większość życia komórki każdy chromosom jest jedną długą, luźno ułożoną cząsteczką DNA w jądrze. Zanim komórka się podzieli, kopiuje całe DNA. Ten proces to <T id="replikacja">replikacja</T>. Dwie identyczne kopie, <T id="chromatyda-siostrzana">chromatydy siostrzane</T>, pozostają połączone w jednym miejscu. Tuż przed podziałem obie się zwijają i stają się widoczne pod mikroskopem jako X. Podczas podziału każda komórka potomna dostaje po jednej chromatydzie.
+
+<Figure caption="Ten sam chromosom w trzech momentach życia komórki. Kształt X pojawia się tylko tuż przed podziałem.">
+  <ChromosomeCycle />
+</Figure>
+
+W komórce są więc dwa różne rodzaje „par”. Chromatydy siostrzane są identyczne, bo to kopia i oryginał, i istnieją tylko przez krótki czas przed podziałem. Chromosomy homologiczne pochodzą od dwóch różnych osób, różnią się wariantami i towarzyszą komórce przez całe życie.
+
+## Budowa chromosomu
+
+Każdy chromosom ma przewężenie, <T id="centromer">centromer</T>. W tym miejscu łączą się chromatydy siostrzane i tu przyczepiają się włókna, które przy podziale odciągają je do przeciwnych końców komórki. Centromer dzieli chromosom na krótsze <T id="ramie-chromosomu">ramię p</T> i dłuższe ramię q. Końce chromosomu to <T id="telomer">telomery</T>, u człowieka 5–15 tysięcy par zasad powtórzeń sekwencji `TTAGGG`.
+
+<Figure caption="Chromosom 1 z pasmami z genomu GRCh38. Ciemne pasma są bogate w A i T i mają mało genów, jasne są bogate w G i C i w geny. Szare pole przy centromerze to długi odcinek powtórzeń.">
+  <Chromosome name="1" />
+</Figure>
+
+Po barwieniu metodą Giemsy chromosom pokazuje stały wzór jasnych i ciemnych pasm, nazywanych <T id="prazek">prążkami</T>. Prążki mają nazwy, których używa się do opisu położenia: 8p11.2 to chromosom 8, ramię p, region 1, prążek 1, podprążek 2. Takie nazwy znajdziesz w opisach zmian w nowotworach, na przykład gdy fragment chromosomu występuje w trzech kopiach zamiast dwóch. To <T id="zmiana-liczby-kopii">zmiana liczby kopii</T>.
+
+Pięć chromosomów człowieka (13, 14, 15, 21 i 22) ma bardzo krótkie ramię p. To chromosomy <T id="akrocentryczny">akrocentryczne</T>. Na ich krótkich ramionach leżą setki kopii genów <T id="rrna">rybosomowego RNA</T>, czyli <T id="rdna">rDNA</T>. Te powtórzenia są tak długie i podobne do siebie, że genom GRCh38 zawiera tylko ich pojedyncze kopie. Rybosomowego RNA jest w komórce najwięcej, a jego odczyty trafiają w danych RNA na te pojedyncze kopie albo na podobne sekwencje w innych miejscach genomu.
+
+## Genom referencyjny
+
+Odczyty porównuje się z genomem referencyjnym, czyli uzgodnioną sekwencją genomu gatunku. Dla człowieka najczęściej używa się GRCh38 (wydanego w 2013 roku), dla myszy GRCm39 (2020). Genom referencyjny to jedna sekwencja na chromosom, czyli jeden zestaw, a nie para. Około 70 % GRCh38 pochodzi od jednego dawcy, reszta od kilkudziesięciu innych.
+
+Genom referencyjny zapisuje się w pliku FASTA, prostym pliku tekstowym z nazwami i sekwencjami. Poza chromosomami 1–22, X i Y plik zawiera:
+
+- `chrM`, czyli <T id="mtdna">DNA mitochondrialne</T>: osobny, kolisty genom o długości 16 569 pz, obecny w setkach kopii w każdej komórce i dziedziczony tylko po matce. Opisuje go <Ch slug="dna-mitochondrialne">rozdział</Ch>.
+- Odcinki, których nie udało się przypisać do miejsca na chromosomie, nazywane <T id="contig">kontigami</T> lub rusztowaniami nieumiejscowionymi, na przykład `chrUn_GL000220v1`.
+- Odcinki z dopiskiem `_alt`: alternatywne wersje fragmentów genomu, które u ludzi bardzo się różnią. <T id="mapowanie">Program mapujący</T>, który ich nie obsługuje, widzi ten sam odczyt w dwóch miejscach i obniża jego <T id="jakosc-mapowania">jakość mapowania</T>, często do zera. Dlatego do większości analiz używa się wersji genomu bez nich (ang. *no-alt analysis set*).
+
+W 2022 roku konsorcjum T2T opublikowało pierwszą pełną sekwencję genomu człowieka bez luk (T2T-CHM13), z sekwencjami centromerów. Pochodziła od komórek z dwoma chromosomami X, więc chromosom Y dodano w 2023 roku. Większość narzędzi i adnotacji nadal opiera się na GRCh38.
+
+Uwaga na nazwy chromosomów. Trzy główne źródła genomów i <T id="adnotacja">adnotacji genów</T> to UCSC, GENCODE i Ensembl. UCSC i GENCODE piszą `chr1` i `chrM`, Ensembl pisze `1` i `MT`. Gdy jeden plik używa nazw `chr1`, a drugi `1`, narzędzie szukające wspólnych odcinków nie znajdzie żadnych i zwróci pusty wynik bez komunikatu o błędzie.
+
+## Współrzędne
+
+Pozycję w genomie podaje się jako nazwę chromosomu i numer zasady. Są dwa sposoby liczenia i oba są w powszechnym użyciu.
+
+<Figure caption="Te same trzy zasady w dwóch systemach współrzędnych.">
+  <CoordRuler />
+</Figure>
+
+Format BED (plik z listą odcinków genomu), Python i biblioteka pysam liczą od zera, a koniec przedziału leży za ostatnią zasadą, tak jak w `range(2, 5)` w Pythonie. Formaty SAM (odczyty), VCF (warianty) i GTF (geny) oraz przeglądarki genomu liczą od jedynki, a koniec należy do przedziału. Region `chr1:101-200` w poleceniu `samtools view` to w zapisie BED `chr1 100 200`. Pomyłka o jeden przy przenoszeniu współrzędnych między narzędziami zdarza się często i trudno ją zauważyć.
+
+## Jak to wygląda w danych
+
+- Udział allelu w miejscu heterozygotycznym wynosi około 0,5. Rozkład takich udziałów w całym genomie powinien mieć szczyt przy 0,5. Szczyty przy 0,33 i 0,67 sugerują region w trzech kopiach.
+- Zmiana liczby kopii przesuwa liczbę odczytów: odcinek w trzech kopiach zamiast dwóch daje około 1,5 raza więcej odczytów, odcinek w jednej kopii połowę. Na tym opierają się metody wykrywania zmian liczby kopii z DNA i z RNA (<Ch slug="liczba-kopii">rozdział</Ch>).
+- Płeć próbki sprawdzisz w kilka sekund: <i>XIST</i> i geny chromosomu Y w danych RNA, a w danych DNA stosunek liczby odczytów z X do autosomów i liczba odczytów z Y poza regionami PAR.
+- Odczyty mapujące się na odcinki `_alt` albo nieumiejscowione często pochodzą z rDNA lub z powtórzeń, a nie z genów, które tam leżą.
+
+## Na co uważać
+
+- Sprawdź wersję genomu i źródło adnotacji, zanim połączysz pliki. GRCh37 (hg19) i GRCh38 (hg38) mają różne współrzędne tych samych genów.
+- Sprawdź, jak nazywają się chromosomy w każdym pliku (`chr1` czy `1`, `chrM` czy `MT`).
+- Zanim uznasz odczyty z Y w próbce kobiety za ciekawe, sprawdź, czy nie leżą w regionie PAR albo w sekwencji podobnej do X.
+
+## Źródła
+
+<div class="sources">
+
+1. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdziały 4 i 17.
+2. Schneider V. A. i in. Evaluation of GRCh38 and de novo haploid genome assemblies demonstrates the enduring quality of the reference assembly. *Genome Research* 27, 849–864 (2017). [doi:10.1101/gr.213611.116](https://doi.org/10.1101/gr.213611.116)
+3. Nurk S. i in. The complete sequence of a human genome. *Science* 376, 44–53 (2022). [doi:10.1126/science.abj6987](https://doi.org/10.1126/science.abj6987)
+4. Rhie A. i in. The complete sequence of a human Y chromosome. *Nature* 621, 344–354 (2023). [doi:10.1038/s41586-023-06457-y](https://doi.org/10.1038/s41586-023-06457-y)
+5. Mallick S. i in. The Simons Genome Diversity Project: 300 genomes from 142 diverse populations. *Nature* 538, 201–206 (2016). [doi:10.1038/nature18964](https://doi.org/10.1038/nature18964)
+6. Tukiainen T. i in. Landscape of X chromosome inactivation across human tissues. *Nature* 550, 244–248 (2017). [doi:10.1038/nature24265](https://doi.org/10.1038/nature24265)
+7. Genome Reference Consortium. Frequently asked questions. [ncbi.nlm.nih.gov/grc/help/faq](https://www.ncbi.nlm.nih.gov/grc/help/faq/)
+8. Pasma chromosomów: UCSC Genome Browser, tabela `cytoBandIdeo` dla hg38. [hgdownload.soe.ucsc.edu](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/)
+
+</div>

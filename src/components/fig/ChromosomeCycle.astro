@@ -1,0 +1,114 @@
+---
+// Why textbook chromosomes look like an X: a chromosome is a loose thread in the
+// nucleus most of the time; before division the DNA is copied and the two
+// identical copies (sister chromatids) condense and stay joined at the centromere.
+import { ink, blob, circle, spline, rng, arrowHead, type Pt } from '../../lib/sketch';
+import { chrom, ideogram, polyPath, centromere } from '../../lib/chromosome';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Chromosom w zwykłej komórce i przed podziałem' } = Astro.props;
+const H = 260;
+const cy = 118;
+const R = 78;
+const p1 = [100, cy] as Pt;
+const p2 = [340, cy] as Pt;
+const p3 = [580, cy] as Pt;
+
+function thread(seed: string, c: Pt, n = 16, spread = 50): Pt[] {
+  const r = rng(seed);
+  const pts: Pt[] = [];
+  let x = c[0] + (r() - 0.5) * 30;
+  let y = c[1] - spread;
+  for (let i = 0; i < n; i++) {
+    x += (r() - 0.5) * 46;
+    y += spread * 2 / n + (r() - 0.5) * 16;
+    const dx = x - c[0];
+    const dy = y - c[1];
+    const d = Math.hypot(dx, dy);
+    if (d > R - 14) {
+      x = c[0] + (dx / d) * (R - 14);
+      y = c[1] + (dy / d) * (R - 14);
+    }
+    pts.push([x, y]);
+  }
+  return spline(pts, false, 10);
+}
+
+const nucleus = (c: Pt, k: string) => ({
+  fill: blob(circle(c[0], c[1], R), { seed: `cc-n${k}`, amp: 2 }),
+  line: ink(circle(c[0], c[1], R), { size: 2.2, closed: true, seed: `cc-n${k}`, amp: 1.4 }),
+});
+const n1 = nucleus(p1, '1');
+const n2 = nucleus(p2, '2');
+const others = (c: Pt, k: string) =>
+  [0, 1, 2].map((i) => ink(thread(`cc-o${i}`, c, 12, 44).map((p) => [p[0] + (i - 1) * 14, p[1]] as Pt), { size: 1.3, seed: `cc-o${k}${i}`, amp: 0.5, taper: 4 }));
+const t1 = thread('cc-main', p1);
+const main1 = ink(t1, { size: 2.6, seed: 'cc-m1', amp: 0.4, taper: 5 });
+const t2 = t1.map((p) => [p[0] + (p2[0] - p1[0]), p[1]] as Pt);
+const main2a = ink(t2.map((p) => [p[0] - 2.5, p[1] - 1.5] as Pt), { size: 2.3, seed: 'cc-m2a', amp: 0.4, taper: 5 });
+const main2b = ink(t2.map((p) => [p[0] + 2.5, p[1] + 1.5] as Pt), { size: 2.3, seed: 'cc-m2b', amp: 0.4, taper: 5 });
+
+// Panel 3: two copies of chromosome 3 tilted around the centromere.
+const c3 = chrom('3');
+const scale = 0.72;
+const w = 17;
+const L = c3.length * scale;
+const cen = centromere(c3) * scale;
+const chromatids = [-1, 1].map((s) => {
+  const g = ideogram(c3, { scale, width: w, x: p3[0] - w / 2 + s * 7, y: cy - cen, seed: `cc-x${s}`, tint: 'var(--band-mom)' });
+  return {
+    s,
+    clip: `cc-clip${s}`,
+    outline: polyPath(g.outline),
+    ink: ink(g.outline, { size: 2, closed: true, seed: `cc-x${s}`, amp: 0.5, taper: 2 }),
+    bands: g.bands.map((b) => ({ d: polyPath(b.pts), fill: b.fill })),
+    rot: `rotate(${s * 11} ${p3[0] + s * 7} ${cy})`,
+  };
+});
+const arrow = (a: Pt, b: Pt, k: string) => {
+  const pts: Pt[] = [a, [(a[0] + b[0]) / 2, a[1] - 8], b];
+  return [ink(pts, { size: 1.8, seed: `cc-a${k}`, amp: 0.5, taper: 2 }), ...arrowHead(pts, 9).map((h, i) => ink(h, { size: 1.7, seed: `cc-ah${k}${i}`, amp: 0.2, taper: 1 }))];
+};
+const a1 = arrow([p1[0] + R + 8, cy - 6], [p2[0] - R - 10, cy - 6], '1');
+const a2 = arrow([p2[0] + R + 8, cy - 6], [p3[0] - 44, cy - 6], '2');
+const yLab = cy + R + 34;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <defs>
+    {chromatids.map((c) => <clipPath id={c.clip}><path d={c.outline} /></clipPath>)}
+  </defs>
+  <path d={n1.fill} fill="var(--oat)" />
+  <path d={n1.line} fill="var(--ink)" />
+  {others(p1, 'a').map((d) => <path d={d} fill="var(--ink-3)" />)}
+  <path d={main1} fill="var(--accent)" />
+  <path d={n2.fill} fill="var(--oat)" />
+  <path d={n2.line} fill="var(--ink)" />
+  {others(p2, 'b').map((d) => <path d={d} fill="var(--ink-3)" />)}
+  <path d={main2a} fill="var(--accent)" />
+  <path d={main2b} fill="var(--accent)" />
+  {chromatids.map((c) => (
+    <g transform={c.rot}>
+      <g clip-path={`url(#${c.clip})`} transform="translate(1.2 1)">
+        {c.bands.map((b) => <path d={b.d} fill={b.fill} />)}
+      </g>
+      <path d={c.ink} fill="var(--ink)" />
+    </g>
+  ))}
+  {[...a1, ...a2].map((d) => <path d={d} fill="var(--ink-2)" />)}
+  <text class="hand" x={(p1[0] + p2[0]) / 2} y={cy - 38} text-anchor="middle">kopiowanie</text>
+  <text class="hand" x={(p1[0] + p2[0]) / 2} y={cy - 18} text-anchor="middle">DNA</text>
+  <text class="hand" x={(p2[0] + p3[0]) / 2 - 14} y={cy - 18} text-anchor="middle">zwijanie</text>
+  <text class="hand" x={p3[0] + 30} y={cy + 4}>centromer</text>
+  <g class="lbl-s" text-anchor="middle">
+    <text x={p1[0]} y={yLab}>jedna luźna nić w jądrze</text>
+    <text x={p1[0]} y={yLab + 15}>(większość życia komórki)</text>
+    <text x={p2[0]} y={yLab}>dwie identyczne kopie</text>
+    <text x={p2[0]} y={yLab + 15}>po skopiowaniu DNA</text>
+    <text x={p3[0]} y={yLab}>kopie zwinięte i złączone</text>
+    <text x={p3[0]} y={yLab + 15}>tuż przed podziałem</text>
+  </g>
+</svg>

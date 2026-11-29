@@ -1,0 +1,120 @@
+---
+// A stylised H&E-stained tissue section: cells from a Voronoi tessellation,
+// pink cytoplasm (eosin) and purple nuclei (haematoxylin). Four zones show how
+// different tissues look: lining epithelium, connective tissue, a cluster of
+// immune cells and fat. Deterministic for a given seed.
+import { Delaunay } from 'd3-delaunay';
+import { ink, blob, spline, rng, arrowHead, type Pt } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  height?: number;
+  labels?: boolean;
+  seed?: string;
+  title?: string;
+}
+const { width = 680, height = 300, labels = true, seed = 'he', title = 'Skrawek tkanki barwiony H&E' } = Astro.props;
+const W = width;
+const H = height;
+const r = rng(seed);
+// tissue outline
+const outlineCtrl: Pt[] = Array.from({ length: 14 }, (_, i) => {
+  const a = (i / 14) * Math.PI * 2;
+  const rx = W * 0.44 * (0.9 + r() * 0.12);
+  const ry = H * 0.4 * (0.88 + r() * 0.16);
+  return [W / 2 + Math.cos(a) * rx, H / 2 + 6 + Math.sin(a) * ry];
+});
+const outline = spline(outlineCtrl, true, 10);
+const inside = (p: Pt) => {
+  let c = false;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const [xi, yi] = outline[i];
+    const [xj, yj] = outline[j];
+    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+type Zone = 'epi' | 'stroma' | 'immune' | 'fat';
+const centres: { z: Zone; p: Pt; rad: number }[] = [
+  { z: 'immune', p: [W * 0.27, H * 0.62], rad: H * 0.2 },
+  { z: 'fat', p: [W * 0.74, H * 0.64], rad: H * 0.22 },
+];
+const zoneOf = (p: Pt): Zone => {
+  // epithelium = band along the upper border of the tissue
+  let minTop = Infinity;
+  for (const q of outline) if (q[1] < H / 2 && Math.abs(q[0] - p[0]) < 8) minTop = Math.min(minTop, p[1] - q[1]);
+  if (minTop < 30) return 'epi';
+  for (const c of centres) if (Math.hypot(p[0] - c.p[0], p[1] - c.p[1]) < c.rad) return c.z;
+  return 'stroma';
+};
+const spacing: Record<Zone, number> = { epi: 9, stroma: 16, immune: 7.5, fat: 30 };
+const pts: Pt[] = [];
+const zones: Zone[] = [];
+for (let k = 0; k < 9000 && pts.length < 1100; k++) {
+  const p: Pt = [r() * W, r() * H];
+  if (!inside(p)) continue;
+  const z = zoneOf(p);
+  const sp = spacing[z];
+  if (pts.some((q) => Math.abs(q[0] - p[0]) < sp && Math.hypot(q[0] - p[0], q[1] - p[1]) < sp)) continue;
+  pts.push(p);
+  zones.push(z);
+}
+// pad the border so edge cells close neatly
+for (let i = 0; i < outline.length; i += 3) pts.push([outline[i][0] + (outline[i][0] - W / 2) * 0.08, outline[i][1] + (outline[i][1] - H / 2) * 0.08]);
+const vor = Delaunay.from(pts).voronoi([0, 0, W, H]);
+const f = (v: number) => v.toFixed(1);
+const cyto: { d: string; fill: string }[] = [];
+const nuclei: { cx: number; cy: number; rx: number; ry: number; rot: number; fill: string }[] = [];
+const eosin = ['var(--he-eosin)', 'var(--he-eosin)', 'var(--he-eosin-deep)'];
+zones.forEach((z, i) => {
+  const poly = vor.cellPolygon(i);
+  if (!poly) return;
+  const [cx, cy] = pts[i];
+  const shrink = z === 'fat' ? 0.9 : 0.86;
+  const shr = poly.map(([x, y]) => [cx + (x - cx) * shrink, cy + (y - cy) * shrink]);
+  const d = 'M' + shr.map(([x, y]) => `${f(x)} ${f(y)}`).join('L') + 'Z';
+  if (z === 'fat') {
+    cyto.push({ d, fill: 'var(--he-slide)' });
+    if (r() < 0.25) nuclei.push({ cx: shr[0][0] * 0.85 + cx * 0.15, cy: shr[0][1] * 0.85 + cy * 0.15, rx: 2.6, ry: 1.2, rot: r() * 180, fill: 'var(--he-hema)' });
+    return;
+  }
+  cyto.push({ d, fill: z === 'stroma' ? eosin[Math.floor(r() * 3)] : 'var(--he-eosin)' });
+  if (z === 'immune') nuclei.push({ cx, cy, rx: 2.9, ry: 2.7, rot: 0, fill: 'var(--he-hema)' });
+  else if (z === 'epi') nuclei.push({ cx, cy: cy + 1.5, rx: 2.6, ry: 3.6, rot: 0, fill: r() < 0.3 ? 'var(--he-hema-light)' : 'var(--he-hema)' });
+  else if (r() < 0.55) nuclei.push({ cx, cy, rx: 5.5, ry: 1.6, rot: -20 + r() * 50, fill: 'var(--he-hema)' });
+});
+const clip = `${seed}-clip`;
+const outlineD = 'M' + outline.map(([x, y]) => `${f(x)} ${f(y)}`).join('L') + 'Z';
+const outlineInk = ink(outline, { size: 1.8, closed: true, seed: `${seed}-o`, amp: 1 });
+const bg = blob(outline, { seed: `${seed}-bg`, amp: 1.5, shift: [2, 2] });
+const notes = labels
+  ? [
+      { p: [W * 0.5, H * 0.12] as Pt, t: 'nabłonek', tx: W * 0.5, ty: 18 },
+      { p: [W * 0.5, H * 0.5] as Pt, t: 'tkanka łączna', tx: W * 0.56, ty: H * 0.36 },
+      { p: centres[0].p, t: 'komórki odpornościowe', tx: W * 0.17, ty: H - 8 },
+      { p: centres[1].p, t: 'tłuszcz', tx: W * 0.86, ty: H - 8 },
+    ].map((n, i) => {
+      const from: Pt = [n.tx, n.ty + (n.ty < H / 2 ? 6 : -18)];
+      const line: Pt[] = [from, [(from[0] + n.p[0]) / 2 + 8, (from[1] + n.p[1]) / 2], n.p];
+      return { ...n, line: ink(line, { size: 1.4, seed: `${seed}-n${i}`, amp: 0.5, taper: 2 }), head: arrowHead(line, 7).map((h, k) => ink(h, { size: 1.3, seed: `${seed}-nh${i}${k}`, amp: 0.1, taper: 1 })) };
+    })
+  : [];
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <defs><clipPath id={clip}><path d={outlineD} /></clipPath></defs>
+  <path d={bg} fill="var(--he-slide)" />
+  <g clip-path={`url(#${clip})`}>
+    <rect x="0" y="0" width={W} height={H} fill="var(--he-eosin-deep)" opacity="0.35" />
+    {cyto.map((c) => <path d={c.d} fill={c.fill} />)}
+    {nuclei.map((n) => <ellipse cx={n.cx.toFixed(1)} cy={n.cy.toFixed(1)} rx={n.rx} ry={n.ry} transform={n.rot ? `rotate(${n.rot.toFixed(0)} ${n.cx.toFixed(1)} ${n.cy.toFixed(1)})` : undefined} fill={n.fill} />)}
+  </g>
+  <path d={outlineInk} fill="var(--he-hema)" opacity="0.7" />
+  {notes.map((n) => (
+    <g>
+      <path d={n.line} fill="var(--ink)" />
+      {n.head.map((d) => <path d={d} fill="var(--ink)" />)}
+      <text class="hand" x={n.tx} y={n.ty} text-anchor="middle" fill="var(--ink)">{n.t}</text>
+    </g>
+  ))}
+</svg>

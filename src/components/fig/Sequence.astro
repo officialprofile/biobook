@@ -1,0 +1,86 @@
+---
+// A short sequence as coloured letters, optionally with its paired strand,
+// 5'/3' ends and hand-drawn highlights (marks) with labels.
+import { blob, roundRect } from '../../lib/sketch';
+import { ntText } from '../../lib/palette';
+import { complement } from '../../lib/seq';
+
+interface Mark {
+  from: number; // 0-based, inclusive
+  to: number; // 0-based, exclusive
+  fill?: string;
+  label?: string;
+  strand?: 'top' | 'bottom';
+}
+interface Props {
+  seq: string;
+  paired?: boolean;
+  ends?: boolean;
+  marks?: Mark[];
+  cw?: number;
+  seed?: string;
+  title?: string;
+  bottomLabel?: string;
+  topLabel?: string;
+}
+const {
+  seq,
+  paired = false,
+  ends = true,
+  marks = [],
+  cw = 15,
+  seed = 'seq',
+  title = 'Sekwencja DNA',
+  topLabel,
+  bottomLabel,
+} = Astro.props;
+
+const top = seq.toUpperCase();
+const bot = complement(top);
+const n = top.length;
+const lab = topLabel || bottomLabel ? 92 : 0;
+const x0 = 34 + lab;
+const hasTopLabels = marks.some((m) => m.label && (m.strand ?? 'top') === 'top');
+const yTop = hasTopLabels ? 52 : 30;
+const yBot = yTop + 34;
+const hasBotLabels = marks.some((m) => m.label && m.strand === 'bottom');
+const W = x0 + n * cw + 34;
+const H = (paired ? yBot : yTop) + (hasBotLabels ? 40 : 16);
+const cx = (i: number) => x0 + (i + 0.5) * cw;
+const markShapes = marks.map((m, k) => {
+  const y = m.strand === 'bottom' ? yBot : yTop;
+  const x = x0 + m.from * cw - 2;
+  const w = (m.to - m.from) * cw + 4;
+  return {
+    d: blob(roundRect(x, y - 17, w, 23, 6), { seed: `${seed}-m${k}`, amp: 0.9, shift: [0, 0] }),
+    fill: m.fill ?? 'var(--marker)',
+    label: m.label,
+    lx: x + w / 2,
+    ly: m.strand === 'bottom' ? y + 26 : y - 24,
+  };
+});
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} style={`max-width:${W}px`}>
+  <title>{title}</title>
+  {markShapes.map((m) => <path d={m.d} fill={m.fill} />)}
+  {markShapes.map((m) => m.label && <text class="hand" x={m.lx} y={m.ly} text-anchor="middle">{m.label}</text>)}
+  {topLabel && <text class="lbl-s" x="0" y={yTop}>{topLabel}</text>}
+  {bottomLabel && paired && <text class="lbl-s" x="0" y={yBot}>{bottomLabel}</text>}
+  {ends && <text class="lbl-s" x={x0 - 8} y={yTop} text-anchor="end">5′</text>}
+  {ends && <text class="lbl-s" x={x0 + n * cw + 8} y={yTop}>3′</text>}
+  <g class="mono" font-size={cw * 1.05} font-weight="500" text-anchor="middle">
+    {[...top].map((c, i) => <text x={cx(i)} y={yTop} fill={ntText[c] ?? 'var(--ink)'}>{c}</text>)}
+  </g>
+  {paired && (
+    <>
+      <g stroke="var(--ink-3)" stroke-width="1" stroke-linecap="round">
+        {[...top].map((_, i) => <line x1={cx(i)} x2={cx(i)} y1={yTop + 6} y2={yBot - 17} />)}
+      </g>
+      <g class="mono" font-size={cw * 1.05} font-weight="500" text-anchor="middle">
+        {[...bot].map((c, i) => <text x={cx(i)} y={yBot} fill={ntText[c] ?? 'var(--ink)'}>{c}</text>)}
+      </g>
+      {ends && <text class="lbl-s" x={x0 - 8} y={yBot} text-anchor="end">3′</text>}
+      {ends && <text class="lbl-s" x={x0 + n * cw + 8} y={yBot}>5′</text>}
+    </>
+  )}
+</svg>

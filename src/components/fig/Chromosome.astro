@@ -1,0 +1,124 @@
+---
+// One chromosome, horizontal and large: p arm on the left, bands from hg38,
+// optional annotations (telomeres, centromere, arms) and marked regions.
+import { ink, arrowHead, type Pt } from '../../lib/sketch';
+import { chrom, ideogram, polyPath, centromere } from '../../lib/chromosome';
+
+interface Mark {
+  start: number;
+  end: number;
+  label?: string;
+  fill?: string;
+}
+interface Props {
+  name?: string;
+  width?: number;
+  thick?: number;
+  annotate?: boolean;
+  bandLabels?: string[];
+  marks?: Mark[];
+  ruler?: boolean;
+  title?: string;
+}
+const {
+  name = '1',
+  width = 680,
+  thick = 34,
+  annotate = true,
+  bandLabels = [],
+  marks = [],
+  ruler = true,
+  title,
+} = Astro.props;
+const c = chrom(name);
+const x0 = 30;
+const scale = (width - 2 * x0) / c.length;
+const top = annotate ? 62 : 20;
+const g = ideogram(c, { scale, width: thick, x: top, y: x0, horizontal: true, seed: `chrom-${name}` });
+const clip = `chrom-clip-${name}`;
+const outline = polyPath(g.outline);
+const inkD = ink(g.outline, { size: 2.6, closed: true, seed: `chrom-${name}`, amp: 0.8, taper: 3 });
+const bands = g.bands.map((b) => ({ d: polyPath(b.pts), fill: b.fill }));
+const cenX = x0 + centromere(c) * scale;
+const yMid = top + thick / 2;
+const yBot = top + thick;
+let H = yBot + 22;
+const notes: { d: string; head: string[]; tx: number; ty: number; text: string; anchor: string }[] = [];
+function note(from: Pt, to: Pt, text: string, anchor = 'middle', k = 0) {
+  const pts: Pt[] = [from, [(from[0] + to[0]) / 2 + 6, (from[1] + to[1]) / 2 - 4], to];
+  const line = ink(pts, { size: 1.6, seed: `chn-${name}-${k}`, amp: 0.6, taper: 2 });
+  const head = arrowHead(pts, 8).map((h, i) => ink(h, { size: 1.5, seed: `chh-${name}-${k}-${i}`, amp: 0.2, taper: 1 }));
+  notes.push({ d: line, head, tx: from[0], ty: from[1] - 6, text, anchor });
+}
+if (annotate) {
+  note([x0 + 6, 22], [x0 + 4, top - 4], 'telomer', 'start', 1);
+  note([cenX, 18], [cenX, top + 4], 'centromer', 'middle', 2);
+  note([width - x0 - 6, 22], [width - x0 - 4, top - 4], 'telomer', 'end', 3);
+}
+const arms = annotate
+  ? [
+      { x: (x0 + cenX) / 2, t: 'ramię p (krótsze)' },
+      { x: (cenX + width - x0) / 2, t: 'ramię q (dłuższe)' },
+    ]
+  : [];
+const bandTicks = bandLabels.map((bl) => {
+  const b = c.bands.find((x) => x.name === bl);
+  if (!b) throw new Error(`Nie ma prążka ${bl} na chr${name}`);
+  return { x: x0 + ((b.start + b.end) / 2) * scale, t: `${name}${bl}` };
+});
+const markShapes = marks.map((m, k) => {
+  const a = x0 + m.start * scale;
+  const b = x0 + m.end * scale;
+  const y = yBot + 10;
+  return {
+    d: ink([[a, y - 4], [a, y], [b, y], [b, y - 4]], { size: 2.6, seed: `chm-${name}-${k}`, amp: 0.4, taper: 1 }),
+    fill: m.fill ?? 'var(--accent)',
+    lx: (a + b) / 2,
+    ly: y + 22,
+    label: m.label,
+  };
+});
+if (markShapes.length) H = Math.max(H, yBot + 44);
+const ticks: number[] = [];
+if (ruler) {
+  for (let mb = 0; mb <= c.length; mb += 50) ticks.push(mb);
+  H += 34;
+}
+const yr = H - 18;
+if (bandTicks.length) H = Math.max(H, yBot + 40);
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title ?? `Chromosom ${name}`}>
+  <title>{title ?? `Chromosom ${name}`}</title>
+  <defs><clipPath id={clip}><path d={outline} /></clipPath></defs>
+  <g clip-path={`url(#${clip})`} transform="translate(1.8 1.4)">
+    {bands.map((b) => <path d={b.d} fill={b.fill} />)}
+  </g>
+  <path d={inkD} fill="var(--ink)" />
+  {notes.map((n) => (
+    <g>
+      <path d={n.d} fill="var(--ink-2)" />
+      {n.head.map((h) => <path d={h} fill="var(--ink-2)" />)}
+      <text class="hand" x={n.tx} y={n.ty} text-anchor={n.anchor}>{n.text}</text>
+    </g>
+  ))}
+  {arms.map((a) => <text class="lbl-s" x={a.x} y={yBot + 18} text-anchor="middle">{a.t}</text>)}
+  {bandTicks.map((b) => <text class="lbl-s" x={b.x} y={yBot + 18} text-anchor="middle">{b.t}</text>)}
+  {markShapes.map((m) => (
+    <g>
+      <path d={m.d} fill={m.fill} />
+      {m.label && <text class="hand" x={m.lx} y={m.ly} text-anchor="middle" fill={m.fill}>{m.label}</text>}
+    </g>
+  ))}
+  {ruler && (
+    <g class="lbl-s">
+      <line x1={x0} x2={x0 + c.length * scale} y1={yr - 10} y2={yr - 10} stroke="var(--ink-3)" stroke-width="1" />
+      {ticks.map((mb) => (
+        <>
+          <line x1={x0 + mb * scale} x2={x0 + mb * scale} y1={yr - 14} y2={yr - 6} stroke="var(--ink-3)" stroke-width="1" />
+          <text x={x0 + mb * scale} y={yr + 6} text-anchor="middle">{mb}</text>
+        </>
+      ))}
+      <text x={x0 + c.length * scale + 6} y={yr + 6}>mln pz</text>
+    </g>
+  )}
+</svg>

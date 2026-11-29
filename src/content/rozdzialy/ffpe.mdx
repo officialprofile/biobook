@@ -1,0 +1,90 @@
+---
+lead: "W archiwach szpitali leżą miliony bloków tkanki zatopionej w parafinie, często z opisaną historią choroby. Da się z nich czytać RNA i DNA, ale utrwalenie i lata przechowywania zostawiają w cząsteczkach ślady, które widać w danych."
+---
+
+<T id="ffpe">FFPE</T> (ang. *formalin-fixed, paraffin-embedded*) to tkanka utrwalona w formalinie i zatopiona w parafinie. Tak przygotowuje się prawie każdą próbkę, którą patolog ogląda pod mikroskopem, żeby postawić rozpoznanie: wycinek z biopsji, fragment usuniętego guza, węzeł chłonny. Blok parafinowy można trzymać latami w temperaturze pokojowej, a tkanka zachowuje kształt komórek. Archiwa patologii przechowują więc ogromne liczby próbek z wiadomym rozpoznaniem i przebiegiem choroby.
+
+## Od tkanki do skrawka
+
+Przygotowanie bloku ma cztery etapy.
+
+<Figure caption="Droga tkanki od pobrania do skrawka na szkiełku.">
+  <FFPEBlock />
+</Figure>
+
+1. **Utrwalenie.** Świeży wycinek trafia do <T id="formalina">formaliny</T>, wodnego roztworu formaldehydu (około 4 %). Formaldehyd wnika w tkankę i wiąże ze sobą białka i kwasy nukleinowe, więc zatrzymuje rozkład komórek. Utrwalanie trwa zwykle od kilku godzin do doby, czasem dłużej. Ważny jest też czas, jaki tkanka czeka na utrwalenie po pobraniu: w tym czasie własne enzymy komórek rozkładają RNA.
+2. **Zatopienie.** Tkankę odwadnia się w kolejnych kąpielach alkoholu, płucze ksylenem i nasyca roztopioną <T id="parafina">parafiną</T> w temperaturze około 60 °C. Po ostygnięciu powstaje twardy blok przyklejony do plastikowej kasetki z numerem próbki.
+3. **Krojenie.** <T id="mikrotom">Mikrotom</T> ścina z bloku <T id="skrawek">skrawki</T> grubości 3–5 µm, czyli cieńsze niż przeciętna komórka. Skrawki schodzą z ostrza jako wstęga, którą rozprostowuje się na łaźni wodnej.
+4. **Szkiełko.** Skrawek przenosi się na szkiełko podstawowe i najczęściej barwi.
+
+Do izolacji RNA lub DNA z bloku ścina się kolejne skrawki albo wycina z niego cienki walec tkanki. Najpierw usuwa się parafinę (<T id="deparafinizacja">deparafinizacja</T>). Potem enzym proteinaza K trawi białka, a osobne podgrzanie do 70–80 °C zrywa część wiązań, które formalina utworzyła między cząsteczkami.
+
+## Co widać na skrawku
+
+Standardowe barwienie to <T id="barwienie-he">hematoksylina i eozyna</T> (H&E). Hematoksylina barwi na fioletowo-niebiesko struktury bogate w kwasy nukleinowe, przede wszystkim jądra komórkowe. Eozyna barwi na różowo białka cytoplazmy i przestrzeni między komórkami. Patolog ocenia kształt komórek, ich ułożenie i stosunek wielkości jądra do cytoplazmy.
+
+<Figure caption="Stylizowany skrawek barwiony H&E.">
+  <TissueSection />
+</Figure>
+
+Różne tkanki rozpoznaje się po gęstości i kształcie jąder. Nabłonek tworzy gęsty pas komórek na brzegu tkanki. Komórki odpornościowe mają małe, okrągłe, ciemne jądra i leżą w skupiskach. Tkanka łączna ma rzadko rozrzucone, wydłużone jądra i dużo różowego białka między nimi. Tłuszcz wygląda jak puste pęcherze, bo podczas zatapiania alkohol i ksylen wypłukują z komórek tłuszczowych ich zawartość.
+
+Ten sam typ skrawka trafia do metod, które mierzą ekspresję genów w konkretnych miejscach tkanki, takich jak Visium, Xenium czy CosMx (<Ch slug="transkryptomika-przestrzenna">rozdział</Ch>). Zdjęcie H&E z tego samego lub sąsiedniego skrawka pozwala połączyć te pomiary z tym, co widzi patolog.
+
+## Co formalina i czas robią z cząsteczkami
+
+Formaldehyd utrwala tkankę, bo tworzy wiązania chemiczne. Te same wiązania, a potem lata w bloku, uszkadzają cząsteczki, które chcemy odczytać.
+
+<Figure caption="Trzy rodzaje uszkodzeń kwasów nukleinowych w tkance FFPE.">
+  <Crosslinks />
+</Figure>
+
+- **Wiązania krzyżowe i przyłączone grupy.** Formaldehyd tworzy krótkie mostki chemiczne między białkami oraz między białkami a RNA i DNA. Takie <T id="wiazania-krzyzowe">wiązania krzyżowe</T> trzymają cząsteczki w miejscu. Formaldehyd przyłącza też małe grupy chemiczne do samych zasad. Jedno i drugie zatrzymuje <T id="odwrotna-transkryptaza">odwrotną transkryptazę</T>, enzym przepisujący RNA na DNA, więc powstają krótsze kopie. Podgrzanie usuwa część tych zmian, ale nie wszystkie.
+- **Pęknięcia.** RNA pęka na krótsze kawałki. Najwięcej pęknięć powstaje, gdy tkanka czeka na utrwalenie, podczas zatapiania w gorącej parafinie i przez lata przechowywania bloku. Sam czas w formalinie łamie RNA niewiele, ale zwiększa liczbę przyłączonych grup. Typowy fragment RNA z archiwalnego bloku ma kilkadziesiąt do kilkuset nukleotydów, podczas gdy cząsteczki <T id="mrna">mRNA</T> w świeżej tkance mają często kilka tysięcy. DNA też pęka, choć mniej.
+- **Zmiana zasad.** Z cytozyny może odpaść grupa aminowa. Ta reakcja, <T id="deaminacja">deaminacja</T>, zamienia C w uracyl, który <T id="polimeraza">polimeraza</T> odczytuje jak T. W danych DNA z FFPE pojawiają się przez to fałszywe zamiany C→T, a na drugiej nici G→A.
+
+## Jak mierzy się jakość RNA
+
+Dla świeżej tkanki jakość RNA opisuje <T id="rin">RIN</T>, liczba od 1 do 10 wyliczana z wykresu długości cząsteczek RNA w próbce. RNA z archiwalnych bloków FFPE ma zwykle RIN 2–3, więc ta miara słabo rozróżnia dobre i złe próbki. Zamiast niej używa się <T id="dv200">DV200</T>: odsetka RNA we fragmentach dłuższych niż 200 nukleotydów. Illumina odradza przygotowywanie bibliotek z próbek o DV200 poniżej 30 %.
+
+Symulacja poniżej łamie cząsteczki RNA w losowych miejscach. Częstość pęknięć rośnie z czasem, jaki tkanka czekała na utrwalenie, i z wiekiem bloku. Wartości liczbowe w modelu są poglądowe. Kierunek zależności zgadza się z pomiarami von Ahlfen i współpracowników (2007): dłuższe czekanie na utrwalenie i dłuższe przechowywanie dają krótsze RNA.
+
+<FfpeFragmentation />
+
+## Co to znaczy dla metod
+
+Metody różnią się tym, jak długiego, nieuszkodzonego kawałka RNA potrzebują. Każda zaczyna od przyłączenia do RNA <T id="primer">primera</T> albo sondy, od których startuje kopiowanie lub odczyt.
+
+- **Wychwyt za <T id="ogon-polia">ogon poli(A)</T>.** Wiele metod chwyta mRNA za ogon z adenin na jego końcu 3′, primerem <T id="oligo-dt">oligo-dT</T>. W RNA z FFPE większość fragmentów nie ma już ogona, a te, które go mają, obejmują tylko ostatnie kilkaset nukleotydów przed nim. Taka <T id="biblioteka">biblioteka</T> zawiera mało cząsteczek, a odczyty skupiają się przy końcach 3′ genów.
+- **Losowe primery.** Krótkie primery o losowej sekwencji przyłączają się w dowolnym miejscu RNA, więc korzystają też z fragmentów bez ogona. Łapią przy tym <T id="rrna">rybosomowe RNA</T>, które stanowi około 80 % RNA komórki i które trzeba usunąć osobno.
+- **Sondy łączone parami.** Metody 10x Flex i Visium dla FFPE używają par <T id="sonda">sond</T> po około 25 nukleotydów. Obie sondy przyłączają się obok siebie do wybranego odcinka RNA i są potem łączone w jedną cząsteczkę. Wystarcza im nieuszkodzony odcinek około 50 nukleotydów, dlatego dobrze znoszą fragmentację. Mierzą jednak tylko geny, dla których zaprojektowano sondy.
+- **Sondy w metodach obrazowych.** Xenium, CosMx i MERSCOPE też używają krótkich sond przyłączanych do RNA w skrawku, każda metoda w innym układzie. One także potrzebują tylko krótkich odcinków RNA.
+
+## Jak to wygląda w danych
+
+- **Mało cząsteczek, dużo duplikatów.** Z uszkodzonego RNA powstaje mniej unikalnych cząsteczek <T id="cdna">cDNA</T>. Przy tej samej liczbie odczytów biblioteka FFPE ma więcej <T id="duplikat-pcr">duplikatów PCR</T> i mniej wykrytych genów na komórkę lub na punkt pomiaru w tkance niż biblioteka ze świeżej tkanki.
+- **Krótkie inserty.** <T id="insert">Insert</T>, czyli badany odcinek między <T id="adapter">adapterami</T>, bywa krótszy niż długość odczytu. Sekwenator dochodzi wtedy do końca insertu i odczytuje dalej adapter z drugiego końca. Taki adapter trzeba przyciąć przed <T id="mapowanie">mapowaniem</T>.
+- **Fałszywe warianty C→T.** W danych DNA z FFPE nadmiar zamian C→T i G→A widać głównie wśród <T id="wariant">wariantów</T> obecnych w mniej niż 10 % odczytów. W tym samym zakresie leżą prawdziwe <T id="mutacja">mutacje</T> obecne tylko w części komórek guza, więc sam odsetek odczytów nie wystarczy, żeby je rozróżnić.
+- **Różnice między blokami.** Bloki różnią się czasem oczekiwania na utrwalenie, czasem utrwalania i wiekiem, a przez to jakością bardziej niż próbki ze świeżej tkanki. Porównując grupy, sprawdź, czy wiek bloku albo DV200 nie idzie w parze z badaną cechą.
+
+## Na co uważać
+
+- Porównuj FFPE z FFPE. Różnica między próbką FFPE a świeżą w dużej części odzwierciedla samo utrwalenie.
+- Zanotuj dla każdej próbki wiek bloku, czas utrwalania (jeśli jest znany) i DV200. Te zmienne warto mieć w modelu statystycznym.
+- Patolog powinien zaznaczyć na skrawku H&E, gdzie jest tkanka, która cię interesuje. Blok guza zawiera też tkankę zdrową, martwiczą i zapalną.
+- Warianty C→T o niskiej częstości przepuść przez filtr artefaktów zależnych od nici, na przykład LearnReadOrientationModel i FilterMutectCalls w pakiecie GATK, albo potwierdź drugą metodą.
+
+## Źródła
+
+<div class="sources">
+
+1. Do H., Dobrovic A. Sequence artifacts in DNA from formalin-fixed tissues: causes and strategies for minimization. *Clinical Chemistry* 61, 64–71 (2015). [doi:10.1373/clinchem.2014.223040](https://doi.org/10.1373/clinchem.2014.223040)
+2. von Ahlfen S. i in. Determinants of RNA quality from FFPE samples. *PLoS ONE* 2, e1261 (2007). [doi:10.1371/journal.pone.0001261](https://doi.org/10.1371/journal.pone.0001261)
+3. Masuda N. i in. Analysis of chemical modification of RNA from formalin-fixed samples and optimization of molecular biology applications for such samples. *Nucleic Acids Research* 27, 4436–4443 (1999). [doi:10.1093/nar/27.22.4436](https://doi.org/10.1093/nar/27.22.4436)
+4. Srinivasan M., Sedmak D., Jewell S. Effect of fixatives and tissue processing on the content and integrity of nucleic acids. *American Journal of Pathology* 161, 1961–1971 (2002). [doi:10.1016/S0002-9440(10)64472-0](https://doi.org/10.1016/S0002-9440(10)64472-0)
+5. Wong S. Q. i in. Sequence artefacts in a prospective series of formalin-fixed tumours tested for mutations in hotspot regions by massively parallel sequencing. *BMC Medical Genomics* 7, 23 (2014). [doi:10.1186/1755-8794-7-23](https://doi.org/10.1186/1755-8794-7-23)
+6. Matsubara T. i in. DV200 index for assessing RNA integrity in next-generation sequencing. *BioMed Research International* 2020, 9349132 (2020). [doi:10.1155/2020/9349132](https://doi.org/10.1155/2020/9349132)
+7. Kokkat T. J. i in. Archived formalin-fixed paraffin-embedded (FFPE) blocks: a valuable underexploited resource for extraction of DNA, RNA, and protein. *Biopreservation and Biobanking* 11, 101–106 (2013). [doi:10.1089/bio.2012.0052](https://doi.org/10.1089/bio.2012.0052)
+8. Illumina. Evaluating RNA Quality from FFPE Samples. Nota techniczna, Pub. No. 470-2014-001. [illumina.com](https://assets-web.prd-web.illumina.com/content/dam/illumina-marketing/documents/products/technotes/evaluating-rna-quality-from-ffpe-samples-technical-note-470-2014-001.pdf)
+
+</div>

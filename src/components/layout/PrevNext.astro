@@ -1,0 +1,17 @@
+---
+interface Ch {
+  nr: number;
+  slug: string;
+  tytul: string;
+}
+interface Props {
+  prev?: Ch;
+  next?: Ch;
+}
+const { prev, next } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<nav class="prevnext" aria-label="Sąsiednie rozdziały">
+  <div>{prev && <a href={`${base}${prev.slug}/`}><small>← Rozdział {prev.nr}</small>{prev.tytul}</a>}</div>
+  <div class="next">{next && <a href={`${base}${next.slug}/`}><small>Rozdział {next.nr} →</small>{next.tytul}</a>}</div>
+</nav>

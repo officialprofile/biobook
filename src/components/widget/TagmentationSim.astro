@@ -1,0 +1,197 @@
+---
+// Simulated ATAC-seq: Tn5 cuts accessible DNA (linkers, nucleosome-free
+// regions), consecutive cuts make fragments, and the fragment-length histogram
+// shows the nucleosome ladder. Everything runs in the browser on demand.
+interface Props {
+  id?: string;
+}
+const { id = 'tagment' } = Astro.props;
+---
+<div class="widget tagment" data-widget="tagment" id={id}>
+  <svg class="strip" viewBox="0 0 680 132" role="img" aria-label="Fragment chromatyny z miejscami cięcia Tn5"></svg>
+  <svg class="hist" viewBox="0 0 680 250" role="img" aria-label="Histogram długości fragmentów"></svg>
+  <div class="controls">
+    <label>cięcia Tn5 na 1000 pz <input type="range" name="dens" min="1" max="12" step="1" value="4" /><output>4</output></label>
+    <label>otwarta chromatyna <input type="range" name="open" min="0" max="40" step="5" value="10" /><output>10 %</output></label>
+    <button type="button" name="again">losuj ponownie</button>
+  </div>
+</div>
+
+<style>
+  .tagment .strip {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .tagment .hist {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 0.4rem;
+  }
+</style>
+
+<script>
+  import { onVisible, fmt, rand, gauss, niceStep } from '../../lib/widget';
+  import { ink, blob, roundRect, type Pt } from '../../lib/sketch';
+  import { nucleosomeGlyph, cutMark } from '../../lib/shapes';
+
+  const L = 400_000; // simulated stretch of genome, bp
+  const CORE = 147;
+  const BIN = 10;
+  const MAXLEN = 800;
+  const WIN = 2400; // bp shown in the strip
+  const cls = (len: number) => (len < 147 ? 0 : len < 320 ? 1 : len < 500 ? 2 : 3);
+  const CLS_FILL = ['var(--sage)', 'var(--clay)', 'var(--plum)', 'var(--slate)'];
+  const CLS_NAME = ['bez nukleosomu', 'jeden nukleosom', 'dwa nukleosomy', 'więcej'];
+
+  function simulate(density: number, openFrac: number, seed: number) {
+    const r = rand(seed);
+    const occ = new Uint8Array(L);
+    const cores: number[] = [];
+    // chance to start a nucleosome-free stretch so that ~openFrac of DNA is open
+    const meanOpen = 325;
+    const meanUnit = CORE + 45;
+    const p = openFrac <= 0 ? 0 : (openFrac * meanUnit) / (meanOpen - openFrac * meanOpen + openFrac * meanUnit);
+    let pos = Math.floor(r() * 120);
+    while (pos < L) {
+      if (r() < p) {
+        pos += 150 + Math.floor(r() * 350);
+        continue;
+      }
+      const end = Math.min(L, pos + CORE);
+      for (let i = pos; i < end; i++) occ[i] = 1;
+      cores.push(pos);
+      const linker = Math.max(10, Math.min(90, Math.round(45 + gauss(r) * 12)));
+      pos = end + linker;
+    }
+    const nCuts = Math.round((density * L) / 1000);
+    const cuts: number[] = [];
+    while (cuts.length < nCuts) {
+      const c = Math.floor(r() * L);
+      if (occ[c] === 0 || r() < 0.02) cuts.push(c);
+    }
+    cuts.sort((a, b) => a - b);
+    const hist = new Array(MAXLEN / BIN).fill(0);
+    for (let i = 1; i < cuts.length; i++) {
+      const len = cuts[i] - cuts[i - 1];
+      if (len >= 30 && len < MAXLEN) hist[Math.floor(len / BIN)]++;
+    }
+    return { cores, cuts, hist };
+  }
+
+  // Start the visible window a little before the first nucleosome-free stretch,
+  // so the strip shows both open DNA and nucleosomes.
+  function windowStart(cores: number[]) {
+    for (let i = 1; i < cores.length; i++) {
+      if (cores[i] - (cores[i - 1] + CORE) > 140) return Math.max(0, cores[i - 1] - 700);
+    }
+    return 0;
+  }
+
+  function drawStrip(svg: SVGSVGElement, sim: ReturnType<typeof simulate>) {
+    const x0 = 20;
+    const x1 = 660;
+    const sc = (x1 - x0) / WIN;
+    const w0 = windowStart(sim.cores);
+    const X = (bp: number) => x0 + (bp - w0) * sc;
+    const y = 50;
+    const parts: string[] = [];
+    const path = (d: string, fill: string, op = 1) => parts.push(`<path d="${d}" fill="${fill}"${op < 1 ? ` opacity="${op}"` : ''}/>`);
+    path(ink([[x0, y], [x1, y]] as Pt[], { size: 2.6, seed: 'ts-dna', amp: 0.8, taper: 3 }), 'var(--denim)');
+    sim.cores.filter((c) => c >= w0 && c + CORE <= w0 + WIN).forEach((c, i) => {
+      for (const s of nucleosomeGlyph(X(c + CORE / 2), y, (CORE * sc) / 26, `ts-n${i}`)) path(s.d, s.fill, s.op ?? 1);
+    });
+    const cuts = sim.cuts.filter((c) => c >= w0 && c < w0 + WIN);
+    cuts.forEach((c, i) => {
+      for (const s of cutMark(X(c), y - 8, `ts-c${i}`)) path(s.d, s.fill);
+    });
+    for (let i = 1; i < cuts.length; i++) {
+      const a = cuts[i - 1];
+      const b = cuts[i];
+      const len = b - a;
+      if (len < 30) continue;
+      const k = cls(len);
+      const yy = y + 26 + (i % 2) * 14;
+      path(ink([[X(a) + 1, yy], [X(b) - 1, yy]] as Pt[], { size: 5, seed: `ts-f${i}`, amp: 0.3, taper: 1, vary: 0.1 }), CLS_FILL[k]);
+    }
+    parts.push(`<text class="lbl-s" x="${x0}" y="${y + 74}">widoczne ${fmt(WIN)} pz z symulowanych ${fmt(L)} pz</text>`);
+    svg.innerHTML = parts.join('');
+  }
+
+  function drawHist(svg: SVGSVGElement, hist: number[]) {
+    const left = 58;
+    const right = 660;
+    const top = 34;
+    const bottom = 200;
+    const n = hist.length;
+    const step = niceStep(Math.max(1, ...hist));
+    const max = step * Math.ceil(Math.max(1, ...hist) / step);
+    const bw = (right - left) / n;
+    const parts: string[] = [];
+    // legend
+    CLS_NAME.forEach((name, k) => {
+      const lx = left + k * 150;
+      parts.push(`<path d="${blob(roundRect(lx, 8, 14, 12, 3), { seed: `lg${k}`, amp: 0.3, shift: [0, 0] })}" fill="${CLS_FILL[k]}"/>`);
+      parts.push(`<text class="lbl-s" x="${lx + 20}" y="18">${name}</text>`);
+    });
+    for (let v = 0; v <= max; v += step) {
+      const yy = bottom - ((bottom - top) * v) / max;
+      parts.push(`<line x1="${left}" x2="${right}" y1="${yy}" y2="${yy}" stroke="var(--rule)" stroke-width="1"/>`);
+      parts.push(`<text class="lbl-s" x="${left - 8}" y="${yy + 4}" text-anchor="end">${fmt(v)}</text>`);
+    }
+    hist.forEach((v, i) => {
+      if (!v) return;
+      const h = ((bottom - top) * v) / max;
+      const x = left + i * bw + 1;
+      const len = i * BIN + BIN / 2;
+      parts.push(`<path d="${blob(roundRect(x, bottom - h, bw - 2, h + 2, Math.min(2, h / 2)), { seed: `hb${i}`, amp: 0.25, shift: [0, 0] })}" fill="${CLS_FILL[cls(len)]}"/>`);
+    });
+    for (let t = 0; t <= MAXLEN; t += 100) {
+      const x = left + (t / BIN) * bw;
+      parts.push(`<line x1="${x}" x2="${x}" y1="${bottom}" y2="${bottom + 5}" stroke="var(--ink-3)"/>`);
+      parts.push(`<text class="lbl-s" x="${x}" y="${bottom + 18}" text-anchor="middle">${t}</text>`);
+    }
+    parts.push(`<text class="lbl-s" x="${(left + right) / 2}" y="${bottom + 38}" text-anchor="middle">długość fragmentu (pary zasad)</text>`);
+    parts.push(`<text class="lbl-s" x="14" y="${(top + bottom) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(top + bottom) / 2})">liczba fragmentów</text>`);
+    parts.push(`<text class="lbl-s readout" x="${right}" y="${top - 6}" text-anchor="end"></text>`);
+    parts.push(`<rect class="hit" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" fill="transparent"/>`);
+    svg.innerHTML = parts.join('');
+    const readout = svg.querySelector('.readout') as SVGTextElement;
+    const hit = svg.querySelector('.hit') as SVGRectElement;
+    hit.addEventListener('pointermove', (e) => {
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM()!.inverse());
+      const i = Math.floor((p.x - left) / bw);
+      if (i >= 0 && i < n) readout.textContent = `${i * BIN}–${(i + 1) * BIN} pz: ${fmt(hist[i])}`;
+    });
+    hit.addEventListener('pointerleave', () => (readout.textContent = ''));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-widget="tagment"]').forEach((el) => {
+    onVisible(el, () => {
+      const strip = el.querySelector('.strip') as SVGSVGElement;
+      const histSvg = el.querySelector('.hist') as SVGSVGElement;
+      const dens = el.querySelector('input[name="dens"]') as HTMLInputElement;
+      const open = el.querySelector('input[name="open"]') as HTMLInputElement;
+      const again = el.querySelector('button[name="again"]') as HTMLButtonElement;
+      let seed = 7;
+      const run = () => {
+        (dens.nextElementSibling as HTMLOutputElement).value = dens.value;
+        (open.nextElementSibling as HTMLOutputElement).value = `${open.value} %`;
+        const sim = simulate(+dens.value, +open.value / 100, seed);
+        drawStrip(strip, sim);
+        drawHist(histSvg, sim.hist);
+      };
+      dens.addEventListener('input', run);
+      open.addEventListener('input', run);
+      again.addEventListener('click', () => {
+        seed += 1;
+        run();
+      });
+      run();
+    });
+  });
+</script>

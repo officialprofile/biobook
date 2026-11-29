@@ -1,0 +1,104 @@
+---
+// From tissue to an FFPE section: formalin, paraffin block in a cassette,
+// microtome ribbon of thin sections, a stained section on a glass slide.
+import { ink, blob, roundRect, ellipse, spline, rng, arrowHead, type Pt } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Droga tkanki do skrawka FFPE' } = Astro.props;
+const H = 270;
+const P = (k: number) => 20 + k * ((width - 40) / 4) + (width - 40) / 8; // panel centres
+const base = 176;
+type S = { d: string; fill: string; op?: number };
+const s: S[] = [];
+const line = (pts: Pt[], seed: string, size = 2, fill = 'var(--ink)') => s.push({ d: ink(pts, { size, seed, amp: 0.6, taper: 2 }), fill });
+const closed = (pts: Pt[], seed: string, fill: string, size = 2) => {
+  s.push({ d: blob(pts, { seed: `${seed}f`, amp: 0.8 }), fill });
+  s.push({ d: ink(pts, { size, closed: true, seed: `${seed}i`, amp: 0.6 }), fill: 'var(--ink)' });
+};
+const tissue = (cx: number, cy: number, r: number, seed: string): Pt[] => {
+  const rand = rng(seed);
+  const pts: Pt[] = Array.from({ length: 8 }, (_, i) => {
+    const a = (i / 8) * Math.PI * 2;
+    const rr = r * (0.75 + rand() * 0.4);
+    return [cx + Math.cos(a) * rr * 1.25, cy + Math.sin(a) * rr * 0.8];
+  });
+  return spline(pts, true, 8);
+};
+
+// 1. jar of formalin with a piece of tissue
+{
+  const x = P(0);
+  const jar = roundRect(x - 44, base - 112, 88, 112, 14);
+  s.push({ d: blob(roundRect(x - 40, base - 78, 80, 74, 10), { seed: 'ff-liq', amp: 0.8 }), fill: 'var(--sky)', op: 0.75 });
+  closed(tissue(x + 2, base - 34, 17, 'ff-t1'), 'ff-t1', 'var(--terra)', 1.6);
+  s.push({ d: ink(jar, { size: 2.2, closed: true, seed: 'ff-jar', amp: 0.7 }), fill: 'var(--ink)' });
+  closed(roundRect(x - 50, base - 128, 100, 18, 5), 'ff-lid', 'var(--slate)');
+  line([[x - 34, base - 78], [x + 30, base - 79]], 'ff-surf', 1.2, 'var(--ink-2)');
+}
+// 2. paraffin block on a plastic cassette
+{
+  const x = P(1);
+  closed([[x - 52, base - 30], [x + 44, base - 30], [x + 58, base - 14], [x - 38, base - 14], [x - 52, base - 30]], 'ff-cas-top', 'var(--slate)');
+  closed([[x - 38, base - 14], [x + 58, base - 14], [x + 58, base + 2], [x - 38, base + 2], [x - 38, base - 14]], 'ff-cas-front', 'var(--slate)');
+  for (let i = 0; i < 5; i++) line([[x - 30 + i * 18, base - 10], [x - 22 + i * 18, base - 2]], `ff-grid${i}`, 1.2, 'var(--ink-2)');
+  closed([[x - 40, base - 92], [x + 30, base - 92], [x + 46, base - 74], [x + 46, base - 32], [x - 26, base - 32], [x - 40, base - 48], [x - 40, base - 92]], 'ff-block', 'var(--paraffin)');
+  closed(tissue(x - 6, base - 66, 14, 'ff-t2'), 'ff-t2', 'var(--terra)', 1.4);
+  line([[x + 30, base - 92], [x + 30, base - 48], [x + 46, base - 32]], 'ff-edge', 1.2, 'var(--ink-2)');
+  line([[x - 40, base - 48], [x + 30, base - 48]], 'ff-edge2', 1.2, 'var(--ink-2)');
+}
+// 3. microtome blade and a ribbon of sections
+{
+  const x = P(2);
+  closed([[x - 56, base - 70], [x + 10, base - 70], [x + 16, base - 58], [x - 56, base - 58], [x - 56, base - 70]], 'ff-blade', 'var(--slate)');
+  line([[x - 52, base - 60], [x + 12, base - 60]], 'ff-edge3', 1, 'var(--paper)');
+  for (let i = 0; i < 5; i++) {
+    const sx = x - 44 + i * 22;
+    const sy = base - 40 + Math.sin(i * 0.9) * 6;
+    closed([[sx, sy], [sx + 20, sy - 2], [sx + 21, sy + 14], [sx + 1, sy + 16], [sx, sy]], `ff-sec${i}`, 'var(--paraffin)', 1.3);
+    closed(tissue(sx + 10, sy + 7, 4.5, `ff-ts${i}`), `ff-ts${i}`, 'var(--terra)', 0.9);
+  }
+}
+// 4. glass slide with an H&E-stained section
+{
+  const x = P(3);
+  closed(roundRect(x - 58, base - 70, 116, 50, 3), 'ff-slide', 'var(--he-slide)');
+  s.push({ d: blob(roundRect(x - 58, base - 70, 30, 50, 3), { seed: 'ff-frost', amp: 0.3, shift: [0, 0] }), fill: 'var(--slate)', op: 0.7 });
+  closed(tissue(x + 12, base - 45, 16, 'ff-t4'), 'ff-t4', 'var(--he-eosin)', 1.3);
+  const rand = rng('ff-nuclei');
+  for (let i = 0; i < 26; i++) {
+    const a = rand() * Math.PI * 2;
+    const rr = Math.sqrt(rand()) * 14;
+    s.push({ d: blob(ellipse(x + 12 + Math.cos(a) * rr * 1.2, base - 45 + Math.sin(a) * rr * 0.7, 1.6, 1.3, { n: 10 }), { seed: `ff-nu${i}`, amp: 0.2, shift: [0, 0] }), fill: 'var(--he-hema)' });
+  }
+}
+// arrows between panels
+for (let k = 0; k < 3; k++) {
+  const a: Pt = [P(k) + 58, base - 60];
+  const b: Pt = [P(k + 1) - 58, base - 60];
+  const pts: Pt[] = [a, [(a[0] + b[0]) / 2, a[1] - 8], b];
+  line(pts, `ff-ar${k}`, 1.7, 'var(--ink-2)');
+  arrowHead(pts, 8).forEach((h, i) => line(h, `ff-arh${k}${i}`, 1.6, 'var(--ink-2)'));
+}
+const captions = [
+  ['utrwalenie', 'w formalinie'],
+  ['zatopienie', 'w parafinie'],
+  ['krojenie', 'na skrawki 3–5 µm'],
+  ['skrawek na szkiełku,', 'barwienie H&E'],
+];
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {s.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  <g class="lbl-s" text-anchor="middle">
+    {captions.map((c, k) => (
+      <>
+        <text x={P(k)} y={base + 30} class="lbl-b">{k + 1}. {c[0]}</text>
+        <text x={P(k)} y={base + 46}>{c[1]}</text>
+      </>
+    ))}
+  </g>
+  <text class="hand" x={P(1)} y={base + 76} text-anchor="middle">blok może leżeć w archiwum latami</text>
+</svg>

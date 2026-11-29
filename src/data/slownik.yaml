@@ -1,0 +1,552 @@
+# Hasła słownika. Klucz = id używane w <T id="...">.
+# termin: forma podstawowa; ang: odpowiednik angielski; krotko: 1-2 zdania do notki;
+# dlugo: pełniejsze wyjaśnienie na stronie słownika (opcjonalne); zobacz: lista id.
+
+# ---------- rozdział 2: DNA i sekwencja ----------
+
+nukleotyd:
+  termin: "nukleotyd"
+  ang: "nucleotide"
+  krotko: "Jedna cegiełka DNA lub RNA. Składa się z cukru, reszty fosforanowej i zasady azotowej."
+  zobacz: [zasada-azotowa, deoksyryboza]
+
+deoksyryboza:
+  termin: "deoksyryboza"
+  ang: "deoxyribose"
+  krotko: "Cukier o pięciu atomach węgla, z którego zbudowany jest szkielet DNA. W RNA jego miejsce zajmuje ryboza, różniąca się jednym atomem tlenu."
+
+zasada-azotowa:
+  termin: "zasada azotowa"
+  ang: "nucleobase"
+  krotko: "Część nukleotydu, która niesie informację. W DNA są cztery: adenina (A), cytozyna (C), guanina (G) i tymina (T). W RNA zamiast tyminy jest uracyl (U)."
+
+kierunek-nici:
+  termin: "kierunek nici (5′ → 3′)"
+  ang: "strand polarity"
+  krotko: "Nić DNA ma dwa różne końce, nazwane od numerów atomów węgla w cukrze: 5′ i 3′. Sekwencję zapisuje się zawsze od końca 5′ do 3′."
+  dlugo: "Nukleotydy łączą się przez fosforan, który wiąże węgiel 5′ jednego cukru z węglem 3′ następnego. Na jednym końcu nici zostaje więc wolny węgiel 5′, na drugim wolny 3′. Polimerazy dokładają nowe nukleotydy tylko do końca 3′, dlatego każda synteza DNA i każdy odczyt sekwencjonowania biegnie od 5′ do 3′."
+  zobacz: [antyrownoleglosc, polimeraza]
+
+polimeraza:
+  termin: "polimeraza DNA"
+  ang: "DNA polymerase"
+  krotko: "Enzym, który buduje nową nić DNA na wzór istniejącej, dokładając nukleotydy do jej końca 3′. Polimerazy kopiują DNA w komórce, w PCR i w sekwenatorze."
+
+podwojna-helisa:
+  termin: "podwójna helisa"
+  ang: "double helix"
+  krotko: "Kształt DNA w komórce. Dwie nici owijają się wokół wspólnej osi, a pary zasad tworzą szczeble; jeden obrót to około 10,5 pary zasad."
+
+komplementarnosc:
+  termin: "komplementarność"
+  ang: "complementarity"
+  krotko: "Reguła parowania zasad w dwóch niciach DNA. A łączy się z T, G z C, więc sekwencja jednej nici wyznacza sekwencję drugiej."
+
+wiazanie-wodorowe:
+  termin: "wiązanie wodorowe"
+  ang: "hydrogen bond"
+  krotko: "Słabe przyciąganie między atomami, które spina zasady w parę. Para A–T ma dwa takie wiązania, para G–C trzy."
+
+para-zasad:
+  termin: "para zasad (pz)"
+  ang: "base pair, bp"
+  krotko: "Jednostka długości DNA dwuniciowego: dwie sparowane zasady. 1 kb = 1000 pz, 1 Mb = milion pz. Dla jednej nici (np. RNA) mówi się o nukleotydach (nt)."
+
+antyrownoleglosc:
+  termin: "antyrównoległość"
+  ang: "antiparallel strands"
+  krotko: "Dwie nici DNA biegną w przeciwnych kierunkach. Naprzeciw końca 5′ jednej nici leży koniec 3′ drugiej."
+  zobacz: [kierunek-nici, odwrotne-dopelnienie]
+
+odwrotne-dopelnienie:
+  termin: "odwrotne dopełnienie"
+  ang: "reverse complement"
+  krotko: "Sekwencja drugiej nici zapisana od jej końca 5′. Powstaje przez zamianę każdej litery na jej parę (A↔T, C↔G) i odwrócenie kolejności."
+
+genom-referencyjny:
+  termin: "genom referencyjny"
+  ang: "reference genome"
+  krotko: "Uzgodniona sekwencja genomu gatunku, do której mapuje się odczyty, np. GRCh38 dla człowieka. Zapisuje jedną nić każdego chromosomu, nazywaną nicią plus."
+  zobacz: [contig]
+
+nic-sensowna:
+  termin: "nić sensowna (kodująca)"
+  ang: "sense strand, coding strand"
+  krotko: "Ta nić genu, której sekwencję ma RNA (z U zamiast T). Druga nić służy komórce za wzór do kopiowania."
+  zobacz: [nic-matrycowa]
+
+nic-matrycowa:
+  termin: "nić matrycowa"
+  ang: "template strand, antisense strand"
+  krotko: "Nić genu, z której komórka kopiuje RNA. Jest odwrotnym dopełnieniem RNA."
+  zobacz: [nic-sensowna]
+
+kodon:
+  termin: "kodon"
+  ang: "codon"
+  krotko: "Trzy kolejne nukleotydy w RNA genu, które oznaczają jeden aminokwas albo koniec białka (kodon stop)."
+
+aminokwas:
+  termin: "aminokwas"
+  ang: "amino acid"
+  krotko: "Cegiełka białek. Białka człowieka budują 20 standardowych aminokwasów (i rzadko spotykana selenocysteina), zapisywanych jedną literą, np. M (metionina)."
+
+ramka-odczytu:
+  termin: "ramka odczytu"
+  ang: "reading frame"
+  krotko: "Sposób podziału sekwencji na trójki (kodony), zależny od tego, od której litery zaczynamy. Każda nić ma trzy ramki, obie razem sześć."
+
+kody-iupac:
+  termin: "kody IUPAC"
+  ang: "IUPAC nucleotide codes"
+  krotko: "Litery dla niepewnych pozycji w sekwencji, np. N = dowolna zasada, R = A lub G, Y = C lub T."
+
+maskowanie-powtorzen:
+  termin: "maskowanie powtórzeń"
+  ang: "soft-masking"
+  krotko: "Zapis sekwencji powtarzalnych w genomie małymi literami (acgt). Zasada jest ta sama, mała litera tylko oznacza powtórzenie."
+
+zawartosc-gc:
+  termin: "zawartość GC"
+  ang: "GC content"
+  krotko: "Odsetek zasad G i C w sekwencji. W genomie człowieka około 41 %. Bardzo wysoka lub bardzo niska zawartość GC pogarsza powielanie w PCR i pokrycie odczytami."
+
+# ---------- rozdział 3: genom i chromosomy ----------
+
+genom:
+  termin: "genom"
+  ang: "genome"
+  krotko: "Pełen zestaw DNA organizmu: u człowieka około 3,1 miliarda par zasad w 23 chromosomach (plus DNA mitochondrialne). Komórki ciała mają dwa takie zestawy."
+
+chromosom:
+  termin: "chromosom"
+  ang: "chromosome"
+  krotko: "Jedna długa cząsteczka DNA razem z białkami, na które jest nawinięta. Człowiek ma 46 chromosomów w 23 parach."
+
+haploidalny:
+  termin: "haploidalny"
+  ang: "haploid"
+  krotko: "Mający jeden zestaw chromosomów. Haploidalne są komórka jajowa i plemnik (23 chromosomy u człowieka)."
+  zobacz: [diploidalny]
+
+diploidalny:
+  termin: "diploidalny"
+  ang: "diploid"
+  krotko: "Mający dwa zestawy chromosomów, jeden od matki i jeden od ojca. Tak jest w prawie wszystkich komórkach ciała człowieka."
+  zobacz: [haploidalny, chromosomy-homologiczne]
+
+chromosomy-homologiczne:
+  termin: "chromosomy homologiczne"
+  ang: "homologous chromosomes"
+  krotko: "Dwa chromosomy tej samej pary, jeden od matki, drugi od ojca. Mają te same geny w tej samej kolejności, ale różnią się wariantami sekwencji."
+  zobacz: [allel, chromatyda-siostrzana]
+
+autosom:
+  termin: "autosom"
+  ang: "autosome"
+  krotko: "Każdy chromosom poza chromosomami płci. U człowieka 22 pary, numerowane od 1 do 22."
+
+chromosomy-plci:
+  termin: "chromosomy płci"
+  ang: "sex chromosomes"
+  krotko: "Chromosomy X i Y. Kobiety mają zwykle parę XX, mężczyźni XY."
+  zobacz: [region-pseudoautosomalny]
+
+gen:
+  termin: "gen"
+  ang: "gene"
+  krotko: "Odcinek DNA, z którego komórka robi RNA, a często dalej białko. Genom człowieka ma około 20 tysięcy genów kodujących białka i wiele tysięcy genów innych RNA."
+
+allel:
+  termin: "allel"
+  ang: "allele"
+  krotko: "Jedna z wersji danego miejsca genomu lub genu. Każda osoba ma dwa allele każdego miejsca na autosomach, po jednym od każdego z rodziców."
+  zobacz: [homozygota, heterozygota]
+
+homozygota:
+  termin: "homozygotyczny"
+  ang: "homozygous"
+  krotko: "Mający w danym miejscu dwa takie same allele. Wariant homozygotyczny widać w prawie 100 % odczytów."
+
+heterozygota:
+  termin: "heterozygotyczny"
+  ang: "heterozygous"
+  krotko: "Mający w danym miejscu dwa różne allele. Wariant heterozygotyczny widać w około połowie odczytów."
+
+region-pseudoautosomalny:
+  termin: "region pseudoautosomalny (PAR)"
+  ang: "pseudoautosomal region"
+  krotko: "Krótkie odcinki na końcach chromosomów X i Y o tej samej sekwencji. W nich mężczyzna ma dwie kopie genów, tak jak na autosomach."
+
+replikacja:
+  termin: "replikacja DNA"
+  ang: "DNA replication"
+  krotko: "Kopiowanie całego DNA komórki przed jej podziałem. Po replikacji każdy chromosom składa się z dwóch identycznych chromatyd."
+
+chromatyda-siostrzana:
+  termin: "chromatydy siostrzane"
+  ang: "sister chromatids"
+  krotko: "Dwie identyczne kopie chromosomu powstałe przy replikacji, złączone w centromerze. To one tworzą kształt litery X przed podziałem komórki."
+  zobacz: [chromosomy-homologiczne]
+
+centromer:
+  termin: "centromer"
+  ang: "centromere"
+  krotko: "Przewężenie chromosomu, w którym łączą się chromatydy siostrzane i przyczepiają się włókna rozciągające je przy podziale. Zbudowany z długich powtórzeń."
+
+ramie-chromosomu:
+  termin: "ramię chromosomu (p, q)"
+  ang: "chromosome arm"
+  krotko: "Część chromosomu po jednej stronie centromeru. Krótsze ramię to p, dłuższe to q."
+
+telomer:
+  termin: "telomer"
+  ang: "telomere"
+  krotko: "Koniec chromosomu, u człowieka 5–15 tys. pz powtórzeń sekwencji TTAGGG (około 1000–2500 powtórzeń). Chroni koniec cząsteczki przed sklejaniem z innymi i skraca się z każdym podziałem komórki."
+
+prazek:
+  termin: "prążek chromosomu"
+  ang: "cytogenetic band"
+  krotko: "Jasne lub ciemne pasmo widoczne na chromosomie po barwieniu. Prążki mają nazwy, np. 8p11.2, używane do opisu położenia zmian."
+
+akrocentryczny:
+  termin: "chromosom akrocentryczny"
+  ang: "acrocentric chromosome"
+  krotko: "Chromosom z centromerem blisko końca i bardzo krótkim ramieniem p. U człowieka 13, 14, 15, 21 i 22; ich krótkie ramiona niosą geny rybosomowego RNA."
+
+rdna:
+  termin: "rDNA"
+  ang: "ribosomal DNA"
+  krotko: "Geny rybosomowego RNA, powtórzone setki razy na krótkich ramionach chromosomów akrocentrycznych. W GRCh38 są tylko pojedyncze kopie na nieumiejscowionych odcinkach."
+
+mtdna:
+  termin: "DNA mitochondrialne (mtDNA)"
+  ang: "mitochondrial DNA"
+  krotko: "Mały, kolisty genom mitochondriów (16 569 pz u człowieka), obecny w setkach kopii w komórce i dziedziczony po matce. W plikach genomu nazywa się chrM lub MT."
+
+contig:
+  termin: "kontig"
+  ang: "contig"
+  krotko: "Ciągły odcinek sekwencji złożony (zmontowany) z odczytów. W genomie referencyjnym osobno zapisuje się odcinki, których nie przypisano do miejsca na chromosomie (ang. unplaced scaffolds), np. chrUn_GL000220v1."
+
+# ---------- rozdział 4: chromatyna i nukleosomy ----------
+
+chromatyna:
+  termin: "chromatyna"
+  ang: "chromatin"
+  krotko: "DNA razem z białkami, na które jest nawinięte. W tej postaci DNA występuje w jądrze komórkowym."
+
+nukleosom:
+  termin: "nukleosom"
+  ang: "nucleosome"
+  krotko: "Podstawowa jednostka chromatyny. 147 par zasad DNA owiniętych wokół rdzenia z ośmiu białek histonowych."
+  zobacz: [histon, dna-lacznikowe]
+
+histon:
+  termin: "histon"
+  ang: "histone"
+  krotko: "Białko, na które nawija się DNA. Rdzeń nukleosomu tworzą po dwie kopie histonów H2A, H2B, H3 i H4."
+
+dna-lacznikowe:
+  termin: "DNA łącznikowe"
+  ang: "linker DNA"
+  krotko: "Odcinek DNA między dwoma nukleosomami, zwykle 20–80 pz. Jest odsłonięty, więc enzymy takie jak Tn5 łatwo go tną."
+
+heterochromatyna:
+  termin: "heterochromatyna"
+  ang: "heterochromatin"
+  krotko: "Gęsto upakowana chromatyna, w której geny są wyłączone. Pokrywa m.in. powtórzenia i okolice centromerów."
+
+euchromatyna:
+  termin: "euchromatyna"
+  ang: "euchromatin"
+  krotko: "Luźniej upakowana chromatyna, w której leżą aktywne lub gotowe do włączenia geny."
+
+promotor:
+  termin: "promotor"
+  ang: "promoter"
+  krotko: "Odcinek DNA tuż przed początkiem genu, z którego komórka zaczyna kopiowanie genu na RNA."
+  zobacz: [tss]
+
+tss:
+  termin: "miejsce startu transkrypcji (TSS)"
+  ang: "transcription start site"
+  krotko: "Pozycja w genomie, od której zaczyna się cząsteczka RNA genu. Jeden gen może mieć kilka TSS."
+
+czynnik-transkrypcyjny:
+  termin: "czynnik transkrypcyjny"
+  ang: "transcription factor"
+  krotko: "Białko, które przyłącza się do krótkiej sekwencji DNA (motywu) i włącza lub wyłącza pobliskie geny."
+
+motyw:
+  termin: "motyw"
+  ang: "motif"
+  krotko: "Krótka sekwencja DNA (zwykle 6–20 pz), którą rozpoznaje dane białko, np. czynnik transkrypcyjny. Opisuje się ją jako macierz prawdopodobieństw liter w każdej pozycji."
+
+enhancer:
+  termin: "enhancer"
+  ang: "enhancer"
+  krotko: "Odcinek regulatorowy DNA, który wzmacnia działanie genu z odległości nawet setek tysięcy par zasad, kontaktując się z promotorem przez pętlę DNA."
+
+modyfikacja-histonu:
+  termin: "modyfikacja histonu"
+  ang: "histone modification"
+  krotko: "Mała grupa chemiczna (np. metylowa, acetylowa) przyczepiona do ogona histonu. Nazwa podaje histon, pozycję aminokwasu i grupę, np. H3K27me3."
+
+metylacja-dna:
+  termin: "metylacja DNA"
+  ang: "DNA methylation"
+  krotko: "Dołączenie grupy metylowej do cytozyny, u ssaków prawie zawsze w pozycji CpG. Metylacja promotora zwykle towarzyszy wyłączeniu genu."
+
+cpg:
+  termin: "CpG"
+  ang: "CpG site"
+  krotko: "Miejsce w DNA, gdzie po cytozynie następuje guanina (C, potem G na tej samej nici). To główne miejsce metylacji DNA u ssaków."
+
+wyspa-cpg:
+  termin: "wyspa CpG"
+  ang: "CpG island"
+  krotko: "Odcinek DNA o długości zwykle kilkuset do tysiąca pz, bogaty w pozycje CpG, często w promotorach. Zwykle niezmetylowany, także gdy gen jest wyłączony; metylację wysp widać m.in. na nieaktywnym X i w nowotworach."
+
+atac-seq:
+  termin: "ATAC-seq"
+  ang: "Assay for Transposase-Accessible Chromatin"
+  krotko: "Metoda pomiaru otwartej chromatyny. Enzym Tn5 tnie odsłonięte DNA i dokleja adaptery, a sekwencjonowanie pokazuje, gdzie cięło."
+
+tn5:
+  termin: "transpozaza Tn5"
+  ang: "Tn5 transposase"
+  krotko: "Enzym bakteryjny, który jednocześnie przecina DNA i dokleja do końców adaptery. W laboratorium używa się go w ATAC-seq, CUT&Tag i w zestawach do bibliotek."
+
+tagmentacja:
+  termin: "tagmentacja"
+  ang: "tagmentation"
+  krotko: "Jednoczesne cięcie DNA i doklejanie adapterów przez Tn5 (od ang. tagging + fragmentation)."
+
+tss-enrichment:
+  termin: "TSS enrichment"
+  ang: "TSS enrichment score"
+  krotko: "Miara jakości ATAC-seq. Stosunek liczby cięć przy miejscach startu transkrypcji do liczby cięć w tle, około 2 tys. pz od nich."
+
+frip:
+  termin: "FRiP"
+  ang: "fraction of reads in peaks"
+  krotko: "Odsetek odczytów lub fragmentów leżących w pikach. Im wyższy, tym więcej sygnału pochodzi z otwartej chromatyny, a mniej z tła."
+
+pik:
+  termin: "pik"
+  ang: "peak"
+  krotko: "Odcinek genomu z wyraźnie większą liczbą odczytów niż tło. W ATAC-seq pik oznacza otwartą chromatynę."
+
+blacklista:
+  termin: "czarna lista ENCODE"
+  ang: "ENCODE blacklist"
+  krotko: "Lista odcinków genomu, które dają dużo odczytów w prawie każdym eksperymencie, niezależnie od biologii, np. powtórzenia przy centromerach. Usuwa się je przed analizą."
+
+# ---------- rozdział FFPE ----------
+
+ffpe:
+  termin: "FFPE"
+  ang: "formalin-fixed, paraffin-embedded"
+  krotko: "Tkanka utrwalona w formalinie i zatopiona w parafinie. Standard w patologii; bloki można przechowywać latami w temperaturze pokojowej."
+
+formalina:
+  termin: "formalina"
+  ang: "formalin"
+  krotko: "Wodny roztwór formaldehydu (w patologii zwykle buforowany, około 4 % formaldehydu). Utrwala tkankę, wiążąc ze sobą białka i kwasy nukleinowe."
+
+parafina:
+  termin: "parafina"
+  ang: "paraffin wax"
+  krotko: "Wosk, którym nasyca się utrwaloną tkankę. Po zastygnięciu tworzy twardy blok, z którego można ścinać cienkie skrawki."
+
+mikrotom:
+  termin: "mikrotom"
+  ang: "microtome"
+  krotko: "Urządzenie z ostrzem do ścinania bardzo cienkich skrawków tkanki, zwykle 3–5 µm z bloków parafinowych."
+
+skrawek:
+  termin: "skrawek"
+  ang: "section"
+  krotko: "Cienki plaster tkanki na szkiełku, oglądany pod mikroskopem albo używany w metodach przestrzennych."
+
+deparafinizacja:
+  termin: "deparafinizacja"
+  ang: "deparaffinization"
+  krotko: "Usunięcie parafiny ze skrawka lub ścinków bloku (np. ksylenem) przed barwieniem albo izolacją RNA i DNA."
+
+barwienie-he:
+  termin: "barwienie H&E"
+  ang: "hematoxylin and eosin stain"
+  krotko: "Podstawowe barwienie w histologii. Hematoksylina barwi jądra na fioletowo-niebiesko, eozyna cytoplazmę i białka między komórkami na różowo."
+
+wiazania-krzyzowe:
+  termin: "wiązania krzyżowe"
+  ang: "crosslinks"
+  krotko: "Mostki chemiczne, które formaldehyd tworzy między białkami oraz między białkami a RNA i DNA. Utrwalają tkankę, ale blokują enzymy używane w bibliotekach."
+
+odwrotna-transkryptaza:
+  termin: "odwrotna transkryptaza"
+  ang: "reverse transcriptase"
+  krotko: "Enzym, który przepisuje RNA na DNA (cDNA). Pierwszy krok prawie każdej biblioteki RNA."
+
+deaminacja:
+  termin: "deaminacja cytozyny"
+  ang: "cytosine deamination"
+  krotko: "Utrata grupy aminowej przez cytozynę, która zamienia ją w uracyl. Polimeraza czyta uracyl jak T, więc w danych pojawia się fałszywa zamiana C→T."
+
+rin:
+  termin: "RIN"
+  ang: "RNA Integrity Number"
+  krotko: "Liczba od 1 do 10 opisująca stopień rozpadu RNA, liczona z wykresu długości cząsteczek RNA. Dla RNA z archiwalnych bloków FFPE zwykle 2–3, więc słabo rozróżnia próbki."
+  zobacz: [dv200]
+
+dv200:
+  termin: "DV200"
+  krotko: "Odsetek RNA we fragmentach dłuższych niż 200 nukleotydów. Podstawowa miara jakości RNA z FFPE."
+
+ogon-polia:
+  termin: "ogon poli(A)"
+  ang: "poly(A) tail"
+  krotko: "Ciąg kilkudziesięciu do kilkuset adenin na końcu 3′ większości mRNA. Wiele metod chwyta mRNA właśnie za ten ogon."
+  zobacz: [oligo-dt]
+
+oligo-dt:
+  termin: "oligo-dT"
+  ang: "oligo(dT) primer"
+  krotko: "Krótki odcinek DNA złożony z samych tymin. Przyłącza się do ogona poli(A) i służy jako starter odwrotnej transkrypcji."
+
+sonda:
+  termin: "sonda"
+  ang: "probe"
+  krotko: "Krótki, zaprojektowany odcinek DNA, który przyłącza się do wybranej sekwencji RNA lub DNA. Metody sondowe mierzą tylko geny, dla których istnieją sondy."
+
+duplikat-pcr:
+  termin: "duplikat PCR"
+  ang: "PCR duplicate"
+  krotko: "Kilka odczytów pochodzących z tej samej cząsteczki wyjściowej, skopiowanej w PCR. Liczy się je jako jedną cząsteczkę."
+
+# ---------- pojęcia podstawowe, używane w wielu rozdziałach ----------
+
+sekwencjonowanie:
+  termin: "sekwencjonowanie"
+  ang: "sequencing"
+  krotko: "Odczytanie kolejności liter w cząsteczkach DNA (RNA najpierw przepisuje się na DNA). Sekwenator czyta miliony krótkich fragmentów naraz."
+
+odczyt:
+  termin: "odczyt"
+  ang: "read"
+  krotko: "Sekwencja jednego fragmentu DNA odczytana przez sekwenator. Na platformach krótkoodczytowych (Illumina, AVITI) ma zwykle 50–300 liter, na Nanopore i PacBio tysiące. Przy sekwencjonowaniu z dwóch końców fragment daje parę odczytów, R1 i R2."
+
+biblioteka:
+  termin: "biblioteka"
+  ang: "sequencing library"
+  krotko: "Zbiór fragmentów DNA przygotowanych do sekwencjonowania: pociętych na odpowiednią długość i zaopatrzonych w adaptery na obu końcach."
+  zobacz: [adapter, insert]
+
+adapter:
+  termin: "adapter"
+  ang: "adapter"
+  krotko: "Krótki, znany odcinek DNA doklejony do końców każdego fragmentu w bibliotece. Sekwenator rozpoznaje fragment właśnie po adapterach."
+
+insert:
+  termin: "insert"
+  ang: "insert"
+  krotko: "Część fragmentu w bibliotece leżąca między adapterami, czyli badane DNA. Gdy insert jest krótszy od odczytu, sekwenator czyta dalej adapter z drugiego końca."
+
+pcr:
+  termin: "PCR"
+  ang: "polymerase chain reaction"
+  krotko: "Reakcja, w której polimeraza wielokrotnie kopiuje wybrane fragmenty DNA. Każdy cykl mniej więcej podwaja ich liczbę."
+
+primer:
+  termin: "primer (starter)"
+  ang: "primer"
+  krotko: "Krótki odcinek DNA, który przyłącza się do dłuższej nici i daje polimerazie punkt startu do kopiowania."
+
+mapowanie:
+  termin: "mapowanie"
+  ang: "read alignment, mapping"
+  krotko: "Znalezienie dla każdego odczytu miejsca w genomie referencyjnym, z którego najpewniej pochodzi. Wynik zapisuje się w pliku BAM."
+  zobacz: [jakosc-mapowania]
+
+jakosc-mapowania:
+  termin: "jakość mapowania (MAPQ)"
+  ang: "mapping quality"
+  krotko: "Liczba w pliku BAM mówiąca, jak pewne jest miejsce przypisane odczytowi. Skala zależy od programu: w BWA i bowtie2 wartość 0 oznacza odczyt pasujący równie dobrze do kilku miejsc, STAR daje 255 odczytom jednoznacznym."
+
+pokrycie:
+  termin: "pokrycie"
+  ang: "coverage, depth"
+  krotko: "Liczba odczytów, które obejmują daną pozycję genomu."
+
+adnotacja:
+  termin: "adnotacja genów"
+  ang: "gene annotation"
+  krotko: "Plik (zwykle GTF) z położeniem genów i ich części w genomie referencyjnym, np. z bazy GENCODE lub Ensembl."
+
+wariant:
+  termin: "wariant"
+  ang: "variant"
+  krotko: "Miejsce, w którym sekwencja w próbce różni się od genomu referencyjnego, np. inna litera w jednej pozycji (SNV)."
+  zobacz: [allel]
+
+mutacja:
+  termin: "mutacja"
+  ang: "mutation"
+  krotko: "Zmiana sekwencji DNA. Mutacje odziedziczone lub obecne od zapłodnienia są w każdej komórce; mutacje somatyczne powstają w trakcie życia, np. w komórkach nowotworu, i są tylko w części komórek."
+
+klon:
+  termin: "klon"
+  ang: "clone"
+  krotko: "Grupa komórek pochodzących od jednej komórki i dzielących jej zmiany w DNA. W nowotworze różne klony mają różne mutacje."
+
+zmiana-liczby-kopii:
+  termin: "zmiana liczby kopii (CNV)"
+  ang: "copy-number variation"
+  krotko: "Odcinek genomu obecny w innej liczbie kopii niż dwie, np. w trzech (duplikacja) albo jednej (delecja). Zmienia proporcjonalnie liczbę odczytów z tego odcinka."
+
+transkrypcja:
+  termin: "transkrypcja"
+  ang: "transcription"
+  krotko: "Przepisywanie genu z DNA na RNA. Robi to enzym polimeraza RNA, startując z promotora."
+
+ekspresja:
+  termin: "ekspresja genu"
+  ang: "gene expression"
+  krotko: "Wytwarzanie RNA (i często białka) z danego genu. W danych mierzy się ją zwykle liczbą cząsteczek RNA genu."
+
+mrna:
+  termin: "mRNA"
+  ang: "messenger RNA"
+  krotko: "RNA przepisane z genu kodującego białko, z którego komórka buduje to białko. Ma zwykle ogon poli(A) na końcu 3′."
+
+rrna:
+  termin: "rRNA"
+  ang: "ribosomal RNA"
+  krotko: "RNA budujące rybosomy, maszyny produkujące białka. Stanowi około 80 % całego RNA komórki."
+
+cdna:
+  termin: "cDNA"
+  ang: "complementary DNA"
+  krotko: "DNA przepisane z RNA przez odwrotną transkryptazę. Sekwencjonuje się cDNA, a nie samo RNA."
+
+transkrypt-antysensowny:
+  termin: "transkrypt antysensowny"
+  ang: "antisense transcript"
+  krotko: "RNA przepisane z przeciwnej nici niż gen leżący w tym samym miejscu."
+
+dna-genomowe:
+  termin: "DNA genomowe"
+  ang: "genomic DNA, gDNA"
+  krotko: "DNA z jądra komórki. W bibliotece RNA jest zanieczyszczeniem: daje odczyty z obu nici, także z intronów i obszarów między genami."
+
+kariotyp:
+  termin: "kariotyp"
+  ang: "karyotype"
+  krotko: "Komplet chromosomów komórki ułożony w pary według wielkości. Pozwala zobaczyć brakujące, dodatkowe lub przebudowane chromosomy."
+
+przeciwcialo:
+  termin: "przeciwciało"
+  ang: "antibody"
+  krotko: "Białko, które bardzo wybiórczo przyłącza się do jednej cząsteczki docelowej, np. do histonu z konkretnym znacznikiem. W laboratorium służy do wyłapywania lub zaznaczania tej cząsteczki."

@@ -1,0 +1,9 @@
+---
+import Book from '../components/layout/Book.astro';
+---
+<Book title="Nie ma takiej strony" noindex>
+  <article class="chapter">
+    <h1>Nie ma takiej strony</h1>
+    <p>Adres jest błędny albo rozdział jeszcze nie powstał. <a href={import.meta.env.BASE_URL}>Wróć do spisu treści</a>.</p>
+  </article>
+</Book>

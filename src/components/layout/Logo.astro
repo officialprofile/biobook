@@ -1,0 +1,22 @@
+---
+// Small hand-drawn double helix for the header.
+import { ink, type Pt } from '../../lib/sketch';
+const strand = (phase: number): Pt[] =>
+  Array.from({ length: 41 }, (_, i) => {
+    const t = i / 40;
+    return [16 + Math.sin(t * Math.PI * 2 + phase) * 8, 3 + t * 26] as Pt;
+  });
+const a = ink(strand(0), { size: 2.6, seed: 'logo-a', amp: 0.4, taper: 3 });
+const b = ink(strand(Math.PI), { size: 2.6, seed: 'logo-b', amp: 0.4, taper: 3 });
+const rungs = [0.14, 0.36, 0.64, 0.86].map((t, i) => {
+  const y = 3 + t * 26;
+  const x1 = 16 + Math.sin(t * Math.PI * 2) * 8;
+  const x2 = 16 + Math.sin(t * Math.PI * 2 + Math.PI) * 8;
+  return ink([[x1, y], [x2, y]], { size: 1.6, seed: `logo-r${i}`, amp: 0.3, taper: 1 });
+});
+---
+<svg viewBox="0 0 32 32" aria-hidden="true">
+  <path d={a} fill="var(--accent)" />
+  <path d={b} fill="var(--ink)" />
+  {rungs.map((d) => <path d={d} fill="var(--ink-3)" />)}
+</svg>

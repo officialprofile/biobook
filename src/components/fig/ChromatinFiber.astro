@@ -1,0 +1,72 @@
+---
+// A stretch of chromatin: packed nucleosomes (closed), a nucleosome-free
+// promoter with a bound transcription factor in front of a gene (open), and
+// regularly spaced nucleosomes. Optional Tn5 marks show where the enzyme can cut.
+import { ink, spline, arrowHead, rng, type Pt } from '../../lib/sketch';
+import { nucleosomeGlyph, proteinBlob, cutMark, type Shape } from '../../lib/shapes';
+
+interface Props {
+  width?: number;
+  tn5?: boolean;
+  labels?: boolean;
+  title?: string;
+}
+const { width = 680, tn5 = false, labels = true, title = 'Chromatyna zamknięta i otwarta' } = Astro.props;
+const cy = tn5 ? 72 : 56;
+const H = cy + (labels ? 92 : 40);
+const W = width;
+const r = rng('fiber');
+const aEnd = W * 0.38;
+const bEnd = W * 0.62;
+const dna = spline(
+  Array.from({ length: 26 }, (_, i) => [14 + ((W - 28) * i) / 25, cy + Math.sin(i * 1.3) * 3 + (r() - 0.5) * 3] as Pt),
+  false,
+  8,
+);
+const yAt = (x: number) => {
+  let best = dna[0];
+  for (const p of dna) if (Math.abs(p[0] - x) < Math.abs(best[0] - x)) best = p;
+  return best[1];
+};
+const shapes: Shape[] = [{ d: ink(dna, { size: 3, seed: 'fiber-dna', amp: 0.6, taper: 4 }), fill: 'var(--denim)' }];
+const nucX: number[] = [];
+for (let x = 34; x < aEnd - 14; x += 27) nucX.push(x);
+for (let x = bEnd + 26; x < W - 24; x += 50) nucX.push(x);
+nucX.forEach((x, i) => shapes.push(...nucleosomeGlyph(x, yAt(x), 1, `fiber-n${i}`)));
+const tfX = (aEnd + bEnd) / 2 - 22;
+shapes.push(...proteinBlob(tfX, yAt(tfX) - 14, 13, 'fiber-tf'));
+// TSS: bent arrow starting on the DNA and pointing right
+const tssX = bEnd - 34;
+const tss: Pt[] = [[tssX, yAt(tssX) - 3], [tssX, yAt(tssX) - 30], [tssX + 34, yAt(tssX) - 30]];
+const tssInk = [ink(tss, { size: 2.2, seed: 'fiber-tss', amp: 0.3, taper: 1 }), ...arrowHead(tss, 8).map((h, i) => ink(h, { size: 2, seed: `fiber-tssh${i}`, amp: 0.1, taper: 0.5 }))];
+const cuts: Shape[] = [];
+if (tn5) {
+  const open = [aEnd + 14, aEnd + 40, tfX + 26, tfX + 48, bEnd - 50, bEnd - 10];
+  const linkers = nucX.filter((x) => x > bEnd).slice(0, -1).map((x) => x + 25).filter((_, i) => i % 2 === 0);
+  [...open, ...linkers].forEach((x, i) => cuts.push(...cutMark(x, yAt(x) - 4, `fiber-c${i}`)));
+}
+const lab = [
+  { x: aEnd / 2, t: 'zamknięta: nukleosomy ciasno upakowane' },
+  { x: (aEnd + bEnd) / 2, t: 'otwarta: promotor bez nukleosomów' },
+  { x: (bEnd + W) / 2, t: 'nukleosomy z odstępami' },
+];
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {tssInk.map((d) => <path d={d} fill="var(--ink)" />)}
+  <text class="hand" x={tssX + 40} y={yAt(tssX) - 24}>gen</text>
+  {cuts.map((s) => <path d={s.d} fill={s.fill} />)}
+  {labels && (
+    <g>
+      <text class="hand" x={tfX - 64} y={cy - 40} text-anchor="middle">czynnik transkrypcyjny</text>
+      {lab.map((l) => <text class="lbl-s" x={l.x} y={cy + 46} text-anchor="middle">{l.t}</text>)}
+      <g stroke="var(--ink-3)" stroke-width="1">
+        <line x1="16" x2={aEnd - 6} y1={cy + 30} y2={cy + 30} />
+        <line x1={aEnd + 6} x2={bEnd - 6} y1={cy + 30} y2={cy + 30} />
+        <line x1={bEnd + 6} x2={W - 16} y1={cy + 30} y2={cy + 30} />
+      </g>
+      {tn5 && <text class="hand" x={W - 16} y={cy + 76} text-anchor="end" fill="var(--accent)">▼ miejsca, w których Tn5 może przeciąć DNA</text>}
+    </g>
+  )}
+</svg>

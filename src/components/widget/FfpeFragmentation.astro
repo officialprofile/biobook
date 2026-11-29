@@ -1,0 +1,114 @@
+---
+// Simulated RNA fragmentation in FFPE tissue: random breaks along transcripts.
+// Processing (hot paraffin) adds a fixed share, waiting before fixation and
+// storage time add more (von Ahlfen et al. 2007: time in formalin itself breaks
+// little RNA). Shows the share of RNA mass by fragment length and DV200.
+interface Props {
+  id?: string;
+}
+const { id = 'ffpe-frag' } = Astro.props;
+---
+<div class="widget ffpefrag" data-widget="ffpefrag" id={id}>
+  <svg viewBox="0 0 680 270" role="img" aria-label="Rozkład długości fragmentów RNA"></svg>
+  <div class="controls">
+    <label>czas do utrwalenia <input type="range" name="fix" min="0" max="24" step="1" value="1" /><output>1 h</output></label>
+    <label>wiek bloku <input type="range" name="age" min="0" max="30" step="1" value="5" /><output>5 lat</output></label>
+  </div>
+</div>
+
+<style>
+  .ffpefrag svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
+
+<script>
+  import { onVisible, fmt, rand, gauss, niceStep } from '../../lib/widget';
+  import { blob, roundRect, ink, type Pt } from '../../lib/sketch';
+
+  const BIN = 50;
+  const MAX = 2000; // the last bin collects everything longer
+  const NB = MAX / BIN + 1;
+  // Illustrative rates (breaks per nucleotide), not fitted to data: a fresh,
+  // promptly fixed block lands near DV200 85 %, 1 h delay and 5 years near 65 %.
+  const BASE = 0.0035; // fixation and paraffin embedding
+  const PER_HOUR = 0.0004; // tissue waiting at room temperature before formalin
+  const PER_YEAR = 0.0004; // storage of the block
+
+  const years = (n: number) => (n === 1 ? 'rok' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'lata' : 'lat');
+
+  function simulate(fixH: number, age: number) {
+    const lambda = BASE + PER_HOUR * fixH + PER_YEAR * age;
+    const r = rand(11);
+    const mass = new Array(NB).fill(0);
+    let total = 0;
+    let over200 = 0;
+    for (let m = 0; m < 4000; m++) {
+      // transcript length: log-normal around 2 kb
+      const len = Math.round(Math.exp(Math.log(2000) + 0.5 * gauss(r)));
+      let pos = 0;
+      while (pos < len) {
+        const gap = Math.ceil(-Math.log(Math.max(1e-12, r())) / lambda);
+        const frag = Math.min(gap, len - pos);
+        pos += frag;
+        mass[Math.min(NB - 1, Math.floor(frag / BIN))] += frag;
+        total += frag;
+        if (frag > 200) over200 += frag;
+      }
+    }
+    return { share: mass.map((v) => v / total), dv200: over200 / total, lambda };
+  }
+
+  function draw(svg: SVGSVGElement, sim: ReturnType<typeof simulate>) {
+    const left = 58;
+    const right = 548;
+    const top = 40;
+    const bottom = 214;
+    const bw = (right - left) / NB;
+    const step = niceStep(Math.max(0.02, ...sim.share) * 100) / 100;
+    const max = step * Math.ceil(Math.max(0.02, ...sim.share) / step);
+    const parts: string[] = [];
+    for (let v = 0; v <= max + 1e-9; v += step) {
+      const y = bottom - ((bottom - top) * v) / max;
+      parts.push(`<line x1="${left}" x2="${right}" y1="${y}" y2="${y}" stroke="var(--rule)"/>`);
+      parts.push(`<text class="lbl-s" x="${left - 8}" y="${y + 4}" text-anchor="end">${fmt(v * 100)} %</text>`);
+    }
+    sim.share.forEach((v, i) => {
+      if (v <= 0) return;
+      const h = Math.max(1, ((bottom - top) * v) / max);
+      const fill = (i + 1) * BIN <= 200 ? 'var(--clay)' : 'var(--sage)';
+      parts.push(`<path d="${blob(roundRect(left + i * bw + 1, bottom - h, bw - 2, h + 2, Math.min(2, h / 2)), { seed: `fb${i}`, amp: 0.25, shift: [0, 0] })}" fill="${fill}"/>`);
+    });
+    const x200 = left + (200 / BIN) * bw;
+    parts.push(`<path d="${ink([[x200, top - 10], [x200, bottom + 4]] as Pt[], { size: 1.6, seed: 'f200', amp: 0.4, taper: 1 })}" fill="var(--ink-2)"/>`);
+    parts.push(`<text class="hand" x="${x200 + 6}" y="${top - 2}">200 nt</text>`);
+    for (let t = 0; t <= MAX; t += 500) {
+      const x = left + (t / BIN) * bw;
+      parts.push(`<text class="lbl-s" x="${x}" y="${bottom + 18}" text-anchor="middle">${t === MAX ? `≥ ${fmt(MAX)}` : fmt(t)}</text>`);
+    }
+    parts.push(`<text class="lbl-s" x="${(left + right) / 2}" y="${bottom + 40}" text-anchor="middle">długość fragmentu RNA (nukleotydy)</text>`);
+    parts.push(`<text class="lbl-s" x="14" y="${(top + bottom) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(top + bottom) / 2})">udział masy RNA</text>`);
+    parts.push(`<text class="lbl-s" x="${right + 66}" y="${top + 34}" text-anchor="middle">DV200</text>`);
+    parts.push(`<text x="${right + 66}" y="${top + 70}" text-anchor="middle" font-family="var(--font-serif)" font-size="34" font-weight="600" fill="var(--ink)">${fmt(sim.dv200 * 100)} %</text>`);
+    parts.push(`<text class="lbl-s" x="${right + 66}" y="${top + 92}" text-anchor="middle">fragmenty > 200 nt</text>`);
+    svg.innerHTML = parts.join('');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-widget="ffpefrag"]').forEach((el) => {
+    onVisible(el, () => {
+      const svg = el.querySelector('svg') as SVGSVGElement;
+      const fix = el.querySelector('input[name="fix"]') as HTMLInputElement;
+      const age = el.querySelector('input[name="age"]') as HTMLInputElement;
+      const run = () => {
+        (fix.nextElementSibling as HTMLOutputElement).value = `${fix.value} h`;
+        (age.nextElementSibling as HTMLOutputElement).value = `${age.value} ${years(+age.value)}`;
+        draw(svg, simulate(+fix.value, +age.value));
+      };
+      fix.addEventListener('input', run);
+      age.addEventListener('input', run);
+      run();
+    });
+  });
+</script>

@@ -1,0 +1,123 @@
+---
+// One pair of homologous chromosomes: the copy from the mother and the copy
+// from the father. Same bands and the same gene in the same place; a handful of
+// positions where the letters differ, one of them zoomed in to the sequence.
+import { ink, blob, roundRect, arrowHead, type Pt } from '../../lib/sketch';
+import { chrom, ideogram, polyPath } from '../../lib/chromosome';
+import { ntText } from '../../lib/palette';
+
+interface Props {
+  name?: string;
+  width?: number;
+  gene?: { name: string; at: number }; // Mb
+  variants?: { at: number; mom: string; dad: string }[]; // Mb
+  title?: string;
+}
+const {
+  name = '7',
+  width = 680,
+  gene = { name: 'CFTR', at: 117.6 },
+  variants = [
+    { at: 12, mom: 'A', dad: 'G' },
+    { at: 38, mom: 'C', dad: 'C' },
+    { at: 71, mom: 'T', dad: 'C' },
+    { at: 96, mom: 'G', dad: 'A' },
+    { at: 139, mom: 'A', dad: 'A' },
+    { at: 152, mom: 'C', dad: 'T' },
+  ],
+  title = 'Para chromosomów homologicznych',
+} = Astro.props;
+const MOM = 'var(--band-mom)';
+const DAD = 'var(--band-dad)';
+const c = chrom(name);
+const x0 = 92;
+const xEnd = width - 24;
+const scale = (xEnd - x0) / c.length;
+const thick = 26;
+const yM = 44;
+const yD = 118;
+const X = (mb: number) => x0 + mb * scale;
+const copies = [
+  { y: yM, tint: MOM, who: 'od matki', seed: `hp-${name}-m`, key: 'mom' as const },
+  { y: yD, tint: DAD, who: 'od ojca', seed: `hp-${name}-d`, key: 'dad' as const },
+].map((cp) => {
+  const g = ideogram(c, { scale, width: thick, x: cp.y, y: x0, horizontal: true, seed: cp.seed, tint: cp.tint });
+  return {
+    ...cp,
+    clip: `${cp.seed}-clip`,
+    outline: polyPath(g.outline),
+    ink: ink(g.outline, { size: 2.3, closed: true, seed: cp.seed, amp: 0.7, taper: 3 }),
+    bands: g.bands.map((b) => ({ d: polyPath(b.pts), fill: b.fill })),
+  };
+});
+// Variant dots: a dot on each copy; the letters differ only at some positions.
+const dots = variants.flatMap((v, i) =>
+  copies.map((cp) => {
+    const letter = v[cp.key];
+    const differs = v.mom !== v.dad;
+    return {
+      x: X(v.at),
+      y: cp.key === 'mom' ? cp.y - 9 : cp.y + thick + 15,
+      letter,
+      differs,
+      d: blob(roundRect(X(v.at) - 7, (cp.key === 'mom' ? cp.y - 9 : cp.y + thick + 15) - 12, 14, 16, 5), { seed: `hpd${i}${cp.key}`, amp: 0.4, shift: [0, 0] }),
+    };
+  }),
+);
+// Gene bracket across both copies.
+const gx = X(gene.at);
+const geneLine = ink([[gx, yM - 4], [gx, yD + thick + 4]], { size: 1.4, seed: 'hp-gene', amp: 0.8, taper: 2 });
+// Zoom into the first differing variant.
+const zv = variants.find((v) => v.mom !== v.dad)!;
+const zx = X(zv.at);
+const yZ = yD + thick + 58;
+const left = ['A', 'C', 'C', 'T', 'G'];
+const right = ['T', 'C', 'A', 'G'];
+const cw = 15;
+const zoomX = 140;
+const mk = (mid: string) => [...left, mid, ...right];
+const rowsZ = [
+  { who: 'od matki', seq: mk(zv.mom), y: yZ + 22 },
+  { who: 'od ojca', seq: mk(zv.dad), y: yZ + 50 },
+];
+const hi = blob(roundRect(zoomX + left.length * cw - 2, yZ + 4, cw + 4, 52, 5), { seed: 'hp-hi', amp: 0.6, shift: [1, 1] });
+const zLine: Pt[] = [[zx, yD + thick + 24], [zx - 10, yZ - 10], [zoomX + (left.length + 0.5) * cw + 12, yZ + 2]];
+const zoomInk = ink(zLine, { size: 1.5, seed: 'hp-z', amp: 0.8, taper: 2 });
+const zoomHead = arrowHead(zLine, 8).map((h, i) => ink(h, { size: 1.4, seed: `hp-zh${i}`, amp: 0.2, taper: 1 }));
+const H = yZ + 66;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <defs>
+    {copies.map((cp) => <clipPath id={cp.clip}><path d={cp.outline} /></clipPath>)}
+  </defs>
+  {copies.map((cp) => (
+    <g>
+      <text class="hand" x="4" y={cp.y + thick / 2 + 7}>{cp.who}</text>
+      <g clip-path={`url(#${cp.clip})`} transform="translate(1.6 1.3)">
+        {cp.bands.map((b) => <path d={b.d} fill={b.fill} />)}
+      </g>
+      <path d={cp.ink} fill="var(--ink)" />
+    </g>
+  ))}
+  <path d={geneLine} fill="var(--accent)" />
+  <text class="lbl-s" x={gx + 6} y={(yM + yD + thick) / 2 + 4} fill="var(--accent)">gen {gene.name}</text>
+  {dots.map((d) => (
+    <g>
+      {d.differs && <path d={d.d} fill="var(--marker)" />}
+      <text class="mono" x={d.x} y={d.y} text-anchor="middle" font-weight="600" fill={ntText[d.letter]}>{d.letter}</text>
+    </g>
+  ))}
+  <path d={zoomInk} fill="var(--ink-2)" />
+  {zoomHead.map((h) => <path d={h} fill="var(--ink-2)" />)}
+  <path d={hi} fill="var(--marker)" />
+  {rowsZ.map((r) => (
+    <g>
+      <text class="lbl-s" x={zoomX - 12} y={r.y} text-anchor="end">{r.who}</text>
+      <g class="mono" font-size="15" font-weight="500" text-anchor="middle">
+        {r.seq.map((ch, i) => <text x={zoomX + (i + 0.5) * cw} y={r.y} fill={ntText[ch]}>{ch}</text>)}
+      </g>
+    </g>
+  ))}
+  <text class="hand" x={zoomX + 10 * cw + 18} y={yZ + 40}>ta sama pozycja, inna litera</text>
+</svg>

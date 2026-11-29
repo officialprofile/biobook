@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import { czesci, rozdzialy, dodatki } from '../../data/spis.mjs';
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+const istnieje = new Set((await getCollection('rozdzialy')).map((e) => e.id));
+const base = import.meta.env.BASE_URL;
+const dodatkiGotowe = new Set(['slownik']);
+---
+<div class="toc">
+  {czesci.map((c) => (
+    <>
+      <h2>{c.n}. {c.tytul}</h2>
+      <ol>
+        {rozdzialy.filter((r) => r.czesc === c.n).map((r) => (
+          <li>
+            <span class="nr">{r.nr}</span>
+            {istnieje.has(r.slug) ? (
+              <a href={`${base}${r.slug}/`} aria-current={current === r.slug ? 'page' : undefined}>{r.tytul}</a>
+            ) : (
+              <span class="plan">{r.tytul}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </>
+  ))}
+  <h2>Dodatki</h2>
+  <ol>
+    {dodatki.map((d) => (
+      <li>
+        <span class="nr">{d.lit}</span>
+        {dodatkiGotowe.has(d.slug) ? (
+          <a href={`${base}${d.slug}/`} aria-current={current === d.slug ? 'page' : undefined}>{d.tytul}</a>
+        ) : (
+          <span class="plan">{d.tytul}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</div>

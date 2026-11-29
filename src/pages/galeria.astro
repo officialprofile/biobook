@@ -1,0 +1,52 @@
+---
+// Internal page: every figure component with sample props, for visual checks.
+import Book from '../components/layout/Book.astro';
+import Figure from '../components/layout/Figure.astro';
+import DoubleHelix from '../components/fig/DoubleHelix.astro';
+import Sequence from '../components/fig/Sequence.astro';
+import Karyotype from '../components/fig/Karyotype.astro';
+import Chromosome from '../components/fig/Chromosome.astro';
+import HomologPair from '../components/fig/HomologPair.astro';
+import ChromosomeCycle from '../components/fig/ChromosomeCycle.astro';
+import Nucleosome from '../components/fig/Nucleosome.astro';
+import ChromatinFiber from '../components/fig/ChromatinFiber.astro';
+import FFPEBlock from '../components/fig/FFPEBlock.astro';
+import TissueSection from '../components/fig/TissueSection.astro';
+import FragmentLengths from '../components/fig/FragmentLengths.astro';
+import NucleotideChain from '../components/fig/NucleotideChain.astro';
+import CoordRuler from '../components/fig/CoordRuler.astro';
+import Crosslinks from '../components/fig/Crosslinks.astro';
+import TagmentationSim from '../components/widget/TagmentationSim.astro';
+import FfpeFragmentation from '../components/widget/FfpeFragmentation.astro';
+import SequenceExplorer from '../components/widget/SequenceExplorer.astro';
+---
+<Book title="Galeria rysunków" noindex>
+  <article class="chapter" data-pagefind-ignore>
+    <h1>Galeria rysunków</h1>
+    <div class="prose">
+      <Figure num="G.1" caption="DoubleHelix"><DoubleHelix /></Figure>
+      <Figure num="G.2" caption="Sequence (paired, marks)">
+        <Sequence seq="ATGGCCATTGTAATGGGCCGC" paired marks={[{ from: 0, to: 3, label: 'kodon startu' }, { from: 9, to: 12, fill: 'var(--lav)', label: 'motyw', strand: 'bottom' }]} />
+      </Figure>
+      <Figure num="G.3" caption="Karyotype (pary)" wide><Karyotype /></Figure>
+      <Figure num="G.4" caption="Chromosome 1"><Chromosome name="1" /></Figure>
+      <Figure num="G.5" caption="Chromosome 8, zaznaczony fragment">
+        <Chromosome name="8" annotate={false} marks={[{ start: 0, end: 45, label: 'ramię p' }]} />
+      </Figure>
+      <Figure num="G.6" caption="HomologPair"><HomologPair /></Figure>
+      <Figure num="G.7" caption="ChromosomeCycle"><ChromosomeCycle /></Figure>
+      <Figure num="G.8" caption="Nucleosome"><Nucleosome /></Figure>
+      <Figure num="G.9" caption="ChromatinFiber"><ChromatinFiber /></Figure>
+      <Figure num="G.10" caption="ChromatinFiber z Tn5"><ChromatinFiber tn5 labels={false} /></Figure>
+      <Figure num="G.11" caption="FFPEBlock"><FFPEBlock /></Figure>
+      <Figure num="G.12" caption="TissueSection"><TissueSection /></Figure>
+      <Figure num="G.13" caption="FragmentLengths"><FragmentLengths /></Figure>
+      <Figure num="G.14" caption="NucleotideChain"><NucleotideChain /></Figure>
+      <Figure num="G.15" caption="CoordRuler"><CoordRuler /></Figure>
+      <Figure num="G.16" caption="Crosslinks"><Crosslinks /></Figure>
+      <SequenceExplorer />
+      <TagmentationSim />
+      <FfpeFragmentation />
+    </div>
+  </article>
+</Book>

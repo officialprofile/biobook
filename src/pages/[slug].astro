@@ -1,0 +1,33 @@
+---
+import { getCollection, render } from 'astro:content';
+import Book from '../components/layout/Book.astro';
+import PrevNext from '../components/layout/PrevNext.astro';
+import { mdxComponents } from '../components/mdx';
+import { rozdzialy, rozdzialPoSlugu } from '../data/spis.mjs';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('rozdzialy');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const meta = rozdzialPoSlugu[entry.id];
+if (!meta) throw new Error(`Rozdział "${entry.id}" nie ma wpisu w src/data/spis.mjs`);
+const { Content } = await render(entry);
+const istnieje = new Set((await getCollection('rozdzialy')).map((e) => e.id));
+const gotowe = rozdzialy.filter((r) => istnieje.has(r.slug));
+const i = gotowe.findIndex((r) => r.slug === entry.id);
+---
+<Book title={meta.tytul} description={entry.data.lead} current={entry.id} katex={entry.data.math}>
+  <article class="chapter" data-pagefind-body>
+    <header class="chapter-head">
+      <p class="kicker">Rozdział {meta.nr} · część {meta.czesc}</p>
+      <h1>{meta.tytul}</h1>
+      <p class="lead">{entry.data.lead}</p>
+    </header>
+    <div class="prose">
+      <Content components={mdxComponents} />
+    </div>
+    <PrevNext prev={gotowe[i - 1]} next={gotowe[i + 1]} />
+  </article>
+</Book>

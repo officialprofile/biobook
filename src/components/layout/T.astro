@@ -1,0 +1,12 @@
+---
+// A glossary term in running text. The remark plugin sets `first` on the
+// first use in a chapter and puts the matching <Note> in the margin.
+import { haslo } from '../../lib/slownik';
+interface Props {
+  id: string;
+  first?: boolean;
+}
+const { id, first = false } = Astro.props;
+haslo(id);
+---
+<span class={first ? 't-first' : 't'}><slot /></span>

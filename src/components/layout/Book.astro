@@ -1,0 +1,136 @@
+---
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/source-serif-4/wght-italic.css';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-ext-400.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-sans/latin-ext-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-ext-400.css';
+import '@fontsource/caveat/latin-500.css';
+import '@fontsource/caveat/latin-ext-500.css';
+import '../../styles/tokens.css';
+import '../../styles/book.css';
+import '../../styles/print.css';
+import katexCss from 'katex/dist/katex.min.css?url';
+import Toc from './Toc.astro';
+import Logo from './Logo.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  current?: string;
+  katex?: boolean;
+  noindex?: boolean;
+}
+const { title, description = 'Praktyczny podręcznik biologii: od cząsteczek do danych.', current, katex = false, noindex = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const bookTitle = 'Biobook';
+const fullTitle = title === bookTitle ? title : `${title} · ${bookTitle}`;
+---
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>
+      // Apply the saved theme before the first paint (no flash of the wrong colours).
+      try {
+        const t = localStorage.getItem('biobook-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {katex && <link rel="stylesheet" href={katexCss} />}
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href={base} aria-label={bookTitle}><Logo /><span>{bookTitle}</span></a>
+      <details class="menu">
+        <summary>Spis treści</summary>
+        <Toc current={current} />
+      </details>
+      <span class="spacer"></span>
+      <button id="theme-btn" class="theme-btn" type="button" aria-label="Motyw: automatyczny" data-mode="auto">
+        <svg viewBox="0 0 20 20" aria-hidden="true" class="ic ic-auto"><circle cx="10" cy="10" r="6.5" /><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" class="fill" /></svg>
+        <svg viewBox="0 0 20 20" aria-hidden="true" class="ic ic-light"><circle cx="10" cy="10" r="3.6" /><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" /></svg>
+        <svg viewBox="0 0 20 20" aria-hidden="true" class="ic ic-dark"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z" /></svg>
+        <span class="theme-label">Auto</span>
+      </button>
+      <button id="search-btn" type="button" aria-controls="search" aria-expanded="false">Szukaj</button>
+    </header>
+    <div id="search" hidden></div>
+    <div class="layout">
+      <nav class="side" aria-label="Spis treści"><Toc current={current} /></nav>
+      <main id="main"><slot /></main>
+    </div>
+    <footer class="foot">Biobook · tekst i rysunki: CC BY 4.0</footer>
+    <script>
+      // Theme switch: auto (follow the system) -> light -> dark -> auto.
+      const themeBtn = document.getElementById('theme-btn') as HTMLButtonElement;
+      const NAMES = { auto: ['Auto', 'automatyczny'], light: ['Jasny', 'jasny'], dark: ['Ciemny', 'ciemny'] } as const;
+      type Mode = keyof typeof NAMES;
+      const showTheme = (m: Mode) => {
+        themeBtn.dataset.mode = m;
+        themeBtn.querySelector('.theme-label')!.textContent = NAMES[m][0];
+        themeBtn.setAttribute('aria-label', `Motyw: ${NAMES[m][1]}`);
+      };
+      showTheme((document.documentElement.dataset.theme as Mode) || 'auto');
+      themeBtn.addEventListener('click', () => {
+        const order: Mode[] = ['auto', 'light', 'dark'];
+        const next = order[(order.indexOf(themeBtn.dataset.mode as Mode) + 1) % 3];
+        if (next === 'auto') delete document.documentElement.dataset.theme;
+        else document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('biobook-theme', next);
+        } catch {}
+        showTheme(next);
+      });
+
+      // Pagefind UI is loaded on the first click, so pages carry no search code.
+      const btn = document.getElementById('search-btn') as HTMLButtonElement;
+      const box = document.getElementById('search') as HTMLDivElement;
+      let loaded = false;
+      const close = () => {
+        box.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+      };
+      btn.addEventListener('click', async () => {
+        if (!box.hidden) return close();
+        box.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        if (loaded) {
+          box.querySelector('input')?.focus();
+          return;
+        }
+        loaded = true;
+        const root = `${import.meta.env.BASE_URL}pagefind/`;
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = `${root}pagefind-ui.css`;
+        document.head.append(css);
+        const js = document.createElement('script');
+        js.src = `${root}pagefind-ui.js`;
+        js.onload = () => {
+          // @ts-expect-error PagefindUI is a global set by pagefind-ui.js
+          new PagefindUI({ element: '#search', showSubResults: true, showImages: false, autofocus: true });
+        };
+        js.onerror = () => {
+          box.textContent = 'Wyszukiwarka działa po zbudowaniu strony (npm run build).';
+        };
+        document.head.append(js);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') close();
+      });
+      document.addEventListener('click', (e) => {
+        const t = e.target as Node;
+        if (!box.hidden && !box.contains(t) && !btn.contains(t)) close();
+      });
+    </script>
+  </body>
+</html>
