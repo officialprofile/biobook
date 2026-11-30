@@ -82,7 +82,7 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-hand: 'Caveat', 'Segoe Print', cursive;
 
-  --text-w: 40rem;
+  --text-w: 60rem; /* main text column; 150 % of the original 40 rem, at the user's request */
   --gap-w: 2.75rem;
   --margin-w: 19rem; /* notes column; wider on large screens, see below */
   --side-w: 15rem;

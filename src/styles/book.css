@@ -197,7 +197,7 @@ a:hover {
   display: none;
 }
 
-@media (min-width: 1360px) {
+@media (min-width: 1700px) {
   .layout {
     /* the content column includes the notes margin, which floats outside .prose */
     grid-template-columns: var(--side-w) minmax(0, calc(var(--text-w) + var(--gap-w) + var(--margin-w)));
@@ -301,7 +301,7 @@ a:hover {
   min-width: 0;
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1380px) {
   .chapter {
     max-width: calc(var(--text-w) + var(--gap-w) + var(--margin-w));
   }
@@ -322,13 +322,6 @@ a:hover {
     clear: right;
     width: var(--margin-w);
     margin: 0.35rem calc(-1 * (var(--margin-w) + var(--gap-w))) 1rem 0;
-  }
-
-  .prose > .wide,
-  .blk > .wide {
-    clear: right;
-    width: calc(var(--text-w) + var(--gap-w) + var(--margin-w));
-    max-width: none;
   }
 
   .chapter-head {
@@ -491,7 +484,7 @@ h1 {
   white-space: nowrap;
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1380px) {
   .notes {
     padding: 0 0 0 0.9rem;
     background: none;
@@ -532,6 +525,16 @@ h1 {
   width: 100%;
   height: auto;
   overflow: visible;
+}
+
+/* With the wide text column, figures drawn at 680 px would scale their labels
+   far above the text size; cap them instead. */
+.fig > svg {
+  max-width: 54rem;
+}
+
+.fig.wide > svg {
+  max-width: 72rem;
 }
 
 .fig figcaption {
@@ -605,6 +608,7 @@ h1 {
 /* ---------- widżety ---------- */
 
 .widget {
+  max-width: 56rem;
   margin: 1.6rem 0 2rem;
   padding: 1rem 1.1rem 1.1rem;
   border: 1px solid var(--rule);
