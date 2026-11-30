@@ -1,0 +1,107 @@
+---
+// Barcode collisions in split-pool barcoding. With w wells per round and r
+// rounds there are N = w^r barcode combinations; n cells pick combinations at
+// random, so a cell shares its barcode with another cell with probability
+// 1 - (1 - 1/N)^(n - 1). Curves for 1-4 rounds at the chosen number of wells.
+interface Props {
+  id?: string;
+}
+const { id = 'splitpool' } = Astro.props;
+---
+<div class="widget splitpool" data-widget="splitpool" id={id}>
+  <svg class="chart" viewBox="0 0 680 300" role="img" aria-label="Odsetek komórek w kolizjach barkodów w zależności od liczby komórek"></svg>
+  <div class="controls">
+    <label>rundy <input type="range" name="rounds" min="1" max="4" step="1" value="3" /><output>3</output></label>
+    <label>dołki w rundzie <input type="range" name="wells" min="0" max="5" step="1" value="4" /><output>96</output></label>
+    <label>komórki <input type="range" name="cells" min="0" max="12" step="1" value="4" /><output>20 000</output></label>
+  </div>
+</div>
+
+<style>
+  .splitpool .chart {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
+
+<script>
+  import { onVisible, fmt } from '../../lib/widget';
+  import { ink, blob, circle, type Pt } from '../../lib/sketch';
+
+  const WELLS = [8, 12, 24, 48, 96, 384];
+  const CELLS = [1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7];
+  const left = 62;
+  const right = 600;
+  const top = 58;
+  const bottom = 250;
+  const X = (n: number) => left + ((right - left) * (Math.log10(n) - 3)) / 4;
+  const Y = (pct: number) => bottom - ((bottom - top) * (Math.log10(Math.max(pct, 0.01)) + 2)) / 4;
+  // share of cells whose barcode is also carried by another cell
+  const shared = (n: number, N: number) => 1 - Math.exp((n - 1) * Math.log1p(-1 / N));
+  const roundsName = (r: number) => (r === 1 ? '1 runda' : `${r} rundy`);
+
+  function draw(svg: SVGSVGElement, rounds: number, wells: number, cells: number) {
+    const parts: string[] = [];
+    const N = wells ** rounds;
+    for (const k of [-2, -1, 0, 1, 2]) {
+      const y = Y(10 ** k);
+      parts.push(`<line x1="${left}" x2="${right}" y1="${y}" y2="${y}" stroke="var(--rule)" stroke-width="1"/>`);
+      parts.push(`<text class="lbl-s" x="${left - 8}" y="${y + 4}" text-anchor="end">${fmt(10 ** k, k < 0 ? -k : 0)} %</text>`);
+    }
+    for (let k = 3; k <= 7; k++) {
+      const x = X(10 ** k);
+      parts.push(`<line x1="${x}" x2="${x}" y1="${bottom}" y2="${bottom + 5}" stroke="var(--ink-3)"/>`);
+      parts.push(`<text class="lbl-s" x="${x}" y="${bottom + 18}" text-anchor="middle">${fmt(10 ** k)}</text>`);
+    }
+    parts.push(`<text class="lbl-s" x="${(left + right) / 2}" y="${bottom + 38}" text-anchor="middle">liczba komórek (skala logarytmiczna)</text>`);
+    parts.push(`<text class="lbl-s" x="14" y="${(top + bottom) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(top + bottom) / 2})">komórki w kolizjach</text>`);
+    const labels: { y: number; r: number }[] = [];
+    for (let r = 1; r <= 4; r++) {
+      const Nr = wells ** r;
+      const pts: Pt[] = [];
+      for (let e = 3; e <= 7.0001; e += 0.04) {
+        const pct = 100 * shared(10 ** e, Nr);
+        if (pct >= 0.01) pts.push([X(10 ** e), Y(pct)]);
+      }
+      if (pts.length < 2) continue;
+      const cur = r === rounds;
+      parts.push(`<path d="${ink(pts, { size: cur ? 2.8 : 1.5, seed: `spc${r}`, amp: 0.3, taper: 2 })}" fill="${cur ? 'var(--accent)' : 'var(--ink-3)'}"/>`);
+      labels.push({ y: pts[pts.length - 1][1] + 4, r });
+    }
+    labels.sort((a, b) => a.y - b.y);
+    labels.forEach((l, i) => {
+      if (i > 0 && l.y < labels[i - 1].y + 13) l.y = labels[i - 1].y + 13;
+      const cur = l.r === rounds;
+      parts.push(`<text class="lbl-s" x="${right + 8}" y="${l.y}"${cur ? ' fill="var(--accent)" font-weight="600"' : ''}>${roundsName(l.r)}</text>`);
+    });
+    const f = shared(cells, N);
+    const px = X(cells);
+    const py = Y(100 * f);
+    parts.push(`<path d="${blob(circle(px, py, 6), { seed: 'spd', amp: 0.3, shift: [0, 0] })}" fill="var(--accent)"/>`);
+    parts.push(`<path d="${ink(circle(px, py, 6.5), { size: 1.3, closed: true, seed: 'spdo', amp: 0.2, taper: 1 })}" fill="var(--ink)"/>`);
+    parts.push(`<text class="lbl" x="${left}" y="20">kombinacje: ${fmt(N)}</text>`);
+    parts.push(`<text class="lbl" x="${left}" y="40">komórki w kolizjach: ${fmt(100 * f, f < 0.1 ? 2 : 1)} % (${fmt(f * cells)})</text>`);
+    svg.innerHTML = parts.join('');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-widget="splitpool"]').forEach((el) => {
+    onVisible(el, () => {
+      const svg = el.querySelector('.chart') as SVGSVGElement;
+      const rounds = el.querySelector('input[name="rounds"]') as HTMLInputElement;
+      const wells = el.querySelector('input[name="wells"]') as HTMLInputElement;
+      const cells = el.querySelector('input[name="cells"]') as HTMLInputElement;
+      const run = () => {
+        const r = +rounds.value;
+        const w = WELLS[+wells.value];
+        const n = CELLS[+cells.value];
+        (rounds.nextElementSibling as HTMLOutputElement).value = String(r);
+        (wells.nextElementSibling as HTMLOutputElement).value = String(w);
+        (cells.nextElementSibling as HTMLOutputElement).value = fmt(n);
+        draw(svg, r, w, n);
+      };
+      for (const i of [rounds, wells, cells]) i.addEventListener('input', run);
+      run();
+    });
+  });
+</script>

@@ -44,7 +44,7 @@
   --nt-g-f: light-dark(#ecd08a, #7d6224);
   --nt-t-f: light-dark(#e3a7c0, #7f4060);
 
-  /* Elementy konstruktu biblioteki (te same barwy co w raportach klusek, przygaszone) */
+  /* Elementy konstruktu biblioteki (stałe barwy dla każdego elementu, przygaszone) */
   --c-p5p7: light-dark(#c9cdd2, #5b6066);
   --c-index: light-dark(#8dbfb5, #4f7a72);
   --c-ad1: light-dark(#a592c9, #6c5d8c);
@@ -84,7 +84,7 @@
 
   --text-w: 40rem;
   --gap-w: 2.75rem;
-  --margin-w: 15.5rem;
+  --margin-w: 19rem; /* notes column; wider on large screens, see below */
   --side-w: 15rem;
 }
 
@@ -94,4 +94,12 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
+
+/* Wider notes column where the screen allows it: shorter notes, so a paragraph
+   with several notes does not stretch down the page. */
+@media (min-width: 1500px) {
+  :root {
+    --margin-w: 21rem;
+  }
 }

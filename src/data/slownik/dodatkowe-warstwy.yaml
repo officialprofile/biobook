@@ -1,0 +1,74 @@
+# ---------- rozdział: Dodatkowe warstwy pomiaru ----------
+
+adt:
+  termin: "ADT"
+  ang: "antibody-derived tag"
+  krotko: "Odcinek DNA przyczepiony do przeciwciała w CITE-seq. Jego barkod mówi, które to przeciwciało, a liczba cząsteczek ADT w komórce mierzy ilość białka."
+  zobacz: [cite-seq]
+
+kontrola-izotypowa:
+  termin: "kontrola izotypowa"
+  ang: "isotype control"
+  krotko: "Przeciwciało tej samej klasy co badane, które nie rozpoznaje żadnego białka w badanych komórkach. Jego zliczenia pokazują tło: niespecyficzne przyklejanie się przeciwciał."
+
+clr:
+  termin: "CLR"
+  ang: "centered log-ratio"
+  krotko: "Normalizacja: logarytm zliczenia podzielonego przez średnią geometryczną zliczeń w grupie, np. wszystkich przeciwciał w komórce. Seurat dodaje do ilorazu 1, więc wynik nie jest ujemny."
+
+cell-hashing:
+  termin: "cell hashing"
+  ang: "cell hashing"
+  krotko: "Oznaczenie komórek każdej próbki przeciwciałem z innym barkodem DNA (HTO) przed połączeniem próbek w jednym przebiegu. Barkod HTO wskazuje potem próbkę każdej komórki."
+  zobacz: [demultipleksowanie, dublet]
+
+tcr:
+  termin: "TCR (receptor limfocytu T)"
+  ang: "T cell receptor"
+  krotko: "Białko na powierzchni limfocytu T, zwykle z łańcuchów α i β, które rozpoznaje fragment antygenu pokazany przez białka HLA (MHC) na powierzchni innej komórki. Każdy klon limfocytów ma inny TCR."
+  zobacz: [limfocyt-t, rekombinacja-vdj]
+
+bcr:
+  termin: "BCR (receptor limfocytu B)"
+  ang: "B cell receptor"
+  krotko: "Przeciwciało osadzone w błonie limfocytu B, z dwóch łańcuchów ciężkich i dwóch lekkich. Po pobudzeniu komórka wydziela je jako przeciwciało."
+  zobacz: [limfocyt-b, rekombinacja-vdj]
+
+rekombinacja-vdj:
+  termin: "rekombinacja V(D)J"
+  ang: "V(D)J recombination"
+  krotko: "Składanie genu receptora limfocytu z jednego z wielu odcinków V, D i J podczas dojrzewania komórki. Łącza dostają losowo dodane i usunięte nukleotydy, więc każdy limfocyt ma inny receptor."
+
+cdr3:
+  termin: "CDR3"
+  ang: "complementarity-determining region 3"
+  krotko: "Najbardziej zmienny odcinek łańcucha receptora limfocytu, na styku odcinków V, D i J. Dotyka antygenu i służy jako identyfikator klonu."
+
+klonotyp:
+  termin: "klonotyp"
+  ang: "clonotype"
+  krotko: "Grupa limfocytów z tą samą sekwencją CDR3 obu łańcuchów receptora, czyli potomkowie jednej komórki."
+  zobacz: [cdr3, klon]
+
+perturb-seq:
+  termin: "Perturb-seq"
+  ang: "Perturb-seq"
+  krotko: "Ekran CRISPR, w którym każda komórka dostaje jedno sgRNA, a sekwencjonowanie odczytuje razem sgRNA i RNA komórki. Pokazuje, jak wyłączenie genu zmienia ekspresję tysięcy innych."
+  zobacz: [ekran-crispr, sgrna]
+
+czas-ukryty:
+  termin: "czas ukryty"
+  ang: "latent time"
+  krotko: "W scVelo: położenie komórki na wspólnej osi czasu, dopasowane z kinetyki RNA wielu genów naraz. Jak pseudoczas porządkuje komórki, ale wynika z modelu włączania i wyłączania genów."
+  zobacz: [predkosc-rna, pseudoczas]
+
+znakowanie-metaboliczne:
+  termin: "znakowanie metaboliczne RNA"
+  ang: "metabolic RNA labeling"
+  krotko: "Podanie komórkom przez określony czas 4-tiourydyny, którą wbudowują zamiast urydyny tylko w nowo powstające RNA. Po reakcji chemicznej nowe RNA ma w odczytach zamiany T→C."
+
+heteroplazmia:
+  termin: "heteroplazmia"
+  ang: "heteroplasmy"
+  krotko: "Sytuacja, gdy tylko część z setek kopii mtDNA w komórce ma dany wariant. Odsetek kopii z wariantem może się różnić między komórkami i jest dziedziczony przez komórki potomne."
+  zobacz: [mtdna]

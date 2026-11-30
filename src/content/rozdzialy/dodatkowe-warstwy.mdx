@@ -1,0 +1,145 @@
+---
+lead: "Do RNA pojedynczej komórki można dołożyć kolejne pomiary: białka z jej powierzchni, numer próbki, receptor limfocytu, wyłączony gen, wiek cząsteczek RNA albo dziedziczny znacznik linii komórek. Większość z nich to odcinki DNA, które w kropli dostają ten sam barkod komórki co RNA."
+math: true
+---
+
+import AdtCapture from '../../components/fig/AdtCapture.astro';
+import AdtVsRna from '../../components/fig/AdtVsRna.astro';
+import HashingFlow from '../../components/fig/HashingFlow.astro';
+
+W metodach kropelkowych <T id="barkod-komorkowy">barkod komórki</T> trafia na każdą cząsteczkę, którą złapie primer na <T id="kulka-zelowa">kulce żelowej</T> (<Ch slug="barkody-komorek">rozdział</Ch>). <T id="primer">Primer</T> z <T id="oligo-dt">oligo-dT</T> łapie wszystko, co kończy się <T id="ogon-polia">ogonem poli(A)</T>, a primer z innym zakończeniem łapie cząsteczki o pasującej sekwencji. Wystarczy więc zamienić dowolną informację o komórce w krótki odcinek DNA z takim zakończeniem, żeby dostała ten sam barkod co <T id="mrna">mRNA</T>. W danych pojawia się wtedy druga, trzecia albo czwarta <T id="macierz-zliczen">macierz zliczeń</T> z tymi samymi kolumnami. Cell Ranger zapisuje je w jednym pliku i odróżnia kolumną typu cechy: `Gene Expression`, `Antibody Capture`, `CRISPR Guide Capture`.
+
+## Białka: CITE-seq
+
+W <T id="cite-seq">CITE-seq</T> (Stoeckius i in. 2017) komórki barwi się przed zamknięciem w kroplach mieszaniną <T id="przeciwcialo">przeciwciał</T> przeciw białkom powierzchniowym, jak w <T id="cytometria-przeplywowa">cytometrii przepływowej</T> (<Ch slug="bialka">rozdział</Ch>). Zamiast barwnika każde przeciwciało niesie krótki odcinek DNA, <T id="adt">ADT</T> (ang. *antibody-derived tag*): miejsce dla primera <T id="pcr">PCR</T>, barkod przeciwciała i ogon poli(A). W kropli primer z kulki łapie ADT tak samo jak mRNA. ADT są krótsze niż <T id="cdna">cDNA</T> z mRNA, więc po wspólnym powieleniu rozdziela się je według długości na dwie osobne <T id="biblioteka">biblioteki</T>. Podobna metoda REAP-seq mierzyła naraz 82 przeciwciała (Peterson i in. 2017), a Hao i współpracownicy (2021) użyli panelu 228 przeciwciał.
+
+<Figure caption="Przeciwciała z oligonukleotydem DNA na powierzchni limfocytu T i ich wychwyt w kropli. Primery na kulce łapią mRNA i ADT, bo oba kończą się ogonem poli(A).">
+  <AdtCapture />
+</Figure>
+
+Białko i RNA tego samego genu dają w komórce różne liczby. W zbiorze scRNA-seq <T id="pbmc">PBMC</T> 3k (10x Genomics, 2700 komórek krwi) cząsteczkę RNA genu <i>CD4</i> wykryto w 11 % limfocytów T CD4 i w 25 % monocytów (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>), choć białka CD4 te limfocyty mają dużo. Białko siedzi na powierzchni w wielu kopiach i każda może złapać przeciwciało, więc w CITE-seq przeciwciało przeciw CD4 wyraźnie oddziela limfocyty T CD4 od limfocytów T CD8 (Stoeckius i in. 2017).
+
+<Figure caption="Dane symulowane, z odsetkami komórek z RNA CD4 jak w zbiorze scRNA-seq PBMC 3k. Przeciwciało rozdziela grupy komórek, których RNA CD4 prawie nie odróżnia.">
+  <AdtVsRna />
+</Figure>
+
+Zliczenia ADT mają dwa źródła tła (Mulè i in. 2022). Pierwsze to wolne przeciwciała, które nie zostały wypłukane i trafiły do kropli razem z komórką. Widać je w pustych kroplach, gdzie każde przeciwciało ma własny poziom tła. Drugie to niespecyficzne przyklejanie się przeciwciał do komórki, różne od komórki do komórki. Mierzy je <T id="kontrola-izotypowa">kontrola izotypowa</T>: przeciwciało tej samej klasy, które nie rozpoznaje żadnego białka człowieka. Komórka z dużą liczbą zliczeń kontroli izotypowej ma też więcej tła we wszystkich pozostałych przeciwciałach.
+
+Zliczenia ADT normalizuje się inaczej niż RNA. Najczęściej używa się <T id="clr">CLR</T> (ang. *centered log-ratio*):
+
+$$
+\mathrm{CLR}(x_i) = \ln\left(1 + \frac{x_i}{g}\right), \qquad g = \exp\left(\frac{1}{n}\sum_{j=1}^{n} \ln(1 + x_j)\right),
+$$
+
+czyli logarytmu zliczenia podzielonego przez średnią geometryczną grupy zliczeń; to wersja z Seurat, w której dodana jedynka sprawia, że wynik nigdy nie jest ujemny. Grupą mogą być wszystkie przeciwciała w jednej komórce albo wszystkie komórki dla jednego przeciwciała, i te dwie wersje dają różne liczby. Metoda dsb (Mulè i in. 2022) odejmuje najpierw tło oszacowane z pustych kropel, a potem szum komórki oszacowany z kontroli izotypowych i ze średniego tła tej komórki we wszystkich przeciwciałach (Mulè i in. 2022).
+
+RNA i białka da się połączyć w jeden graf sąsiedztwa metodą <T id="wnn">WNN</T>, opisaną w <Ch slug="multiome">rozdziale</Ch> o multiome. Hao i współpracownicy pokazali na 211 000 komórek krwi, że takie połączenie rozdziela podtypy limfocytów, których nie rozdziela samo RNA.
+
+## Kilka próbek w jednym przebiegu
+
+Kilka próbek można przepuścić przez jedną reakcję, jeśli każda komórka niesie numer swojej próbki. W metodzie <T id="cell-hashing">cell hashing</T> (Stoeckius i in. 2018) komórki każdej próbki barwi się osobno przeciwciałami przeciw białkom, które ma prawie każda komórka. Przeciwciała z różnych próbek niosą różne barkody, nazywane HTO (ang. *hashtag oligo*). Potem próbki łączy się w jedną pulę.
+
+<Figure caption="Cell hashing trzech próbek. Zliczenia HTO w kropli wskazują próbkę, dublet z dwóch próbek albo pustą kroplę. Liczby wymyślone.">
+  <HashingFlow />
+</Figure>
+
+Każdą kroplę przypisuje się do próbki po tym, który HTO ma wyraźnie ponad tło. Kropla z dwoma silnymi HTO to <T id="dublet">dublet</T>. Przy $N$ próbkach równej wielkości dwie losowe komórki pochodzą z różnych próbek z prawdopodobieństwem $1 - 1/N$, więc przy ośmiu próbkach cell hashing wykrywa 7 na 8 dubletów. To pozwala celowo załadować więcej komórek do jednego kanału, niż zaleca producent, i potem usunąć wykryte dublety. Kropla bez wyraźnego HTO to pusta kropla albo komórka, której przeciwciała nie oznaczyły. MULTI-seq robi to samo, tylko oligonukleotyd przyczepia do błony cząsteczka lipidu, więc nie trzeba przeciwciała pasującego do komórek danego gatunku (McGinnis i in. 2019).
+
+Próbki od różnych osób da się rozdzielić bez przeciwciał z barkodami, bo osoby różnią się genetycznie. W odczytach RNA widać <T id="wariant">warianty</T> sekwencji. Demuxlet (Kang i in. 2018) porównuje je ze znanymi genotypami dawców: według symulacji 50 wariantów na komórkę wystarcza, żeby przypisać 97 % pojedynczych komórek i wykryć 92 % dubletów w puli do 64 osób. Souporcell (Heaton i in. 2020) i vireo (Huang i in. 2019) nie potrzebują genotypów z góry. Grupują komórki po wariantach, a dopiero potem przypisuje się grupy do osób. Souporcell szacuje przy okazji ilość <T id="rna-otoczenia">RNA otoczenia</T>, bo w komórce jednej osoby widzi <T id="allel">allele</T> innej. Metody genetyczne nie rozdzielą próbek tej samej osoby, np. przed leczeniem i po nim; do tego potrzebny jest cell hashing.
+
+## Receptory limfocytów
+
+Każdy <T id="limfocyt-t">limfocyt T</T> ma na powierzchni <T id="tcr">receptor TCR</T>, zwykle z łańcuchów α i β, a każdy <T id="limfocyt-b">limfocyt B</T> receptor <T id="bcr">BCR</T>, czyli przeciwciało osadzone w błonie. Geny tych łańcuchów nie leżą w genomie w gotowej postaci. Dojrzewający limfocyt składa je z jednego z wielu odcinków V, D i J, a w miejscach łączenia losowo dokłada i usuwa nukleotydy. Ta <T id="rekombinacja-vdj">rekombinacja V(D)J</T> daje każdemu limfocytowi inny receptor (Tonegawa 1983). W limfocytach B pobudzonych przez antygen geny receptora dodatkowo szybko mutują.
+
+Najbardziej zmienny odcinek łańcucha to <T id="cdr3">CDR3</T>, na styku odcinków V, D i J. Komórki potomne jednego limfocytu mają ten sam receptor, więc tę samą sekwencję CDR3. Grupa limfocytów z tymi samymi CDR3 obu łańcuchów to <T id="klonotyp">klonotyp</T>. Duży klonotyp oznacza limfocyt, który rozpoznał <T id="antygen">antygen</T> i namnożył się.
+
+Odcinek V leży na początku cząsteczki mRNA receptora, a między nim a ogonem poli(A) jest jeszcze odcinek stały i niekodujący koniec 3′. Metody 3′ czytają tylko koniec cząsteczki (<Ch slug="gen-transkrypcja-splicing">rozdział</Ch>), więc CDR3 nie widzą. Receptory czyta się z bibliotek 5′, w których barkod trafia na początek cDNA, a z części cDNA powiela się osobno geny receptorów primerami w ich stałym odcinku (Pai i Satpathy 2021). Wynikiem jest tabela: dla każdego barkodu złożone sekwencje łańcuchów, nazwy odcinków V i J, sekwencja CDR3 i numer klonotypu. Połączona z RNA tej samej komórki pokazuje, w jakim stanie są komórki rozszerzonych klonów.
+
+## Wyłączone geny: Perturb-seq
+
+W <T id="ekran-crispr">ekranie CRISPR</T> każda komórka dostaje jedno <T id="sgrna">sgRNA</T> z biblioteki i traci jeden gen (<Ch slug="enzymy">rozdział</Ch>). Klasyczny ekran liczy tylko, które sgRNA ubywa albo przybywa. <T id="perturb-seq">Perturb-seq</T> odczytuje w każdej komórce razem to, które sgRNA dostała, i całe RNA (Dixit i in. 2016; Adamson i in. 2016), więc pokazuje, jak wyłączenie genu zmienia ekspresję tysięcy innych. Samo sgRNA nie ma ogona poli(A). Pierwsze wersje rozpoznawały je po osobnym barkodzie w <T id="transkrypt">transkrypcie</T> z ogonem, w CROP-seq sekwencja sgRNA jest wbudowana w taki transkrypt (Datlinger i in. 2017), a dziś primer na kulce łapie samo sgRNA za sekwencję wychwytującą w jego stałej części (Replogle i in. 2020). Replogle i współpracownicy (2022) wyciszyli metodą <T id="crispri">CRISPRi</T> wszystkie geny z ekspresją w badanej linii komórek i odczytali ponad 2,5 miliona komórek.
+
+Nie każda komórka z sgRNA traci gen: wyciszenie bywa częściowe, a część komórek ma niewykryte sgRNA albo dwa różne sgRNA. Punktem odniesienia są komórki z sgRNA, które nie celuje w żaden gen.
+
+## Prędkość RNA dokładniej
+
+<T id="predkosc-rna">Prędkość RNA</T> opisuje <Ch slug="roznicowanie">rozdział</Ch> o różnicowaniu. Model stoi na trzech procesach: transkrypcji z tempem $\alpha$, <T id="splicing">splicingu</T> z tempem $\beta$ i rozpadzie dojrzałego mRNA z tempem $\gamma$. Dla liczby cząsteczek niewyciętych $u$ i wyciętych $s$:
+
+$$
+\frac{du}{dt} = \alpha - \beta u, \qquad \frac{ds}{dt} = \beta u - \gamma s.
+$$
+
+W stanie równowagi $u = (\gamma/\beta)\, s$. Model stanu ustalonego z velocyto szacuje stosunek $\gamma/\beta$ z komórek o najwyższych i najniższych wartościach, zakładając, że to one są w równowadze, a prędkością nazywa odchylenie komórki od tej prostej (La Manno i in. 2018). Model dynamiczny w scVelo (Bergen i in. 2020) dopasowuje dla każdego genu pełną krzywą włączania i wyłączania: tempa $\alpha$, $\beta$, $\gamma$ i chwilę przełączenia. Każda komórka dostaje przy tym położenie na tej krzywej, a położenia z wielu genów składają się w <T id="czas-ukryty">czas ukryty</T>.
+
+Model zakłada, że tempa splicingu i rozpadu są takie same we wszystkich komórkach i że w danych widać całe przejście, od włączenia genu do równowagi. Gdy gen ma w różnych typach komórek różne tempa, strzałki mogą wskazywać odwrotny kierunek (Bergen i in. 2021). Gorin i współpracownicy (2022) pokazali, że wynik zależy mocno od wyborów w kolejnych krokach analizy, m.in. od wygładzania po sąsiadach i rzutu na UMAP. Wynik prędkości RNA to hipoteza o kierunku, którą trzeba sprawdzić czymś innym: znanymi markerami, punktami czasowymi albo pomiarem nowego RNA.
+
+## Znakowanie metaboliczne
+
+Nowe RNA da się oznaczyć wprost. W <T id="znakowanie-metaboliczne">znakowaniu metabolicznym</T> komórki dostają na określony czas 4-tiourydynę (4sU), którą wbudowują zamiast urydyny (nukleozydu z uracylem) w RNA powstające w tym czasie. W SLAM-seq jodoacetamid przyłącza się do 4sU, a <T id="odwrotna-transkryptaza">odwrotna transkryptaza</T> czyta tak zmienioną zasadę jak C (Herzog i in. 2017). W odczycie nowej cząsteczki część pozycji, w których genom ma T, pokazuje C.
+
+<Figure caption="Odczyt z cząsteczki RNA powstałej po podaniu 4sU (sekwencja przykładowa). Dwie pozycje T w genomie mają w odczycie C.">
+  <Sequence seq="ACTTGATCTAGTTACG" topLabel="genom" seed="slam1" />
+  <Sequence seq="ACTCGATCTAGCTACG" topLabel="odczyt" seed="slam2" marks={[{ from: 3, to: 4, fill: 'var(--accent-soft)', label: 'T→C' }, { from: 11, to: 12, fill: 'var(--accent-soft)', label: 'T→C' }]} />
+</Figure>
+
+scSLAM-seq (Erhard i in. 2019) i scNT-seq (Qiu i in. 2020; około 55 000 komórek, z inną reakcją chemiczną, która też daje zamiany T→C) mierzą to w pojedynczych komórkach: każda cząsteczka RNA jest nowa albo stara, a podział zależy od znanego czasu znakowania. Prędkość liczy się wtedy w prawdziwych jednostkach, cząsteczkach na godzinę, bez założeń o tempie splicingu. Dynamo używa takich danych do budowy pola prędkości komórek (Qiu i in. 2022). Tło to zamiany T→C z błędów sekwencjonowania i z wariantów genetycznych, więc obok sekwencjonuje się próbkę bez 4sU.
+
+## Śledzenie linii
+
+<T id="sledzenie-linii">Śledzenie linii</T> zapisuje pokrewieństwo komórek w DNA. Ideę i dwa przykłady, barkody LARRY w <T id="progenitor">progenitorach</T> krwi (Weinreb i in. 2020) i mutacje mtDNA, opisuje <Ch slug="roznicowanie">rozdział</Ch> o różnicowaniu. Tu szczegóły, które widać w danych:
+
+- **Barkody wprowadzone wirusem.** Barkod LARRY leży w transkrypcie z ogonem poli(A), więc czyta się go razem z RNA, w tej samej macierzy co geny.
+- **Barkody zmieniane przez Cas9.** GESTALT wbudowuje w genom szereg miejsc docelowych dla <T id="cas9">Cas9</T>. Cas9 stopniowo wprowadza w nie zmiany, które dziedziczą komórki potomne, więc wspólne zmiany oznaczają wspólnego przodka. U danio pręgowanego, małej ryby akwariowej, powstały tak tysiące rozróżnialnych wersji barkodu, a większość komórek dorosłych narządów pochodziła od niewielu komórek zarodka (McKenna i in. 2016).
+- **Warianty mtDNA.** U ludzi znacznikami są somatyczne <T id="mutacja">mutacje</T> w <T id="mtdna">DNA mitochondrialnym</T> (Ludwig i in. 2019). Komórka ma setki kopii mtDNA, a mutacja zwykle obejmuje tylko ich część. Ten stan to <T id="heteroplazmia">heteroplazmia</T>, a jej poziom przechodzi na komórki potomne. W bibliotekach ATAC odczyty z `chrM`, zwykle odrzucane, niosą te warianty, a mtscATAC-seq celowo zostawia ich więcej (Lareau i in. 2021). Osoby różnią się z kolei odziedziczonymi wariantami mtDNA, obecnymi zwykle we wszystkich kopiach; te pomagają rozdzielić dawców w puli próbek (<Ch slug="dna-mitochondrialne">rozdział</Ch>).
+
+## Jak to wygląda w danych
+
+- Plik `features.tsv.gz` z Cell Ranger ma trzecią kolumnę z typem cechy. Macierz łączy geny, przeciwciała i sgRNA, więc przed analizą RNA trzeba ją rozdzielić.
+- Zliczenia przeciwciała w komórkach mają zwykle dwa szczyty: tło i komórki z białkiem. HTO też: jeden szczyt dla komórek z danej próbki, drugi dla reszty.
+- Tabela receptorów z Cell Ranger (`filtered_contig_annotations.csv`) ma po kilka wierszy na barkod, po jednym na złożony łańcuch.
+- Dane do prędkości RNA to dwie macierze: cząsteczki wycięte i niewycięte (warstwy `spliced` i `unspliced` w plikach z velocyto albo STARsolo).
+
+## Na co uważać
+
+- **Tło ADT.** Zliczenia wolnych przeciwciał z pustych kropel dodają się do każdej komórki. Przeciwciało z dużym tłem i bez wyraźnego drugiego szczytu nie nadaje się do wyznaczania typów komórek.
+- **CLR w dwóch wersjach.** Normalizacja w komórce i w przeciwciele dają różne liczby. Zapisz, której użyto.
+- **Zliczenia HTO zależą od próbki.** Próbka barwiona słabiej ma niższe zliczenia, więc progi ustala się osobno dla każdego HTO.
+- **Dwa łańcuchy α.** Część limfocytów T ma dwa różne łańcuchy α. Dwa różne łańcuchy β w jednym barkodzie wskazują raczej dublet.
+- **Barkody linii giną.** Nie w każdej komórce złapie się transkrypt barkodu, a mała biblioteka barkodów daje przypadkowo ten sam barkod dwóm klonom.
+- **Warianty mtDNA o niskim poziomie heteroplazmii** wymagają dużej liczby odczytów z `chrM`. Błędy sekwencjonowania w tych samych pozycjach dają podobny obraz.
+
+## Źródła
+
+<div class="sources">
+
+1. Stoeckius M. i in. Simultaneous epitope and transcriptome measurement in single cells. *Nature Methods* 14, 865–868 (2017). [doi:10.1038/nmeth.4380](https://doi.org/10.1038/nmeth.4380)
+2. Peterson V. M. i in. Multiplexed quantification of proteins and transcripts in single cells. *Nature Biotechnology* 35, 936–939 (2017). [doi:10.1038/nbt.3973](https://doi.org/10.1038/nbt.3973)
+3. Hao Y. i in. Integrated analysis of multimodal single-cell data. *Cell* 184, 3573–3587 (2021). [doi:10.1016/j.cell.2021.04.048](https://doi.org/10.1016/j.cell.2021.04.048)
+4. Mulè M. P., Martins A. J., Tsang J. S. Normalizing and denoising protein expression data from droplet-based single cell profiling. *Nature Communications* 13, 2099 (2022). [doi:10.1038/s41467-022-29356-8](https://doi.org/10.1038/s41467-022-29356-8)
+5. Stoeckius M. i in. Cell Hashing with barcoded antibodies enables multiplexing and doublet detection for single cell genomics. *Genome Biology* 19, 224 (2018). [doi:10.1186/s13059-018-1603-1](https://doi.org/10.1186/s13059-018-1603-1)
+6. McGinnis C. S. i in. MULTI-seq: sample multiplexing for single-cell RNA sequencing using lipid-tagged indices. *Nature Methods* 16, 619–626 (2019). [doi:10.1038/s41592-019-0433-8](https://doi.org/10.1038/s41592-019-0433-8)
+7. Kang H. M. i in. Multiplexed droplet single-cell RNA-sequencing using natural genetic variation. *Nature Biotechnology* 36, 89–94 (2018). [doi:10.1038/nbt.4042](https://doi.org/10.1038/nbt.4042)
+8. Heaton H. i in. Souporcell: robust clustering of single-cell RNA-seq data by genotype without reference genotypes. *Nature Methods* 17, 615–620 (2020). [doi:10.1038/s41592-020-0820-1](https://doi.org/10.1038/s41592-020-0820-1)
+9. Huang Y., McCarthy D. J., Stegle O. Vireo: Bayesian demultiplexing of pooled single-cell RNA-seq data without genotype reference. *Genome Biology* 20, 273 (2019). [doi:10.1186/s13059-019-1865-2](https://doi.org/10.1186/s13059-019-1865-2)
+10. Tonegawa S. Somatic generation of antibody diversity. *Nature* 302, 575–581 (1983). [doi:10.1038/302575a0](https://doi.org/10.1038/302575a0)
+11. Pai J. A., Satpathy A. T. High-throughput and single-cell T cell receptor sequencing technologies. *Nature Methods* 18, 881–892 (2021). [doi:10.1038/s41592-021-01201-8](https://doi.org/10.1038/s41592-021-01201-8)
+12. Dixit A. i in. Perturb-Seq: dissecting molecular circuits with scalable single-cell RNA profiling of pooled genetic screens. *Cell* 167, 1853–1866 (2016). [doi:10.1016/j.cell.2016.11.038](https://doi.org/10.1016/j.cell.2016.11.038)
+13. Adamson B. i in. A multiplexed single-cell CRISPR screening platform enables systematic dissection of the unfolded protein response. *Cell* 167, 1867–1882 (2016). [doi:10.1016/j.cell.2016.11.048](https://doi.org/10.1016/j.cell.2016.11.048)
+14. Replogle J. M. i in. Combinatorial single-cell CRISPR screens by direct guide RNA capture and targeted sequencing. *Nature Biotechnology* 38, 954–961 (2020). [doi:10.1038/s41587-020-0470-y](https://doi.org/10.1038/s41587-020-0470-y)
+15. Datlinger P. i in. Pooled CRISPR screening with single-cell transcriptome readout. *Nature Methods* 14, 297–301 (2017). [doi:10.1038/nmeth.4177](https://doi.org/10.1038/nmeth.4177)
+16. Replogle J. M. i in. Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq. *Cell* 185, 2559–2575 (2022). [doi:10.1016/j.cell.2022.05.013](https://doi.org/10.1016/j.cell.2022.05.013)
+17. La Manno G. i in. RNA velocity of single cells. *Nature* 560, 494–498 (2018). [doi:10.1038/s41586-018-0414-6](https://doi.org/10.1038/s41586-018-0414-6)
+18. Bergen V. i in. Generalizing RNA velocity to transient cell states through dynamical modeling. *Nature Biotechnology* 38, 1408–1414 (2020). [doi:10.1038/s41587-020-0591-3](https://doi.org/10.1038/s41587-020-0591-3)
+19. Bergen V., Soldatov R. A., Kharchenko P. V., Theis F. J. RNA velocity: current challenges and future perspectives. *Molecular Systems Biology* 17, e10282 (2021). [doi:10.15252/msb.202110282](https://doi.org/10.15252/msb.202110282)
+20. Gorin G., Fang M., Chari T., Pachter L. RNA velocity unraveled. *PLOS Computational Biology* 18, e1010492 (2022). [doi:10.1371/journal.pcbi.1010492](https://doi.org/10.1371/journal.pcbi.1010492)
+21. Herzog V. A. i in. Thiol-linked alkylation of RNA to assess expression dynamics. *Nature Methods* 14, 1198–1204 (2017). [doi:10.1038/nmeth.4435](https://doi.org/10.1038/nmeth.4435)
+22. Erhard F. i in. scSLAM-seq reveals core features of transcription dynamics in single cells. *Nature* 571, 419–423 (2019). [doi:10.1038/s41586-019-1369-y](https://doi.org/10.1038/s41586-019-1369-y)
+23. Qiu Q. i in. Massively parallel and time-resolved RNA sequencing in single cells with scNT-seq. *Nature Methods* 17, 991–1001 (2020). [doi:10.1038/s41592-020-0935-4](https://doi.org/10.1038/s41592-020-0935-4)
+24. Qiu X. i in. Mapping transcriptomic vector fields of single cells. *Cell* 185, 690–711 (2022). [doi:10.1016/j.cell.2021.12.045](https://doi.org/10.1016/j.cell.2021.12.045)
+25. Weinreb C. i in. Lineage tracing on transcriptional landscapes links state to fate during differentiation. *Science* 367, eaaw3381 (2020). [doi:10.1126/science.aaw3381](https://doi.org/10.1126/science.aaw3381)
+26. McKenna A. i in. Whole-organism lineage tracing by combinatorial and cumulative genome editing. *Science* 353, aaf7907 (2016). [doi:10.1126/science.aaf7907](https://doi.org/10.1126/science.aaf7907)
+27. Ludwig L. S. i in. Lineage tracing in humans enabled by mitochondrial mutations and single-cell genomics. *Cell* 176, 1325–1339 (2019). [doi:10.1016/j.cell.2019.01.022](https://doi.org/10.1016/j.cell.2019.01.022)
+28. Lareau C. A. i in. Massively parallel single-cell mitochondrial DNA genotyping and chromatin profiling. *Nature Biotechnology* 39, 451–461 (2021). [doi:10.1038/s41587-020-0645-6](https://doi.org/10.1038/s41587-020-0645-6)
+29. Wagner D. E., Klein A. M. Lineage tracing meets single-cell omics: opportunities and challenges. *Nature Reviews Genetics* 21, 410–427 (2020). [doi:10.1038/s41576-020-0223-2](https://doi.org/10.1038/s41576-020-0223-2)
+
+</div>

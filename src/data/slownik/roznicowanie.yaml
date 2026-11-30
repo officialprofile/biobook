@@ -234,5 +234,5 @@ barkod:
 dublet:
   termin: "dublet"
   ang: "doublet"
-  krotko: "Dwie komórki złapane razem pod jednym barkodem komórkowym, np. w jednej kropli. W danych wyglądają jak jedna komórka z mieszanką profili obu typów."
+  krotko: "Dwie komórki złapane razem pod jednym barkodem komórkowym, np. w jednej kropli. W danych wyglądają jak jedna komórka z mieszanką profili obu komórek."
   zobacz: [barkod-komorkowy]

@@ -1,0 +1,69 @@
+---
+// Peak-to-gene links drawn as arcs over a 500 kb stretch: each arc joins a
+// peak to the TSS of the gene whose expression correlates with it across cells.
+// Gene B has many linked peaks (a DORC). Positions and correlations invented.
+import { ink, cubic, roundRect } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Powiązania pik–gen w przeglądarce genomu' } = Astro.props;
+const H = 320;
+const x0 = 24;
+const x1 = width - 24;
+const L = 500;
+const X = (kb: number) => x0 + ((x1 - x0) * kb) / L;
+const peakY = 196;
+const geneY = 238;
+const pen = new Pen('pg');
+const peaks = [40, 70, 100, 118, 160, 205, 240, 262, 280, 296, 300, 312, 330, 345, 372, 390, 430, 470];
+const links: { from: number; to: number; r: number }[] = [
+  { from: 70, to: 100, r: 0.45 },
+  { from: 160, to: 100, r: 0.3 },
+  ...[[205, 0.35], [240, 0.55], [262, 0.7], [280, 0.6], [296, 0.8], [312, 0.75], [330, 0.5], [345, 0.65], [390, 0.4]].map(([f, r]) => ({ from: f, to: 300, r })),
+];
+// ruler
+pen.line([[x0, 34], [x1, 34]], 'var(--ink-3)', 1.2, 0.2, 0.5);
+for (let t = 0; t <= L; t += 100) pen.line([[X(t), 30], [X(t), 38]], 'var(--ink-3)', 1.1, 0.1, 0.5);
+// window around gene B
+const wy = geneY + 36;
+pen.line([[X(200), wy], [X(400), wy]], 'var(--ink-2)', 1.4, 0.3, 1);
+pen.line([[X(200), wy - 5], [X(200), wy + 5]], 'var(--ink-2)', 1.2, 0.1, 0.5);
+pen.line([[X(400), wy - 5], [X(400), wy + 5]], 'var(--ink-2)', 1.2, 0.1, 0.5);
+// arcs
+links.forEach((l, k) => {
+  const a = X(l.from);
+  const b = X(l.to);
+  const h = 24 + 120 * l.r;
+  const pts = cubic([a, peakY - 8], [a, peakY - 8 - h], [b, peakY - 8 - h], [b, peakY - 8], 40);
+  pen.shapes.push({ d: ink(pts, { size: 0.8 + 3.2 * l.r, seed: `pg-a${k}`, amp: 0.3, taper: 2 }), fill: 'var(--accent)', op: 0.55 + 0.4 * l.r });
+});
+// peaks
+peaks.forEach((p) => pen.fill(roundRect(X(p) - 4, peakY - 6, 8, 12, 2), 'var(--ink-2)', undefined, 0.3, [0, 0]));
+pen.line([[x0, peakY + 10], [x1, peakY + 10]], 'var(--rule)', 1, 0.1, 0.5);
+// genes: A (100-140 kb), B (300-362 kb), two others in grey
+const gene = (a: number, b: number, exons: number[], fill: string) => {
+  pen.line([[X(a), geneY], [X(b), geneY]], 'var(--ink-2)', 1.5, 0.2, 1);
+  exons.forEach((e) => pen.shape(roundRect(X(e), geneY - 7, 6, 14, 2), fill, 1.1, 0.2));
+  pen.arrow([[X(a), geneY - 9], [X(a), geneY - 22], [X(a) + 14, geneY - 22]], 'var(--ink)', 1.4, 5);
+};
+gene(100, 140, [100, 112, 124, 137], 'var(--sky)');
+gene(300, 362, [300, 318, 331, 344, 359], 'var(--sky)');
+gene(420, 452, [420, 436, 450], 'var(--slate)');
+gene(15, 32, [15, 27], 'var(--slate)');
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {[0, 100, 200, 300, 400, 500].map((t) => <text class="lbl-s" x={X(t)} y="22" text-anchor="middle">{t === 0 ? '0' : `${t} tys.`}</text>)}
+  <text class="lbl-s" x={x0} y={peakY + 4}>piki</text>
+  <text class="lbl-b" x={X(118)} y={geneY + 22} text-anchor="middle">gen A</text>
+  <text class="lbl-b" x={X(331)} y={geneY + 22} text-anchor="middle">gen B</text>
+  <text class="lbl-s" x={X(300)} y={wy + 18} text-anchor="middle">okno, w którym testuje się piki dla genu B</text>
+  <text class="hand" x={X(410)} y="64">gen B: dziewięć</text>
+  <text class="hand" x={X(410)} y="86">powiązanych pików</text>
+  <text class="hand" x={X(5)} y="120">gen A: dwa</text>
+  <text class="lbl-s" x={x1} y={H - 6} text-anchor="end">grubość łuku rośnie z korelacją</text>
+</svg>

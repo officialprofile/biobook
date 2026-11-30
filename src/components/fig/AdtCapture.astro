@@ -1,0 +1,94 @@
+---
+// CITE-seq: antibodies carry a DNA oligo (PCR handle, antibody barcode, poly(A)).
+// Left: antibodies on two surface proteins and an isotype control that binds
+// nothing. Right: in the droplet the gel-bead primers (cell barcode, UMI,
+// poly(T)) catch mRNA and antibody oligos alike, so both get the cell barcode.
+import { ink, ellipse, spline, type Pt } from '../../lib/sketch';
+import { Pen, wavy, leader } from '../../lib/rnafig';
+import { antibody } from '../../lib/warstwy';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Przeciwciała z barkodem DNA i ich wychwyt w kropli' } = Astro.props;
+const H = 348;
+const pen = new Pen('ad');
+
+// ----- left: membrane with two proteins -----
+const my = 262;
+const membrane = (y: number): Pt[] => Array.from({ length: 30 }, (_, i) => [20 + i * 10.3, y + Math.sin(i / 3) * 2.5] as Pt);
+pen.fill([...membrane(my - 9), ...membrane(my + 9).reverse(), membrane(my - 9)[0]], 'var(--oat)', undefined, 0.5, [0, 0]);
+pen.line(membrane(my - 9), 'var(--ink-2)', 1.6, 0.4, 2);
+pen.line(membrane(my + 9), 'var(--ink-2)', 1.6, 0.4, 2);
+const prot = (x: number, fill: string, h: number) => {
+  pen.shape(spline([[x - 10, my + 14], [x - 13, my - 20], [x - 16, my - h + 10], [x, my - h], [x + 16, my - h + 10], [x + 13, my - 20], [x + 10, my + 14]], true, 8), fill, 1.5, 0.4);
+  return my - h;
+};
+// oligo: handle, antibody barcode, poly(A), going up from the antibody stem
+const oligo = (from: Pt, seed: string, bc: string): Pt[] => {
+  const pts: Pt[] = Array.from({ length: 31 }, (_, k) => [from[0] + Math.sin(k / 4) * 5, from[1] - k * 2.6] as Pt);
+  const seg = (a: number, b: number, fill: string, s: string) => pen.shapes.push({ d: ink(pts.slice(a, b), { size: 6, seed: `${seed}${s}`, amp: 0.2, taper: 1, vary: 0.1 }), fill });
+  seg(0, 11, 'var(--c-linker)', 'h');
+  seg(10, 21, bc, 'b');
+  seg(20, 31, 'var(--c-polyt)', 'a');
+  return pts;
+};
+const tops = [prot(80, 'var(--plum)', 70), prot(200, 'var(--teal)', 58)];
+const abs = [antibody(80, tops[0] - 1, 1, 'ad-ab1'), antibody(200, tops[1] - 1, 1, 'ad-ab2')];
+abs.forEach((a) => a.shapes.forEach((s) => pen.shapes.push(s)));
+const o1 = oligo(abs[0].stem, 'ad-o1', 'var(--c-index)');
+oligo(abs[1].stem, 'ad-o2', 'var(--c-ad1)');
+// isotype control antibody floating above the membrane
+const iso = antibody(286, 168, 0.9, 'ad-iso', 'var(--slate)');
+iso.shapes.forEach((s) => pen.shapes.push(s));
+oligo(iso.stem, 'ad-o3', 'var(--c-tso)');
+
+// ----- right: droplet with a gel bead -----
+const dc: Pt = [520, 176];
+pen.fill(ellipse(dc[0], dc[1], 140, 140, { n: 80 }), 'var(--paper-deep)', undefined, 0.8, [0, 0]);
+pen.outline(ellipse(dc[0], dc[1], 140, 140, { n: 80 }), 'var(--ink-3)', 1.6, 0.8);
+const bc: Pt = [468, 210];
+pen.shape(ellipse(bc[0], bc[1], 38, 38, { n: 40 }), 'var(--sand)', 1.6, 0.4);
+const primer = (ang: number, seed: string) => {
+  const a: Pt = [bc[0] + Math.cos(ang) * 39, bc[1] + Math.sin(ang) * 39];
+  const pts: Pt[] = Array.from({ length: 21 }, (_, k) => [a[0] + Math.cos(ang) * k * 2.4, a[1] + Math.sin(ang) * k * 2.4] as Pt);
+  const seg = (s: number, e: number, fill: string, t: string) => pen.shapes.push({ d: ink(pts.slice(s, e), { size: 5, seed: `${seed}${t}`, amp: 0.2, taper: 1, vary: 0.1 }), fill });
+  seg(0, 8, 'var(--c-bc)', 'b');
+  seg(7, 13, 'var(--c-umi)', 'u');
+  seg(12, 21, 'var(--c-polyt)', 't');
+  return pts[20];
+};
+const ends = [-1.4, -0.75, -0.1, 0.55, 1.2, 2.2, 2.9, 3.6, 4.3].map((a, k) => ({ a, p: primer(a, `ad-p${k}`) }));
+// mRNA caught by the primer pointing up-right, ADT oligo by the one pointing right
+const mEnd = ends[1].p;
+pen.line(wavy([mEnd[0] + 2, mEnd[1] - 2], [mEnd[0] + 96, mEnd[1] - 60], 3, 4), 'var(--sky)', 3, 0.3, 2);
+const aEnd = ends[2].p;
+const ad: Pt[] = Array.from({ length: 21 }, (_, k) => [aEnd[0] + 2 + k * 3, aEnd[1] - 1 - k * 0.6] as Pt);
+pen.shapes.push({ d: ink(ad.slice(0, 8), { size: 5, seed: 'ad-ca', amp: 0.2, taper: 1 }), fill: 'var(--c-polyt)' });
+pen.shapes.push({ d: ink(ad.slice(7, 15), { size: 5, seed: 'ad-cb', amp: 0.2, taper: 1 }), fill: 'var(--c-index)' });
+pen.shapes.push({ d: ink(ad.slice(14, 21), { size: 5, seed: 'ad-cc', amp: 0.2, taper: 1 }), fill: 'var(--c-linker)' });
+
+const notes: { from: Pt; to: Pt; t: string; x: number; y: number; anchor?: string }[] = [
+  { from: [150, 40], to: [o1[25][0] + 4, o1[25][1]], t: 'ogon poli(A)', x: 154, y: 38 },
+  { from: [150, 70], to: [o1[15][0] + 4, o1[15][1]], t: 'barkod przeciwciała', x: 154, y: 68 },
+  { from: [150, 100], to: [o1[5][0] + 4, o1[5][1]], t: 'miejsce primera PCR', x: 154, y: 98 },
+  { from: [600, 326], to: [ends[0].p[0] + 2, bc[1] + 10], t: 'barkod komórki, UMI, poli(T)', x: 676, y: 340, anchor: 'end' },
+];
+notes.forEach((n) => pen.arrow(leader(n.from, n.to), 'var(--ink-2)', 1.2, 6));
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {notes.map((n) => <text class="lbl-s" x={n.x} y={n.y} text-anchor={n.anchor ?? 'start'}>{n.t}</text>)}
+  <text class="lbl-b" x="80" y={my + 34} text-anchor="middle">CD4</text>
+  <text class="lbl-b" x="200" y={my + 34} text-anchor="middle">CD3</text>
+  <text class="lbl-s" x="20" y={H - 8}>błona komórki</text>
+  <text class="hand" x="292" y="198" text-anchor="middle">kontrola</text>
+  <text class="hand" x="292" y="216" text-anchor="middle">izotypowa</text>
+  <text class="hand" x="292" y="234" text-anchor="middle">niczego nie wiąże</text>
+  <text class="lbl-s" x={dc[0]} y="24" text-anchor="middle">kropla</text>
+  <text class="lbl-s" x={bc[0]} y={bc[1] + 4} text-anchor="middle">kulka</text>
+  <text class="lbl-s" x={mEnd[0] + 100} y={mEnd[1] - 64}>mRNA</text>
+  <text class="lbl-s" x={aEnd[0] + 4} y={aEnd[1] + 22}>oligo z przeciwciała</text>
+</svg>

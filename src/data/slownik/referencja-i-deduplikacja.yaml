@@ -1,0 +1,118 @@
+# ---------- rozdział: genom referencyjny, indeksy i deduplikacja ----------
+
+latka-genomu:
+  termin: "łatka genomu (patch)"
+  ang: "genome patch"
+  krotko: "Sekwencja wydana między głównymi wersjami genomu, która poprawia albo uzupełnia jakiś fragment. Leży w osobnym rekordzie, więc nie zmienia współrzędnych chromosomów; GRCh38.p14 to GRCh38 z czternastym wydaniem łatek."
+
+sekwencja-alt:
+  termin: "sekwencja alternatywna (alt)"
+  ang: "alternate locus scaffold"
+  krotko: "Osobny rekord genomu referencyjnego z inną wersją odcinka, który u ludzi bardzo się różni, np. regionu HLA. Nazwa kończy się na _alt; program, który ich nie rozumie, widzi odczyt w dwóch miejscach."
+
+zestaw-analityczny:
+  termin: "zestaw analityczny (analysis set)"
+  ang: "analysis set"
+  krotko: "Wersja genomu referencyjnego przygotowana do mapowania. GRCh38 no-alt analysis set z NCBI nie ma sekwencji alt, powielone odcinki (m.in. PAR na chrY) ma zastąpione literami N i ma dodany genom wirusa EBV."
+  zobacz: [sekwencja-alt]
+
+sekwencja-wabik:
+  termin: "sekwencja-wabik (decoy)"
+  ang: "decoy sequence"
+  krotko: "Sekwencja dopisana do genomu referencyjnego, choć do niego nie należy, żeby przyciągała odczyty, które inaczej trafiłyby w złe miejsce, np. genom wirusa EBV albo zestaw hs38d1."
+
+tablica-sufiksowa:
+  termin: "tablica sufiksowa"
+  ang: "suffix array"
+  krotko: "Lista wszystkich pozycji tekstu posortowana alfabetycznie według tekstu, który się od nich zaczyna. Krótką sekwencję znajduje się w niej wyszukiwaniem binarnym. Taki indeks buduje STAR."
+  zobacz: [indeks-fm]
+
+indeks-fm:
+  termin: "indeks FM"
+  ang: "FM-index"
+  krotko: "Skompresowana postać tablicy sufiksowej oparta na transformacji Burrowsa–Wheelera. Zajmuje mało pamięci; używają go bowtie2 i BWA."
+
+minimizer:
+  termin: "minimizer"
+  ang: "minimizer"
+  krotko: "Z każdego okna kilku kolejnych słów długości k program bierze jedno, najmniejsze według ustalonej funkcji. Minimap2 indeksuje tylko te słowa."
+
+spike-in:
+  termin: "kontrola dodana (spike-in)"
+  ang: "spike-in control"
+  krotko: "Znana ilość obcych cząsteczek dodana do próbki przed przygotowaniem biblioteki. Ich odczyty pokazują czułość i liniowość pomiaru."
+  zobacz: [ercc]
+
+ercc:
+  termin: "ERCC"
+  ang: "External RNA Controls Consortium spike-ins"
+  krotko: "Zestaw syntetycznych RNA z ogonem poli(A) w znanych stężeniach. Handlowe mieszanki mają 92 takie RNA o stężeniach w zakresie około miliona razy."
+
+transgen:
+  termin: "transgen"
+  ang: "transgene"
+  krotko: "Gen wprowadzony do komórek albo organizmu z zewnątrz, np. gen białka GFP albo enzymu Cre. Genom referencyjny go nie zawiera, więc do mapowania trzeba go dopisać."
+
+wektor:
+  termin: "wektor"
+  ang: "vector"
+  krotko: "Cząsteczka DNA, zwykle kolista (plazmid) albo genom zmodyfikowanego wirusa, która wnosi gen do komórki razem z odcinkami potrzebnymi do jego przepisania na RNA."
+  zobacz: [transgen]
+
+gfp:
+  termin: "GFP"
+  ang: "green fluorescent protein"
+  krotko: "Białko z meduzy, które świeci na zielono oświetlone światłem niebieskim. Jego gen, najczęściej w wersji EGFP, wprowadza się do komórek, żeby je oznaczyć."
+
+rekombinaza-cre:
+  termin: "rekombinaza Cre"
+  ang: "Cre recombinase"
+  krotko: "Enzym z bakteriofaga P1, który wycina albo odwraca odcinek DNA leżący między dwiema krótkimi sekwencjami, które rozpoznaje (loxP). U myszy służy do wyłączania i włączania genów w wybranych komórkach."
+
+referencja-dwugatunkowa:
+  termin: "referencja dwugatunkowa"
+  ang: "mixed-species (barnyard) reference"
+  krotko: "Genomy dwóch gatunków, np. człowieka i myszy, połączone w jeden zestaw, z przedrostkami w nazwach chromosomów i genów. Służy do doświadczeń z mieszaniną komórek obu gatunków."
+  zobacz: [dublet]
+
+numt:
+  termin: "NUMT"
+  ang: "nuclear mitochondrial DNA segment"
+  krotko: "Odcinek DNA mitochondrialnego, który w przeszłości został skopiowany do DNA jądrowego. Odczyty z mtDNA i z NUMT są do siebie podobne, więc mylą się przy mapowaniu."
+  zobacz: [mtdna]
+
+liftover:
+  termin: "przenoszenie współrzędnych (liftover)"
+  ang: "liftover"
+  krotko: "Przeliczenie pozycji z jednej wersji genomu na drugą, np. z GRCh37 na GRCh38, programem liftOver albo CrossMap na podstawie pliku chain."
+  zobacz: [plik-chain]
+
+plik-chain:
+  termin: "plik chain"
+  ang: "chain file"
+  krotko: "Plik z dopasowaniem dwóch wersji genomu: ciąg bloków dopasowanych bez przerw (litery w bloku mogą się różnić) i przerw między nimi. Z niego liftOver i CrossMap przeliczają współrzędne."
+
+para-prawidlowa:
+  termin: "prawidłowa para (properly paired)"
+  ang: "properly paired reads"
+  krotko: "Para odczytów, które program mapujący uznał za zgodne: na jednym chromosomie, skierowane ku sobie, w odległości pasującej do długości fragmentów. Zaznacza to bit 2 flagi."
+
+dopasowanie-glowne:
+  termin: "dopasowanie główne, drugorzędne i uzupełniające"
+  ang: "primary, secondary and supplementary alignment"
+  krotko: "Każdy odczyt ma w pliku BAM jedno dopasowanie główne. Inne miejsca, do których też pasuje, to dopasowania drugorzędne (bit 256), a kolejne kawałki odczytu rozciętego między dwa miejsca to uzupełniające (bit 2048)."
+
+plik-fragmentow:
+  termin: "plik fragmentów"
+  ang: "fragments file"
+  krotko: "Tabela z jednym wierszem na każdy unikalny fragment ATAC: chromosom, początek, koniec, barkod komórki i liczba par odczytów, które go potwierdziły, z duplikatami włącznie."
+
+nrf:
+  termin: "NRF"
+  ang: "non-redundant fraction"
+  krotko: "Liczba różnych pozycji startu odczytów podzielona przez liczbę jednoznacznie zmapowanych odczytów. ENCODE oczekuje co najmniej 0,8 dla ChIP-seq (przy 10 mln odczytów) i powyżej 0,9 dla ATAC-seq."
+
+amplikon:
+  termin: "amplikon"
+  ang: "amplicon"
+  krotko: "Odcinek DNA powielony w PCR jedną parą primerów. W bibliotece amplikonowej wszystkie kopie danego odcinka zaczynają się i kończą w tych samych miejscach."

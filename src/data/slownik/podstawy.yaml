@@ -217,7 +217,7 @@ akrocentryczny:
 rdna:
   termin: "rDNA"
   ang: "ribosomal DNA"
-  krotko: "Geny rybosomowego RNA, powtórzone setki razy na krótkich ramionach chromosomów akrocentrycznych. GRCh38 zawiera tylko kilka kopii: na chromosomie 21 (około 8,2–8,4 Mb) i na nieumiejscowionych odcinkach."
+  krotko: "Geny rybosomowego RNA, powtórzone setki razy na krótkich ramionach chromosomów 13, 14, 15, 21 i 22. GRCh38 zawiera tylko kilka kopii: na chromosomie 21 (około 8,2–8,4 Mb) i na nieumiejscowionych odcinkach."
 
 mtdna:
   termin: "DNA mitochondrialne (mtDNA)"
@@ -473,7 +473,7 @@ mapowanie:
 jakosc-mapowania:
   termin: "jakość mapowania (MAPQ)"
   ang: "mapping quality"
-  krotko: "Liczba w pliku BAM mówiąca, jak pewne jest miejsce przypisane odczytowi. Skala zależy od programu: w BWA i bowtie2 wartość 0 oznacza odczyt pasujący równie dobrze do kilku miejsc, STAR daje 255 odczytom jednoznacznym."
+  krotko: "Liczba w pliku BAM mówiąca, jak pewne jest miejsce przypisane odczytowi. Skala zależy od programu: w BWA (do 60) i bowtie2 (do 42) wartość 0 lub 1 oznacza odczyt pasujący równie dobrze do kilku miejsc, STAR daje 255 odczytom jednoznacznym."
 
 pokrycie:
   termin: "pokrycie"
@@ -488,7 +488,7 @@ adnotacja:
 wariant:
   termin: "wariant"
   ang: "variant"
-  krotko: "Miejsce, w którym sekwencja w próbce różni się od genomu referencyjnego, np. inna litera w jednej pozycji (SNV)."
+  krotko: "Miejsce, w którym sekwencja w próbce różni się od genomu referencyjnego, np. inna litera w jednej pozycji (wariant pojedynczego nukleotydu, SNV)."
   zobacz: [allel]
 
 mutacja:
@@ -539,7 +539,7 @@ transkrypt-antysensowny:
 dna-genomowe:
   termin: "DNA genomowe"
   ang: "genomic DNA, gDNA"
-  krotko: "DNA z jądra komórki. W bibliotece RNA jest zanieczyszczeniem: daje odczyty z obu nici, także z intronów i obszarów między genami."
+  krotko: "DNA z jądra komórki, czyli cały genom. W bibliotekach DNA to ono jest badane; w bibliotece RNA jest zanieczyszczeniem i daje odczyty z obu nici, także z intronów i obszarów między genami."
 
 kariotyp:
   termin: "kariotyp"

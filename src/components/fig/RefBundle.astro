@@ -1,0 +1,94 @@
+---
+// The reference bundle: genome FASTA, annotation GTF, the aligner index built
+// from both, and a chain file for moving coordinates from an older assembly.
+// Version labels are examples of a consistent set.
+import { spline, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Pliki zestawu referencyjnego i ich wersje' } = Astro.props;
+const p = new Pen('rbu');
+type Txt = { x: number; y: number; t: string; cls?: string; anchor?: string; fill?: string; size?: number };
+const texts: Txt[] = [];
+
+const top = 58;
+const h = 112;
+const w = 116;
+// a page with a folded top-right corner
+function doc(x: number, y: number, fill: string, ww = w, hh = h) {
+  const f = 16;
+  const outline: Pt[] = [[x, y], [x + ww - f, y], [x + ww, y + f], [x + ww, y + hh], [x, y + hh], [x, y]];
+  p.shape(outline, fill, 1.8, 0.5);
+  p.line([[x + ww - f, y], [x + ww - f, y + f], [x + ww, y + f]], 'var(--ink)', 1.3, 0.2, 0.5);
+}
+const mono = (x: number, y: number, t: string, fill = 'var(--ink)') => texts.push({ x, y, t, cls: 'mono', fill, size: 10.5 });
+
+// 1. FASTA
+const xF = 20;
+doc(xF, top, 'var(--sky)');
+['>chr1', 'NNNNNNNNNN', 'TAACCCTAAC', 'CCTAACCCTA', '>chr2', 'NNNNNNNNNN'].forEach((t, i) => mono(xF + 10, top + 30 + i * 13, t));
+
+// 2. GTF
+const xG = 178;
+doc(xG, top, 'var(--sage)');
+['chr1  exon', '11869 12227', 'gene_id', '"ENSG…"', 'chr1  exon', '12613 12721'].forEach((t, i) => mono(xG + 10, top + 30 + i * 13, t));
+
+// 3. index: a small stack of files
+const xI = 372;
+doc(xI + 12, top - 10, 'var(--oat)', w - 12, h);
+doc(xI + 6, top - 5, 'var(--oat)', w - 12, h);
+doc(xI, top, 'var(--sand)', w - 12, h);
+['Genome', 'SA', 'SAindex', 'chrName.txt', 'sjdbList…'].forEach((t, i) => mono(xI + 10, top + 30 + i * 13, t));
+
+// 4. chain file: two assemblies joined block by block
+const xC = 548;
+doc(xC, top, 'var(--lav)');
+{
+  const yo = top + 40;
+  const yn = top + 82;
+  const left = xC + 12;
+  const right = xC + w - 12;
+  p.line([[left, yo], [right, yo]], 'var(--ink-2)', 3, 0.2, 0.5);
+  p.line([[left, yn], [right, yn]], 'var(--ink-2)', 3, 0.2, 0.5);
+  const blocks: [number, number, number][] = [[0, 22, 6], [30, 52, 30], [62, 88, 40]];
+  blocks.forEach(([a, b, d]) => {
+    p.line([[left + a, yo], [left + b, yo]], 'var(--plum)', 6, 0.1, 0.3);
+    p.line([[left + a + (d - a) * 0.15, yn], [left + b + (d - a) * 0.15, yn]], 'var(--plum)', 6, 0.1, 0.3);
+    p.line([[left + (a + b) / 2, yo + 4], [left + (a + b) / 2 + (d - a) * 0.15, yn - 4]], 'var(--ink-3)', 1, 0.1, 0);
+  });
+  texts.push({ x: left, y: yo - 8, t: 'GRCh37', cls: 'lbl-s', size: 10 });
+  texts.push({ x: left, y: yn + 18, t: 'GRCh38', cls: 'lbl-s', size: 10 });
+}
+
+// arrows: FASTA and GTF feed the index
+p.arrow(spline([[xF + w / 2, top - 6], [xF + w / 2 + 50, top - 34], [xI - 40, top - 38], [xI + 4, top - 16]], false, 10), 'var(--ink-2)', 1.6, 8);
+p.arrow([[xG + w + 6, top + h / 2], [xI - 8, top + h / 2]] as Pt[], 'var(--ink-2)', 1.6, 8);
+
+// names and versions under each file
+const lblY = top + h + 24;
+const files: [number, string, string][] = [
+  [xF + w / 2, 'genom.fa', 'GRCh38, primary assembly'],
+  [xG + w / 2, 'geny.gtf', 'GENCODE 44 = Ensembl 110'],
+  [xI + (w - 12) / 2, 'indeks/', 'STAR, z tym samym GTF'],
+  [xC + w / 2 - 10, 'hg19ToHg38.over.chain', 'tylko do przenoszenia'],
+];
+files.forEach(([x, a, b]) => {
+  texts.push({ x, y: lblY, t: a, cls: 'lbl-b', anchor: 'middle' });
+  texts.push({ x, y: lblY + 16, t: b, cls: 'lbl-s', anchor: 'middle' });
+});
+// bracket under the first three
+const by = lblY + 30;
+p.line([[xF + 4, by], [xF + 4, by + 8], [xI + w - 16, by + 8], [xI + w - 16, by]], 'var(--accent)', 1.5, 0.4, 1);
+texts.push({ x: (xF + xI + w) / 2, y: by + 32, t: 'jedna wersja i te same nazwy chromosomów', cls: 'hand', anchor: 'middle', size: 18 });
+const H = by + 44;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {texts.map((t) => (
+    <text class={t.cls ?? 'lbl-s'} x={t.x} y={t.y} text-anchor={t.anchor ?? 'start'} fill={t.fill} font-size={t.size}>{t.t}</text>
+  ))}
+</svg>

@@ -1,0 +1,43 @@
+---
+// UMAP of the public 10x PBMC 3k dataset after QC, coloured by Leiden clusters
+// at resolution 1, with the cell type each cluster was given from its markers.
+// Data: src/data/pbmc3k_umap.json (scripts/data/pbmc3k_umap.py).
+import { points, labels, fills, dotPath, centres, namesRes1 } from '../../lib/umap';
+import { typeNames } from '../../lib/komorki';
+import { blob, roundRect } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'UMAP komórek PBMC 3k z klastrami Leiden' } = Astro.props;
+const box = 370;
+const x0 = 14;
+const y0 = 14;
+const H = box + 2 * y0;
+const pts = points(x0, y0, box);
+const lab = labels(1);
+const col = fills(1);
+const k = col.length;
+const byCluster = Array.from({ length: k }, (_, c) => dotPath(pts.filter((_, i) => lab[i] === c)));
+const counts = Array.from({ length: k }, (_, c) => lab.filter((l) => l === c).length);
+const ctr = centres(pts, lab);
+const legX = x0 + box + 34;
+const rowH = 30;
+const legY = y0 + (box - rowH * k) / 2;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {byCluster.map((d, c) => <path d={d} stroke={col[c]} stroke-width="3.4" stroke-linecap="round" fill="none" />)}
+  {ctr.map(([x, y], c) => (
+    <text class="lbl-b" x={x} y={y + 5} text-anchor="middle" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke">{c}</text>
+  ))}
+  {col.map((fill, c) => (
+    <g>
+      <path d={blob(roundRect(legX, legY + c * rowH + 4, 18, 16, 4), { seed: `um${c}`, amp: 0.3, shift: [0, 0] })} fill={fill} />
+      <text class="lbl" x={legX + 28} y={legY + c * rowH + 17}><tspan font-weight="600">{c}</tspan> {typeNames[namesRes1[c]] ?? namesRes1[c]} ({counts[c]})</text>
+    </g>
+  ))}
+  <text class="lbl-s" x={x0} y={H - 2}>UMAP 1 →</text>
+  <text class="lbl-s" x={x0 - 2} y={H - 40} transform={`rotate(-90 ${x0 - 2} ${H - 40})`}>UMAP 2 →</text>
+</svg>

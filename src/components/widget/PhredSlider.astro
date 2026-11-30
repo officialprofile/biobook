@@ -1,0 +1,122 @@
+---
+// Phred quality: Q -> error probability -> expected errors per read.
+// Top: p = 10^(-Q/10) on a log axis with the current Q marked. Bottom: one
+// read of the chosen length; positions where a uniform draw falls below p
+// are marked as errors (the same draws for every Q, so raising Q only
+// removes marks).
+interface Props {
+  id?: string;
+}
+const { id = 'phred' } = Astro.props;
+---
+<div class="widget phred" data-widget="phred" id={id}>
+  <svg viewBox="0 0 680 300" role="img" aria-label="Jakość Phred, prawdopodobieństwo błędu i błędy w odczycie"></svg>
+  <div class="controls">
+    <label>jakość Q <input type="range" name="q" min="0" max="50" step="1" value="30" /><output></output></label>
+    <label>długość odczytu <input type="range" name="len" min="50" max="300" step="10" value="150" /><output></output></label>
+  </div>
+</div>
+
+<style>
+  .phred svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .phred output {
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  import { onVisible, fmt, rand } from '../../lib/widget';
+  import { ink, blob, roundRect, type Pt } from '../../lib/sketch';
+
+  const L = 70;
+  const R = 330;
+  const T = 26;
+  const B = 176;
+  const QMAX = 50;
+  const X = (q: number) => L + ((R - L) * q) / QMAX;
+  const Y = (p: number) => T + ((B - T) * -Math.log10(p)) / 5; // p from 1 to 1e-5
+  const r = rand(5);
+  const draws = Array.from({ length: 300 }, () => r());
+  const esc = (c: string) => c.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;');
+  const pct = (v: number) => {
+    if (v >= 99.995) return fmt(v, 3);
+    if (v >= 99.95) return fmt(v, 2);
+    return fmt(v, 1);
+  };
+  const num = (v: number) => Number(v.toPrecision(2)).toLocaleString('pl-PL', { maximumFractionDigits: 8 });
+
+  function draw(svg: SVGSVGElement, q: number, len: number) {
+    const p = 10 ** (-q / 10);
+    const parts: string[] = [];
+    const path = (d: string, fill: string, op = 1) => parts.push(`<path d="${d}" fill="${fill}"${op < 1 ? ` opacity="${op}"` : ''}/>`);
+    // curve p(Q)
+    for (let e = 0; e <= 5; e++) {
+      const y = Y(10 ** -e);
+      parts.push(`<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="var(--rule)" stroke-width="1"/>`);
+      parts.push(`<text class="lbl-s" x="${L - 8}" y="${y + 4}" text-anchor="end">${['1', '0,1', '0,01', '0,001', '10⁻⁴', '10⁻⁵'][e]}</text>`);
+    }
+    for (let v = 0; v <= QMAX; v += 10) parts.push(`<text class="lbl-s" x="${X(v)}" y="${B + 16}" text-anchor="middle">${v}</text>`);
+    parts.push(`<text class="lbl-s" x="${(L + R) / 2}" y="${B + 32}" text-anchor="middle">jakość Q</text>`);
+    parts.push(`<text class="lbl-s" x="14" y="${(T + B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + B) / 2})">prawdopodobieństwo błędu</text>`);
+    const curve: Pt[] = Array.from({ length: 51 }, (_, i) => [X(i), Y(10 ** (-i / 10))]);
+    path(ink(curve, { size: 2, seed: 'ph-c', amp: 0.2, taper: 1 }), 'var(--ink)');
+    const mx = X(q);
+    const my = Y(p);
+    parts.push(`<line x1="${mx}" x2="${mx}" y1="${my}" y2="${B}" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 3"/>`);
+    parts.push(`<line x1="${L}" x2="${mx}" y1="${my}" y2="${my}" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 3"/>`);
+    parts.push(`<circle cx="${mx}" cy="${my}" r="5" fill="var(--accent)"/>`);
+    // readout
+    const ch = String.fromCharCode(q + 33);
+    const exp = len * p;
+    const clean = (1 - p) ** len;
+    const rx = 372;
+    const rows: [string, string][] = [
+      ['prawdopodobieństwo błędu', `p = ${num(p)}`],
+      ['jeden błąd na', `${fmt(1 / p)} liter`],
+      ['litera poprawna', `${pct(100 * (1 - p))} %`],
+      [`błędy w odczycie ${len} liter`, `${num(exp)} średnio`],
+      ['odczyt bez żadnego błędu', `${pct(100 * clean)} %`],
+      ['znak w pliku FASTQ', `${esc(ch)}  (ASCII ${q + 33})`],
+    ];
+    rows.forEach(([a, b], i) => {
+      const y = T + 2 + i * 29;
+      parts.push(`<text class="lbl-s" x="${rx}" y="${y}">${a}</text>`);
+      parts.push(`<text class="${i === 5 ? 'mono' : 'lbl-b'}" x="${rx}" y="${y + 14}" fill="var(--ink)" font-weight="600">${b}</text>`);
+    });
+    // one read: cells, errors where the draw falls below p
+    const y0 = 238;
+    const cw = (640 - 20) / len;
+    path(blob(roundRect(20, y0, 620, 22, 3), { seed: 'ph-read', amp: 0.3, shift: [0, 0] }), 'var(--c-cdna)', 0.6);
+    let n = 0;
+    for (let i = 0; i < len; i++) {
+      if (draws[i] < p) {
+        n += 1;
+        parts.push(`<rect x="${20 + i * cw}" y="${y0 - 3}" width="${Math.max(2, cw)}" height="28" rx="1" fill="var(--accent)"/>`);
+      }
+    }
+    path(ink(roundRect(20, y0, 620, 22, 3), { size: 1.3, closed: true, seed: 'ph-ro', amp: 0.2, taper: 1 }), 'var(--ink-2)');
+    parts.push(`<text class="lbl-s" x="20" y="${y0 + 42}">jeden losowy odczyt przy tej jakości: ${n} ${n === 1 ? 'błąd' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 > 20) ? 'błędy' : 'błędów'}</text>`);
+    svg.innerHTML = parts.join('');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-widget="phred"]').forEach((el) => {
+    onVisible(el, () => {
+      const svg = el.querySelector('svg') as SVGSVGElement;
+      const q = el.querySelector('input[name="q"]') as HTMLInputElement;
+      const len = el.querySelector('input[name="len"]') as HTMLInputElement;
+      const run = () => {
+        (q.nextElementSibling as HTMLOutputElement).value = `Q${q.value}`;
+        (len.nextElementSibling as HTMLOutputElement).value = `${len.value} liter`;
+        draw(svg, +q.value, +len.value);
+      };
+      q.addEventListener('input', run);
+      len.addEventListener('input', run);
+      run();
+    });
+  });
+</script>

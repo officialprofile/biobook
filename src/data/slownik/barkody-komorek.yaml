@@ -1,0 +1,47 @@
+# Hasła rozdziału „Jak oznaczyć komórkę”.
+
+mikroprzeplywy:
+  termin: "mikroprzepływy"
+  ang: "microfluidics"
+  krotko: "Sterowanie przepływem cieczy w kanałach szerokości dziesiątek mikrometrów, wyciętych w płytce. W metodach kroplowych dzieli strumień z komórkami na krople w oleju."
+
+gem:
+  termin: "GEM"
+  ang: "Gel bead-in-EMulsion"
+  krotko: "Nazwa 10x Genomics dla jednej kropli wody w oleju z kulką żelową, odczynnikami i najwyżej kilkoma komórkami. W niej cząsteczki komórki dostają barkod kulki."
+  zobacz: [kulka-zelowa, mikroprzeplywy]
+
+facs:
+  termin: "sortowanie FACS"
+  ang: "fluorescence-activated cell sorting"
+  krotko: "Sortowanie komórek w cytometrze: urządzenie mierzy fluorescencję każdej komórki i kieruje ją do wybranego naczynia, np. pojedynczo do dołków płytki."
+  zobacz: [cytometria-przeplywowa]
+
+pelna-dlugosc:
+  termin: "cDNA pełnej długości"
+  ang: "full-length cDNA"
+  krotko: "cDNA obejmujące cały transkrypt, od końca 5′ do 3′, więc odczyty z niego leżą wzdłuż całego transkryptu. Pozwala rozróżnić izoformy, których nie odróżni metoda czytająca tylko koniec 3′."
+  zobacz: [izoforma, obciazenie-3]
+
+utrwalanie:
+  termin: "utrwalanie komórek"
+  ang: "fixation"
+  krotko: "Zatrzymanie procesów w komórce i usztywnienie jej wnętrza odczynnikiem, najczęściej formaldehydem, który wiąże ze sobą białka i kwasy nukleinowe."
+  zobacz: [formalina]
+
+permeabilizacja:
+  termin: "permeabilizacja"
+  ang: "permeabilization"
+  krotko: "Zrobienie w błonie komórki lub jądra drobnych otworów detergentem albo alkoholem. Primery i enzymy wchodzą wtedy do środka, a utrwalone RNA zostaje w komórce."
+
+kolizja-barkodow:
+  termin: "kolizja barkodów"
+  ang: "barcode collision"
+  krotko: "Dwie komórki, które przypadkiem dostały tę samą kombinację barkodów w split-pool. W danych wyglądają jak jedna komórka, tak jak dublet."
+  zobacz: [split-pool, dublet]
+
+multipleksowanie-probek:
+  termin: "multipleksowanie próbek"
+  ang: "sample multiplexing"
+  krotko: "Połączenie komórek kilku próbek w jednym kanale i rozdzielenie ich później po znaczniku albo genotypie."
+  zobacz: [cell-hashing, multipleksowanie]

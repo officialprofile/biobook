@@ -1,0 +1,87 @@
+---
+// Droplet generation in a microfluidic chip, drawn schematically: cells in
+// buffer meet a close-packed stream of barcoded gel beads, oil from both sides
+// pinches the stream into droplets. Most droplets get a bead and no cell.
+import { Pen, type Pt } from '../../lib/biblio';
+import { circle, arrowHead } from '../../lib/sketch';
+import { cellGlyph, type CellKind } from '../../lib/komorki';
+import type { Shape } from '../../lib/shapes';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Tworzenie kropli z komórkami i kulkami żelowymi' } = Astro.props;
+const H = 250;
+const p = new Pen('dg');
+
+// Channels: aqueous (cells, beads) and oil.
+const aq: Pt[] = [[16, 108], [150, 108], [150, 14], [190, 14], [190, 108], [300, 108], [312, 112], [320, 130], [312, 148], [300, 152], [16, 152], [16, 108]];
+const oilTop: Pt[] = [[300, 14], [340, 14], [340, 100], [664, 100], [664, 160], [340, 160], [340, 236], [300, 236], [300, 152], [312, 148], [320, 130], [312, 112], [300, 108], [300, 14]];
+p.fill(aq, 'var(--sky)', { amp: 0.4, shift: [1.5, 1.5], op: 0.45 });
+p.fill(oilTop, 'var(--sand)', { amp: 0.4, shift: [1.5, 1.5], op: 0.5 });
+
+const walls: Pt[][] = [
+  [[16, 108], [150, 108], [150, 14]],
+  [[190, 14], [190, 108], [300, 108], [300, 14]],
+  [[340, 14], [340, 100], [664, 100]],
+  [[16, 152], [300, 152], [300, 236]],
+  [[340, 236], [340, 160], [664, 160]],
+];
+walls.forEach((w) => p.line(w, 'var(--ink)', 2.2, { amp: 0.4, taper: 3 }));
+
+// A gel bead: yellow sphere with a few primer stubs.
+function bead(cx: number, cy: number, r = 8) {
+  p.fill(circle(cx, cy, r), 'var(--mustard)', { amp: 0.3, shift: [0.8, 0.8] });
+  p.outline(circle(cx, cy, r), 1.2);
+  const stubs: Pt[][] = [0.3, 1.6, 2.9, 4.4, 5.5].map((a) => [
+    [cx + Math.cos(a) * (r + 0.5), cy + Math.sin(a) * (r + 0.5)],
+    [cx + Math.cos(a) * (r + 3.5), cy + Math.sin(a) * (r + 3.5)],
+  ]);
+  p.strokes(stubs, 'var(--ink-2)', 1);
+}
+
+const cells: Shape[] = [];
+function cell(kind: CellKind, cx: number, cy: number, r: number, seed: string) {
+  cells.push(...cellGlyph(kind, cx, cy, r, seed));
+}
+
+// beads packed in their channel and in the merged stream
+[30, 52, 74, 96].forEach((y, i) => bead(170 + (i % 2 ? 2 : -2), y));
+[206, 232].forEach((x, i) => bead(x, 130 + (i % 2 ? 5 : -4)));
+bead(288, 124);
+// cells spread out in the buffer
+cell('monocyte', 44, 126, 11, 'dg-c1');
+cell('bcell', 104, 134, 10, 'dg-c2');
+cell('tcell', 262, 136, 9.5, 'dg-c3');
+
+// droplets in oil
+const drops = [380, 440, 500, 560, 620];
+drops.forEach((x) => {
+  p.fill(circle(x, 130, 23), 'var(--sky)', { amp: 0.5, shift: [1.2, 1.2], op: 0.55 });
+  p.outline(circle(x, 130, 23), 1.5, 'var(--ink-2)');
+});
+drops.forEach((x, i) => bead(x + (i === 1 ? -9 : 0), 130 + (i === 1 ? -6 : 0), 7.5));
+cell('tcell', 449, 137, 9.5, 'dg-c4');
+
+// notes
+const note1: Pt[] = [[596, 206], [576, 186], [562, 158]];
+p.line(note1, 'var(--ink-2)', 1.4, { amp: 0.5 });
+p.strokes(arrowHead(note1, 7), 'var(--ink-2)', 1.3);
+const flow: Pt[] = [[470, 72], [520, 70], [566, 72]];
+p.line(flow, 'var(--ink-2)', 1.6, { amp: 0.3 });
+p.strokes(arrowHead(flow, 8), 'var(--ink-2)', 1.4);
+const shapes = [...p.out, ...cells];
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <text class="lbl" x="20" y="96">komórki i odczynniki</text>
+  <text class="lbl" x="198" y="40">kulki żelowe</text>
+  <text class="lbl-s" x="198" y="56">z barkodami</text>
+  <text class="lbl" x="348" y="40">olej</text>
+  <text class="lbl" x="348" y="226">olej</text>
+  <text class="lbl" x="420" y="66" text-anchor="end">krople</text>
+  <text class="lbl-s" x="444" y="178" text-anchor="middle">kulka + komórka</text>
+  <text class="hand" x="664" y="232" text-anchor="end">reszta: kulka bez komórki</text>
+</svg>

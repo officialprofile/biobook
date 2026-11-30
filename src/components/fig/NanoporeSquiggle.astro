@@ -1,0 +1,119 @@
+---
+// Left: a protein nanopore in a membrane with a motor protein unwinding DNA
+// and feeding one strand through the pore. Right: a simulated current trace
+// (squiggle). Each level depends on the five bases in the pore; a homopolymer
+// gives several identical 5-mers in a row, so its length is not visible as
+// separate steps. Levels, dwell times and noise are illustrative.
+import { roundRect, spline, rng, hash, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+import { proteinBlob } from '../../lib/shapes';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Nanopor i sygnał prądu' } = Astro.props;
+const p = new Pen('np');
+const extra: { d: string; fill: string }[] = [];
+type Txt = { x: number; y: number; t: string; cls?: string; fill?: string; size?: number; anchor?: string };
+const texts: Txt[] = [];
+const H = 300;
+
+// ---------- pore ----------
+const cx = 118;
+const mTop = 150;
+const mBot = 182;
+p.fill(roundRect(14, mTop, cx - 32 - 14, mBot - mTop, 4), 'var(--sand)', 0.8, 0.5, [0, 0]);
+p.fill(roundRect(cx + 32, mTop, 236 - cx - 32, mBot - mTop, 4), 'var(--sand)', 0.8, 0.5, [0, 0]);
+for (const y of [mTop, mBot]) {
+  p.line([[14, y], [cx - 32, y]], 'var(--ink-2)', 1.6, 0.4, 1);
+  p.line([[cx + 32, y], [236, y]], 'var(--ink-2)', 1.6, 0.4, 1);
+}
+// pore: hourglass protein with a narrow constriction
+const poreL: Pt[] = [[cx - 34, mTop - 22], [cx - 30, mTop + 4], [cx - 12, (mTop + mBot) / 2], [cx - 30, mBot - 2], [cx - 34, mBot + 14]];
+const poreR: Pt[] = poreL.map(([x, y]) => [2 * cx - x, y] as Pt);
+const poreShape = (side: Pt[], inner: number): Pt[] => {
+  const o = spline(side, false, 8);
+  const i = o.map(([x, y]) => [x + inner, y] as Pt).reverse();
+  return [...o, ...i, o[0]];
+};
+p.shape(poreShape(poreL, -12), 'var(--lav)', 1.6, 0.3);
+p.shape(poreShape(poreR, 12), 'var(--lav)', 1.6, 0.3);
+// motor protein on top
+for (const s of proteinBlob(cx, mTop - 40, 24, 'np-motor', 'var(--sage)')) extra.push(s);
+// double-stranded DNA above the motor, unwound into one strand through the pore
+const dsTop = 18;
+p.line([[cx - 22, dsTop], [cx - 10, mTop - 60]], 'var(--denim)', 3.4, 0.6, 1);
+p.line([[cx - 4, dsTop], [cx + 4, mTop - 62]], 'var(--terra)', 3.4, 0.6, 1);
+for (let i = 0; i < 5; i++) {
+  const t = (i + 0.5) / 5;
+  p.line([[cx - 22 + 12 * t, dsTop + t * (mTop - 60 - dsTop)], [cx - 4 + 8 * t, dsTop + t * (mTop - 62 - dsTop)]], 'var(--ink-3)', 1, 0.1, 0);
+}
+p.line([[cx + 20, mTop - 44], [cx + 46, mTop - 70], [cx + 58, mTop - 112]], 'var(--terra)', 3.4, 0.6, 1);
+const thread: Pt[] = [[cx - 2, mTop - 20], [cx, mTop + 10], [cx, mBot + 30], [cx - 6, mBot + 70], [cx + 10, mBot + 96]];
+p.line(spline(thread, false, 10), 'var(--denim)', 3.4, 0.4, 1);
+// ion flow arrows and electrodes
+p.arrow([[cx + 52, mBot + 50], [cx + 30, mBot + 30], [cx + 8, mBot - 6]], 'var(--accent)', 1.4, 7);
+texts.push({ x: 22, y: mTop - 8, t: '−', cls: 'lbl-b', size: 18 });
+texts.push({ x: 22, y: mBot + 26, t: '+', cls: 'lbl-b', size: 18 });
+texts.push({ x: cx + 44, y: mBot + 64, t: 'prąd jonów przez por', cls: 'hand', size: 16 });
+texts.push({ x: cx + 34, y: mTop - 40, t: 'białko motorowe', cls: 'lbl-s' });
+texts.push({ x: 236, y: mBot + 16, t: 'membrana', cls: 'lbl-s', anchor: 'end' });
+texts.push({ x: cx - 40, y: mBot + 40, t: 'nanopor', cls: 'lbl-s', anchor: 'end' });
+texts.push({ x: cx - 14, y: mBot + 100, t: 'jedna nić', cls: 'hand', size: 16, anchor: 'end' });
+
+// ---------- squiggle ----------
+const seq = 'GATTCAGAAAAAAAGCTGACTCG';
+const K = 5;
+const L = 290;
+const R = width - 14;
+const T = 30;
+const Bt = 214;
+const r = rng('np-sq');
+const levelOf = (k: string) => 0.12 + 0.76 * ((hash(k) % 1000) / 1000);
+const lv: { lev: number; kmer: string; n: number }[] = [];
+for (let i = 0; i + K <= seq.length; i++) {
+  const kmer = seq.slice(i, i + K);
+  lv.push({ lev: levelOf(kmer), kmer, n: 5 + Math.floor(r() * 9) });
+}
+const total = lv.reduce((s, v) => s + v.n, 0);
+const dx = (R - L) / total;
+const trace: Pt[] = [];
+const bounds: number[] = [L];
+let t = 0;
+const gauss = () => Math.sqrt(-2 * Math.log(Math.max(1e-9, r()))) * Math.cos(2 * Math.PI * r());
+lv.forEach((v) => {
+  for (let j = 0; j < v.n; j++) {
+    const y = Bt - (Bt - T) * (v.lev + gauss() * 0.025);
+    trace.push([L + (t + 0.5) * dx, y]);
+    t += 1;
+  }
+  bounds.push(L + t * dx);
+});
+p.line([[L, Bt + 8], [R, Bt + 8]], 'var(--ink-3)', 1.2, 0.2, 0.5);
+p.line([[L - 6, T - 4], [L - 6, Bt + 8]], 'var(--ink-3)', 1.2, 0.2, 0.5);
+p.line(trace, 'var(--ink)', 1.5, 0.05, 0.5);
+// the base at the centre of each 5-mer under its segment
+lv.forEach((v, i) => {
+  const mid = (bounds[i] + bounds[i + 1]) / 2;
+  texts.push({ x: mid, y: Bt + 26, t: v.kmer[2], cls: 'mono', fill: `var(--nt-${v.kmer[2].toLowerCase()})`, size: 11 });
+});
+// homopolymer bracket
+const hp0 = seq.indexOf('AAAAAAA');
+const iA = lv.findIndex((v, i) => i + 2 >= hp0 && v.kmer === 'AAAAA');
+const iZ = lv.length - 1 - [...lv].reverse().findIndex((v) => v.kmer === 'AAAAA');
+const bx0 = bounds[iA] + 2;
+const bx1 = bounds[iZ + 1] - 2;
+p.line([[bx0, Bt + 36], [bx0, Bt + 42], [bx1, Bt + 42], [bx1, Bt + 36]], 'var(--accent)', 1.4, 0.1, 0);
+texts.push({ x: (bx0 + bx1) / 2, y: Bt + 60, t: 'jeden poziom: ile liter A?', cls: 'hand', size: 16, anchor: 'middle', fill: 'var(--accent)' });
+texts.push({ x: (L + R) / 2, y: T - 12, t: 'prąd w czasie (symulacja)', cls: 'lbl-s', anchor: 'middle' });
+texts.push({ x: L - 12, y: (T + Bt) / 2, t: 'natężenie prądu', cls: 'lbl-s', anchor: 'middle' });
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {extra.map((s) => <path d={s.d} fill={s.fill} />)}
+  {texts.map((t) => (
+    <text class={t.cls ?? 'lbl-s'} x={t.x} y={t.y} text-anchor={t.anchor ?? (t.cls === 'mono' ? 'middle' : 'start')} fill={t.fill} font-size={t.size} transform={t.t === 'natężenie prądu' ? `rotate(-90 ${t.x} ${t.y})` : undefined}>{t.t}</text>
+  ))}
+</svg>

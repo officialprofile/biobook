@@ -1,0 +1,73 @@
+---
+// Simulated per-position quality profile of 150-base reads in the style of
+// FastQC: one box per 5 positions (box = quartiles, whiskers = 10th and 90th
+// percentile, line = median). Top: the full quality scale. Bottom: the same
+// values after binning to 2, 9, 24 and 40 (NovaSeq X, control software 1.3).
+import { roundRect } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Jakość liter wzdłuż odczytu (symulacja)' } = Astro.props;
+const p = new Pen('qp');
+const L = 54;
+const R = width - 42;
+const N = 150;
+const STEP = 5;
+const QMAX = 42;
+// simulated quantiles at position i (1-based)
+function quant(i: number) {
+  const late = Math.max(0, i - 90) / 60;
+  const early = i <= 3 ? 3 - i + 1 : 0;
+  const med = 36 - early * 1.5 - late * late * 5;
+  const q75 = Math.min(QMAX - 1, med + 1.5);
+  const q25 = med - 2 - late * 6 - early;
+  const q90 = Math.min(QMAX - 0.5, med + 2.5);
+  const q10 = med - 7 - late * 12 - early * 2;
+  return [q10, q25, med, q75, q90].map((v) => Math.max(2, v));
+}
+const bin = (q: number) => (q <= 2 ? 2 : q <= 17 ? 9 : q <= 29 ? 24 : 40);
+type Panel = { top: number; bottom: number; label: string; f: (q: number) => number };
+const panels: Panel[] = [
+  { top: 28, bottom: 168, label: 'pełna skala jakości', f: (q) => q },
+  { top: 216, bottom: 316, label: 'po binowaniu do 2, 9, 24 i 40', f: bin },
+];
+const H = 352;
+const X = (pos: number) => L + ((R - L) * (pos - 0.5)) / N;
+const texts: { x: number; y: number; t: string; cls?: string; anchor?: string }[] = [];
+panels.forEach((pn) => {
+  const Y = (q: number) => pn.bottom - ((pn.bottom - pn.top) * q) / QMAX;
+  for (const q of [20, 30]) {
+    p.line([[L, Y(q)], [R, Y(q)]], 'var(--rule)', 1.2, 0.05, 0);
+  }
+  for (const q of [0, 10, 20, 30, 40]) texts.push({ x: L - 8, y: Y(q) + 4, t: `${q}`, cls: 'lbl-s', anchor: 'end' });
+  for (let s = 1; s <= N; s += STEP) {
+    const mid = s + (STEP - 1) / 2;
+    const [q10, q25, med, q75, q90] = quant(mid).map(pn.f);
+    const x0 = X(s) + 1;
+    const x1 = X(s + STEP - 1) + ((R - L) / N) * 0.5 - 1;
+    const xc = (x0 + x1) / 2;
+    p.line([[xc, Y(q90)], [xc, Y(q10)]], 'var(--ink-3)', 1, 0.05, 0);
+    const h = Math.max(2, Y(q25) - Y(q75));
+    p.fill(roundRect(x0, Y(q75) - (h === 2 ? 1 : 0), x1 - x0, h, 1.5), 'var(--mustard)', 0.8, 0.15, [0, 0]);
+    p.line([[x0, Y(med)], [x1, Y(med)]], 'var(--accent)', 1.8, 0.05, 0);
+  }
+  p.line([[L, pn.bottom], [R, pn.bottom]], 'var(--ink-2)', 1.4, 0.2, 0.5);
+  p.line([[L, pn.top - 4], [L, pn.bottom]], 'var(--ink-2)', 1.4, 0.2, 0.5);
+  texts.push({ x: L + 6, y: pn.top - 10, t: pn.label, cls: 'lbl-b' });
+  texts.push({ x: width - 6, y: Y(30) + 4, t: 'Q30', cls: 'lbl-s', anchor: 'end' });
+  texts.push({ x: width - 6, y: Y(20) + 4, t: 'Q20', cls: 'lbl-s', anchor: 'end' });
+  for (const pos of [1, 25, 50, 75, 100, 125, 150]) texts.push({ x: X(pos), y: pn.bottom + 15, t: `${pos}`, cls: 'lbl-s', anchor: 'middle' });
+});
+texts.push({ x: (L + R) / 2, y: H - 4, t: 'pozycja w odczycie', cls: 'lbl-s', anchor: 'middle' });
+texts.push({ x: 14, y: 180, t: 'jakość (Q)', cls: 'lbl-s', anchor: 'middle' });
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {texts.map((t) => (
+    <text class={t.cls} x={t.x} y={t.y} text-anchor={t.anchor ?? 'start'} transform={t.t === 'jakość (Q)' ? `rotate(-90 ${t.x} ${t.y})` : undefined}>{t.t}</text>
+  ))}
+</svg>

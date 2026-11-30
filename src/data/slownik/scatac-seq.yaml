@@ -1,0 +1,55 @@
+# ---------- rozdział: scATAC-seq ----------
+
+scatac-seq:
+  termin: "scATAC-seq"
+  ang: "single-cell ATAC-seq"
+  krotko: "ATAC-seq w pojedynczych komórkach lub jądrach. Każdy fragment wycięty przez Tn5 dostaje barkod komórki, więc wiadomo, z której komórki pochodzi."
+  zobacz: [atac-seq, barkod-komorkowy]
+
+sygnal-nukleosomowy:
+  termin: "sygnał nukleosomowy"
+  ang: "nucleosome signal"
+  krotko: "Stosunek liczby fragmentów obejmujących jeden nukleosom (147–294 pz) do fragmentów krótszych niż 147 pz w jednej komórce. Wysoki oznacza mało cięć w odsłoniętym DNA."
+
+binaryzacja:
+  termin: "binaryzacja"
+  ang: "binarization"
+  krotko: "Zamiana każdej liczby większej od zera na 1. W scATAC-seq zostaje tylko informacja, czy w piku był choć jeden fragment."
+
+kafelek-genomu:
+  termin: "kafelek genomu"
+  ang: "genomic tile, bin"
+  krotko: "Odcinek genomu o stałej długości, np. 500 pz. Kafelki dzielą genom tak samo w każdej próbce, niezależnie od danych."
+
+aktywnosc-genu:
+  termin: "aktywność genu"
+  ang: "gene activity score"
+  krotko: "Suma fragmentów ATAC w genie i wokół niego, używana jako przybliżenie ekspresji genu w danych o chromatynie."
+
+wyznaczanie-pikow:
+  termin: "wyznaczanie pików"
+  ang: "peak calling"
+  krotko: "Znajdowanie odcinków genomu, w których odczytów lub cięć jest istotnie więcej niż w tle, np. programem MACS2."
+  zobacz: [pik]
+
+tf-idf:
+  termin: "TF-IDF"
+  ang: "term frequency–inverse document frequency"
+  krotko: "Normalizacja z wyszukiwania tekstów. Liczbę fragmentów w piku dzieli się przez wszystkie fragmenty komórki i mnoży przez wagę, która rośnie dla pików otwartych w niewielu komórkach."
+
+lsi:
+  termin: "LSI"
+  ang: "latent semantic indexing"
+  krotko: "Redukcja wymiarów przez rozkład SVD macierzy po TF-IDF, odpowiednik PCA w scRNA-seq. Pierwsza składowa zwykle odtwarza liczbę fragmentów w komórce."
+  zobacz: [tf-idf]
+
+odchylenie-chromvar:
+  termin: "odchylenie chromVAR"
+  ang: "chromVAR deviation"
+  krotko: "Miara, o ile więcej lub mniej fragmentów ma komórka w pikach z danym motywem, niż wynika z jej głębokości, w porównaniu z losowymi zestawami pików o podobnym składzie."
+  zobacz: [motyw]
+
+sciezka-sygnalu:
+  termin: "ścieżka sygnału"
+  ang: "signal track, coverage track"
+  krotko: "Liczba odczytów lub cięć wzdłuż genomu w małych oknach, zapisana np. jako plik bigWig i rysowana w przeglądarce genomu pod genami."

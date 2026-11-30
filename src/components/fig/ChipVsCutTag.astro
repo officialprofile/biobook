@@ -1,0 +1,117 @@
+---
+// ChIP-seq and CUT&Tag side by side. ChIP: crosslink, shear all chromatin,
+// pull marked pieces down with an antibody on beads (unmarked pieces stick
+// too: background). CUT&Tag: in an intact nucleus the antibody finds the mark
+// and carries protein A-Tn5, which cuts only next to it. Bottom: the reads.
+import { ink, ellipse, roundRect, rng, noise1d, type Pt } from '../../lib/sketch';
+import { nucleosomeGlyph, proteinBlob, cutMark } from '../../lib/shapes';
+import { Pen } from '../../lib/rnafig';
+import { antibody, signal, track } from '../../lib/warstwy';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'ChIP-seq i CUT&Tag' } = Astro.props;
+const H = 540;
+const pen = new Pen('cc');
+const colW = width / 2;
+const rowY = [92, 206, 318];
+const nuc = (x: number, y: number, seed: string, marked = false) => {
+  nucleosomeGlyph(x, y, 0.95, seed).forEach((s) => pen.shapes.push(s));
+  if (marked) {
+    pen.fill(ellipse(x + 4, y - 12, 4.5, 4.5, { n: 12 }), 'var(--mustard)', undefined, 0.2, [0, 0]);
+    pen.outline(ellipse(x + 4, y - 12, 4.5, 4.5, { n: 12 }), 'var(--ink)', 1, 0.1);
+  }
+};
+const strand = (x0: number, x1: number, y: number, seed: string) =>
+  pen.shapes.push({ d: ink([[x0, y], [(x0 + x1) / 2, y + 3], [x1, y]], { size: 3.4, seed, amp: 0.8, taper: 2 }), fill: 'var(--denim)' });
+const marks = [1, 3];
+
+// ----- ChIP-seq column -----
+const L = 26;
+const R = colW - 20;
+const nucX = (i: number, x0: number, x1: number) => x0 + 26 + ((x1 - x0 - 52) * i) / 4;
+strand(L, R, rowY[0], 'cc-s0');
+for (let i = 0; i < 5; i++) nuc(nucX(i, L, R), rowY[0], `cc-n0${i}`, marks.includes(i));
+// sonication: pieces with zigzags between
+const pieces: [number, number, number[]][] = [[L, 90, [0]], [104, 168, [1]], [182, 246, [2]], [260, R, [3, 4]]];
+pieces.forEach(([a, b], k) => strand(a, b, rowY[1], `cc-p${k}`));
+pieces.forEach(([a, b, ns], k) => ns.forEach((i, j) => nuc(ns.length === 1 ? (a + b) / 2 : a + 18 + j * 30, rowY[1], `cc-n1${k}${j}`, marks.includes(i))));
+[97, 175, 253].forEach((x) => pen.line([[x - 4, rowY[1] - 22], [x + 3, rowY[1] - 10], [x - 3, rowY[1] - 2], [x + 4, rowY[1] + 10]], 'var(--accent)', 1.8, 0.2, 1));
+// beads with antibodies holding marked pieces, plus one stuck unmarked piece
+const bead: Pt = [96, rowY[2] + 6];
+pen.shape(ellipse(bead[0], bead[1], 30, 30, { n: 40 }), 'var(--sand)', 1.6, 0.5);
+const held = [{ x: 168, y: rowY[2] - 26 }, { x: 168, y: rowY[2] + 40 }];
+held.forEach((h, k) => {
+  strand(h.x - 30, h.x + 30, h.y, `cc-h${k}`);
+  nuc(h.x, h.y, `cc-hn${k}`, true);
+});
+// antibodies drawn sideways: from bead edge to the mark
+held.forEach((h, k) => {
+  const from: Pt = [bead[0] + 28, bead[1] + (k === 0 ? -12 : 12)];
+  pen.line([from, [h.x - 26, h.y - 10]], 'var(--denim)', 4, 0.3, 1);
+  pen.line([[h.x - 26, h.y - 10], [h.x - 2, h.y - 12]], 'var(--denim)', 4, 0.3, 1);
+  pen.line([[h.x - 26, h.y - 10], [h.x - 10, h.y - 22]], 'var(--sky)', 3.4, 0.3, 1);
+});
+// unmarked piece sticking to the bead surface: background
+strand(28, 70, rowY[2] + 56, 'cc-bg');
+nuc(49, rowY[2] + 56, 'cc-bgn', false);
+
+// ----- CUT&Tag column -----
+const L2 = colW + 20;
+const R2 = width - 20;
+// nucleus outline behind rows 1-3
+pen.outline(roundRect(colW + 6, rowY[0] - 50, colW - 12, rowY[2] - rowY[0] + 96, 30), 'var(--ink-3)', 1.4, 0.8);
+[0, 1, 2].forEach((r) => {
+  strand(L2, R2, rowY[r], `cc-t${r}`);
+  for (let i = 0; i < 5; i++) nuc(nucX(i, L2, R2), rowY[r], `cc-tn${r}${i}`, marks.includes(i));
+});
+// row 2 and 3: antibody with pA-Tn5 on the first marked nucleosome
+[1, 2].forEach((r) => {
+  const mx = nucX(1, L2, R2) + 4;
+  const ab = antibody(mx, rowY[r] - 17, 0.9, `cc-tab${r}`);
+  ab.shapes.forEach((s) => pen.shapes.push(s));
+  proteinBlob(ab.stem[0] + 12, ab.stem[1] - 4, 9, `cc-pa${r}`, 'var(--oat)').forEach((s) => pen.shapes.push(s));
+  proteinBlob(ab.stem[0] + 32, ab.stem[1] - 8, 13, `cc-tn5${r}`, 'var(--clay)').forEach((s) => pen.shapes.push(s));
+});
+// row 3: cuts on both sides of the marked nucleosome, fragment underneath
+const cx = nucX(1, L2, R2);
+[cx - 24, cx + 26].forEach((x, k) => cutMark(x, rowY[2] - 4, `cc-cut${k}`).forEach((s) => pen.shapes.push(s)));
+pen.line([[cx - 24, rowY[2] + 22], [cx + 26, rowY[2] + 22]], 'var(--terra)', 5, 0.2, 1);
+[cx - 24, cx + 26].forEach((x) => pen.fill(roundRect(x - 5, rowY[2] + 17, 10, 10, 2), 'var(--c-ad1)', undefined, 0.2, [0, 0]));
+
+// ----- bottom: reads along the genome -----
+const ty = H - 22;
+const n = 120;
+const tracks = [
+  { x0: 26, x1: colW - 20, bg: 0.9, peak: 6, seed: 'cc-tr0' },
+  { x0: colW + 20, x1: width - 20, bg: 0.12, peak: 7, seed: 'cc-tr1' },
+];
+tracks.forEach((t, k) => {
+  const nz = noise1d(t.seed);
+  const r = rng(`${t.seed}r`);
+  const vals = signal(n, 0, 1, [{ at: 0.5, h: t.peak, w: 0.035 }], (x) => t.bg * (0.6 + 0.8 * Math.abs(nz(x * 18)) + 0.5 * r()));
+  const xs = Array.from({ length: n }, (_, i) => t.x0 + ((t.x1 - t.x0) * i) / (n - 1));
+  pen.line([[t.x0, ty], [t.x1, ty]], 'var(--rule)', 1, 0.2, 0.5);
+  track(xs, vals, ty, 9, k === 0 ? 'var(--slate)' : 'var(--sage)', t.seed).forEach((s) => pen.shapes.push(s));
+});
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <text class="lbl-b" x={colW / 2} y="18" text-anchor="middle">ChIP-seq</text>
+  <text class="lbl-b" x={colW + colW / 2} y="18" text-anchor="middle">CUT&amp;Tag</text>
+  <text class="lbl-s" x="26" y={rowY[0] - 34}>1. utrwalenie formaldehydem</text>
+  <text class="lbl-s" x="26" y={rowY[1] - 34}>2. sonikacja całej chromatyny</text>
+  <text class="lbl-s" x="26" y={rowY[2] - 62}>3. przeciwciała na kulkach wyłapują fragmenty</text>
+  <text class="hand" x="26" y={rowY[2] + 82}>tło: przyklejone fragmenty</text>
+  <text class="lbl-s" x={colW + 26} y={rowY[0] - 30}>1. jądro bez utrwalania</text>
+  <text class="lbl-s" x={colW + 26} y={rowY[1] - 80}>2. przeciwciało z pA-Tn5 na znaczniku</text>
+  <text class="lbl-s" x={colW + 26} y={rowY[2] - 80}>3. Tn5 tnie tylko obok</text>
+  <text class="hand" x={nucX(2, L2, R2) - 6} y={rowY[2] + 34}>fragment z adapterami</text>
+  <text class="lbl-s" x="26" y={ty - 86}>odczyty na genomie</text>
+  <text class="lbl-s" x={colW + 26} y={ty - 86}>odczyty na genomie</text>
+  <text class="hand" x={colW - 20} y={ty - 50} text-anchor="end">wysokie tło</text>
+  <text class="hand" x={width - 20} y={ty - 50} text-anchor="end">prawie bez tła</text>
+</svg>

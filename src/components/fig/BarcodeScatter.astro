@@ -1,0 +1,88 @@
+---
+// One dot per barcode from a public 10x Multiome run (PBMC granulocyte-sorted 3k):
+// kind="tss" - ATAC fragments on chr1 vs a per-barcode TSS enrichment score
+// (src/data/scatac_pbmc3k_tss.json); kind="multiome" - ATAC fragments vs RNA
+// molecules in the whole genome (src/data/multiome_pbmc3k_barcodes.json).
+// Cells called by Cell Ranger ARC are drawn over a random sample of the rest.
+import tss from '../../data/scatac_pbmc3k_tss.json';
+import mo from '../../data/multiome_pbmc3k_barcodes.json';
+import { ink, type Pt } from '../../lib/sketch';
+import { dotPath, chip } from '../../lib/warstwy';
+
+interface Props {
+  kind: 'tss' | 'multiome';
+  width?: number;
+  title?: string;
+}
+const { kind, width = 680, title = kind === 'tss' ? 'Fragmenty i TSS enrichment każdego barkodu' : 'Fragmenty ATAC i cząsteczki RNA każdego barkodu' } = Astro.props;
+const H = 330;
+const left = 66;
+const right = width - 34;
+const top = 40;
+const bottom = 270;
+const fmt = (v: number) => v.toLocaleString('pl-PL');
+
+let cells: Pt[];
+let other: Pt[];
+let xMax: number;
+let yMax: number;
+let xTicks: { at: number; t: string }[];
+let yTicks: { at: number; t: string }[];
+let xLabel: string;
+let yLabel: string;
+let clip = 0;
+if (kind === 'tss') {
+  xMax = 4.5;
+  yMax = 100;
+  const pts = (xs: number[], ys: number[]) =>
+    xs.map((x, i) => {
+      if (ys[i] > yMax) clip++;
+      return [x / 100, Math.min(ys[i], yMax)] as Pt;
+    });
+  cells = pts(tss.cells_x, tss.cells_y);
+  other = pts(tss.other_x, tss.other_y);
+  xTicks = [1, 2, 3, 4].map((k) => ({ at: k, t: fmt(10 ** k) }));
+  yTicks = [0, 20, 40, 60, 80, 100].map((v) => ({ at: v, t: String(v) }));
+  xLabel = 'fragmenty barkodu na chromosomie 1 (skala log.)';
+  yLabel = 'TSS enrichment barkodu';
+} else {
+  xMax = 6;
+  yMax = 5;
+  cells = mo.cells_atac.map((v, i) => [v / 100, mo.cells_rna[i] / 100] as Pt);
+  other = mo.other_atac.map((v, i) => [v / 100, mo.other_rna[i] / 100] as Pt);
+  const lt = (k: number) => ({ at: k === 0 ? 0 : Math.log10(1 + 10 ** k), t: k === 0 ? '0' : fmt(10 ** k) });
+  xTicks = [0, 1, 2, 3, 4, 5, 6].map(lt);
+  yTicks = [0, 1, 2, 3, 4, 5].map(lt);
+  xLabel = 'fragmenty ATAC (skala log.)';
+  yLabel = 'cząsteczki RNA (skala log.)';
+}
+const xMin = kind === 'tss' ? 1 : 0;
+const X = (v: number) => left + ((right - left) * (v - xMin)) / (xMax - xMin);
+const Y = (v: number) => bottom - ((bottom - top) * v) / yMax;
+const toPx = (p: Pt): Pt => [X(p[0]), Y(p[1])];
+const otherD = dotPath(other.map(toPx));
+const cellD = dotPath(cells.map(toPx));
+const axis = ink([[left, top - 6], [left, bottom], [right, bottom]], { size: 1.4, seed: `bs-ax${kind}`, amp: 0.3, taper: 1 });
+const nOther = kind === 'tss' ? tss.n_points_other_total : mo.n_barcodes_with_data - mo.n_cells;
+const legend = [
+  { fill: 'var(--accent)', t: `komórki według Cell Ranger ARC (${fmt(cells.length)})` },
+  { fill: 'var(--ink-3)', t: `inne barkody (losowe ${fmt(other.length)} z ${fmt(nOther)})` },
+];
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title} data-clip={clip}>
+  <title>{title}</title>
+  {yTicks.map((t) => <line x1={left} x2={right} y1={Y(t.at)} y2={Y(t.at)} stroke="var(--rule)" stroke-width="1" />)}
+  <path d={axis} fill="var(--ink-2)" />
+  {yTicks.map((t) => <text class="lbl-s" x={left - 8} y={Y(t.at) + 4} text-anchor="end">{t.t}</text>)}
+  {xTicks.map((t) => <text class="lbl-s" x={X(t.at)} y={bottom + 18} text-anchor="middle">{t.t}</text>)}
+  <path d={otherD} stroke="var(--ink-3)" stroke-opacity="0.55" stroke-width="3.4" stroke-linecap="round" fill="none" />
+  <path d={cellD} stroke="var(--accent)" stroke-opacity="0.55" stroke-width="3.4" stroke-linecap="round" fill="none" />
+  <text class="lbl-s" x={(left + right) / 2} y={bottom + 40} text-anchor="middle">{xLabel}</text>
+  <text class="lbl-s" x="14" y={(top + bottom) / 2} text-anchor="middle" transform={`rotate(-90 14 ${(top + bottom) / 2})`}>{yLabel}</text>
+  {legend.map((l, i) => (
+    <g>
+      <path d={chip(left + 10 + i * 300, 16, l.fill, `bs-lg${kind}${i}`).d} fill={l.fill} />
+      <text class="lbl-s" x={left + 30 + i * 300} y="16">{l.t}</text>
+    </g>
+  ))}
+</svg>

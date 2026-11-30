@@ -1,0 +1,32 @@
+# ---------- rozdział: jakość odczytu i FASTQ ----------
+
+phred:
+  termin: "jakość Phred (Q)"
+  ang: "Phred quality score"
+  krotko: "Ocena pewności litery w odczycie: Q = −10·log₁₀ p, gdzie p to prawdopodobieństwo błędu. Q20 to jeden błąd na 100 liter, Q30 jeden na 1000."
+  zobacz: [kodowanie-jakosci]
+
+kodowanie-jakosci:
+  termin: "kodowanie jakości (Phred+33)"
+  ang: "quality encoding, Phred+33"
+  krotko: "Zapis jakości w pliku FASTQ jednym znakiem ASCII o kodzie Q + 33. Znak ! to Q0, znak ? to Q30, znak I to Q40."
+
+binowanie-jakosci:
+  termin: "binowanie jakości"
+  ang: "quality score binning"
+  krotko: "Zaokrąglanie jakości do kilku stałych wartości, żeby pliki zajmowały mniej miejsca. W plikach z NovaSeq 6000 występują tylko Q2, Q11, Q25 i Q37."
+
+przycinanie-jakosci:
+  termin: "przycinanie jakościowe"
+  ang: "quality trimming"
+  krotko: "Odcięcie końca 3′ odczytu, od którego jakość liter spada poniżej progu, np. Q20. Cutadapt używa do tego algorytmu z programu BWA, fastp okna przesuwanego wzdłuż odczytu."
+
+niska-zlozonosc:
+  termin: "odczyt o niskiej złożoności"
+  ang: "low-complexity read"
+  krotko: "Odczyt złożony głównie z powtórzeń jednej lub dwóch liter (np. GGGGG, ATATAT). Pochodzi zwykle z artefaktów, np. pustych klastrów albo ciągów poli(A), i mapuje się przypadkowo albo wcale."
+
+sekwencja-nadreprezentowana:
+  termin: "sekwencja nadreprezentowana"
+  ang: "overrepresented sequence"
+  krotko: "Sekwencja odczytu, która stanowi ponad 0,1 % wszystkich odczytów. Zwykle to adapter, sklejone ze sobą adaptery, rRNA albo jeden bardzo silnie wyrażony gen."

@@ -117,7 +117,7 @@ cytometria-przeplywowa:
 fluorochrom:
   termin: "fluorochrom"
   ang: "fluorophore"
-  krotko: "Barwnik, który oświetlony światłem jednej barwy świeci inną. Przyczepiony do przeciwciała pokazuje, gdzie ono się przyłączyło."
+  krotko: "Barwnik, który oświetlony światłem jednej barwy świeci inną. Służy do oznaczania cząsteczek, np. przeciwciał w cytometrii albo nukleotydów w sekwenatorze."
 
 immunobarwienie:
   termin: "immunobarwienie"

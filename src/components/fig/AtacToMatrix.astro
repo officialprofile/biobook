@@ -1,0 +1,108 @@
+---
+// From the fragments file to a cell-by-peak matrix: a few lines of the file,
+// the same fragments drawn on a 3 kb stretch of genome for three barcodes,
+// the counts per peak and the matrix after binarisation. Positions invented.
+import { roundRect, type Pt } from '../../lib/sketch';
+import { cutMark } from '../../lib/shapes';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Od pliku fragmentów do macierzy komórki × piki' } = Astro.props;
+const H = 520;
+const pen = new Pen('am');
+const cellsDef = [
+  { id: 'A', bc: 'AAACGAACATCGCATG-1', fill: 'var(--teal)', frags: [[450, 600], [700, 880], [2350, 2500]] },
+  { id: 'B', bc: 'TTGCAGGTCAAGTCCA-1', fill: 'var(--clay)', frags: [[1350, 1500], [1900, 2050]] },
+  { id: 'C', bc: 'GCTAACCTGTTAGCAA-1', fill: 'var(--plum)', frags: [[500, 820], [1400, 1650], [2400, 2700]] },
+];
+const peaks = [[400, 900], [1300, 1700], [2300, 2800]];
+const base = 1_000_000;
+
+// --- A: lines of the fragments file ---
+const lines = cellsDef
+  .flatMap((c) => c.frags.map((f) => ({ c, s: f[0], e: f[1] })))
+  .sort((a, b) => a.s - b.s)
+  .slice(0, 4);
+const cols = [24, 74, 152, 230, 402];
+const fileTop = 30;
+pen.fill(roundRect(14, fileTop - 6, 420, 98, 6), 'var(--paper-deep)', undefined, 0.6, [0, 0]);
+pen.outline(roundRect(14, fileTop - 6, 420, 98, 6), 'var(--ink-3)', 1.2, 0.4);
+const reads = [1, 2, 1, 3];
+
+// --- B: genome view ---
+const gx0 = 90;
+const gx1 = width - 24;
+const G = (bp: number) => gx0 + ((gx1 - gx0) * bp) / 3000;
+const axisY = 312;
+const rowY = [190, 236, 282];
+peaks.forEach(([a, b]) => pen.fill(roundRect(G(a), 158, G(b) - G(a), axisY - 158, 5), 'var(--oat)', 0.9, 0.5, [0, 0]));
+pen.line([[gx0, axisY], [gx1, axisY]], 'var(--ink-2)', 1.6, 0.4, 1);
+for (let t = 0; t <= 3000; t += 500) pen.line([[G(t), axisY], [G(t), axisY + 6]], 'var(--ink-3)', 1.1, 0.1, 0.5);
+const cuts: { x: number; y: number; seed: string }[] = [];
+cellsDef.forEach((c, i) => {
+  c.frags.forEach(([a, b], k) => {
+    pen.shape(roundRect(G(a), rowY[i] - 4, G(b) - G(a), 8, 3), c.fill, 1.1, 0.3);
+    cuts.push({ x: G(a), y: rowY[i] - 5, seed: `am-c${i}${k}a` }, { x: G(b), y: rowY[i] - 5, seed: `am-c${i}${k}b` });
+  });
+});
+cuts.forEach((c) => cutMark(c.x, c.y, c.seed).forEach((s) => pen.shapes.push(s)));
+
+// --- C: matrices ---
+const counts = cellsDef.map((c) => peaks.map(([a, b]) => c.frags.filter(([s, e]) => s < b && e > a).length));
+const mTop = 392;
+const cw = 52;
+const ch = 30;
+const mats = [
+  { x0: 90, vals: counts, label: 'zliczenia fragmentów' },
+  { x0: 420, vals: counts.map((r) => r.map((v) => (v > 0 ? 1 : 0))), label: 'po binaryzacji' },
+];
+mats.forEach((m) => {
+  m.vals.forEach((row, i) =>
+    row.forEach((v, j) => {
+      const x = m.x0 + j * cw;
+      const y = mTop + i * ch;
+      if (v > 0) pen.fill(roundRect(x + 3, y + 3, cw - 6, ch - 6, 4), cellsDef[i].fill, 0.85, 0.4, [0, 0]);
+    }),
+  );
+  pen.outline(roundRect(m.x0, mTop, cw * 3, ch * 3, 3), 'var(--ink-2)', 1.3, 0.3);
+});
+const arrowPts: Pt[] = [[262, mTop + 45], [330, mTop + 45]];
+pen.arrow(arrowPts);
+const flowPts: Pt[] = [[G(1100), 124], [G(1100), 152]];
+pen.arrow(flowPts);
+const flowPts2: Pt[] = [[168, 336], [168, 356]];
+pen.arrow(flowPts2);
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {['chrom', 'początek', 'koniec', 'barkod', 'odczyty'].map((t, i) => <text class="lbl-s" x={cols[i]} y={fileTop + 6}>{t}</text>)}
+  {lines.map((l, i) => (
+    <g class="mono" font-size="11">
+      <circle cx={cols[0] - 2} cy={fileTop + 26 + i * 17 - 4} r="3.5" fill={l.c.fill} />
+      <text x={cols[0] + 6} y={fileTop + 26 + i * 17}>chr1</text>
+      <text x={cols[1]} y={fileTop + 26 + i * 17}>{base + l.s}</text>
+      <text x={cols[2]} y={fileTop + 26 + i * 17}>{base + l.e}</text>
+      <text x={cols[3]} y={fileTop + 26 + i * 17}>{l.c.bc}</text>
+      <text x={cols[4] + 6} y={fileTop + 26 + i * 17}>{reads[i]}</text>
+    </g>
+  ))}
+  <text class="hand" x="456" y="50">jeden wiersz</text>
+  <text class="hand" x="456" y="72">to jeden fragment</text>
+  <text class="hand" x="456" y="94">i dwa cięcia Tn5</text>
+  {peaks.map(([a, b], j) => <text class="lbl-s" x={(G(a) + G(b)) / 2} y="152" text-anchor="middle">pik {j + 1}</text>)}
+  {cellsDef.map((c, i) => <text class="lbl-b" x={gx0 - 14} y={rowY[i] + 5} text-anchor="end">{c.id}</text>)}
+  {[0, 1000, 2000, 3000].map((t) => <text class="lbl-s" x={G(t)} y={axisY + 20} text-anchor="middle">{(base + t).toLocaleString('pl-PL')}</text>)}
+  <text class="hand" x={G(1975)} y={rowY[1] - 14} text-anchor="middle">poza pikami</text>
+  {mats.map((m) => (
+    <g>
+      <text class="lbl-s" x={m.x0 + (cw * 3) / 2} y={mTop - 26} text-anchor="middle">{m.label}</text>
+      {[1, 2, 3].map((j) => <text class="lbl-s" x={m.x0 + (j - 0.5) * cw} y={mTop - 8} text-anchor="middle">pik {j}</text>)}
+      {cellsDef.map((c, i) => <text class="lbl-b" x={m.x0 - 10} y={mTop + i * ch + 20} text-anchor="end">{c.id}</text>)}
+      {m.vals.map((row, i) => row.map((v, j) => <text class="lbl" x={m.x0 + (j + 0.5) * cw} y={mTop + i * ch + 20} text-anchor="middle">{v}</text>))}
+    </g>
+  ))}
+</svg>

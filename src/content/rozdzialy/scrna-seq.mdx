@@ -1,0 +1,151 @@
+---
+lead: "Macierz z kilku tysięcy komórek i kilkudziesięciu tysięcy genów trzeba sprowadzić do kilkunastu grup komórek z nazwami. Każdy krok tej drogi ma parametry, które zmieniają wynik, a mapa UMAP, która kończy analizę, nie zachowuje odległości między grupami."
+math: true
+---
+import ScPipeline from '../../components/fig/ScPipeline.astro';
+import ScreePlot from '../../components/fig/ScreePlot.astro';
+import UmapClusters from '../../components/fig/UmapClusters.astro';
+import LeidenResolution from '../../components/widget/LeidenResolution.astro';
+
+Publiczny zbiór 10x Genomics „PBMC 3k” to 2700 <T id="pbmc">komórek jednojądrzastych krwi</T> jednej osoby. Jego <T id="macierz-zliczen">macierz zliczeń</T> ma 32 738 wierszy, po jednym na <T id="gen">gen</T>, i 2700 kolumn, po jednej na komórkę, a 97,4 % jej pól to zera. Kroki z samouczka pakietu scanpy, bez usuwania regresją wpływu liczby UMI i odsetka genów mitochondrialnych, dzielą tu komórki na dziewięć grup. Ten sam kod z jednym parametrem zmienionym z 1 na 2 daje dwadzieścia grup, a z 1 na 0,1 cztery. Ogólny przebieg takiej analizy opisują przeglądy Lueckena i Theisa (2019) oraz Heumosa i współpracowników (2023). Wszystkie liczby z tego zbioru w rozdziale pochodzą z obliczeń opisanych na końcu.
+
+<Figure caption="Kolejne kroki analizy. Pod każdym krokiem rozmiar danych w przykładzie PBMC 3k.">
+  <ScPipeline />
+</Figure>
+
+Kontrolę jakości, czyli odrzucenie pustych kropel, dubletów i komórek uszkodzonych, opisuje <Ch slug="komorki-i-tlo">rozdział</Ch>. W PBMC 3k po kontroli zostaje 2638 komórek.
+
+## Macierz i jej zera
+
+Komórka po kontroli jakości ma w PBMC 3k od 561 do 8931 cząsteczek RNA (<T id="umi">UMI</T>), w medianie 2214. Genów, które w danej komórce mają choć jedną cząsteczkę, jest w medianie 820. Większość pól macierzy to więc zera, a programy trzymają ją w formacie rzadkim, który zapisuje tylko wartości niezerowe: w pliku `matrix.mtx` (Matrix Market), w pliku h5 albo w obiekcie AnnData (`.h5ad`) w scanpy.
+
+Zero oznacza, że żadnej cząsteczki genu nie złapano. Gen o niskiej <T id="ekspresja">ekspresji</T> ma w komórce kilka cząsteczek, a do <T id="biblioteka">biblioteki</T> trafia ich tylko część, więc zero pojawia się często także w komórkach, które gen wyrażają (<T id="dropout">dropout</T>, <Ch slug="markery-i-geny-podstawowe">rozdział</Ch>). Svensson (2020) pokazał na danych kontrolnych, w których każda kropla dostała to samo RNA, że liczba zer zgadza się z rozkładem ujemnym dwumianowym, czyli z losowym chwytaniem cząsteczek. Zer nie trzeba więc modelować osobno, ale nie wolno ich czytać jako braku ekspresji.
+
+## Normalizacja
+
+Komórki różnią się liczbą złapanych cząsteczek, bo różnią się wielkością, a w każdej kropli trochę inna jest wydajność wychwytu mRNA i <T id="odwrotna-transkryptaza">odwrotnej transkrypcji</T> oraz liczba odczytów przypadających na komórkę. Żeby je porównać, robi się <T id="normalizacja">normalizację</T>: zliczenia każdej komórki dzieli się przez jej <T id="czynnik-wielkosci">czynnik wielkości</T>. Najprostszy czynnik to suma zliczeń komórki. Wynik mnoży się przez stałą (w scanpy domyślnie medianę sum, w samouczku 10 000) i logarytmuje z jedynką dodaną do każdej wartości:
+
+$$
+y_{gc} = \log\left(1 + 10^4 \cdot \frac{x_{gc}}{\sum_{g'} x_{g'c}}\right)
+$$
+
+gdzie $x_{gc}$ to liczba UMI genu $g$ w komórce $c$. Logarytm jest potrzebny, bo wariancja zliczeń rośnie ze średnią: bez niego w dalszych krokach dominowałyby geny o najwyższej ekspresji. Jedynka chroni przed logarytmem z zera.
+
+Są też inne sposoby. scran liczy czynniki wielkości z sum zliczeń w pulach podobnych komórek (Lun i współpracownicy, 2016), a sctransform zastępuje logarytm resztami Pearsona z regularyzowanej regresji ujemnej dwumianowej, w której zmienną objaśniającą jest liczba UMI komórki (Hafemeister i Satija, 2019). Ahlmann-Eltze i Huber (2023) porównali cztery rodziny takich przekształceń na danych symulowanych i prawdziwych. Logarytm z dodaną stałą, a po nim PCA, wypadł równie dobrze albo lepiej niż metody bardziej złożone.
+
+## Geny zmienne i skalowanie
+
+Większość genów niesie tylko szum: mają w każdej komórce podobnie mało cząsteczek. Do dalszych kroków wybiera się <T id="geny-zmienne">geny wysoce zmienne</T>, czyli te, których rozrzut między komórkami jest większy, niż wynika z ich średniego poziomu. Metoda z samouczka scanpy, przejęta z pakietu Seurat (Satija i współpracownicy, 2015), dzieli geny na przedziały według średniej ekspresji i w każdym przedziale porównuje rozrzut genu z rozrzutem pozostałych. W PBMC 3k z 13 656 genów obecnych w co najmniej trzech komórkach wybrała 1826.
+
+Potem skaluje się każdy gen: od wartości odejmuje się średnią i dzieli je przez odchylenie standardowe, a wartości powyżej 10 obcina do 10. Każdy gen ma wtedy taki sam wpływ na następny krok, niezależnie od poziomu ekspresji. Luecken i współpracownicy (2022) zauważyli, że wybór genów zmiennych poprawia późniejszą integrację próbek, a skalowanie przesuwa ją w stronę usuwania różnic między próbkami kosztem różnic biologicznych.
+
+## PCA
+
+Po wyborze genów każda komórka to punkt w przestrzeni o 1826 wymiarach. <T id="pca">PCA</T> obraca układ współrzędnych tak, by pierwsza oś, nazywana składową główną, biegła w kierunku największej wariancji komórek, druga w kierunku największej wariancji prostopadłym do pierwszej, i tak dalej. Pierwsze składowe zbierają różnice między typami komórek, które dotyczą setek genów naraz. Dalsze zbierają coraz więcej szumu z losowego chwytania cząsteczek.
+
+<Figure caption="Odsetek wariancji przypadający na każdą z pierwszych 50 składowych głównych w PBMC 3k.">
+  <ScreePlot />
+</Figure>
+
+Pierwsza składowa niesie 2,2 % wariancji, pierwsze 40 razem 12,1 %. Reszta to w większości szum, więc odcięcie dalszych składowych działa jak odszumianie. Liczbę składowych wybiera się często z wykresu takiego jak powyżej, w miejscu, gdzie słupki przestają gwałtownie maleć. Tutaj to okolice szóstej składowej, a samouczek bierze ich 40. Rysunek komórek na dwóch pierwszych składowych pokazałby tylko 3,4 % wariancji, dlatego składowe służą do liczenia odległości między komórkami, a do rysowania używa się UMAP, opisanego niżej.
+
+## Graf sąsiadów i klastry
+
+Dla każdej komórki szuka się jej najbliższych sąsiadów w przestrzeni pierwszych 40 składowych. Samouczek bierze 10 sąsiadów. Komórki i połączenia z sąsiadami tworzą <T id="graf-sasiadow">graf sąsiadów</T>. Na tym grafie liczy się klastry i UMAP.
+
+<T id="klaster">Klastry</T> wyznacza <T id="leiden">algorytm Leiden</T> (Traag, Waltman i van Eck, 2019). Szuka podziału grafu na grupy, w których połączeń jest więcej, niż wynikałoby z przypadku. W wersji używanej przez scanpy maksymalizuje
+
+$$
+Q = \sum_{ij} \left(A_{ij} - \gamma \frac{k_i k_j}{2m}\right) \delta(c_i, c_j)
+$$
+
+gdzie $A_{ij}$ to waga połączenia komórek $i$ i $j$, $k_i$ suma wag połączeń komórki $i$, $m$ suma wag wszystkich połączeń, a $\delta(c_i, c_j)$ wynosi 1, gdy obie komórki są w tym samym klastrze, i 0 w przeciwnym razie; $c_i$ to klaster komórki $i$. Parametr rozdzielczości $\gamma$ ustala, jak drobny ma być podział. Leiden zastąpił starszy algorytm Louvain, który według autorów potrafił zwrócić do 25 % źle połączonych grup, a do 16 % grup niespójnych, czyli zlepionych z kawałków bez połączeń między sobą.
+
+Ten sam graf PBMC 3k podzielony przy czterech rozdzielczościach. Komórki leżą na mapie UMAP, opisanej w następnym podrozdziale:
+
+<LeidenResolution />
+
+Przy rozdzielczości 0,1 powstają cztery klastry: <T id="limfocyt-t">limfocyty T</T> razem z <T id="komorka-nk">komórkami NK</T> (1611 komórek), monocyty z <T id="komorka-dendrytyczna">komórkami dendrytycznymi</T> (675), limfocyty B (339) i płytki krwi (13). Przy 0,5 komórki NK z większością limfocytów T CD8 oddzielają się od limfocytów T CD4. Przy 1 powstaje dziewięć klastrów, które dobrze odpowiadają typom z markerów. Przy 2 jest ich dwadzieścia: 1161 limfocytów T CD4 rozpada się na 12 klastrów, a 340 limfocytów B zostaje w jednym. Algorytm zawsze zwraca jakiś podział. To, czy klastry przy danej rozdzielczości są osobnymi typami, rozstrzygają dopiero markery.
+
+## UMAP
+
+Do rysowania komórek służy <T id="umap">UMAP</T> (McInnes, Healy i Melville, 2018). Do danych jednokomórkowych zastosowali go Becht i współpracownicy (2019). Program układa komórki na płaszczyźnie tak, żeby sąsiedzi z grafu leżeli blisko siebie.
+
+<Figure caption="PBMC 3k, 2638 komórek po kontroli jakości, UMAP. Kolory i numery to klastry Leiden przy rozdzielczości 1; nazwy typów nadano z markerów, w nawiasach liczba komórek.">
+  <UmapClusters />
+</Figure>
+
+UMAP stara się zachować sąsiedztwa z grafu. Dalekie odległości nie są jego celem, więc odległość między dwiema grupami na mapie nie mierzy, jak bardzo się różnią: ta sama para grup może leżeć blisko w jednym przebiegu i daleko w innym. Powierzchnia grupy nie odpowiada liczbie komórek ani ich różnorodności, a gęstość punktów zależy od parametrów programu. Chari i Pachter (2023) pokazali, że sprowadzenie tysięcy wymiarów do dwóch mocno zniekształca odległości, także między bliskimi komórkami. Klastry wyznacza się na grafie, a mapę traktuje się jako ilustrację.
+
+## Nazwy klastrów
+
+Klastrom nadaje się nazwy typów komórek na podstawie <T id="gen-markerowy">genów markerowych</T> albo programem, który porównuje je z opisanym wcześniej zbiorem, np. CellTypist. Oba sposoby i ich pułapki opisuje <Ch slug="markery-i-geny-podstawowe">rozdział</Ch>. W PBMC 3k dwa klastry limfocytów T CD4 różnią się m.in. genem <i>CCR7</i> (więcej w klastrze 1) i <i>S100A4</i> (więcej w klastrze 0). Samouczek pakietu Seurat dla tego zbioru nazywa takie grupy limfocytami T CD4 naiwnymi, które jeszcze nie spotkały swojego antygenu (<i>CCR7</i>), i pamięci, które spotkały go wcześniej (<i>S100A4</i>). Różnica jest tu niewielka: <i>CCR7</i> wykryto w 42 % komórek klastra 1 i w 32 % klastra 0.
+
+## Partie i integracja
+
+Próbki przygotowane w różne dni, innym zestawem odczynników albo zsekwencjonowane na innym urządzeniu różnią się systematycznie, niezależnie od biologii. To <T id="efekt-partii">efekt partii</T>. Na mapie UMAP widać go jako komórki tego samego typu ułożone w osobne wyspy według próbki. <T id="integracja">Integracja</T> usuwa te różnice tak, żeby te same typy komórek z różnych próbek leżały razem:
+
+- **Harmony** (Korsunsky i współpracownicy, 2019) pracuje na składowych PCA. Grupuje komórki w miękkie klastry, w których każda komórka może należeć do kilku, karze klastry złożone z komórek jednej próbki i przesuwa komórki każdej próbki w obrębie klastra, aż przypisania przestaną się zmieniać. Zwraca poprawione współrzędne, a zliczeń genów nie zmienia.
+- **scVI** (Lopez i współpracownicy, 2018) uczy sieć neuronową, która opisuje zliczenia każdej komórki kilkoma ukrytymi zmiennymi, z próbką podaną jako zmienna, którą model ma od nich oddzielić.
+- **MNN** (Haghverdi i współpracownicy, 2018), dziś najczęściej w szybszej wersji FastMNN z pakietu batchelor, szuka par komórek z dwóch próbek, które są dla siebie nawzajem najbliższymi sąsiadami, i z ich różnic wylicza przesunięcie jednej próbki względem drugiej. Zakłada m.in., że część typów komórek występuje w obu próbkach, a różnice między próbkami są mniejsze niż różnice między typami komórek.
+
+Tran i współpracownicy (2020) porównali 14 metod i polecili zaczynać od Harmony, bo daje dobre wyniki i liczy się najszybciej. Luecken i współpracownicy (2022) porównali 68 kombinacji metod i przygotowania danych na 13 zadaniach. Przy złożonych zadaniach, z wieloma próbkami i laboratoriami, najlepiej wypadły scANVI, Scanorama, scVI i scGen.
+
+Integracja może przesadzić. Jeśli jakiś stan komórek występuje tylko w jednej grupie próbek, np. tylko u chorych, metoda może go uznać za efekt partii i dokleić do najbliższego typu z innych próbek. Przed integracją i po niej warto sprawdzić, jaki odsetek każdego klastra pochodzi z każdej próbki, i czy markery klastrów się nie zmieniły. Poprawione współrzędne służą do klastrów i rysunków. Do porównań ekspresji wraca się do zliczeń, a próbkę wpisuje się do modelu.
+
+## Pseudobulk i liczba powtórzeń
+
+Przy porównaniu chorych i zdrowych jednostką jest osoba. Tysiąc komórek jednej osoby to tysiąc pomiarów jednej osoby, czyli jeden <T id="replikat-biologiczny">replikat biologiczny</T>. Test, który traktuje każdą komórkę jako niezależną obserwację, ma zaniżone wartości p i znajduje setki genów różnicujących tam, gdzie różnicy nie ma (Squair i współpracownicy, 2021, <Ch slug="markery-i-geny-podstawowe">rozdział</Ch>).
+
+<T id="pseudobulk">Pseudobulk</T> sumuje zliczenia wszystkich komórek danego typu z każdej próbki osobno, a sumy analizuje metodami dla klasycznego RNA-seq (edgeR, DESeq2, limma). Liczbą obserwacji jest wtedy liczba osób. Crowell i współpracownicy (2020) porównali takie metody z modelami mieszanymi, które uwzględniają osobę jako efekt losowy na poziomie komórek. Obie grupy wypadły podobnie dobrze, ale metody na sumach liczyły się najszybciej, a modele mieszane najwolniej. Według autorów około 100 komórek danego typu na próbkę wystarczało do przyzwoitej czułości.
+
+## Jak to wygląda w danych
+
+- W obiekcie AnnData wierszami macierzy są komórki, a kolumnami geny, odwrotnie niż w pliku `matrix.mtx` z Cell Rangera. Macierz po normalizacji leży w `.X`, surowe zliczenia warto trzymać w `.layers["counts"]`, opis komórek (klastry, miary jakości) w `.obs`, składowe PCA i współrzędne UMAP w `.obsm`, a graf sąsiadów w `.obsp`.
+- Liczba klastrów zależy od rozdzielczości i od liczby komórek. Ta sama rozdzielczość daje zwykle w zbiorze z 50 000 komórek więcej klastrów niż w zbiorze z 3000.
+- Składowa PCA zdominowana przez geny mitochondrialne, geny białek rybosomu albo geny stresu (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>) może wskazywać na problem z jakością komórek. Udział genów rybosomu różni się jednak też między typami komórek.
+- Mapa UMAP tych samych danych wygląda inaczej przy innym ziarnie losowania, innej liczbie sąsiadów i innej wersji programu.
+
+## Na co uważać
+
+- Granice klastrów zależą od wersji bibliotek. Ten sam kod w scanpy 1.11.5 z leidenalg 0.12 dzieli monocyty na 423 CD14 i 216 CD16 zamiast 495 i 144. W naszym środowisku granicę przesunęło nawet ograniczenie liczby wątków obliczeniowych do 8 (436 i 203). Zapisuj wersje bibliotek i ziarna losowania.
+- Testy, pseudobulk i wykresy ekspresji licz na zliczeniach albo na wartościach po normalizacji. Wartości skalowane i współrzędne po integracji służą tylko do grafu, klastrów i rysunków.
+- Nie wyciągaj wniosków z odległości, wielkości i kształtu grup na UMAP. Pytanie o podobieństwo grup sprawdzaj na składowych PCA albo na ekspresji.
+- Sprawdzaj klastry przy kilku rozdzielczościach. Grupa, która pojawia się tylko przy jednej, wymaga potwierdzenia markerami.
+- Przy porównaniu warunków jednostką jest osoba. Dwie osoby na grupę to za mało do wniosków statystycznych, niezależnie od liczby komórek.
+
+<details>
+<summary>Skąd liczby z PBMC 3k</summary>
+
+Zbiór 10x Genomics „3k PBMCs from a Healthy Donor” (Cell Ranger 1.1.0, licencja CC BY 4.0). Kroki jak w samouczku scanpy dla tego zbioru i w rozdziale o markerach, ale bez `regress_out` liczby UMI i odsetka MT (samouczek ją robi i dostaje 8 klastrów): komórki z 200–2500 genami i poniżej 5 % zliczeń z genów MT-, normalizacja do 10 000 i logarytm, geny zmienne (`min_mean=0.0125`, `max_mean=3`, `min_disp=0.5`), skalowanie z obcięciem do 10, 50 składowych PCA (ARPACK), graf 10 sąsiadów na 40 składowych, UMAP i Leiden przy rozdzielczościach 0,1, 0,5, 1 i 2, wszystko z `random_state=0`. Nazwy klastrów przy rozdzielczości 1 nadano jak w rozdziale o markerach. Wersje: scanpy 1.9.6, anndata 0.10.3, numpy 1.26.1, scipy 1.12.0, scikit-learn 1.3.2, umap-learn 0.5.4, pynndescent 0.5.10, leidenalg 0.10.1, python-igraph 0.10.6. Skrypt: `scripts/data/pbmc3k_umap.py`.
+
+</details>
+
+## Źródła
+
+<div class="sources">
+
+1. 10x Genomics. 3k PBMCs from a Healthy Donor (Cell Ranger 1.1.0). Licencja CC BY 4.0. [cf.10xgenomics.com](https://cf.10xgenomics.com/samples/cell/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz)
+2. Wolf F. A., Angerer P., Theis F. J. SCANPY: large-scale single-cell gene expression data analysis. *Genome Biology* 19, 15 (2018). [doi:10.1186/s13059-017-1382-0](https://doi.org/10.1186/s13059-017-1382-0). Samouczek „Preprocessing and clustering 3k PBMCs”: [scanpy.readthedocs.io](https://scanpy.readthedocs.io/en/stable/tutorials/basics/clustering-2017.html)
+3. Luecken M. D., Theis F. J. Current best practices in single-cell RNA-seq analysis: a tutorial. *Molecular Systems Biology* 15, e8746 (2019). [doi:10.15252/msb.20188746](https://doi.org/10.15252/msb.20188746)
+4. Heumos L. i in. Best practices for single-cell analysis across modalities. *Nature Reviews Genetics* 24, 550–572 (2023). [doi:10.1038/s41576-023-00586-w](https://doi.org/10.1038/s41576-023-00586-w)
+5. Svensson V. Droplet scRNA-seq is not zero-inflated. *Nature Biotechnology* 38, 147–150 (2020). [doi:10.1038/s41587-019-0379-5](https://doi.org/10.1038/s41587-019-0379-5)
+6. Lun A. T. L., Bach K., Marioni J. C. Pooling across cells to normalize single-cell RNA sequencing data with many zero counts. *Genome Biology* 17, 75 (2016). [doi:10.1186/s13059-016-0947-7](https://doi.org/10.1186/s13059-016-0947-7)
+7. Hafemeister C., Satija R. Normalization and variance stabilization of single-cell RNA-seq data using regularized negative binomial regression. *Genome Biology* 20, 296 (2019). [doi:10.1186/s13059-019-1874-1](https://doi.org/10.1186/s13059-019-1874-1)
+8. Ahlmann-Eltze C., Huber W. Comparison of transformations for single-cell RNA-seq data. *Nature Methods* 20, 665–672 (2023). [doi:10.1038/s41592-023-01814-1](https://doi.org/10.1038/s41592-023-01814-1)
+9. Satija R. i in. Spatial reconstruction of single-cell gene expression data. *Nature Biotechnology* 33, 495–502 (2015). [doi:10.1038/nbt.3192](https://doi.org/10.1038/nbt.3192)
+10. Traag V. A., Waltman L., van Eck N. J. From Louvain to Leiden: guaranteeing well-connected communities. *Scientific Reports* 9, 5233 (2019). [doi:10.1038/s41598-019-41695-z](https://doi.org/10.1038/s41598-019-41695-z)
+11. McInnes L., Healy J., Melville J. UMAP: Uniform Manifold Approximation and Projection for dimension reduction. arXiv:1802.03426 (2018). [doi:10.48550/arXiv.1802.03426](https://doi.org/10.48550/arXiv.1802.03426)
+12. Becht E. i in. Dimensionality reduction for visualizing single-cell data using UMAP. *Nature Biotechnology* 37, 38–44 (2019). [doi:10.1038/nbt.4314](https://doi.org/10.1038/nbt.4314)
+13. Chari T., Pachter L. The specious art of single-cell genomics. *PLoS Computational Biology* 19, e1011288 (2023). [doi:10.1371/journal.pcbi.1011288](https://doi.org/10.1371/journal.pcbi.1011288)
+14. Korsunsky I. i in. Fast, sensitive and accurate integration of single-cell data with Harmony. *Nature Methods* 16, 1289–1296 (2019). [doi:10.1038/s41592-019-0619-0](https://doi.org/10.1038/s41592-019-0619-0)
+15. Lopez R. i in. Deep generative modeling for single-cell transcriptomics. *Nature Methods* 15, 1053–1058 (2018). [doi:10.1038/s41592-018-0229-2](https://doi.org/10.1038/s41592-018-0229-2)
+16. Haghverdi L. i in. Batch effects in single-cell RNA-sequencing data are corrected by matching mutual nearest neighbors. *Nature Biotechnology* 36, 421–427 (2018). [doi:10.1038/nbt.4091](https://doi.org/10.1038/nbt.4091)
+17. Tran H. T. N. i in. A benchmark of batch-effect correction methods for single-cell RNA sequencing data. *Genome Biology* 21, 12 (2020). [doi:10.1186/s13059-019-1850-9](https://doi.org/10.1186/s13059-019-1850-9)
+18. Luecken M. D. i in. Benchmarking atlas-level data integration in single-cell genomics. *Nature Methods* 19, 41–50 (2022). [doi:10.1038/s41592-021-01336-8](https://doi.org/10.1038/s41592-021-01336-8)
+19. Squair J. W. i in. Confronting false discoveries in single-cell differential expression. *Nature Communications* 12, 5692 (2021). [doi:10.1038/s41467-021-25960-2](https://doi.org/10.1038/s41467-021-25960-2)
+20. Crowell H. L. i in. muscat detects subpopulation-specific state transitions from multi-sample multi-condition single-cell transcriptomics data. *Nature Communications* 11, 6077 (2020). [doi:10.1038/s41467-020-19894-4](https://doi.org/10.1038/s41467-020-19894-4)
+21. Satija Lab. Seurat: guided clustering tutorial (PBMC 3k), tabela markerów typów komórek. [satijalab.org/seurat](https://satijalab.org/seurat/articles/pbmc3k_tutorial)
+22. Amezquita R. A. i in. Orchestrating single-cell analysis with Bioconductor. *Nature Methods* 17, 137–145 (2020). [doi:10.1038/s41592-019-0654-x](https://doi.org/10.1038/s41592-019-0654-x). Podręcznik OSCA, rozdział o integracji (FastMNN): [bioconductor.org/books/release/OSCA.multisample](https://bioconductor.org/books/release/OSCA.multisample/integrating-datasets.html)
+
+</div>

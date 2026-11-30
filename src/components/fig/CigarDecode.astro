@@ -1,0 +1,84 @@
+---
+// One spliced read aligned to the reference, column by column, with its
+// CIGAR string decoded: 3S9M2I4M1D5M250N5M. The first aligned base is POS.
+import { roundRect } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Odczyt na genomie i jego CIGAR' } = Astro.props;
+const p = new Pen('cig');
+type Col = { ref: string; read: string; op: string; mm?: boolean };
+const cols: Col[] = [];
+const push = (op: string, ref: string, read: string) => ref.split('').forEach((r, i) => cols.push({ op, ref: r, read: read[i] }));
+push('S', 'TTG', 'ACG');
+push('M', 'TTCAGGCTA', 'TTCAGCCTA');
+push('I', '––', 'TG');
+push('M', 'CATT', 'CATT');
+push('D', 'G', '–');
+push('M', 'GCAAT', 'GCAAT');
+push('N', '···', '   ');
+push('M', 'GGTCA', 'GGTCA');
+cols.forEach((c) => (c.mm = c.op === 'M' && c.ref !== c.read));
+const segs: [string, number][] = [['3S', 3], ['9M', 9], ['2I', 2], ['4M', 4], ['1D', 1], ['5M', 5], ['250N', 3], ['5M', 5]];
+const CW = 18;
+const X0 = 76;
+const cx = (i: number) => X0 + i * CW;
+const yRef = 56;
+const yRead = 94;
+const yOp = yRead + 44;
+const ySeg = yOp + 34;
+const yCig = ySeg + 40;
+const H = yCig + 18;
+const FILL: Record<string, string> = { S: 'var(--slate)', M: 'var(--c-cdna)', I: 'var(--sage)', D: 'var(--rose)', N: 'var(--paper)' };
+cols.forEach((c, i) => {
+  const x = cx(i);
+  if (c.op === 'N') return;
+  if (c.ref !== '–' || c.op === 'I') p.fill(roundRect(x + 1, yRef - 15, CW - 2, 20, 3), c.op === 'S' ? 'var(--paper-deep)' : 'var(--oat)', undefined, 0.2, [0.5, 0.5]);
+  if (c.read !== '–') p.fill(roundRect(x + 1, yRead - 15, CW - 2, 20, 3), c.mm ? 'var(--mustard)' : FILL[c.op], c.op === 'S' ? 0.6 : undefined, 0.2, [0.5, 0.5]);
+});
+// intron: reference continues far away, the read jumps over it
+const n0 = cols.findIndex((c) => c.op === 'N');
+p.line([[cx(n0) + 2, yRead - 5], [cx(n0 + 3) - 2, yRead - 5]], 'var(--ink-2)', 1.4, 0.2, 0.3);
+// segment braces
+let at = 0;
+segs.forEach(([, n]) => {
+  const a = cx(at) + 2;
+  const b = cx(at + n) - 2;
+  p.line([[a, ySeg - 14], [a, ySeg - 8], [b, ySeg - 8], [b, ySeg - 14]], 'var(--ink-3)', 1.1, 0.05, 0);
+  at += n;
+});
+const firstM = cols.findIndex((c) => c.op === 'M');
+p.arrow([[cx(firstM) + CW / 2, 14], [cx(firstM) + CW / 2, yRef - 18]], 'var(--accent)', 1.4, 6);
+const ntInk = (b: string) => ('ACGT'.includes(b) ? `var(--nt-${b.toLowerCase()})` : 'var(--ink-3)');
+let acc = 0;
+const segPos = segs.map(([t, n]) => {
+  const x = (cx(acc) + cx(acc + n)) / 2;
+  acc += n;
+  return { t, x };
+});
+const OPC: Record<string, string> = { S: 'var(--ink-3)', M: 'var(--ink)', I: 'var(--nt-a)', D: 'var(--nt-t)', N: 'var(--ink-2)' };
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <text class="lbl-b" x="8" y={yRef}>genom</text>
+  <text class="lbl-b" x="8" y={yRead}>odczyt</text>
+  <text class="lbl-s" x="8" y={yOp}>operacja</text>
+  <text class="lbl-s" x={cx(firstM) + CW / 2 + 8} y="20">POS: pierwsza dopasowana zasada</text>
+  {cols.map((c, i) => (
+    <>
+      {c.op !== 'N' && <text class="mono" x={cx(i) + CW / 2} y={yRef} text-anchor="middle" font-size="12.5" font-weight="600" fill={c.op === 'S' ? 'var(--ink-3)' : ntInk(c.ref)}>{c.ref}</text>}
+      {c.op !== 'N' && <text class="mono" x={cx(i) + CW / 2} y={yRead} text-anchor="middle" font-size="12.5" font-weight="600" fill={c.op === 'S' ? 'var(--ink-3)' : ntInk(c.read)}>{c.read}</text>}
+      {c.op !== 'N' && <text class="mono" x={cx(i) + CW / 2} y={yOp} text-anchor="middle" font-size="11" fill={OPC[c.op]}>{c.op}</text>}
+    </>
+  ))}
+  <text class="lbl-s" x={cx(n0) + (3 * CW) / 2} y={yRef + 2} text-anchor="middle">250 nt</text>
+  <text class="lbl-s" x={cx(n0) + (3 * CW) / 2} y={yOp} text-anchor="middle">N</text>
+  {segPos.map((s) => <text class="mono" x={s.x} y={ySeg + 6} text-anchor="middle" font-size="11.5" fill={OPC[s.t.slice(-1)]}>{s.t}</text>)}
+  <text class="lbl-s" x="8" y={yCig}>CIGAR</text>
+  <text class="mono" x={X0} y={yCig} font-size="14" font-weight="600" fill="var(--ink)">3S9M2I4M1D5M250N5M</text>
+  <text class="hand" x={cx(firstM + 5) + 2} y={yRead + 24} font-size="15" fill="var(--accent)">niezgodna litera, nadal M</text>
+</svg>

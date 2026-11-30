@@ -1,0 +1,140 @@
+---
+lead: "Znaczniki na histonach i miejsca przyłączenia białek mierzy się przeciwciałami, a grupy metylowe na DNA przez zamianę liter. Czynnik transkrypcyjny daje piki wąskie na kilkaset par zasad, znacznik wyłączonych genów domeny na dziesiątki tysięcy, a metylacja liczby od 0 do 1 dla każdej pozycji CpG."
+---
+
+import ChipVsCutTag from '../../components/fig/ChipVsCutTag.astro';
+import BroadNarrowTracks from '../../components/fig/BroadNarrowTracks.astro';
+
+<T id="epigenom">Epigenom</T> to wszystko, co komórka zapisuje na swoim DNA i na białkach, na które jest ono nawinięte, poza samą sekwencją: <T id="modyfikacja-histonu">modyfikacje histonów</T>, <T id="metylacja-dna">metylacja DNA</T>, położenie <T id="nukleosom">nukleosomów</T> i białek. Tabela najczęstszych znaczników i ich znaczenie są w <Ch slug="chromatyna-i-nukleosomy">rozdziale</Ch> o chromatynie. W danych epigenom pojawia się w dwóch postaciach. Metody oparte na <T id="przeciwcialo">przeciwciałach</T> dają <T id="sciezka-sygnalu">ścieżki sygnału</T> z <T id="pik">pikami</T>: wąskimi jak igły dla <T id="czynnik-transkrypcyjny">czynników transkrypcyjnych</T> albo szerokimi na dziesiątki tysięcy par zasad dla znaczników wyłączonych genów. Metody mierzące metylację dają tabelę pozycji <T id="cpg">CpG</T>, w której każda pozycja ma liczbę <T id="odczyt">odczytów</T> z cytozyną zmetylowaną i niezmetylowaną.
+
+## ChIP-seq
+
+<T id="chip-seq">ChIP-seq</T> (Johnson i in. 2007; Barski i in. 2007) mierzy, gdzie w genomie siedzi wybrane białko albo znacznik na histonie. Kolejne kroki:
+
+1. **Utrwalenie.** Formaldehyd wiąże białka z DNA, tak jak w tkance <T id="ffpe">FFPE</T> (<Ch slug="ffpe">rozdział</Ch>), więc białko zostaje na swoim miejscu.
+2. **Cięcie.** Chromatynę z całych komórek rozbija się ultradźwiękami na kawałki długości kilkuset par zasad. To <T id="sonikacja">sonikacja</T>. Tnie się całą chromatynę, także tę bez celu.
+3. **Wyłapanie.** Przeciwciało rozpoznaje cel, np. histon H3 z trzema grupami metylowymi na 27. <T id="aminokwas">aminokwasie</T>, lizynie, albo konkretny czynnik transkrypcyjny. Kulki pokryte białkami wiążącymi przeciwciała wyciągają z mieszaniny przeciwciało razem z kawałkami chromatyny, które złapało. To <T id="immunoprecypitacja">immunoprecypitacja</T>.
+4. **Odczyt.** Wiązania z formaldehydu usuwa się podgrzaniem, białka trawi, a wyłapane DNA przerabia na <T id="biblioteka">bibliotekę</T> i sekwencjonuje.
+
+Odczyty gromadzą się tam, gdzie siedział cel. Johnson i współpracownicy znaleźli tak 1946 miejsc przyłączenia czynnika NRSF w genomie człowieka, z dokładnością do około 50 par zasad.
+
+Kulki łapią też trochę kawałków bez celu, a niektóre odcinki genomu dają więcej odczytów w każdej bibliotece: otwarta chromatyna łatwiej pęka, a odcinek powielony w genomie daje więcej DNA. Dlatego obok ChIP sekwencjonuje się <T id="proba-input">próbę kontrolną input</T>, czyli tę samą pociętą chromatynę bez wyłapywania przeciwciałem (Landt i in. 2012). Program wyznaczający piki porównuje ChIP z inputem i szuka miejsc, gdzie ChIP ma istotnie więcej odczytów.
+
+Wynik zależy od przeciwciała. Egelhofer i współpracownicy (2011) sprawdzili ponad 200 przeciwciał przeciw 57 modyfikacjom histonów. Ponad 25 % nie przeszło testów swoistości, a ponad 20 % tych, które przeszły, zawiodło w samym ChIP.
+
+## CUT&RUN i CUT&Tag
+
+ChIP przetwarza całą chromatynę, a sygnał to niewielka część odczytów na tle reszty. W metodach z laboratorium Stevena Henikoffa enzym tnący przychodzi do celu, a reszta chromatyny zostaje nietknięta.
+
+W <T id="cut-and-run">CUT&RUN</T> (Skene i Henikoff 2017) nieutrwalone komórki lub jądra przyczepia się do kulek i lekko przepuszcza ich błony. Przeciwciało wchodzi do jądra i siada na celu. Potem dochodzi białko fuzyjne, czyli dwa białka połączone w jeden łańcuch: <T id="bialko-a">białko A</T>, które wiąże przeciwciała, i <T id="mnaza">nukleaza mikrokokowa</T> (MNase). Dodanie jonów wapnia włącza nukleazę, która tnie DNA po obu stronach celu. Wycięte fragmenty wypływają z jądra i tylko one trafiają do biblioteki. Tło jest tak niskie, że wystarcza około jednej dziesiątej odczytów potrzebnych w ChIP-seq.
+
+<T id="cut-and-tag">CUT&Tag</T> (Kaya-Okur i in. 2019) zamienia nukleazę na <T id="tn5">transpozazę Tn5</T> połączoną z białkiem A i załadowaną adapterami. Po dodaniu jonów magnezu Tn5 tnie DNA obok celu i od razu dokleja <T id="adapter">adaptery</T>, jak w <T id="atac-seq">ATAC-seq</T>. Całość, od żywych komórek do gotowej biblioteki, trwa jeden dzień w jednej probówce (Kaya-Okur i in. 2020) i działa na małej liczbie komórek, a nawet w pojedynczych komórkach. Przy tak niskim tle zestaw bibliotek z <T id="indeks-probki">indeksami próbek</T> da się zsekwencjonować za około 25 dolarów na próbkę (Kaya-Okur i in. 2020).
+
+<Figure caption="ChIP-seq tnie całą chromatynę i wyłapuje fragmenty z celem; CUT&Tag przyprowadza Tn5 do celu w nienaruszonym jądrze. Żółte kółko to znacznik na histonie.">
+  <ChipVsCutTag />
+</Figure>
+
+Tn5 chętnie tnie otwartą chromatynę, więc w CUT&Tag część tła ma kształt sygnału ATAC: dodatkowe odczyty w aktywnych promotorach. Dlatego już pierwszy protokół płucze jądra i prowadzi tagmentację przy wysokim stężeniu soli (300 mM NaCl), przy którym Tn5 bez przeciwciała słabo trzyma się chromatyny (Kaya-Okur i in. 2019). W danych dla znacznika wyłączonych genów, takiego jak H3K27me3, piki w promotorach aktywnych genów są więc podejrzane.
+
+Niskie tło zmienia też analizę. Programy napisane dla ChIP-seq zakładają dużo odczytów tła i przy CUT&RUN uznają za piki prawie każde skupisko kilku odczytów. SEACR wyznacza próg z rozkładu sygnału w całym genomie i powstał dla takich danych (Meers i in. 2019).
+
+CUT&Tag da się przenieść do kropli i barkodować jak scATAC-seq (<Ch slug="scatac-seq">rozdział</Ch>). Bartosovic i współpracownicy (2021) zmierzyli tak cztery modyfikacje histonów (H3K4me3, H3K27ac, H3K36me3 i H3K27me3), czynnik transkrypcyjny OLIG2 i białko RAD21, które pomaga tworzyć pętle DNA, w dziesiątkach tysięcy komórek układu nerwowego myszy. Wu i współpracownicy (2021) rozróżniali typy komórek krwi po samym H3K27me3. Dane są rzadkie jak w scATAC-seq i analizuje się je tymi samymi metodami: <T id="kafelek-genomu">kafelki genomu</T>, <T id="tf-idf">TF-IDF</T>, <T id="lsi">LSI</T>.
+
+## Sygnał wąski i szeroki
+
+Kształt sygnału zależy od tego, co się mierzy.
+
+- **Czynnik transkrypcyjny** siedzi na motywie długości kilkunastu par zasad. Piki mają szerokość kilkuset par zasad, czyli długości fragmentów, a ich szczyt wskazuje miejsce przyłączenia.
+- **H3K4me3** oznacza kilka nukleosomów wokół startu aktywnych genów. Piki mają 1–2 tys. pz i leżą przy <T id="tss">TSS</T>.
+- **H3K27me3** pokrywa odcinki genów wyłączonych przez <T id="polycomb">białka Polycomb</T>, długie na dziesiątki i setki tysięcy par zasad. Sygnał jest niski, ale rozciągnięty. Podobnie wyglądają H3K36me3 wzdłuż przepisywanych genów i H3K9me3 na powtórzeniach (Roadmap Epigenomics Consortium 2015).
+
+<Figure caption="Dane symulowane: wąski i szeroki sygnał na odcinku 200 tys. pz. Prostokąty pod ścieżkami to wyznaczone piki i domena.">
+  <BroadNarrowTracks />
+</Figure>
+
+Wąskie piki wyznacza MACS2 w trybie domyślnym. ChIP-seq czyta początek fragmentu z jednej albo z drugiej nici, więc odczyty tworzą dwa skupiska po obu stronach celu. MACS2 mierzy odstęp między nimi, przesuwa każdy odczyt o połowę długości fragmentu w stronę celu i szuka okien z nadmiarem odczytów względem lokalnego tła (Zhang i in. 2008). Dla znaczników szerokich ten tryb tnie jedną domenę na dziesiątki drobnych pików. Tryb `--broad` w MACS2 łączy sąsiednie okna o słabszym wzbogaceniu w większe obszary, a SICER zbiera w domeny okna, które razem odstają od tła, nawet gdy pojedyncze okno nie odstaje (Zang i in. 2009).
+
+Szerokie znaczniki wymagają też głębszego sekwencjonowania. Standardy ENCODE4 dla modyfikacji histonów zalecają 20 mln użytecznych fragmentów na powtórzenie dla znaczników o wąskich pikach i 45 mln dla szerokich; minimum to odpowiednio 10 i 20 mln.
+
+## Metylacja DNA
+
+Grupa metylowa na cytozynie nie zmienia parowania zasad, więc zwykłe sekwencjonowanie jej nie widzi. Trzeba ją przetłumaczyć na różnicę liter.
+
+<T id="sekwencjonowanie-bisulfitowe">Sekwencjonowanie bisulfitowe</T> (Frommer i in. 1992) traktuje DNA wodorosiarczynem sodu. Związek ten usuwa grupę aminową z cytozyny i zamienia ją w uracyl, ale 5-metylocytozyna (5mC) reaguje bardzo słabo i zostaje cytozyną. W <T id="pcr">PCR</T> uracyl paruje z adeniną, więc w gotowej bibliotece każde niezmetylowane C jest T, a każde zmetylowane zostaje C.
+
+<Figure caption="Ten sam odcinek DNA przed konwersją i w odczycie po konwersji. Dwie cytozyny w pozycjach CpG były zmetylowane (żółte) i zostały C. Pozostałe, także trzecia cytozyna CpG, zamieniły się w T.">
+  <Sequence seq="TCGACCATGCGTTACGCA" topLabel="w komórce" seed="bs1" marks={[{ from: 1, to: 2, fill: 'var(--mustard)', label: '5mC' }, { from: 14, to: 15, fill: 'var(--mustard)', label: '5mC' }]} />
+  <Sequence seq="TCGATTATGTGTTACGTA" topLabel="po bisulficie" seed="bs2" marks={[{ from: 1, to: 2, fill: 'var(--mustard)' }, { from: 4, to: 6, fill: 'var(--accent-soft)', label: 'C→T' }, { from: 9, to: 10, fill: 'var(--accent-soft)', label: 'C→T' }, { from: 14, to: 15, fill: 'var(--mustard)' }, { from: 16, to: 17, fill: 'var(--accent-soft)', label: 'C→T' }]} />
+</Figure>
+
+Odczyt porównuje się z <T id="genom-referencyjny">genomem referencyjnym</T>. Tam, gdzie genom ma C, a odczyt T, cytozyna nie była zmetylowana. <T id="mapowanie">Mapowanie</T> jest trudniejsze niż zwykle, bo odczyty mają prawie wyłącznie trzy litery i do genomu z czterema literami pasują słabo. Bismark zamienia więc w komputerze wszystkie C na T, a dla drugiej nici wszystkie G na A, i to zarówno w odczytach, jak i w dwóch kopiach genomu. Przetworzone odczyty mapuje na przetworzone genomy, a potem porównuje pierwotny odczyt z genomem w znalezionym miejscu (Krueger i Andrews 2011). Dla każdej pozycji CpG zostaje liczba odczytów z C i z T. Ich stosunek, C podzielone przez sumę C i T, to <T id="wartosc-beta">wartość beta</T>: odsetek kopii tej pozycji, które w próbce były zmetylowane.
+
+Konwersja nie jest doskonała. Niezmetylowana cytozyna, która nie przeszła w uracyl, wygląda jak zmetylowana. W większości komórek ciała ssaków cytozyny poza CpG prawie nie są metylowane, więc odsetek przekształconych cytozyn poza CpG mierzy skuteczność konwersji; zwykle przekracza ona 99 %. Ta kontrola zawodzi w <T id="komorka-macierzysta">komórkach macierzystych</T> zarodka, w których prawie jedna czwarta metylacji leży poza CpG (Lister i in. 2009), i w dojrzałych neuronach, w których metylacja poza CpG przeważa (Lister i in. 2013). Wtedy dodaje się DNA, o którym wiadomo, że nie ma metylacji, np. DNA faga lambda, wirusa bakterii.
+
+Wodorosiarczyn nie odróżnia 5-metylocytozyny od <T id="hydroksymetylocytozyna">5-hydroksymetylocytozyny</T> (5hmC), którą enzymy TET robią z 5mC; obie zostają C (Huang i in. 2010). W większości tkanek 5hmC jest mało, ale w mózgu i w komórkach macierzystych zarodka dużo, i tam „metylacja” z bisulfitu jest sumą obu znaczników.
+
+Wodorosiarczyn niszczy też DNA: tnie je i część gubi. <T id="em-seq">EM-seq</T> (Vaisvila i in. 2021) robi to samo enzymami. Enzymy TET2 i T4-BGT przerabiają 5mC i 5hmC na postacie, których nie rusza następny enzym, APOBEC3A, a ten zamienia wszystkie pozostałe cytozyny w uracyl. Wynik czyta się tak samo jak po bisulficie, a biblioteka powstaje nawet ze 100 pg DNA, czyli z kilkunastu komórek.
+
+## Inne pomiary metylacji
+
+- **Mikromacierze.** <T id="mikromacierz-metylacyjna">Mikromacierz metylacyjna</T> Illumina EPIC mierzy ponad 850 000 wybranych pozycji CpG (Pidsley i in. 2016), a jej następczyni z 2023 roku, EPIC v2, ma 937 690 sond (Kaur i in. 2023). DNA też przechodzi konwersję bisulfitową, a <T id="sonda">sonda</T> dla każdej pozycji rozpoznaje wersję z C albo z T. To tani pomiar dla tysięcy próbek, ale tylko w wybranych pozycjach: obejmuje 7 % odległych odcinków regulatorowych z ENCODE.
+- **Długie odczyty.** Sekwenator Nanopore mierzy prąd płynący przez por, a 5-metylocytozyna zmienia go inaczej niż cytozyna (Simpson i in. 2017; <Ch slug="aviti-i-nanopore">rozdział</Ch>). PacBio widzi metylację po tym, jak długo polimeraza zatrzymuje się na danej zasadzie (Flusberg i in. 2010). Żaden z nich nie wymaga konwersji, a długie odczyty pokazują metylację w powtórzeniach i osobno na każdej z dwóch kopii chromosomu.
+- **Pojedyncze komórki.** scBS-seq mierzył metylację w pojedynczych komórkach w maksymalnie 48,4 % pozycji CpG (Smallwood i in. 2014). Każda kopia pozycji jest w komórce zmetylowana albo nie, więc dane są zero-jedynkowe i rzadkie jak w scATAC-seq.
+
+## Epigenom w przestrzeni
+
+Metody przestrzenne mierzą sygnał w skrawku tkanki bez rozbijania go na komórki (<Ch slug="transkryptomika-przestrzenna">rozdział</Ch>). <T id="dbit">DBiT</T> barkoduje skrawek dwoma zestawami równoległych mikrokanałów: najpierw poziome kanały doprowadzają do kolejnych pasów tkanki barkody pierwszego zestawu, potem pionowe kanały barkody drugiego. Każde skrzyżowanie pasów dostaje unikalną parę barkodów i staje się pikselem.
+
+Na tym barkodowaniu opierają się przestrzenne wersje ATAC-seq (Deng i in. 2022, *Nature*) i CUT&Tag (Deng i in. 2022, *Science*). Tn5 tnie chromatynę w utrwalonym skrawku, a barkody z kanałów doklejają się do jej fragmentów. Piksel ma 20 µm, więc zwykle obejmuje fragmenty kilku komórek; pojedyncze komórki dają tylko piksele, w których obraz pokazuje jedno jądro. Zhang i współpracownicy (2023) mierzyli w tym samym skrawku RNA razem z ATAC albo razem z H3K27me3, H3K27ac lub H3K4me3.
+
+## Jak to wygląda w danych
+
+- Ścieżka ChIP-seq leży na wyraźnym tle, a ścieżka CUT&Tag tego samego znacznika prawie na zerze, więc do podobnie wyraźnych pików wystarcza jej dużo mniej odczytów.
+- Znacznik szeroki daje niski, rozciągnięty sygnał. <T id="frip">FRiP</T> liczony na wąskich pikach wychodzi dla niego niski, bo większość odczytów leży w domenach bez wyraźnych szczytów.
+- W danych bisulfitowych większość pozycji CpG ma wartość beta bliską 0 albo 1. <T id="wyspa-cpg">Wyspy CpG</T> w promotorach mają wartości bliskie 0.
+- Plik z Bismarka (`.cov`) ma dla każdej pozycji chromosom, początek, koniec, procent metylacji oraz liczbę odczytów z C i z T.
+
+## Na co uważać
+
+- Sprawdź, czy przeciwciało przeszło testy swoistości. Przeciwciało, które łapie też podobny znacznik, daje dobrze wyglądające, ale błędne piki.
+- Input musi pochodzić z tej samej chromatyny co ChIP, pociętej tak samo.
+- Nie wyznaczaj pików dla H3K27me3 i H3K36me3 tak jak dla czynników transkrypcyjnych. Dla szerokich znaczników porównuj pokrycie w genach albo w kafelkach.
+- W CUT&Tag piki w aktywnych promotorach przy znaczniku wyłączonych genów mogą być śladem otwartej chromatyny.
+- <T id="wariant">Wariant</T> C→T w pozycji CpG wygląda w danych bisulfitowych jak brak metylacji. Odróżnia go druga nić: przy prawdziwym wariancie zmienia się też G naprzeciwko.
+- Bisulfit i EM-seq nie odróżniają 5mC od 5hmC. Do rozdzielenia potrzebna jest osobna metoda.
+- Część sond mikromacierzy EPIC przyłącza się (<T id="hybrydyzacja">hybrydyzuje</T>) do kilku miejsc genomu albo leży na wariancie; Pidsley i współpracownicy podali ich listę do odfiltrowania.
+
+## Źródła
+
+<div class="sources">
+
+1. Johnson D. S. i in. Genome-wide mapping of in vivo protein-DNA interactions. *Science* 316, 1497–1502 (2007). [doi:10.1126/science.1141319](https://doi.org/10.1126/science.1141319)
+2. Barski A. i in. High-resolution profiling of histone methylations in the human genome. *Cell* 129, 823–837 (2007). [doi:10.1016/j.cell.2007.05.009](https://doi.org/10.1016/j.cell.2007.05.009)
+3. Egelhofer T. A. i in. An assessment of histone-modification antibody quality. *Nature Structural & Molecular Biology* 18, 91–93 (2011). [doi:10.1038/nsmb.1972](https://doi.org/10.1038/nsmb.1972)
+4. Landt S. G. i in. ChIP-seq guidelines and practices of the ENCODE and modENCODE consortia. *Genome Research* 22, 1813–1831 (2012). [doi:10.1101/gr.136184.111](https://doi.org/10.1101/gr.136184.111)
+5. ENCODE. ENCODE4 histone ChIP-seq data standards and processing pipeline. [encodeproject.org/chip-seq/histone-encode4](https://www.encodeproject.org/chip-seq/histone-encode4/)
+6. Skene P. J., Henikoff S. An efficient targeted nuclease strategy for high-resolution mapping of DNA binding sites. *eLife* 6, e21856 (2017). [doi:10.7554/eLife.21856](https://doi.org/10.7554/eLife.21856)
+7. Kaya-Okur H. S. i in. CUT&Tag for efficient epigenomic profiling of small samples and single cells. *Nature Communications* 10, 1930 (2019). [doi:10.1038/s41467-019-09982-5](https://doi.org/10.1038/s41467-019-09982-5)
+8. Kaya-Okur H. S. i in. Efficient low-cost chromatin profiling with CUT&Tag. *Nature Protocols* 15, 3264–3283 (2020). [doi:10.1038/s41596-020-0373-x](https://doi.org/10.1038/s41596-020-0373-x)
+9. Meers M. P., Tenenbaum D., Henikoff S. Peak calling by Sparse Enrichment Analysis for CUT&RUN chromatin profiling. *Epigenetics & Chromatin* 12, 42 (2019). [doi:10.1186/s13072-019-0287-4](https://doi.org/10.1186/s13072-019-0287-4)
+10. Bartosovic M., Kabbe M., Castelo-Branco G. Single-cell CUT&Tag profiles histone modifications and transcription factors in complex tissues. *Nature Biotechnology* 39, 825–835 (2021). [doi:10.1038/s41587-021-00869-9](https://doi.org/10.1038/s41587-021-00869-9)
+11. Wu S. J. i in. Single-cell CUT&Tag analysis of chromatin modifications in differentiation and tumor progression. *Nature Biotechnology* 39, 819–824 (2021). [doi:10.1038/s41587-021-00865-z](https://doi.org/10.1038/s41587-021-00865-z)
+12. Zhang Y. i in. Model-based Analysis of ChIP-Seq (MACS). *Genome Biology* 9, R137 (2008). [doi:10.1186/gb-2008-9-9-r137](https://doi.org/10.1186/gb-2008-9-9-r137)
+13. Zang C. i in. A clustering approach for identification of enriched domains from histone modification ChIP-Seq data. *Bioinformatics* 25, 1952–1958 (2009). [doi:10.1093/bioinformatics/btp340](https://doi.org/10.1093/bioinformatics/btp340)
+14. Roadmap Epigenomics Consortium i in. Integrative analysis of 111 reference human epigenomes. *Nature* 518, 317–330 (2015). [doi:10.1038/nature14248](https://doi.org/10.1038/nature14248)
+15. Frommer M. i in. A genomic sequencing protocol that yields a positive display of 5-methylcytosine residues in individual DNA strands. *PNAS* 89, 1827–1831 (1992). [doi:10.1073/pnas.89.5.1827](https://doi.org/10.1073/pnas.89.5.1827)
+16. Krueger F., Andrews S. R. Bismark: a flexible aligner and methylation caller for Bisulfite-Seq applications. *Bioinformatics* 27, 1571–1572 (2011). [doi:10.1093/bioinformatics/btr167](https://doi.org/10.1093/bioinformatics/btr167)
+17. Lister R. i in. Human DNA methylomes at base resolution show widespread epigenomic differences. *Nature* 462, 315–322 (2009). [doi:10.1038/nature08514](https://doi.org/10.1038/nature08514)
+18. Lister R. i in. Global epigenomic reconfiguration during mammalian brain development. *Science* 341, 1237905 (2013). [doi:10.1126/science.1237905](https://doi.org/10.1126/science.1237905)
+19. Huang Y. i in. The behaviour of 5-hydroxymethylcytosine in bisulfite sequencing. *PLoS ONE* 5, e8888 (2010). [doi:10.1371/journal.pone.0008888](https://doi.org/10.1371/journal.pone.0008888)
+20. Vaisvila R. i in. Enzymatic methyl sequencing detects DNA methylation at single-base resolution from picograms of DNA. *Genome Research* 31, 1280–1289 (2021). [doi:10.1101/gr.266551.120](https://doi.org/10.1101/gr.266551.120)
+21. Pidsley R. i in. Critical evaluation of the Illumina MethylationEPIC BeadChip microarray for whole-genome DNA methylation profiling. *Genome Biology* 17, 208 (2016). [doi:10.1186/s13059-016-1066-1](https://doi.org/10.1186/s13059-016-1066-1)
+22. Kaur D. i in. Comprehensive evaluation of the Infinium human MethylationEPIC v2 BeadChip. *Epigenetics Communications* 3, 6 (2023). [doi:10.1186/s43682-023-00021-5](https://doi.org/10.1186/s43682-023-00021-5)
+23. Simpson J. T. i in. Detecting DNA cytosine methylation using nanopore sequencing. *Nature Methods* 14, 407–410 (2017). [doi:10.1038/nmeth.4184](https://doi.org/10.1038/nmeth.4184)
+24. Flusberg B. A. i in. Direct detection of DNA methylation during single-molecule, real-time sequencing. *Nature Methods* 7, 461–465 (2010). [doi:10.1038/nmeth.1459](https://doi.org/10.1038/nmeth.1459)
+25. Smallwood S. A. i in. Single-cell genome-wide bisulfite sequencing for assessing epigenetic heterogeneity. *Nature Methods* 11, 817–820 (2014). [doi:10.1038/nmeth.3035](https://doi.org/10.1038/nmeth.3035)
+26. Deng Y. i in. Spatial profiling of chromatin accessibility in mouse and human tissues. *Nature* 609, 375–383 (2022). [doi:10.1038/s41586-022-05094-1](https://doi.org/10.1038/s41586-022-05094-1)
+27. Deng Y. i in. Spatial-CUT&Tag: spatially resolved chromatin modification profiling at the cellular level. *Science* 375, 681–686 (2022). [doi:10.1126/science.abg7216](https://doi.org/10.1126/science.abg7216)
+28. Zhang D. i in. Spatial epigenome–transcriptome co-profiling of mammalian tissues. *Nature* 616, 113–122 (2023). [doi:10.1038/s41586-023-05795-1](https://doi.org/10.1038/s41586-023-05795-1)
+
+</div>

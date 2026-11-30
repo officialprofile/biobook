@@ -1,0 +1,81 @@
+---
+// Simulated CITE-seq cells: CD4 RNA molecules (x, jittered) against the CD4
+// antibody signal after CLR (y). RNA of CD4 is caught in a minority of CD4 T
+// cells and monocytes (detection rates as in PBMC 3k: 11 % and 25 %), while
+// the antibody separates the groups. Dashed line: isotype control level.
+// Antibody values on the Seurat CLR scale, ln(1 + x/g), which is never negative.
+import { ink, rng, type Pt } from '../../lib/sketch';
+import { gaussR, typeNames } from '../../lib/komorki';
+import { dotPath, chip } from '../../lib/warstwy';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Białko CD4 i RNA CD4 w tych samych komórkach' } = Astro.props;
+const H = 330;
+const left = 64;
+const right = width - 24;
+const top = 44;
+const bottom = 262;
+const xMax = 3.8;
+const yMin = 0;
+const yMax = 3.5;
+const X = (v: number) => left + ((right - left) * v) / xMax;
+const Y = (v: number) => bottom - ((bottom - top) * (v - yMin)) / (yMax - yMin);
+const r = rng('adt-rna');
+const g = gaussR(r);
+const poisson = (lambda: number) => {
+  const L = Math.exp(-lambda);
+  let k = 0;
+  let p = 1;
+  do {
+    k++;
+    p *= r();
+  } while (p > L);
+  return k - 1;
+};
+const groups = [
+  { key: 'T CD4', n: 220, lambda: 0.12, mu: 2.3, sd: 0.33, fill: 'var(--teal)' },
+  { key: 'mono CD14', n: 110, lambda: 0.29, mu: 1.3, sd: 0.3, fill: 'var(--clay)' },
+  { key: 'T CD8', n: 120, lambda: 0.01, mu: 0.45, sd: 0.2, fill: 'var(--sage)' },
+  { key: 'B', n: 90, lambda: 0, mu: 0.4, sd: 0.18, fill: 'var(--sky)' },
+];
+const series = groups.map((gr) => ({
+  ...gr,
+  d: dotPath(
+    Array.from({ length: gr.n }, () => {
+      const rna = Math.min(3, poisson(gr.lambda));
+      const adt = Math.max(0.03, Math.min(yMax, gr.mu + g() * gr.sd));
+      return [X(rna + 0.4 + (r() - 0.5) * 0.5), Y(adt)] as Pt;
+    }),
+  ),
+}));
+const iso = 0.45;
+const dash = Array.from({ length: 26 }, (_, k) => k)
+  .filter((k) => k % 2 === 0)
+  .map((k) => ink([[left + ((right - left) * k) / 26, Y(iso)], [left + ((right - left) * (k + 1)) / 26, Y(iso)]], { size: 1.3, seed: `ar-d${k}`, amp: 0.1, taper: 1 }));
+const axis = ink([[left, top - 6], [left, bottom], [right, bottom]], { size: 1.4, seed: 'ar-ax', amp: 0.3, taper: 1 });
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {[0, 1, 2, 3].map((v) => (
+    <g>
+      <line x1={left} x2={right} y1={Y(v)} y2={Y(v)} stroke="var(--rule)" stroke-width="1" />
+      <text class="lbl-s" x={left - 8} y={Y(v) + 4} text-anchor="end">{v}</text>
+    </g>
+  ))}
+  <path d={axis} fill="var(--ink-2)" />
+  {dash.map((d) => <path d={d} fill="var(--ink-3)" />)}
+  <text class="lbl-s" x={right} y={Y(iso) + 14} text-anchor="end">poziom kontroli izotypowej</text>
+  {series.map((s) => <path d={s.d} stroke={s.fill} stroke-opacity="0.75" stroke-width="5" stroke-linecap="round" fill="none" />)}
+  {[0, 1, 2, 3].map((v) => <text class="lbl-s" x={X(v + 0.4)} y={bottom + 18} text-anchor="middle">{v === 3 ? '3 i więcej' : v}</text>)}
+  <text class="lbl-s" x={(left + right) / 2} y={bottom + 40} text-anchor="middle">cząsteczki RNA genu CD4 w komórce</text>
+  <text class="lbl-s" x="14" y={(top + bottom) / 2} text-anchor="middle" transform={`rotate(-90 14 ${(top + bottom) / 2})`}>przeciwciało anty-CD4 (CLR)</text>
+  {series.map((s, i) => (
+    <g>
+      <path d={chip(left + 10 + i * 150, 16, s.fill, `ar-lg${i}`).d} fill={s.fill} />
+      <text class="lbl-s" x={left + 30 + i * 150} y="16">{typeNames[s.key]}</text>
+    </g>
+  ))}
+</svg>

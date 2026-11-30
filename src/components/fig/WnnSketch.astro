@@ -1,0 +1,86 @@
+---
+// Weighted nearest neighbours, as a sketch: four cell types; RNA separates
+// types 1 and 2 but mixes 3 and 4, ATAC does the opposite. For one cell of
+// type 3 the ATAC neighbours are right, so its ATAC weight is high, and the
+// combined graph keeps all four types apart. Points simulated.
+import { ink, rng, roundRect, ellipse, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+import { gaussR } from '../../lib/komorki';
+import { dotPath, chip } from '../../lib/warstwy';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Ważeni najbliżsi sąsiedzi (WNN)' } = Astro.props;
+const H = 330;
+const fills = ['var(--teal)', 'var(--clay)', 'var(--plum)', 'var(--mustard)'];
+const centres: Pt[][] = [
+  [[0.25, 0.27], [0.75, 0.27], [0.48, 0.72], [0.54, 0.74]],
+  [[0.47, 0.28], [0.54, 0.3], [0.25, 0.73], [0.75, 0.73]],
+  [[0.25, 0.27], [0.75, 0.27], [0.25, 0.73], [0.75, 0.73]],
+];
+const names = ['RNA', 'ATAC', 'WNN: RNA i ATAC'];
+const pw = 196;
+const ph = 190;
+const gap = (width - 3 * pw) / 4;
+const py = 54;
+const pen = new Pen('wn');
+const panels = centres.map((cs, k) => {
+  const r = rng(`wn-p${k}`);
+  const g = gaussR(r);
+  const px = gap + k * (pw + gap);
+  const cells = cs.flatMap((c, t) => Array.from({ length: 9 }, () => ({ t, p: [px + (c[0] + g() * 0.065) * pw, py + (c[1] + g() * 0.065) * ph] as Pt })));
+  // the highlighted cell is the first cell of type 3 (index 18), kept near its type's centre
+  cells[18].p = [px + (cs[2][0] + 0.03) * pw, py + (cs[2][1] - 0.02) * ph];
+  const me = cells[18];
+  const nn = cells
+    .map((c, i) => ({ i, d: Math.hypot(c.p[0] - me.p[0], c.p[1] - me.p[1]) }))
+    .filter((c) => c.i !== 18)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 5)
+    .map((c) => cells[c.i]);
+  pen.outline(roundRect(px - 6, py - 6, pw + 12, ph + 12, 8), 'var(--rule)', 1.2, 0.3);
+  nn.forEach((c) => pen.line([me.p, c.p], 'var(--ink-2)', 1.3, 0.2, 1));
+  return { px, cells, me, nn };
+});
+// weights of the highlighted cell
+const wy = py + ph + 40;
+const bars = [
+  { t: 'waga RNA', v: 0.2, fill: 'var(--sky)' },
+  { t: 'waga ATAC', v: 0.8, fill: 'var(--sage)' },
+];
+const bx = gap + 150;
+const bw = 260;
+bars.forEach((b, i) => {
+  const y = wy + i * 24;
+  pen.fill(roundRect(bx, y - 10, bw * b.v, 14, 3), b.fill, undefined, 0.3, [0, 0]);
+  pen.outline(roundRect(bx, y - 10, bw, 14, 3), 'var(--ink-3)', 1, 0.2);
+});
+const ring = (p: Pt) => ink(ellipse(p[0], p[1], 7, 7, { n: 20 }), { size: 1.6, closed: true, seed: `wn-r${p[0]}`, amp: 0.2, taper: 1 });
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {panels.map((p) => (
+    <g>
+      {fills.map((f, t) => <path d={dotPath(p.cells.filter((c) => c.t === t).map((c) => c.p))} stroke={f} stroke-width="8" stroke-linecap="round" fill="none" />)}
+      <path d={ring(p.me.p)} fill="var(--ink)" />
+    </g>
+  ))}
+  {names.map((n, k) => <text class="lbl-b" x={panels[k].px + pw / 2} y={py - 14} text-anchor="middle">{n}</text>)}
+  {fills.map((f, t) => (
+    <g>
+      <path d={chip(gap + t * 86, 16, f, `wn-lg${t}`).d} fill={f} />
+      <text class="lbl-s" x={gap + 20 + t * 86} y="16">typ {t + 1}</text>
+    </g>
+  ))}
+  <text class="lbl-s" x={gap + 360} y="16">linie: 5 najbliższych sąsiadów zaznaczonej komórki</text>
+  {bars.map((b, i) => (
+    <g>
+      <text class="lbl-s" x={bx - 10} y={wy + i * 24 + 1} text-anchor="end">{b.t}</text>
+      <text class="lbl-s" x={bx + bw + 10} y={wy + i * 24 + 1}>{b.v.toLocaleString('pl-PL')}</text>
+    </g>
+  ))}
+  <text class="hand" x={bx + bw + 50} y={wy + 14}>wagi zaznaczonej komórki</text>
+</svg>

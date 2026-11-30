@@ -1,0 +1,60 @@
+---
+// Aggregate TSS profile from a public 10x Multiome ATAC run (PBMC 3k, first
+// 3 M fragments, chr1): Tn5 insertions around 1438 TSSs of protein-coding genes,
+// relative to the flanks 1900-2000 bp away. Data: src/data/scatac_pbmc3k_tss.json.
+import d from '../../data/scatac_pbmc3k_tss.json';
+import { ink, arrowHead, type Pt } from '../../lib/sketch';
+import { chip } from '../../lib/warstwy';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Profil cięć Tn5 wokół miejsc startu transkrypcji' } = Astro.props;
+const H = 300;
+const left = 56;
+const right = width - 20;
+const top = 44;
+const bottom = 240;
+const yMax = 50;
+const step = d.profile_step;
+const X = (bp: number) => left + ((right - left) * (bp + 2000)) / 4000;
+const Y = (v: number) => bottom - ((bottom - top) * v) / yMax;
+const curve = (vals: number[], seed: string, size: number) => ink(vals.map((v, i) => [X(-2000 + i * step), Y(v)] as Pt), { size, seed, amp: 0.15, taper: 2, vary: 0.2 });
+const cellsD = curve(d.profile_cells, 'tp-c', 2.4);
+const otherD = curve(d.profile_other, 'tp-o', 1.8);
+const iMax = d.profile_cells.indexOf(Math.max(...d.profile_cells));
+const peak: Pt = [X(-2000 + iMax * step), Y(d.profile_cells[iMax])];
+const notePts: Pt[] = [[peak[0] + 120, peak[1] + 10], [peak[0] + 60, peak[1] - 4], [peak[0] + 8, peak[1] - 2]];
+const note = ink(notePts, { size: 1.4, seed: 'tp-n', amp: 0.4, taper: 2 });
+const head = arrowHead(notePts, 7).map((h, k) => ink(h, { size: 1.3, seed: `tp-nh${k}`, amp: 0.1, taper: 1 }));
+const fmt = (v: number) => v.toLocaleString('pl-PL');
+const legend = [
+  { fill: 'var(--accent)', t: `komórki (${fmt(d.n_cells)})` },
+  { fill: 'var(--ink-3)', t: 'inne barkody' },
+];
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {[0, 10, 20, 30, 40, 50].map((v) => (
+    <g>
+      <line x1={left} x2={right} y1={Y(v)} y2={Y(v)} stroke="var(--rule)" stroke-width="1" />
+      <text class="lbl-s" x={left - 8} y={Y(v) + 4} text-anchor="end">{v}</text>
+    </g>
+  ))}
+  <line x1={X(0)} x2={X(0)} y1={top - 4} y2={bottom} stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="3 4" />
+  <path d={otherD} fill="var(--ink-3)" />
+  <path d={cellsD} fill="var(--accent)" />
+  <path d={note} fill="var(--ink-2)" />
+  {head.map((h) => <path d={h} fill="var(--ink-2)" />)}
+  <text class="hand" x={peak[0] + 124} y={peak[1] + 16}>maksimum {fmt(d.tss_enrichment_cells)}</text>
+  {[-2000, -1000, 0, 1000, 2000].map((t) => <text class="lbl-s" x={X(t)} y={bottom + 18} text-anchor="middle">{t === 0 ? 'TSS' : fmt(t)}</text>)}
+  <text class="lbl-s" x={(left + right) / 2} y={bottom + 40} text-anchor="middle">odległość od miejsca startu transkrypcji (pz, w kierunku genu)</text>
+  <text class="lbl-s" x="14" y={(top + bottom) / 2} text-anchor="middle" transform={`rotate(-90 14 ${(top + bottom) / 2})`}>cięcia względem tła</text>
+  {legend.map((l, i) => (
+    <g>
+      <path d={chip(left + 10 + i * 150, 18, l.fill, `tp-lg${i}`).d} fill={l.fill} />
+      <text class="lbl-s" x={left + 30 + i * 150} y="18">{l.t}</text>
+    </g>
+  ))}
+</svg>

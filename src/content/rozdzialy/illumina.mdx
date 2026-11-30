@@ -1,0 +1,136 @@
+---
+lead: "Sekwenator Illuminy dobudowuje po jednej literze na raz w miliardach skupisk DNA i po każdej literze robi zdjęcie. Z tej chemii biorą się typowe cechy jego danych: jakość malejąca ku końcowi odczytu, ciągi G w odczytach z krótkich cząsteczek i kłopoty z bibliotekami, w których wszystkie cząsteczki zaczynają się tak samo."
+math: true
+---
+import BridgeAmp from '../../components/fig/BridgeAmp.astro';
+import SbsCycle from '../../components/fig/SbsCycle.astro';
+import TwoColorCalls from '../../components/widget/TwoColorCalls.astro';
+
+W pliku z NovaSeq 6000 <T id="phred">jakość</T> każdej litery, czyli ocena, jak pewny jest jej sekwenator, ma jedną z czterech wartości: 2, 11, 25 albo 37. Część <T id="odczyt">odczytów</T>, czyli sekwencji odczytanych z pojedynczych cząsteczek, kończy się ciągiem kilkudziesięciu G. Ostatnie cykle mają niższą jakość niż pierwsze, a obok plików próbek leży plik `Undetermined` z odczytami, których nie przypisano do żadnej próbki. Każda z tych cech wynika z tego, jak sekwenator zamienia cząsteczki <T id="biblioteka">biblioteki</T> (zbioru fragmentów DNA przygotowanych do odczytu, <Ch slug="biblioteka">rozdział</Ch>) na litery.
+
+## Komora przepływowa i klastry
+
+<T id="sekwencjonowanie">Sekwencjonowanie</T> na Illuminie odbywa się na <T id="komora-przeplywowa">komorze przepływowej</T>, szklanej płytce z kanałami, przez które przepływają odczynniki. Dno kanałów pokrywają dwa rodzaje krótkich <T id="oligonukleotyd">oligonukleotydów</T>, syntetycznych odcinków DNA.
+
+Pojedyncza cząsteczka świeci za słabo, żeby kamera ją zobaczyła. Dlatego przed odczytem każdą cząsteczkę powiela się w miejscu, w którym przyczepiła się do szkła. Robi to <T id="amplifikacja-mostkowa">amplifikacja mostkowa</T>:
+
+1. Cząsteczka biblioteki rozdzielona na pojedyncze nici przyłącza się końcem do pasującego oligonukleotydu. Końce cząsteczki to <T id="adapter">adaptery</T> z sekwencjami <T id="p5-p7">P5 i P7</T>, dopasowanymi do dwóch rodzajów oligonukleotydów na szkle.
+2. <T id="polimeraza">Polimeraza</T>, enzym budujący DNA na wzór istniejącej nici, przedłuża oligonukleotyd w pełną kopię. Pierwotna nić odpływa, a kopia zostaje przyczepiona do szkła.
+3. Wolny koniec kopii wygina się łukiem i przyłącza do sąsiedniego oligonukleotydu drugiego rodzaju. Polimeraza kopiuje ją wzdłuż tego mostka.
+4. Po wielu powtórzeniach w jednym miejscu stoją tysiące kopii tej samej cząsteczki. Takie skupisko to <T id="klaster-sekwencjonowania">klaster</T>; ma średnicę około 1 µm.
+
+<Figure caption="Powstawanie klastra. Oligonukleotydy P5 i P7 pokrywają dno komory; każda kopia zostaje przyczepiona obok cząsteczki, od której powstała.">
+  <BridgeAmp />
+</Figure>
+
+Przed odczytem z każdego klastra usuwa się kopie jednej z dwóch nici, żeby wszystkie cząsteczki w klastrze były zwrócone w tę samą stronę. Sekwenator widzi sumę świecenia wszystkich kopii, więc klaster daje jeden odczyt.
+
+Starsze komory, na przykład w MiSeq i NextSeq 500/550, miały gładką powierzchnię i klastry powstawały tam, gdzie akurat przyczepiła się cząsteczka. Za dużo cząsteczek dawało klastry nachodzące na siebie, za mało marnowało powierzchnię. NovaSeq ma <T id="komora-wzorzysta">komorę z wzorem studzienek</T>: oligonukleotydy leżą tylko w nanostudzienkach ułożonych w regularną siatkę. Powielanie metodą ExAmp (ang. *exclusion amplification*, powielanie z wykluczeniem) zaczyna się w tej samej chwili, w której cząsteczka trafia do studzienki, więc pierwsza cząsteczka zwykle wypełnia studzienkę kopiami, zanim dotrze druga. Ta sama metoda sprzyja <T id="przeskakiwanie-indeksow">przeskakiwaniu indeksów</T>, krótkich sekwencji oznaczających próbkę (<Ch slug="biblioteka">rozdział</Ch>). Studzienki leżą tuż obok siebie, więc kopia cząsteczki, która przeniknie do sąsiedniej studzienki, daje <T id="duplikat-optyczny">duplikat optyczny</T> (<Ch slug="pcr-i-duplikaty">rozdział</Ch>).
+
+## Jedna litera na cykl
+
+Odczyt powstaje przez <T id="sekwencjonowanie-przez-synteze">sekwencjonowanie przez syntezę</T> (ang. *sequencing by synthesis*, SBS). Do każdej nici w klastrze przyłącza się <T id="primer">primer</T>, krótki odcinek DNA pasujący do adaptera, a polimeraza dobudowuje od niego nić komplementarną. Zamiast zwykłych nukleotydów dostaje <T id="terminator-odwracalny">terminatory odwracalne</T>: każdy niesie barwnik i ma zablokowany <T id="kierunek-nici">koniec 3′</T>, czyli miejsce, do którego polimeraza dołożyłaby następny nukleotyd. Dlatego w każdym cyklu nić rośnie tylko o jedną literę.
+
+<Figure caption="Jeden cykl na jednej nici klastra. Nukleotyd C wbudowany naprzeciw G matrycy świeci w swoim kolorze, potem traci barwnik i blokadę.">
+  <SbsCycle />
+</Figure>
+
+Każdy cykl ma trzy kroki. Polimeraza wbudowuje jeden nukleotyd w każdą nić. Laser oświetla komorę, a kamera robi zdjęcie: każdy klaster świeci barwą litery, którą właśnie dołożył. Na koniec odczynnik odcina barwnik i blokadę (w chemii opisanej przez Bentleya i współpracowników blokadą jest mała grupa chemiczna, azydometyl, przy węglu 3′ cukru), więc w następnym cyklu nić może urosnąć o kolejną literę. Odczyt długości 150 liter wymaga 150 takich cykli.
+
+Oprogramowanie sekwenatora (Real-Time Analysis, RTA) zamienia zdjęcia na litery w trakcie przebiegu. To <T id="basecalling">basecalling</T>: dla każdego klastra i cyklu program wybiera literę i ocenia, jak bardzo jest jej pewien. Wynik zapisuje w plikach <T id="bcl">BCL</T>, po jednym na cykl.
+
+## Cztery kolory i dwa kolory
+
+Starsze sekwenatory, takie jak MiSeq, mają cztery barwniki, po jednym na literę, i robią cztery zdjęcia na cykl. Nowsze używają <T id="chemia-dwukolorowa">chemii dwukolorowej</T>: dwa zdjęcia na cykl, a czwartą literę rozpoznaje się po braku światła. W NextSeq 500/550, MiniSeq i NovaSeq 6000 litera A świeci w obu kanałach (czerwonym i zielonym), C tylko w czerwonym, T tylko w zielonym, a G w żadnym. NovaSeq X i NextSeq 1000/2000 z odczynnikami XLEAP-SBS używają kanałów niebieskiego i zielonego: T świeci na zielono, A na niebiesko, C w obu, a G znowu w żadnym. Dwa zdjęcia zamiast czterech skracają cykl. Goodwin i współpracownicy wymieniają jako cenę nieco więcej błędów i gorsze wyniki dla bibliotek o małej różnorodności liter; do tego dochodzą ciągi G.
+
+Klaster, który przestał świecić, wygląda dla programu tak samo jak klaster z G. Dlatego:
+
+- odczyt dłuższy niż cała cząsteczka kończy się ciągiem G, bo za końcem cząsteczki nie ma czego dobudowywać (<T id="poli-g">ciąg poli-G</T>, <Ch slug="biblioteka">rozdział</Ch>);
+- klaster bez cząsteczki, na przykład pusta studzienka albo klaster, który wygasł, daje odczyt z samych G;
+- gdy <T id="indeks-probki">indeksy</T> wszystkich próbek w puli zaczynają się od dwóch G, w pierwszych cyklach odczytu indeksu nic nie świeci. Sekwenator potrzebuje wtedy światła, żeby nałożyć na siebie zdjęcia kolejnych cykli, więc Illumina zaleca, żeby w każdym cyklu indeksów świeciła choć jedna próbka z puli.
+
+Ciemny klaster to dla programu wyraźne G, więc takie ciągi mają często wysoką jakość. Jak je przycinać, opisuje <Ch slug="jakosc-i-fastq">rozdział</Ch>.
+
+## Dlaczego jakość spada wzdłuż odczytu
+
+W każdym cyklu w niewielkiej części nici klastra coś idzie nie tak. Polimeraza nie dołoży nukleotydu i nić zostaje o literę z tyłu (ang. *phasing*). Albo trafi na nukleotyd bez blokady, dołoży dwa i wyprzedzi resztę (*prephasing*). Oba zjawiska to <T id="utrata-fazy">utrata fazy</T>. Utrata fazy się sumuje: jeśli w każdym cyklu z tyłu zostaje ułamek $p$ nici, po $n$ cyklach w fazie pozostaje $(1-p)^n$ z nich. Przykładowo, przy $p = 0{,}2\,\%$ po 150 cyklach to około 74 %, a resztę stanowią nici, które w danym cyklu świecą barwą sąsiedniej litery. Do tego co cykl słabnie sygnał, bo część nici odpada albo przestaje się wydłużać.
+
+RTA szacuje tempo utraty fazy z pierwszych 25 cykli i odejmuje jej skutki od jasności kolejnych cykli. Korekta litery wymaga sygnału z cyklu następnego; instrukcja NextSeq 500/550 podaje, że ten sekwenator wykonuje dlatego w odczycie o jeden cykl więcej, niż analizuje. Korekta nie jest pełna: Pfeiffer i współpracownicy widzieli w odczytach skutki prephasingu mimo korekty i zmierzyli średnio 0,24 % błędów na zasadę w swoim układzie. Błędy Illuminy to głównie zamiany jednej litery na inną (rzędu 0,1 %), a wstawienia i braki liter zdarzają się rzadko. Zamiany nie rozkładają się równo: Schirmer i współpracownicy znaleźli ich nadmiar po motywach kończących się na GG. Jak te błędy widać w jakościach liter, opisuje <Ch slug="jakosc-i-fastq">rozdział</Ch>.
+
+Symulacja poniżej rysuje jasność kilkuset klastrów w dwóch kanałach i rozpoznaje litery uproszczonym progiem w połowie sygnału w każdym kanale, w schemacie czerwono-zielonym. Pełne kółka to klastry z cząsteczką w kolorze prawdziwej litery, puste kółka to klastry bez cząsteczki. Wartości modelu są poglądowe, a model nie koryguje utraty fazy, którą prawdziwy basecaller w dużej części usuwa.
+
+<TwoColorCalls />
+
+## Kolejność odczytów w przebiegu
+
+Przebieg z <T id="paired-end">sekwencjonowaniem z dwóch końców</T> czyta każdy klaster w czterech częściach: Read 1, dwa <T id="odczyt-indeksu">odczyty indeksów</T> i Read 2; kolejność i orientację indeksów opisuje <Ch slug="biblioteka">rozdział</Ch>. Liczbę cykli każdej części zapisuje plik `RunInfo.xml`, na przykład 151, 10, 10 i 151. Między Read 1 a Read 2 sekwenator odtwarza w klastrze drugą nić i usuwa pierwszą, więc Read 2 czyta cząsteczkę od drugiego końca.
+
+## PhiX i biblioteki o niskiej różnorodności
+
+Do puli bibliotek dodaje się często kilka procent biblioteki <T id="phix">PhiX</T>, zrobionej z <T id="genom">genomu</T> wirusa bakterii (bakteriofaga) ΦX174 o długości około 5,4 tys. zasad. Ma ona zrównoważony skład liter (45 % jej liter to G albo C) i znaną sekwencję. Sekwenator <T id="mapowanie">mapuje</T> odczyty PhiX na ten genom, czyli szuka w nim miejsca każdego odczytu, i z niezgodności liczy odsetek błędów w każdym cyklu. PhiX nie ma indeksu, więc jego odczyty trafiają do pliku `Undetermined`.
+
+Druga rola PhiX dotyczy <T id="roznorodnosc-biblioteki">różnorodności liter</T>. W pierwszych 25 cyklach RTA wyznacza położenie klastrów (na komorach bez studzienek, z pierwszych 4–7 cykli), tempo utraty fazy i to, jak barwniki przenikają między kanałami. Wszystkie te oszacowania zakładają, że w każdym cyklu klastry świecą wszystkimi barwami. Biblioteka, w której większość cząsteczek ma w danym cyklu tę samą literę, łamie to założenie. Tak bywa w bibliotekach <T id="amplikon">amplikonów</T>, gdzie wszystkie cząsteczki zaczynają się tym samym primerem, i w bibliotekach ze stałymi łącznikami (odcinkami o tej samej sekwencji w każdej cząsteczce) albo z barkodami, krótkimi sekwencjami znakującymi komórkę, na początku odczytu. W skrajnym przypadku jeden kanał daje 90 % sygnału cyklu, a jakość całego przebiegu spada.
+
+Lekarstwem jest dodanie PhiX albo innej zróżnicowanej biblioteki. Illumina zaleca dla bibliotek o niskiej różnorodności co najmniej 5 % PhiX na NovaSeq 6000 i NovaSeq X (oprogramowanie od wersji 1.3), co najmniej 10 % na NextSeq, MiniSeq i starszym oprogramowaniu NovaSeq X. PhiX nie pomaga w odczytach indeksów, bo nie ma indeksu; tam równowagę kolorów trzeba zapewnić doborem indeksów w puli.
+
+## Od BCL do FASTQ
+
+Pliki BCL trzymają litery w układzie cykl po cyklu, dla wszystkich klastrów naraz. Program BCL Convert (wcześniej bcl2fastq) przestawia je na układ odczyt po odczycie i zapisuje pliki <T id="fastq">FASTQ</T>. Przy okazji robi <T id="demultipleksowanie">demultipleksowanie</T>: porównuje odczyty indeksów z indeksami próbek i rozdziela odczyty do plików próbek.
+
+Wszystko, co BCL Convert ma zrobić, zapisuje się w <T id="arkusz-probek">arkuszu próbek</T> (ang. *sample sheet*), pliku CSV z sekcjami. W wersji 2 arkusza sekcja `[BCLConvert_Settings]` ustawia konwersję, a `[BCLConvert_Data]` podaje próbki i ich indeksy:
+
+```text
+[BCLConvert_Settings]
+OverrideCycles,Y151;I10;I10;Y151
+BarcodeMismatchesIndex1,1
+BarcodeMismatchesIndex2,1
+
+[BCLConvert_Data]
+Sample_ID,Index,Index2
+probka_A,ACGTTGCAGT,TTGACCGTAA
+probka_B,GTCAAGTCCA,CAGTTACGGA
+```
+
+Ustawienie `OverrideCycles` mówi, co jest w których cyklach: Y oznacza cykle odczytu, I cykle indeksu, U cykle <T id="umi">UMI</T>, a N cykle do pominięcia. Przy przebiegu 151, 17, 8, 151 i indeksach z UMI zapis `Y151;I8U9;I8;Y151` znaczy, że pierwsze 8 cykli odczytu I1 to indeks, a kolejne 9 to UMI, które BCL Convert dopisze do nazwy odczytu.
+
+Domyślnie BCL Convert dopuszcza jedną niezgodną literę w każdym indeksie. Pliki wynikowe mają nazwy w rodzaju `probka_A_S1_L001_R1_001.fastq.gz`: nazwa próbki, jej numer w arkuszu, linia (osobny kanał komory), numer odczytu. Odczyty bez pasującego indeksu trafiają do `Undetermined_S0_L001_R1_001.fastq.gz`. Klastry, które nie przeszły filtra jakości RTA (na przykład zlane z sąsiednimi), BCL Convert pomija, dlatego w nagłówkach odczytów pole filtra ma zawsze wartość `N`. Ustawienie `AdapterRead1` każe przy konwersji przyciąć albo zamaskować podany adapter. Pole po polu nagłówek odczytu omawia <Ch slug="jakosc-i-fastq">rozdział</Ch>.
+
+## Jak to wygląda w danych
+
+- **Wartości jakości w publicznych plikach.** W przebiegach NovaSeq 6000 z archiwum ENA jakości przyjmują wartości 2, 11, 25 i 37. Nota Illuminy z 2017 roku podawała 12 i 23 zamiast 11 i 25 i zastrzegała, że wartości mogą się zmienić. NovaSeq X zapisuje 2, 9, 24 i 40 (w plikach z oprogramowania 1.2: 2, 12, 24 i 40), a NextSeq 500 sześć wartości: 2, 14, 21, 27, 32 i 36.
+- **Indeks z samych G w pliku `Undetermined`.** Pochodzi z klastrów, które w cyklach indeksu nie świeciły, na przykład pustych.
+- **Odczyty PhiX w `Undetermined`.** Część nieprzypisanych odczytów to PhiX dodany do puli. Sprawdź to, zanim zaczniesz szukać zgubionej próbki.
+
+## Na co uważać
+
+- Przytnij ciągi G przed mapowaniem danych z NextSeq i NovaSeq; ich wysoka jakość nie oznacza, że to prawdziwe G.
+- Bibliotek amplikonów ani bibliotek ze stałą sekwencją na początku odczytu nie sekwencjonuj samych. Dodaj PhiX albo zmieszaj je z biblioteką o zróżnicowanym składzie i sprawdź, czy indeksy w puli dają światło w każdym cyklu.
+- Gdy dwa indeksy w arkuszu różnią się tylko jedną albo dwiema literami, BCL Convert zgłosi błąd kolizji indeksów, bo przy dozwolonej niezgodności odczytu nie da się przypisać do jednej próbki. Zmniejsz wtedy `BarcodeMismatchesIndex`, w razie potrzeby do 0.
+
+## Źródła
+
+<div class="sources">
+
+1. Bentley D. R. i in. Accurate whole human genome sequencing using reversible terminator chemistry. *Nature* 456, 53–59 (2008). [doi:10.1038/nature07517](https://doi.org/10.1038/nature07517)
+2. Goodwin S., McPherson J. D., McCombie W. R. Coming of age: ten years of next-generation sequencing technologies. *Nature Reviews Genetics* 17, 333–351 (2016). [doi:10.1038/nrg.2016.49](https://doi.org/10.1038/nrg.2016.49)
+3. Fedurco M. i in. BTA, a novel reagent for DNA attachment on glass and efficient generation of solid-phase amplified DNA colonies. *Nucleic Acids Research* 34, e22 (2006). [doi:10.1093/nar/gnj023](https://doi.org/10.1093/nar/gnj023)
+4. Ju J. i in. Four-color DNA sequencing by synthesis using cleavable fluorescent nucleotide reversible terminators. *PNAS* 103, 19635–19640 (2006). [doi:10.1073/pnas.0609513103](https://doi.org/10.1073/pnas.0609513103)
+5. Illumina. 2-Channel SBS Technology. [illumina.com](https://www.illumina.com/science/technology/next-generation-sequencing/sequencing-technology/2-channel-sbs.html)
+6. Illumina. Index Adapters Pooling Guide: Sequencing Chemistry. [support-docs.illumina.com](https://support-docs.illumina.com/SHARE/IndexAdaptersPooling/Content/SequencingChemistry.htm)
+7. Illumina. Index color balancing for XLEAP-SBS reagents on the NextSeq 1000/2000 and NovaSeq X Series. Baza wiedzy Illumina, artykuł 000008422. [knowledge.illumina.com](https://knowledge.illumina.com/instrumentation/general/instrumentation-general-reference_material-list/000008422)
+8. Illumina. Patterned Flow Cell Technology. [illumina.com](https://www.illumina.com/science/technology/next-generation-sequencing/sequencing-technology/patterned-flow-cells.html)
+9. Illumina. NextSeq 550 System Guide: Number of Cycles in a Read. [support-docs.illumina.com](https://support-docs.illumina.com/IN/NextSeq_550-500/Content/IN/NextSeq/NumberofCyclesinRead_fNS.htm)
+10. Pfeiffer F. i in. Systematic evaluation of error rates and causes in short samples in next-generation sequencing. *Scientific Reports* 8, 10950 (2018). [doi:10.1038/s41598-018-29325-6](https://doi.org/10.1038/s41598-018-29325-6)
+11. Schirmer M. i in. Illumina error profiles: resolving fine-scale variation in metagenomic sequencing data. *BMC Bioinformatics* 17, 125 (2016). [doi:10.1186/s12859-016-0976-y](https://doi.org/10.1186/s12859-016-0976-y)
+12. Sanger F. i in. Nucleotide sequence of bacteriophage φX174 DNA. *Nature* 265, 687–695 (1977). [doi:10.1038/265687a0](https://doi.org/10.1038/265687a0)
+13. Illumina. What is nucleotide diversity and why is it important? Baza wiedzy Illumina, artykuł 000001543. [knowledge.illumina.com](https://knowledge.illumina.com/instrumentation/general/instrumentation-general-reference_material-list/000001543)
+14. Illumina. How much PhiX spike-in is recommended when sequencing low diversity libraries on Illumina platforms? Baza wiedzy Illumina, artykuł 000001527. [knowledge.illumina.com](https://knowledge.illumina.com/instrumentation/general/instrumentation-general-reference_material-list/000001527)
+15. Mitra A. i in. Strategies for achieving high sequencing accuracy for low diversity samples and avoiding sample bleeding using Illumina platform. *PLoS ONE* 10, e0120520 (2015). [doi:10.1371/journal.pone.0120520](https://doi.org/10.1371/journal.pone.0120520)
+16. Illumina. BCL Convert Software Guide: sample sheet settings. [support-docs.illumina.com](https://support-docs.illumina.com/SW/BCL_Convert/Content/SW/BCLConvert/SampleSheets_swBCL.htm)
+17. Illumina. Upgrading from bcl2fastq to BCL Convert. Baza wiedzy Illumina, artykuł 000003710. [knowledge.illumina.com](https://knowledge.illumina.com/software/general/software-general-reference_material-list/000003710)
+18. Illumina. How to troubleshoot barcode collision and not enough hamming distance errors when demultiplexing runs with BCL Convert and bcl2fastq2. Baza wiedzy Illumina, artykuł 000002326. [knowledge.illumina.com](https://knowledge.illumina.com/software/general/software-general-troubleshooting-list/000002326)
+19. Illumina. NovaSeq 6000 System Quality Scores and RTA3 Software. Nota aplikacyjna 770-2017-010. [illumina.com](https://www.illumina.com/content/dam/illumina-marketing/documents/products/appnotes/novaseq-hiseq-q30-app-note-770-2017-010.pdf)
+20. Illumina. NovaSeq X Series Q-score bins. Baza wiedzy Illumina, artykuł 000008320. [knowledge.illumina.com](https://knowledge.illumina.com/instrumentation/general/instrumentation-general-reference_material-list/000008320)
+21. European Nucleotide Archive: przebiegi DRR336476 i SRR23100406 (NovaSeq 6000), DRR1000124, DRR1000974 i DRR1000999 (NovaSeq X), DRR191195 (NextSeq 500); wartości jakości z pierwszych 20 000 odczytów R1 (`scripts/data/quality_bins.py`). [ebi.ac.uk/ena](https://www.ebi.ac.uk/ena/browser/)
+
+</div>

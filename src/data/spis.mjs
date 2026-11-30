@@ -30,6 +30,7 @@ export const rozdzialy = [
   { czesc: 'III', slug: 'aviti-i-nanopore', tytul: 'AVITI i Nanopore' },
   { czesc: 'III', slug: 'jakosc-i-fastq', tytul: 'Jakość odczytu i FASTQ' },
   { czesc: 'III', slug: 'mapowanie-i-liczenie', tytul: 'Mapowanie i liczenie' },
+  { czesc: 'III', slug: 'referencja-i-deduplikacja', tytul: 'Genom referencyjny, indeksy i deduplikacja' },
   { czesc: 'IV', slug: 'barkody-komorek', tytul: 'Jak oznaczyć komórkę' },
   { czesc: 'IV', slug: 'komorki-i-tlo', tytul: 'Komórki, puste barkody i tło' },
   { czesc: 'IV', slug: 'scrna-seq', tytul: 'scRNA-seq: od macierzy do typów komórek' },

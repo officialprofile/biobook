@@ -1,0 +1,153 @@
+---
+lead: "Zanim cząsteczki z tysięcy komórek trafią do jednej probówki, każda dostaje numer swojej komórki. Sposób nadawania numerów decyduje, ile komórek da się zmierzyć, ile barkodów skrywa dwie komórki naraz i jak duża część transkryptu trafia do odczytu."
+math: true
+---
+import DropletGen from '../../components/fig/DropletGen.astro';
+import SplitPoolPlates from '../../components/fig/SplitPoolPlates.astro';
+import SplitPool from '../../components/widget/SplitPool.astro';
+
+W bibliotece 10x Genomics pierwsze 16 liter każdego <T id="odczyt">odczytu</T> R1 to numer kropli, w której powstała cząsteczka. W publicznym zbiorze „1k PBMC” (10x Genomics, wersja odczynników v3), z około tysiąca <T id="pbmc">komórek jednojądrzastych krwi</T>, surowa macierz ma 234 600 barkodów z listy 10x z co najmniej jedną cząsteczką. Program Cell Ranger uznał za komórki 1222 z nich. Reszta to krople bez komórki, a część z 1222 to krople z dwiema komórkami naraz. W metodach, które nadają numer w kilku rundach na płytkach, dwie różne komórki mogą z kolei dostać przypadkiem ten sam numer.
+
+Numer komórki to <T id="barkod-komorkowy">barkod komórkowy</T>: sekwencja wspólna dla wszystkich cząsteczek z jednej komórki, dołączona, zanim zmiesza się je z cząsteczkami innych komórek. Obok niego każda cząsteczka dostaje <T id="umi">UMI</T>, losowy numer cząsteczki, który odróżnia cząsteczki od ich kopii z <T id="pcr">PCR</T>. Gdzie te sekwencje leżą w odczytach 10x i SHARE-seq, opisuje <Ch slug="biblioteka">rozdział</Ch>.
+
+## Po co barkod
+
+Z RNA jednej komórki da się zrobić osobną <T id="biblioteka">bibliotekę</T>, czyli zbiór cząsteczek gotowych do <T id="sekwencjonowanie">sekwencjonowania</T>. Wymaga to jednak osobnej serii reakcji: przepisania <T id="mrna">mRNA</T> na <T id="cdna">cDNA</T>, powielenia i przygotowania biblioteki. 10 000 komórek to 10 000 takich serii. Barkod pozwala połączyć cząsteczki wszystkich komórek zaraz po pierwszym kroku: dalej przygotowuje się jedną bibliotekę, a przynależność do komórki odczytuje się z sekwencji. Metody opisane niżej różnią się tym, jak oddzielają komórki od siebie na czas tego pierwszego kroku.
+
+## Krople
+
+W metodach kroplowych komórki zamyka się w kroplach wody zawieszonych w oleju. Pierwsze takie metody, Drop-seq (Macosko i współpracownicy) i inDrop (Klein i współpracownicy), opublikowano w 2015 roku. Opis niżej dotyczy urządzeń firmy 10x Genomics.
+
+Zawiesinę komórek z odczynnikami i strumień <T id="kulka-zelowa">kulek żelowych</T> wpuszcza się do kanałów płytki szerokości dziesiątek mikrometrów. Takie sterowanie przepływem to <T id="mikroprzeplywy">mikroprzepływy</T>. Na skrzyżowaniu kanałów olej odcina od wodnego strumienia kolejne krople. Każda kulka niesie wiele kopii <T id="primer">primera</T> z tym samym barkodem, więc kropla z kulką i komórką staje się osobną komorą reakcyjną. 10x nazywa ją <T id="gem">GEM</T>. W kropli komórka pęka, jej mRNA przyłącza się do <T id="oligo-dt">oligo-dT</T> na primerach kulki, a <T id="odwrotna-transkryptaza">odwrotna transkryptaza</T> przepisuje je na cDNA z barkodem kulki.
+
+<Figure caption="Krople powstają na skrzyżowaniu kanałów: olej odcina wodny strumień z kulkami i komórkami.">
+  <DropletGen />
+</Figure>
+
+W opisie Zhenga i współpracowników (2017) jeden kanał 10x, czyli jedno stanowisko chipu, zwykle na jedną próbkę, wytwarza w około 6 minut około 100 tys. kropel, a pojedynczą kulkę ma około 80 % z nich. To więcej, niż dałby przypadek: przy losowym rozkładzie dokładnie jedną kulkę miałoby najwyżej 37 % kropel. Komórki płyną w rozcieńczonej zawiesinie i trafiają do kropel losowo. Liczba komórek w kropli ma wtedy rozkład Poissona ze średnią $\lambda$, czyli liczbą komórek podzieloną przez liczbę kropel:
+
+$$
+P(k) = \frac{\lambda^k e^{-\lambda}}{k!}
+$$
+
+Odsetek kropel z co najmniej dwiema komórkami wśród kropel z jakąkolwiek komórką wynosi
+
+$$
+\frac{1 - e^{-\lambda} - \lambda e^{-\lambda}}{1 - e^{-\lambda}} \approx \frac{\lambda}{2}
+$$
+
+Rośnie więc liniowo z liczbą wpuszczonych komórek. Kroplę z dwiema komórkami nazywa się <T id="dublet">dubletem</T>, a z dwiema lub więcej multipletem. Jeśli multipletów ma być mało, $\lambda$ musi być małe, a większość kropel zostaje bez komórki. Instrukcja zestawu 10x 3′ v3.1 podaje, że 90–99 % kropel nie ma komórki, oraz tabelę:
+
+| Komórki wpuszczone | Komórki odzyskane | Multiplety |
+|---|---|---|
+| ok. 1600 | ok. 1000 | ok. 0,8 % |
+| ok. 4800 | ok. 3000 | ok. 2,3 % |
+| ok. 9600 | ok. 6000 | ok. 4,6 % |
+| ok. 16 000 | ok. 10 000 | ok. 7,6 % |
+
+Prosty rachunek zgadza się z tabelą. Jeśli wszystkie wpuszczone komórki trafiają do 100 tys. kropel, 1600 komórek daje $\lambda = 0{,}016$ i 0,8 % multipletów, a 16 000 komórek $\lambda = 0{,}16$ i 7,8 %. Barkod dostaje tylko część wpuszczonych komórek, między innymi dlatego, że około 20 % kropel nie ma pojedynczej kulki. Zheng i współpracownicy zmierzyli około 50 %, z tabeli 10x wynika około 62 %.
+
+## Płytki: komórka w dołku
+
+W metodach płytkowych każda komórka ma własny dołek. <T id="facs">Sortowanie FACS</T> w cytometrze kładzie po jednej komórce do dołków płytki 96- albo 384-dołkowej, a numerem komórki jest numer dołka, zapisany w <T id="indeks-probki">indeksie</T> dodawanym w tym dołku. Smart-seq2 (Picelli i współpracownicy, 2014) przepisuje mRNA każdej komórki na cDNA <T id="pelna-dlugosc">pełnej długości</T>, więc odczyty pokrywają cały <T id="transkrypt">transkrypt</T>; w 10x leżą tylko przy jego końcu 3′. Pozwala to rozróżniać <T id="izoforma">izoformy</T> genów i warianty sekwencji w całych transkryptach. Smart-seq2 nie ma UMI i nie rozróżnia, z której nici DNA powstał transkrypt. Smart-seq3 (Hagemann-Jensen i współpracownicy, 2020) dodaje UMI na końcu 5′ i wykrywa w komórce zwykle o tysiące transkryptów więcej niż Smart-seq2. W komórkach mieszańca dwóch szczepów myszy, które różnią się wariantami, autorzy przypisali 60 % policzonych cząsteczek do jednego z dwóch <T id="allel">alleli</T>. Do konkretnej izoformy dało się przypisać 30–50 % cząsteczek.
+
+Płytka mieści jednak tylko 96 albo 384 komórki, a jej przygotowanie trwa około dwóch dni. Takie metody wybiera się, gdy komórek jest mało albo gdy potrzebne są całe transkrypty, np. do badania izoform.
+
+## Indeksowanie kombinatoryczne
+
+Trzecia rodzina metod w ogóle nie rozdziela komórek. Komórki albo ich <T id="jadro-komorkowe">jądra</T> najpierw <T id="utrwalanie">utrwala się</T> formaldehydem, a potem <T id="permeabilizacja">permeabilizuje</T>: w błonie powstają otwory, przez które do środka wchodzą primery i enzymy, a RNA komórki zostaje w środku. Każda komórka staje się wtedy własną probówką. Barkod dostaje w kilku rundach <T id="split-pool">split-pool</T>: komórki rozdziela się do dołków płytki, w każdym dołku inna sekwencja przyłącza się do cząsteczek, potem komórki łączy się w jedną pulę i rozdziela na nową płytkę. Po $r$ rundach z $w$ dołkami każda komórka niesie jedną z $N = w^r$ kombinacji.
+
+<Figure caption="Jedna komórka w trzech rundach split-pool. Jej cząsteczki dostają kolejno BC1, BC2 i BC3 z dołków, do których trafiła.">
+  <SplitPoolPlates />
+</Figure>
+
+- **sci-RNA-seq.** Cao i współpracownicy (2017) indeksowali w dwóch rundach i zmierzyli około 50 000 komórek nicienia *Caenorhabditis elegans*. Wersja z trzema rundami (2019) ma 384 barkody w odwrotnej transkrypcji, 384 doklejane przez <T id="ligaza">ligazę</T> i 768 w PCR, czyli około 113 mln kombinacji. W jednym doświadczeniu dała około 2 mln komórek z 61 zarodków myszy. Do wyniku dotrwało jednak tylko około 7 % komórek, które weszły do doświadczenia.
+- **SPLiT-seq.** Rosenberg i współpracownicy (2018) dodają pierwszy barkod w odwrotnej transkrypcji, dwa kolejne przez ligazę, a czwarty w PCR, osobno dla każdej podbiblioteki, czyli części komórek przygotowanej jako osobna biblioteka. Komercyjną wersję metody sprzedaje firma Parse Biosciences.
+- **SHARE-seq.** Trzy rundy po 96 dołków, 884 736 kombinacji, ten sam barkod dla RNA i <T id="chromatyna">chromatyny</T> jednej komórki (<Ch slug="biblioteka">rozdział</Ch>).
+
+Liczbę komórek ogranicza tu liczba kombinacji. Metody kombinatoryczne łatwo też łączą wiele próbek: w pierwszej rundzie każda próbka może zająć osobne dołki, więc pierwszy barkod mówi, z której próbki pochodzi komórka.
+
+## Kolizje barkodów: problem urodzin
+
+W split-pool nic nie pilnuje, żeby dwie komórki nie przeszły przez te same dołki. Taka para ma ten sam barkod i w danych wygląda jak jedna komórka. To <T id="kolizja-barkodow">kolizja barkodów</T>. Komórka przechodzi przez dołki losowo, więc to ten sam rachunek co w problemie urodzin: zamiast 365 dni jest $N$ kombinacji, zamiast osób $n$ komórek. Prawdopodobieństwo, że wybrana komórka dzieli barkod z co najmniej jedną z pozostałych, wynosi
+
+$$
+p = 1 - \left(1 - \frac{1}{N}\right)^{n-1} \approx 1 - e^{-n/N}
+$$
+
+i jest zarazem oczekiwanym odsetkiem komórek w kolizjach. Prawdopodobieństwo, że jakakolwiek para w doświadczeniu ma ten sam barkod, rośnie dużo szybciej:
+
+$$
+P = 1 - \prod_{k=1}^{n-1}\left(1 - \frac{k}{N}\right)
+$$
+
+$$
+P \approx 1 - e^{-n(n-1)/2N}
+$$
+
+Dla SHARE-seq ($N = 884\,736$) już przy około 1100 komórkach szansa, że gdzieś są dwie z tym samym barkodem, wynosi 50 %. Odsetek komórek w kolizjach jest wtedy znikomy, około 0,1 %. Przy 100 000 komórek rośnie do 10,7 %. Rosenberg i współpracownicy w doświadczeniu na mózgu myszy mieli 48 × 96 × 96 × 14 ≈ 6,2 mln kombinacji i przewidywali 2,5 % kolizji dla 150 000 jąder; wzór daje 2,4 %.
+
+<SplitPool />
+
+Wzór liczy tylko przypadkowe spotkania. Komórki sklejone w grudkę przechodzą przez wszystkie rundy razem i dostają ten sam barkod niezależnie od liczby kombinacji. W sci-RNA-seq3 Cao i współpracownicy mieli dołki kontrolne z mieszanką komórek człowieka i myszy: 3 % barkodów z tych dołków miało odczyty obu gatunków. Taki pomiar widzi tylko pary z różnych gatunków, przy mieszaninie po równo połowę wszystkich par (<Ch slug="komorki-i-tlo">rozdział</Ch>), więc kolizji i dubletów było razem około 6 %. Program Scrublet, który szuka dubletów po profilu ekspresji, oznaczył jako dublety 4,3 % z 2 mln komórek, a autorzy oszacowali stąd, że wszystkich dubletów było około 10 %.
+
+Oba podejścia da się łączyć. W scifi-RNA-seq (Datlinger i współpracownicy, 2021) komórki dostają pierwszy barkod w dołkach płytki, a potem trafiają do kropel 10x po kilka naraz. Kombinacja barkodu z dołka i barkodu z kulki rozdziela komórki, które dzieliły kroplę.
+
+## Mikrostudzienki
+
+Komórki i kulki z barkodami można też rozsiać na płytce z dziesiątkami tysięcy mikrostudzienek, do których opadają pod własnym ciężarem. Studzienka mieści jedną kulkę. W Seq-Well (Gierahn i współpracownicy, 2017) jest około 86 000 studzienek o objętości poniżej nanolitra, zamykanych półprzepuszczalną błoną na czas rozpadu komórek. Kartridż systemu BD Rhapsody ma ponad 220 000 studzienek. Komórki trafiają do studzienek losowo, tak jak do kropel, więc obowiązuje ten sam rachunek Poissona.
+
+## Komórki czy jądra
+
+Wszystkie powyższe metody działają też na izolowanych jądrach zamiast całych komórek. Taki pomiar, <T id="snrna-seq">snRNA-seq</T>, nadaje się do mrożonej tkanki i do tkanek, z których trudno wydobyć całe komórki, np. z mózgu. Różnice w danych, takie jak więcej odczytów z intronów i mało genów mitochondrialnych, opisuje <Ch slug="komorka">rozdział</Ch>. Bakken i współpracownicy (2018) wykryli w całych neuronach myszy około 11 000 genów, a w ich jądrach około 7000, a mimo to rozróżnili tymi metodami te same blisko spokrewnione typy neuronów, gdy liczyli też odczyty z intronów. Jądra omijają też część zmian ekspresji wywołanych rozbijaniem tkanki na komórki (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>).
+
+## Kilka próbek w jednym kanale
+
+Próbki od kilku osób można połączyć przed wpuszczeniem do kanału i rozdzielić później. To <T id="multipleksowanie-probek">multipleksowanie próbek</T> na poziomie komórek. Są trzy główne sposoby:
+
+- **Przeciwciała ze znacznikiem.** W <T id="cell-hashing">hashowaniu komórek</T> (Stoeckius i współpracownicy, 2018) komórki każdej próbki barwi się <T id="przeciwcialo">przeciwciałami</T> przeciw białkom obecnym na prawie każdej komórce. Każde przeciwciało niesie oligonukleotyd z innym barkodem próbki, który trafia do biblioteki razem z RNA.
+- **Lipidy ze znacznikiem.** MULTI-seq (McGinnis i współpracownicy, 2019) wbudowuje znacznik w błonę komórkową cząsteczką podobną do tłuszczu, więc działa na komórkach dowolnego gatunku i na jądrach.
+- **Genotyp.** Osoby różnią się <T id="wariant">wariantami</T> w DNA, które widać w odczytach RNA. Program demuxlet (Kang i współpracownicy, 2018) przypisuje komórkę do osoby po tych wariantach. W symulacji 50 wariantów na komórkę wystarczało, żeby przypisać 97 % pojedynczych komórek w pulach do 64 osób.
+
+Dublet z komórek dwóch próbek ma dwa barkody próbek albo mieszankę genotypów, więc da się go wykryć i usunąć. Dzięki temu do kanału wpuszcza się więcej komórek niż zwykle i świadomie przyjmuje więcej dubletów. Szczegóły opisuje <Ch slug="dodatkowe-warstwy">rozdział</Ch>.
+
+## Jak to wygląda w danych
+
+- **10x:** programy porównują barkod z R1 (<Ch slug="biblioteka">rozdział</Ch>) z listą sekwencji, które istnieją na kulkach danej wersji odczynników. Różnych barkodów z co najmniej jednym UMI jest dużo więcej niż komórek, w zbiorze 1k PBMC około 190 razy więcej.
+- **Split-pool:** barkod składa się z kilku odcinków rozdzielonych stałymi łącznikami (<Ch slug="biblioteka">rozdział</Ch>). Błąd w dowolnym odcinku daje kombinację, której nie było w doświadczeniu, albo inną, istniejącą.
+- **Oczekiwane dublety:** w 10x według tabeli wyżej, w split-pool w przybliżeniu $n/N$ komórek w kolizjach, plus komórki sklejone w grudki.
+- **Dublety dwóch komórek tego samego typu** nie wyróżniają się mieszanym profilem. Wyglądają jak jedna komórka z większą liczbą cząsteczek (<Ch slug="komorki-i-tlo">rozdział</Ch>).
+
+## Na co uważać
+
+- Policz oczekiwane dublety przed doświadczeniem. Dwukrotnie więcej komórek w kanale 10x daje mniej więcej dwukrotnie więcej dubletów.
+- W split-pool liczy się liczba komórek w ostatniej rundzie i w każdej podbibliotece. Rozdzielenie komórek na więcej podbibliotek zmniejsza kolizje.
+- Przefiltruj zawiesinę przez sitko, zanim komórki trafią do kropel albo na płytkę. Grudki komórek dają dublety niezależnie od liczby kombinacji.
+- Metody 3′ (10x, większość split-pool) i metody pełnej długości (Smart-seq) mierzą inne części transkryptu. Ich wyników nie łączy się bez uwzględnienia metody jako osobnej partii pomiarów.
+
+## Źródła
+
+<div class="sources">
+
+1. Zheng G. X. Y. i in. Massively parallel digital transcriptional profiling of single cells. *Nature Communications* 8, 14049 (2017). [doi:10.1038/ncomms14049](https://doi.org/10.1038/ncomms14049)
+2. Macosko E. Z. i in. Highly parallel genome-wide expression profiling of individual cells using nanoliter droplets. *Cell* 161, 1202–1214 (2015). [doi:10.1016/j.cell.2015.05.002](https://doi.org/10.1016/j.cell.2015.05.002)
+3. Klein A. M. i in. Droplet barcoding for single-cell transcriptomics applied to embryonic stem cells. *Cell* 161, 1187–1201 (2015). [doi:10.1016/j.cell.2015.04.044](https://doi.org/10.1016/j.cell.2015.04.044)
+4. 10x Genomics. Chromium Next GEM Single Cell 3′ Reagent Kits v3.1, User Guide CG000204 Rev D (tabela multipletów, s. 18). [cdn.10xgenomics.com](https://cdn.10xgenomics.com/image/upload/v1660261285/support-documents/CG000204_ChromiumNextGEMSingleCell3_v3.1_Rev_D.pdf)
+5. 10x Genomics. 1k PBMCs from a Healthy Donor (v3 chemistry), Cell Ranger 3.0.0. Licencja CC BY 4.0. [cf.10xgenomics.com](https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_1k_v3/pbmc_1k_v3_raw_feature_bc_matrix.h5)
+6. Picelli S. i in. Full-length RNA-seq from single cells using Smart-seq2. *Nature Protocols* 9, 171–181 (2014). [doi:10.1038/nprot.2014.006](https://doi.org/10.1038/nprot.2014.006)
+7. Hagemann-Jensen M. i in. Single-cell RNA counting at allele and isoform resolution using Smart-seq3. *Nature Biotechnology* 38, 708–714 (2020). [doi:10.1038/s41587-020-0497-0](https://doi.org/10.1038/s41587-020-0497-0)
+8. Cao J. i in. Comprehensive single-cell transcriptional profiling of a multicellular organism. *Science* 357, 661–667 (2017). [doi:10.1126/science.aam8940](https://doi.org/10.1126/science.aam8940)
+9. Cao J. i in. The single-cell transcriptional landscape of mammalian organogenesis. *Nature* 566, 496–502 (2019). [doi:10.1038/s41586-019-0969-x](https://doi.org/10.1038/s41586-019-0969-x)
+10. Rosenberg A. B. i in. Single-cell profiling of the developing mouse brain and spinal cord with split-pool barcoding. *Science* 360, 176–182 (2018). [doi:10.1126/science.aam8999](https://doi.org/10.1126/science.aam8999)
+11. Ma S. i in. Chromatin potential identified by shared single-cell profiling of RNA and chromatin. *Cell* 183, 1103–1116 (2020). [doi:10.1016/j.cell.2020.09.056](https://doi.org/10.1016/j.cell.2020.09.056)
+12. Datlinger P. i in. Ultra-high-throughput single-cell RNA sequencing and perturbation screening with combinatorial fluidic indexing. *Nature Methods* 18, 635–642 (2021). [doi:10.1038/s41592-021-01153-z](https://doi.org/10.1038/s41592-021-01153-z)
+13. Gierahn T. M. i in. Seq-Well: portable, low-cost RNA sequencing of single cells at high throughput. *Nature Methods* 14, 395–398 (2017). [doi:10.1038/nmeth.4179](https://doi.org/10.1038/nmeth.4179)
+14. BD Biosciences. BD Rhapsody Single-Cell Analysis System (opis kartridża z mikrostudzienkami). [bdbiosciences.com](https://www.bdbiosciences.com/en-us/products/instruments/single-cell-multiomics-systems)
+15. Bakken T. E. i in. Single-nucleus and single-cell transcriptomes compared in matched cortical cell types. *PLoS ONE* 13, e0209648 (2018). [doi:10.1371/journal.pone.0209648](https://doi.org/10.1371/journal.pone.0209648)
+16. Stoeckius M. i in. Cell Hashing with barcoded antibodies enables multiplexing and doublet detection for single cell genomics. *Genome Biology* 19, 224 (2018). [doi:10.1186/s13059-018-1603-1](https://doi.org/10.1186/s13059-018-1603-1)
+17. McGinnis C. S. i in. MULTI-seq: sample multiplexing for single-cell RNA sequencing using lipid-tagged indices. *Nature Methods* 16, 619–626 (2019). [doi:10.1038/s41592-019-0433-8](https://doi.org/10.1038/s41592-019-0433-8)
+18. Kang H. M. i in. Multiplexed droplet single-cell RNA-sequencing using natural genetic variation. *Nature Biotechnology* 36, 89–94 (2018). [doi:10.1038/nbt.4042](https://doi.org/10.1038/nbt.4042)
+19. Chen X. scg_lib_structs: 10x Genomics Single Cell 3′ v3 (budowa odczytów i lista barkodów kulek). [teichlab.github.io/scg_lib_structs](https://teichlab.github.io/scg_lib_structs/)
+20. GEN. Single-cell RNA sequencing may be split by Parse Biosciences (o pochodzeniu metody Evercode od SPLiT-seq). [genengnews.com](https://genengnews.com/insights/single-cell-rna-sequencing-may-be-split-by-parse-biosciences)
+
+</div>

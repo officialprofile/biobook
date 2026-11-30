@@ -1,0 +1,36 @@
+# Hasła rozdziału „Komórki, puste barkody i tło”.
+
+wykres-rang-barkodow:
+  termin: "wykres rang barkodów (wykres kolana)"
+  ang: "barcode rank plot, knee plot"
+  krotko: "Liczba UMI w każdym barkodzie, posortowana malejąco, na osiach logarytmicznych. Komórki tworzą górny płaskowyż, puste krople długi ogon, a między nimi jest stromy spadek."
+  zobacz: [pusta-kropla, barkod-komorkowy]
+
+pusta-kropla:
+  termin: "pusta kropla"
+  ang: "empty droplet"
+  krotko: "Kropla z kulką żelową, ale bez komórki. Jej barkod zbiera tylko RNA otoczenia, zwykle kilka cząsteczek."
+  zobacz: [rna-otoczenia]
+
+dublet-heterotypowy:
+  termin: "dublet heterotypowy"
+  ang: "heterotypic doublet"
+  krotko: "Dublet z dwóch komórek różnych typów. Ma mieszany profil, np. markery limfocytu i monocytu naraz, więc da się go wykryć w danych ekspresji."
+  zobacz: [dublet, dublet-homotypowy]
+
+dublet-homotypowy:
+  termin: "dublet homotypowy"
+  ang: "homotypic doublet"
+  krotko: "Dublet z dwóch komórek tego samego typu. Wygląda jak jedna duża komórka i metody oparte na profilu ekspresji go nie wykrywają."
+  zobacz: [dublet, dublet-heterotypowy]
+
+eksperyment-mieszania-gatunkow:
+  termin: "eksperyment z mieszaniną gatunków"
+  ang: "species-mixing (barnyard) experiment"
+  krotko: "Test metody: komórki człowieka i myszy miesza się przed barkodowaniem. Barkody z odczytami obu gatunków to dublety albo kolizje barkodów."
+  zobacz: [dublet]
+
+mad:
+  termin: "MAD"
+  ang: "median absolute deviation"
+  krotko: "Mediana odległości wartości od ich mediany, miara rozrzutu mało wrażliwa na wartości odstające. Pomnożona przez 1,4826 odpowiada odchyleniu standardowemu rozkładu normalnego."

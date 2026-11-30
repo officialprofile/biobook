@@ -1,0 +1,152 @@
+---
+lead: "W scATAC-seq każde cięcie Tn5 nosi barkod komórki. Z cięć powstaje macierz komórki × piki, w której ponad 90 % pól to zera, a mimo to da się z niej odczytać typy komórek i białka, które nimi sterują."
+math: true
+---
+
+import AtacToMatrix from '../../components/fig/AtacToMatrix.astro';
+import TssProfile from '../../components/fig/TssProfile.astro';
+import BarcodeScatter from '../../components/fig/BarcodeScatter.astro';
+import PseudobulkTracks from '../../components/fig/PseudobulkTracks.astro';
+
+<T id="scatac-seq">scATAC-seq</T> mierzy otwartą <T id="chromatyna">chromatynę</T> osobno w każdej komórce. Chemia jest ta sama co w <T id="atac-seq">ATAC-seq</T> z wielu komórek (<Ch slug="chromatyna-i-nukleosomy">rozdział</Ch>): <T id="tn5">transpozaza Tn5</T> tnie odsłonięte DNA i dokleja do końców <T id="adapter">adaptery</T>.
+
+Każdy fragment dostaje dodatkowo <T id="barkod-komorkowy">barkod komórkowy</T>, w kropli razem z <T id="kulka-zelowa">kulką żelową</T> albo w kolejnych rundach <T id="split-pool">split-pool</T> (<Ch slug="barkody-komorek">rozdział</Ch>). Zwykle pracuje się na wyizolowanych <T id="jadro-komorkowe">jądrach</T>, bo cytoplazma dodałaby głównie odczyty z <T id="mtdna">DNA mitochondrialnego</T>. W jądrach takich odczytów jest mało: w zbiorze opisanym niżej mediana w komórkach to 0,17 % par odczytów ATAC.
+
+Przykład w tym rozdziale to publiczny zbiór 10x Genomics z jąder białych krwinek zdrowej osoby (<T id="pbmc">PBMC</T> Multiome 3k), ten sam, z którego pochodzi wykres długości fragmentów w <Ch slug="chromatyna-i-nukleosomy">rozdziale</Ch> o chromatynie. Program Cell Ranger ARC uznał w nim za komórki 2711 barkodów. Mediana w komórkach to 14 479 fragmentów; 5 % komórek ma mniej niż 1869, a 5 % więcej niż 26 437. Na badanym odcinku chromosomu 1 przeciętna komórka miała choć jeden fragment w 8,7 % <T id="pik">pików</T>, czyli odcinków genomu, które są otwarte przynajmniej w części komórek.
+
+## Plik fragmentów
+
+Po <T id="mapowanie">mapowaniu</T> <T id="odczyt">odczytów</T> i usunięciu <T id="duplikat-pcr">duplikatów PCR</T> Cell Ranger zapisuje wynik w <T id="plik-fragmentow">pliku fragmentów</T> (`fragments.tsv.gz`). Każdy wiersz to jeden unikalny fragment, czyli odcinek DNA między dwoma cięciami Tn5. Kolumny rozdziela tabulator:
+
+- `chrom`, `start`, `end`: chromosom, początek i koniec fragmentu. Pozycje liczy się od zera, a koniec leży za ostatnią zasadą, jak w formacie BED (<Ch slug="genom-i-chromosomy">rozdział</Ch>).
+- Barkod komórki. Cell Ranger ARC zapisuje tu barkod RNA z tej samej kulki żelowej, przetłumaczony z barkodu ATAC (<Ch slug="multiome">rozdział</Ch>).
+- Liczba par odczytów, które pokazały ten fragment, razem z pierwszą (najmniejsza wartość to 1). Starsza dokumentacja nazywała tę kolumnę `duplicateCount`.
+
+Plik jest posortowany po pozycji i ma indeks tabix (`.tbi`), więc narzędzia czytają z niego dowolny odcinek genomu bez wczytywania całości. Pozycje są już przesunięte do miejsc cięcia Tn5 (<Ch slug="chromatyna-i-nukleosomy">rozdział</Ch>), dlatego ArchR przesuwa pozycje tylko przy wczytywaniu plików BAM, a pliku fragmentów nie rusza.
+
+<Figure caption="Fragmenty trzech barkodów na odcinku 3 tys. pz i macierz komórki × piki, która z nich powstaje. Pozycje i barkody wymyślone.">
+  <AtacToMatrix />
+</Figure>
+
+Każdy fragment to dwa cięcia, a narzędzia liczą je różnie. Jedne liczą fragmenty, które zachodzą na pik, inne pojedyncze cięcia w piku. Fragment leżący w całości w piku daje więc w jednej macierzy 1, w drugiej 2, i macierze z różnych programów nie są wprost porównywalne (Miao i Kim 2024).
+
+## Które barkody są komórkami
+
+Większość barkodów w pliku nie należy do komórek. Na badanym odcinku chromosomu 1 fragmenty miało 119 920 różnych barkodów, z czego komórkami było 2711. Reszta to krople bez jądra, do których trafiło DNA z rozpadniętych jąder, i barkody z błędami odczytu. W całym genomie komórki zebrały 88,8 % fragmentów. Jak odróżnia się komórki od pustych kropel, opisuje <Ch slug="komorki-i-tlo">rozdział</Ch>. Spośród uznanych komórek odsiewa się potem słabe według kilku miar:
+
+- **Liczba unikalnych fragmentów.** Mało fragmentów ma uszkodzone jądro albo pusta kropla, bardzo dużo może mieć <T id="dublet">dublet</T>, czyli dwa jądra pod jednym barkodem. ArchR domyślnie zostawia barkody z 1000–100 000 fragmentów.
+- **<T id="tss-enrichment">TSS enrichment</T>.** Stosunek liczby cięć tuż przy <T id="tss">miejscach startu transkrypcji</T> do cięć w tle. Jądro z zachowaną chromatyną ma cięcia skupione przy aktywnych <T id="promotor">promotorach</T>. ArchR domyślnie odrzuca komórki z wartością poniżej 4.
+- **<T id="frip">FRiP</T>**, odsetek fragmentów leżących w pikach. W tym zbiorze mediana FRiP w komórkach wynosi 0,70.
+- **<T id="sygnal-nukleosomowy">Sygnał nukleosomowy</T>.** W programie Signac to stosunek liczby fragmentów o długości 147–294 pz (jeden <T id="nukleosom">nukleosom</T>) do fragmentów krótszych niż 147 pz. Wysoka wartość oznacza, że w komórce brakuje krótkich fragmentów z odsłoniętego DNA.
+- **Udział <T id="blacklista">czarnej listy</T>**, czyli odsetek fragmentów z odcinków, które dają sygnał w każdej <T id="biblioteka">bibliotece</T>. Komórka z dużym udziałem takich fragmentów niesie głównie artefakty.
+
+TSS enrichment wylicza się z profilu cięć wokół TSS. Rysunek poniżej pokazuje taki profil dla 3 mln fragmentów z pierwszych 162 milionów par zasad chromosomu 1. TSS pochodzą z adnotacji GENCODE 50: po jednym <T id="transkrypt">transkrypcie</T> z każdego genu kodującego białko (<T id="mane-select">MANE Select</T>), razem 1438. W każdej pozycji zsumowano cięcia ze wszystkich TSS, z uwzględnieniem kierunku genu, i podzielono przez średnią w skrajnych 100 parach zasad z obu stron.
+
+<Figure caption="Cięcia Tn5 wokół 1438 TSS na chromosomie 1 (10x Genomics, PBMC Multiome 3k, 3 mln fragmentów), względem tła 1900–2000 pz od TSS. Krzywe wygładzone średnią z 21 pz.">
+  <TssProfile />
+</Figure>
+
+Maksimum dla komórek wynosi 45,2 i leży około 50 par zasad przed TSS, w odcinku bez nukleosomu. Próg ENCODE z <Ch slug="chromatyna-i-nukleosomy">rozdziału</Ch> o chromatynie (powyżej 7 to wynik dobry) liczono na innym zestawie TSS i inną metodą, więc 45,2 nie da się z nim porównać. Ten sam profil policzony dla wszystkich 25 910 TSS transkryptów z adnotacji na tym odcinku daje 29,7. Dochodzą wtedy TSS genów i transkryptów, których krwinki nie używają, i rozcieńczają sygnał. Barkody, które nie są komórkami, też mają wyraźny szczyt (30,6). Ich DNA pochodzi z prawdziwych jąder, które się rozpadły, i nosi ten sam wzór otwartej chromatyny.
+
+Ten sam stosunek można policzyć dla każdego barkodu osobno. Przy kilkuset fragmentach na barkod skrajne 100 par zasad zbiera pojedyncze cięcia, więc na rysunku tło liczono szerzej, 1000–2000 pz od TSS z obu stron, a sygnał w oknie ±50 pz wokół TSS. Do liczby cięć w tle dodano 1, żeby nie dzielić przez zero. To uproszczona wersja miary z ArchR, policzona tylko na odcinku chromosomu 1, więc liczby z rysunku nie przenoszą się na cały genom.
+
+<Figure caption="Barkody z co najmniej 10 fragmentami na pierwszych 162 mln pz chromosomu 1 (10x Genomics, PBMC Multiome 3k). Wartości powyżej 100 narysowano na górnej krawędzi.">
+  <BarcodeScatter kind="tss" />
+</Figure>
+
+Komórki tworzą zwartą chmurę: mediana 1034 fragmentów na tym odcinku i TSS enrichment 28. Barkody z kilkunastoma fragmentami rozrzucają się od 0 do ponad 100, bo wynik zależy wtedy od tego, czy pojedyncze cięcie trafiło przy TSS. Gdy w tle nie ma żadnego cięcia, każde cięcie przy TSS podnosi wynik o prawie 20, przez dodaną jedynkę. Próg na samym TSS enrichment, bez progu na liczbę fragmentów, przepuściłby więc część pustych kropel.
+
+Dublety da się wykryć bez porównywania profili. Komórka ma każde miejsce genomu w dwóch kopiach, więc jedno jądro daje w danej pozycji najwyżej dwa nakładające się fragmenty. Program AMULET szuka miejsc, które w jednym barkodzie pokrywa więcej niż dwa fragmenty. Dużo takich miejsc wskazuje dwa jądra (Thibodeau i in. 2021). Te same objawy dają odcinki obecne w genomie w wielu kopiach, więc trzeba je z liczenia wykluczyć.
+
+## Macierz prawie z samych zer
+
+Z każdej z dwóch kopii danego miejsca Tn5 wycina zero, jeden albo kilka fragmentów, a <T id="sekwencjonowanie">sekwencjonowanie</T> łapie tylko część z nich. W macierzy komórki × piki z badanego odcinka chromosomu 1 (6345 pików, 2711 komórek) niezerowe jest 8,1 % pól. Wśród niezerowych pól 75 % zawiera jeden fragment, 18 % dwa, 5 % trzy, a 2 % cztery lub więcej. W porównaniu Chen i współpracowników (2019) komórka w scATAC-seq miała wykryte 1–10 % pików, a w scRNA-seq 10–45 % genów.
+
+Zero w takiej macierzy mówi niewiele: pik mógł być zamknięty, Tn5 mogło go ominąć, a fragmentu mogło zabraknąć w sekwencjonowaniu. Jedynka mówi więcej, bo co najmniej jedna kopia była otwarta. Dlatego wiele metod stosuje <T id="binaryzacja">binaryzację</T> i zamienia każdą liczbę większą od zera na 1; ArchR robi to domyślnie. Martens i współpracownicy (2024) pokazali jednak, że binaryzacja nie poprawia ani dopasowania modelu, ani podziału na typy komórek, a liczby fragmentów niosą informację ilościową. Jeśli liczby zostają, trzeba liczyć fragmenty: liczenie odczytów albo cięć liczy ten sam fragment dwa razy.
+
+## Piki, kafelki, geny
+
+Kolumny macierzy można wybrać na trzy sposoby.
+
+- **Piki.** Odcinki, w których cięć jest wyraźnie więcej niż w otoczeniu. Cell Ranger ARC wyznaczył w tym zbiorze 98 319 pików o łącznej długości 84,2 mln pz, czyli 2,7 % genomu; mediana szerokości to 881 pz. Piki zależą od danych, z których je wyznaczono. Próbki z różnymi zestawami pików trzeba więc sprowadzić do wspólnego zestawu, zanim się je porówna.
+- **<T id="kafelek-genomu">Kafelki</T>.** Odcinki o stałej długości, niezależne od danych; ArchR domyślnie dzieli genom na kafelki po 500 pz. Są takie same w każdej próbce, ale jest ich około 6 milionów i prawie wszystkie mają w komórce zero.
+- **Geny.** <T id="aktywnosc-genu">Aktywność genu</T> to suma fragmentów w <T id="gen">genie</T> i wokół niego, używana jako przybliżenie jego <T id="ekspresja">ekspresji</T>. Signac liczy fragmenty w genie i 2000 pz przed nim. ArchR waży fragmenty tym słabiej, im dalej od genu leżą, do 100 tys. pz, i nie wychodzi poza sąsiednie geny. Aktywność pozwala sprawdzić <T id="gen-markerowy">geny markerowe</T> z <Ch slug="markery-i-geny-podstawowe">rozdziału</Ch> o markerach. Z ekspresją zgadza się tylko częściowo, bo otwarty promotor ma też gen, którego komórka jeszcze nie przepisuje albo już wyłączyła.
+
+<T id="wyznaczanie-pikow">Wyznaczanie pików</T> (ang. *peak calling*) to osobny krok. Najczęściej robi to program MACS2 albo MACS3, który porównuje liczbę cięć w oknie z liczbą oczekiwaną z lokalnego tła według rozkładu Poissona (Zhang i in. 2008). W scATAC-seq MACS dostaje <T id="pseudobulk">pseudobulk</T>: cięcia wszystkich komórek jednego <T id="klaster">klastra</T> połączone w jeden plik. Piki wyznacza się osobno w każdym klastrze, bo pik obecny tylko w małej grupie komórek ginie w sumie wszystkich (rysunek w ostatniej części rozdziału). ArchR rozszerza szczyt każdego piku do stałej szerokości 501 pz, z każdego klastra bierze najwyżej 150 000 pików i łączy je w jeden zestaw.
+
+Klastry wymagają cech, a piki wyznacza się w klastrach. ArchR wychodzi z tego koła w dwóch rundach: najpierw dzieli komórki na wstępne klastry na podstawie kafelków z największą liczbą fragmentów, a w drugiej rundzie bierze 25 000 cech najbardziej zmiennych między tymi klastrami.
+
+## TF-IDF i LSI
+
+Macierz komórki × piki ma dziesiątki tysięcy kolumn, więc przed podziałem na klastry trzeba ją sprowadzić do kilkudziesięciu wymiarów. W scATAC-seq robi się to metodą zapożyczoną z wyszukiwania tekstów: komórka jest dokumentem, a pik słowem (Cusanovich i in. 2018).
+
+Pierwszy krok to normalizacja <T id="tf-idf">TF-IDF</T>. Część TF (ang. *term frequency*) dzieli liczbę fragmentów w piku przez liczbę wszystkich fragmentów komórki, co usuwa różnice w <T id="glebokosc-sekwencjonowania">głębokości sekwencjonowania</T>. Część IDF (ang. *inverse document frequency*) to liczba komórek podzielona przez liczbę wszystkich fragmentów w danym piku. Pik otwarty w prawie każdej komórce, np. w promotorze genu potrzebnego wszystkim komórkom, dostaje małą wagę, a pik otwarty w jednej komórce na sto dużą. Signac domyślnie liczy
+
+$$
+x_{pc} = \log\left(1 + 10^4 \cdot \frac{n_{pc}}{\sum_q n_{qc}} \cdot \frac{N}{N_p}\right),
+$$
+
+gdzie $n_{pc}$ to liczba fragmentów komórki $c$ w piku $p$, $N$ liczba komórek, a $N_p = \sum_c n_{pc}$ liczba wszystkich fragmentów w piku $p$; po binaryzacji to liczba komórek z fragmentem w tym piku.
+
+Drugi krok to <T id="lsi">LSI</T> (ang. *latent semantic indexing*): rozkład SVD znormalizowanej macierzy, z którego zostaje kilkadziesiąt pierwszych składowych. Ten sam rozkład stoi za PCA w scRNA-seq (<Ch slug="scrna-seq">rozdział</Ch>), tyle że tu kolumn nie centruje się przed rozkładem.
+
+Pierwsza składowa LSI prawie zawsze odtwarza liczbę fragmentów w komórce. Komórka z większą liczbą fragmentów ma więcej niezerowych pików, a normalizacja TF zmienia tylko wartości niezerowych pól; liczba zer zostaje ta sama. Największa wspólna różnica między komórkami to więc liczba wykrytych pików. W macierzy z odcinka chromosomu 1 opisanej wyżej pierwsza składowa korelowała z logarytmem liczby fragmentów w pikach na poziomie |r| = 0,94, a cztery następne najwyżej na poziomie 0,19. Dlatego pierwszą składową się pomija. ArchR automatycznie usuwa każdą składową, której korelacja z głębokością przekracza 0,75.
+
+Dalsze kroki wyglądają jak w scRNA-seq: graf najbliższych sąsiadów w przestrzeni składowych LSI (zwykle od 2. do 30.), klastry algorytmem Leiden i mapa <T id="umap">UMAP</T>. Klastry nazywa się według aktywności genów markerowych albo przenosząc etykiety z danych scRNA-seq tej samej tkanki.
+
+## Motywy i chromVAR
+
+Pik nie mówi, które białko się w nim przyłącza. Podpowiada to sekwencja: <T id="czynnik-transkrypcyjny">czynniki transkrypcyjne</T> rozpoznają krótkie <T id="motyw">motywy</T>, zebrane jako macierze częstości liter w bazach takich jak JASPAR. Najprostsza analiza bierze piki otwarte tylko w jednym klastrze, porównuje je z pikami tła o podobnej <T id="zawartosc-gc">zawartości GC</T> i sprawdza testem hipergeometrycznym, które motywy występują w nich częściej.
+
+chromVAR (Schep i in. 2017) liczy to samo dla każdej komórki osobno. Dla danego motywu bierze wszystkie piki, które go zawierają, często kilka tysięcy, i sumuje w nich fragmenty komórki. Oczekiwaną sumę wylicza z liczby wszystkich fragmentów komórki w pikach i z udziału tych pików w całym zbiorze. Różnica obserwowanej i oczekiwanej sumy, podzielona przez oczekiwaną, to wartość surowa. Tę samą wielkość program liczy dla losowych zestawów pików o podobnej zawartości GC i średniej dostępności. Od wartości surowej odejmuje się średnią z tła i dzieli przez odchylenie standardowe tła; wynik (z-score) to <T id="odchylenie-chromvar">odchylenie chromVAR</T>. Suma po tysiącach pików omija problem zer: pojedynczy pik ma w komórce zero albo jeden fragment, a tysiąc pików z tym samym motywem daje już kilkadziesiąt.
+
+W komórkach krwiotwórczych szpiku chromVAR wskazał jako najbardziej zmienne między komórkami m.in. motywy GATA1, CEBPB i EBF1 (Buenrostro i in. 2018), czynników znanych odpowiednio z komórek prowadzących do erytrocytów, monocytów i limfocytów B. Motyw wskazuje jednak całą rodzinę białek, bo czynniki z jednej rodziny rozpoznają prawie tę samą sekwencję. Które z nich działa, pokazuje dopiero ekspresja ich genów, mierzona w tych samych komórkach (<Ch slug="multiome">rozdział</Ch>).
+
+## Ścieżki sygnału
+
+Dla każdego klastra sumuje się cięcia jego komórek w małych oknach, np. 100 pz, dzieli przez liczbę komórek albo fragmentów i zapisuje jako plik bigWig. Taki plik to <T id="sciezka-sygnalu">ścieżka sygnału</T>, którą przeglądarka genomu (IGV, UCSC Genome Browser) rysuje pod adnotacją genów. Ścieżki kilku klastrów jedna pod drugą pokazują, które <T id="enhancer">enhancery</T> są otwarte tylko w jednym typie komórek.
+
+<Figure caption="Schemat: sygnał trzech klastrów i wszystkich komórek razem na odcinku 60 tys. pz, każda ścieżka podzielona przez liczbę komórek. Prostokąty pod genem to piki wyznaczone ze wszystkich komórek naraz i osobno w klastrach.">
+  <PseudobulkTracks />
+</Figure>
+
+Bez dzielenia przez liczbę komórek duży klaster wygląda na bardziej otwarty tylko dlatego, że ma więcej komórek. Narzędzia dzielą przez liczbę komórek, liczbę fragmentów albo liczbę fragmentów przy TSS w klastrze, więc porównuje się tylko ścieżki znormalizowane tą samą metodą.
+
+## Jak to wygląda w danych
+
+- Plik fragmentów jest duży: 3 mln wierszy z chromosomu 1 zbioru PBMC Multiome 3k to 133 MB tekstu bez kompresji, około 44 bajtów na fragment.
+- UMAP policzona razem z pierwszą składową LSI układa komórki według liczby fragmentów; typy komórek rozdzielają się na niej słabiej.
+- Klastry rozpoznaje się po aktywności genów markerowych i po odchyleniach chromVAR. Aktywność genu zbiera fragmenty z dziesiątek tysięcy par zasad, więc zmienia się między komórkami łagodniej niż ekspresja w scRNA-seq.
+
+## Na co uważać
+
+- TSS enrichment porównuj tylko przy tym samym zestawie TSS i tej samej metodzie. Te same fragmenty dały 45,2 albo 29,7 zależnie od listy TSS.
+- FRiP liczony na pikach wyznaczonych z tych samych komórek wychodzi zawyżony. Porównując próbki, licz go na wspólnym zestawie pików.
+- Sprawdź korelację składowych LSI z liczbą fragmentów i pomiń te, które ją odtwarzają.
+- Piki wyznaczone ze wszystkich komórek naraz gubią enhancery rzadkich typów komórek.
+- Motyw w piku i wysokie odchylenie chromVAR nie dowodzą, że czynnik siedzi w tym miejscu. Pokazują sekwencję, którą rozpoznaje cała rodzina czynników.
+- Aktywność genu nie jest ekspresją. Gen z otwartym promotorem może nie mieć w komórce ani jednej cząsteczki RNA.
+
+## Źródła
+
+<div class="sources">
+
+1. Buenrostro J. D. i in. Single-cell chromatin accessibility reveals principles of regulatory variation. *Nature* 523, 486–490 (2015). [doi:10.1038/nature14590](https://doi.org/10.1038/nature14590)
+2. Cusanovich D. A. i in. Multiplex single-cell profiling of chromatin accessibility by combinatorial cellular indexing. *Science* 348, 910–914 (2015). [doi:10.1126/science.aab1601](https://doi.org/10.1126/science.aab1601)
+3. Cusanovich D. A. i in. A single-cell atlas of in vivo mammalian chromatin accessibility. *Cell* 174, 1309–1324 (2018). [doi:10.1016/j.cell.2018.06.052](https://doi.org/10.1016/j.cell.2018.06.052)
+4. Satpathy A. T. i in. Massively parallel single-cell chromatin landscapes of human immune cell development and intratumoral T cell exhaustion. *Nature Biotechnology* 37, 925–936 (2019). [doi:10.1038/s41587-019-0206-z](https://doi.org/10.1038/s41587-019-0206-z)
+5. Granja J. M. i in. ArchR is a scalable software package for integrative single-cell chromatin accessibility analysis. *Nature Genetics* 53, 403–411 (2021). [doi:10.1038/s41588-021-00790-6](https://doi.org/10.1038/s41588-021-00790-6)
+6. Stuart T. i in. Single-cell chromatin state analysis with Signac. *Nature Methods* 18, 1333–1341 (2021). [doi:10.1038/s41592-021-01282-5](https://doi.org/10.1038/s41592-021-01282-5)
+7. Chen H. i in. Assessment of computational methods for the analysis of single-cell ATAC-seq data. *Genome Biology* 20, 241 (2019). [doi:10.1186/s13059-019-1854-5](https://doi.org/10.1186/s13059-019-1854-5)
+8. Martens L. D. i in. Modeling fragment counts improves single-cell ATAC-seq analysis. *Nature Methods* 21, 28–31 (2024). [doi:10.1038/s41592-023-02112-6](https://doi.org/10.1038/s41592-023-02112-6)
+9. Miao Z., Kim J. Uniform quantification of single-nucleus ATAC-seq data with Paired-Insertion Counting (PIC) and a model-based insertion rate estimator. *Nature Methods* 21, 32–36 (2024). [doi:10.1038/s41592-023-02103-7](https://doi.org/10.1038/s41592-023-02103-7)
+10. Thibodeau A. i in. AMULET: a novel read count-based method for effective multiplet detection from single nucleus ATAC-seq data. *Genome Biology* 22, 252 (2021). [doi:10.1186/s13059-021-02469-x](https://doi.org/10.1186/s13059-021-02469-x)
+11. Zhang Y. i in. Model-based Analysis of ChIP-Seq (MACS). *Genome Biology* 9, R137 (2008). [doi:10.1186/gb-2008-9-9-r137](https://doi.org/10.1186/gb-2008-9-9-r137)
+12. Schep A. N. i in. chromVAR: inferring transcription-factor-associated accessibility from single-cell epigenomic data. *Nature Methods* 14, 975–978 (2017). [doi:10.1038/nmeth.4401](https://doi.org/10.1038/nmeth.4401)
+13. Buenrostro J. D. i in. Integrated single-cell analysis maps the continuous regulatory landscape of human hematopoietic differentiation. *Cell* 173, 1535–1548 (2018). [doi:10.1016/j.cell.2018.03.074](https://doi.org/10.1016/j.cell.2018.03.074)
+14. Rauluseviciute I. i in. JASPAR 2024: 20th anniversary of the open-access database of transcription factor binding profiles. *Nucleic Acids Research* 52, D174–D182 (2024). [doi:10.1093/nar/gkad1059](https://doi.org/10.1093/nar/gkad1059)
+15. 10x Genomics. Cell Ranger ARC: fragments file. [10xgenomics.com](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/fragments-file)
+16. Domyślne parametry z kodu źródłowego ArchR (`createArrowFiles`, `addIterativeLSI`, `addReproduciblePeakSet`, `addGeneScoreMatrix`) i Signac (`RunTFIDF`, `NucleosomeSignal`, `GeneActivity`). [github.com/GreenleafLab/ArchR](https://github.com/GreenleafLab/ArchR), [github.com/stuart-lab/signac](https://github.com/stuart-lab/signac)
+17. Dane: 10x Genomics, *PBMC from a healthy donor - granulocytes removed through cell sorting (3k)*, Cell Ranger ARC 2.0.0, licencja CC BY 4.0. Adnotacja: GENCODE, wydanie 50.
+
+</div>

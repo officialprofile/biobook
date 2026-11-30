@@ -1,0 +1,84 @@
+---
+// Pseudobulk tracks: the fragments of all cells of one cluster summed and
+// scaled per cell. A peak present only in a small cluster almost vanishes in
+// the all-cells track, so peaks are called per cluster. Signal invented.
+import { noise1d, roundRect, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+import { signal, track, type Bump } from '../../lib/warstwy';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Ścieżki sygnału ATAC dla klastrów' } = Astro.props;
+const H = 420;
+const x0 = 150;
+const x1 = width - 16;
+const n = 260;
+const L = 60; // kb shown
+const X = (kb: number) => x0 + ((x1 - x0) * kb) / L;
+const xs = Array.from({ length: n }, (_, i) => x0 + ((x1 - x0) * i) / (n - 1));
+// peaks (kb): enhancer E3, enhancer E1, promoter, intronic enhancer E2
+const P = { e3: 8, e1: 19, prom: 30, e2: 44 };
+const clusters = [
+  { name: 'klaster 1', share: 0.6, fill: 'var(--teal)', h: { e3: 0, e1: 5, prom: 9, e2: 0.3 } },
+  { name: 'klaster 2', share: 0.35, fill: 'var(--clay)', h: { e3: 0, e1: 4, prom: 8, e2: 6 } },
+  { name: 'klaster 3', share: 0.05, fill: 'var(--plum)', h: { e3: 8, e1: 0.3, prom: 3, e2: 0 } },
+];
+const bumps = (h: Record<string, number>): Bump[] => Object.entries(P).map(([k, at]) => ({ at, h: h[k], w: 0.45 }));
+const sig = clusters.map((c, i) => {
+  const nz = noise1d(`pb-n${i}`);
+  return signal(n, 0, L, bumps(c.h), (x) => 0.35 + 0.25 * nz(x * 2.2));
+});
+const all = sig[0].map((_, i) => clusters.reduce((s, c, k) => s + c.share * sig[k][i], 0));
+const rows = [
+  { name: 'wszystkie komórki', sub: '', fill: 'var(--slate)', vals: all },
+  ...clusters.map((c, k) => ({ name: c.name, sub: `${Math.round(c.share * 100)} % komórek`, fill: c.fill, vals: sig[k] })),
+];
+const trackH = 54;
+const gap = 16;
+const t0 = 20;
+const scale = (trackH - 6) / 9.5;
+const pen = new Pen('pb');
+rows.forEach((r, i) => {
+  const y0 = t0 + (i + 1) * trackH + i * gap;
+  pen.line([[x0, y0], [x1, y0]], 'var(--rule)', 1, 0.2, 0.5);
+  track(xs, r.vals, y0, scale, r.fill, `pb-t${i}`).forEach((s) => pen.shapes.push(s));
+});
+// gene model: TSS at prom, gene to the right, exons
+const gy = t0 + 4 * trackH + 3 * gap + 36;
+const exons: [number, number][] = [[30, 31.2], [37, 37.8], [48, 48.9], [55, 57.5]];
+pen.line([[X(30), gy], [X(57.5), gy]], 'var(--ink-2)', 1.6, 0.3, 1);
+exons.forEach(([a, b]) => pen.shape(roundRect(X(a), gy - 7, X(b) - X(a), 14, 2), 'var(--sky)', 1.3, 0.3));
+const tss: Pt[] = [[X(30), gy - 8], [X(30), gy - 22], [X(33), gy - 22]];
+pen.arrow(tss, 'var(--ink)', 1.6, 6);
+// peak calls
+const callY = gy + 42;
+const callsAll = [P.e1, P.prom, P.e2];
+const callsClusters = [P.e3, P.e1, P.prom, P.e2];
+[callsAll, callsClusters].forEach((calls, r) =>
+  calls.forEach((c) => pen.fill(roundRect(X(c) - 6, callY + r * 22 - 6, 12, 10, 2), 'var(--ink-2)', undefined, 0.3, [0, 0])),
+);
+const barY = H - 16;
+pen.line([[X(50), barY], [X(60), barY]], 'var(--ink-2)', 1.6, 0.2, 0.5);
+pen.line([[X(50), barY - 4], [X(50), barY + 4]], 'var(--ink-2)', 1.2, 0.1, 0.5);
+pen.line([[X(60), barY - 4], [X(60), barY + 4]], 'var(--ink-2)', 1.2, 0.1, 0.5);
+const label = (i: number) => t0 + (i + 1) * trackH + i * gap;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {rows.map((r, i) => (
+    <g>
+      <text class="lbl-b" x={x0 - 12} y={label(i) - 22} text-anchor="end">{r.name}</text>
+      {r.sub && <text class="lbl-s" x={x0 - 12} y={label(i) - 7} text-anchor="end">{r.sub}</text>}
+    </g>
+  ))}
+  <text class="lbl-s" x={x0 - 12} y={gy + 4} text-anchor="end">gen</text>
+  <text class="lbl-s" x={x0 - 12} y={callY + 4} text-anchor="end">piki ze wszystkich</text>
+  <text class="lbl-s" x={x0 - 12} y={callY + 26} text-anchor="end">piki z klastrów</text>
+  <text class="hand" x={X(P.e3) + 14} y={label(3) - 30}>enhancer tylko w klastrze 3</text>
+  <text class="hand" x={X(P.e3) - 8} y={label(0) + 17}>tu prawie go nie widać</text>
+  <text class="lbl-s" x={X(30) + 30} y={gy - 18}>promotor</text>
+  <text class="lbl-s" x={X(55)} y={barY - 8} text-anchor="middle">10 tys. pz</text>
+</svg>

@@ -1,0 +1,98 @@
+---
+// Simulated species-mixing ("barnyard") experiment: human and mouse cells
+// mixed 1:1 before droplet loading. Each barcode is a point: human UMIs on x,
+// mouse UMIs on y. Pure cells lie along the axes, empty droplets near zero,
+// human-mouse doublets in between. Numbers are illustrative.
+import { Pen, type Pt } from '../../lib/biblio';
+import { rng, arrowHead } from '../../lib/sketch';
+import { gaussR } from '../../lib/komorki';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Symulowany eksperyment z mieszaniną komórek człowieka i myszy' } = Astro.props;
+const H = 330;
+const left = 70;
+const top = 20;
+const size = 250;
+const bottom = top + size;
+const maxK = 25; // thousand UMIs
+const X = (u: number) => left + (size * Math.min(u, maxK * 1000)) / (maxK * 1000);
+const Y = (u: number) => bottom - (size * Math.min(u, maxK * 1000)) / (maxK * 1000);
+const r = rng('barnyard');
+const g = gaussR(r);
+const cellUmi = () => Math.exp(Math.log(7000) + 0.35 * g());
+
+type Dot = [number, number];
+const human: Dot[] = [];
+const mouse: Dot[] = [];
+const mixed: Dot[] = [];
+const empty: Dot[] = [];
+// 480 single cells of each species; 1-2 % of their UMIs from the other species (ambient RNA)
+for (let i = 0; i < 480; i++) {
+  const h = cellUmi();
+  human.push([h, h * (0.01 + 0.01 * r())]);
+  const m = cellUmi();
+  mouse.push([m * (0.01 + 0.01 * r()), m]);
+}
+// homotypic doublets: twice the UMIs, still on the axis
+for (let i = 0; i < 10; i++) {
+  const h = cellUmi() + cellUmi();
+  human.push([h, h * 0.015]);
+  const m = cellUmi() + cellUmi();
+  mouse.push([m * 0.015, m]);
+}
+// heterotypic doublets
+for (let i = 0; i < 20; i++) mixed.push([cellUmi(), cellUmi()]);
+// empty droplets
+for (let i = 0; i < 160; i++) {
+  const t = Math.exp(Math.log(60) + 1.1 * g());
+  const f = r();
+  empty.push([t * f, t * (1 - f)]);
+}
+const path = (dots: Dot[]) => dots.map(([a, b]) => `M${X(a).toFixed(1)} ${Y(b).toFixed(1)}h0`).join('');
+
+const p = new Pen('by');
+p.line([[left, top - 4], [left, bottom], [left + size + 6, bottom]], 'var(--ink-2)', 1.4, { amp: 0.2, taper: 0.5 });
+// point at the largest human-human doublet: it looks like one big human cell
+const hh = human.slice(480).reduce((a, b) => (b[0] > a[0] ? b : a));
+const legX = left + size + 60;
+const noteY = top + 190;
+const notePts: Pt[] = [[legX - 6, noteY - 6], [X(hh[0]) + 30, noteY + 14], [X(hh[0]) + 5, Y(hh[1]) - 6]];
+p.line(notePts, 'var(--ink-2)', 1.3, { amp: 0.4 });
+p.strokes(arrowHead(notePts, 7), 'var(--ink-2)', 1.2);
+const ticks = [0, 5, 10, 15, 20, 25];
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {ticks.map((k) => (
+    <g>
+      <line x1={left} x2={left + size} y1={Y(k * 1000)} y2={Y(k * 1000)} stroke="var(--rule)" stroke-width="1" />
+      <line x1={X(k * 1000)} x2={X(k * 1000)} y1={top} y2={bottom} stroke="var(--rule)" stroke-width="1" />
+      <text class="lbl-s" x={left - 8} y={Y(k * 1000) + 4} text-anchor="end">{k}</text>
+      <text class="lbl-s" x={X(k * 1000)} y={bottom + 16} text-anchor="middle">{k}</text>
+    </g>
+  ))}
+  <path d={path(empty)} stroke="var(--ink-3)" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.6" />
+  <path d={path(human)} stroke="var(--denim)" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8" />
+  <path d={path(mouse)} stroke="var(--terra)" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8" />
+  <path d={path(mixed)} stroke="var(--ink)" stroke-width="7" stroke-linecap="round" fill="none" />
+  <path d={path(mixed)} stroke="var(--mustard)" stroke-width="4.6" stroke-linecap="round" fill="none" />
+  {p.out.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <text class="hand" x={legX} y={noteY}>dwie komórki człowieka</text>
+  <text class="hand" x={legX} y={noteY + 22}>w jednej kropli</text>
+  <text class="lbl-s" x={left + size / 2} y={bottom + 36} text-anchor="middle">UMI z genów człowieka (tys.)</text>
+  <text class="lbl-s" x="20" y={top + size / 2} text-anchor="middle" transform={`rotate(-90 20 ${top + size / 2})`}>UMI z genów myszy (tys.)</text>
+  <g>
+    <line x1={legX} x2={legX} y1={top + 40} y2={top + 40} stroke="var(--denim)" stroke-width="8" stroke-linecap="round" />
+    <text class="lbl" x={legX + 14} y={top + 45}>tylko człowiek ({human.length})</text>
+    <line x1={legX} x2={legX} y1={top + 66} y2={top + 66} stroke="var(--terra)" stroke-width="8" stroke-linecap="round" />
+    <text class="lbl" x={legX + 14} y={top + 71}>tylko mysz ({mouse.length})</text>
+    <line x1={legX} x2={legX} y1={top + 92} y2={top + 92} stroke="var(--ink)" stroke-width="10" stroke-linecap="round" />
+    <line x1={legX} x2={legX} y1={top + 92} y2={top + 92} stroke="var(--mustard)" stroke-width="7" stroke-linecap="round" />
+    <text class="lbl" x={legX + 14} y={top + 97}>dublety człowiek + mysz ({mixed.length})</text>
+    <line x1={legX} x2={legX} y1={top + 118} y2={top + 118} stroke="var(--ink-3)" stroke-width="7" stroke-linecap="round" />
+    <text class="lbl" x={legX + 14} y={top + 123}>puste krople ({empty.length})</text>
+  </g>
+</svg>

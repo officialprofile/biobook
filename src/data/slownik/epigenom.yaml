@@ -1,0 +1,86 @@
+# ---------- rozdział: Epigenom inaczej ----------
+
+epigenom:
+  termin: "epigenom"
+  ang: "epigenome"
+  krotko: "Wszystkie znaczniki chemiczne na DNA i histonach komórki oraz stan jej chromatyny. Zmienia się między typami komórek, choć sekwencja DNA jest ta sama."
+  zobacz: [metylacja-dna, modyfikacja-histonu]
+
+chip-seq:
+  termin: "ChIP-seq"
+  ang: "chromatin immunoprecipitation sequencing"
+  krotko: "Metoda pomiaru, gdzie w genomie siedzi wybrane białko albo znacznik histonu: chromatynę się utrwala i tnie, przeciwciało wyłapuje kawałki z celem, a sekwencjonowanie pokazuje, skąd pochodzą."
+  zobacz: [immunoprecypitacja, proba-input]
+
+immunoprecypitacja:
+  termin: "immunoprecypitacja"
+  ang: "immunoprecipitation"
+  krotko: "Wyłapywanie z mieszaniny cząsteczek, które rozpoznaje przeciwciało, za pomocą kulek wiążących przeciwciała."
+
+sonikacja:
+  termin: "sonikacja"
+  ang: "sonication"
+  krotko: "Rozbijanie chromatyny lub DNA ultradźwiękami na kawałki długości kilkuset par zasad."
+
+proba-input:
+  termin: "próba kontrolna input"
+  ang: "input control"
+  krotko: "Ta sama pocięta chromatyna co w ChIP-seq, ale bez wyłapywania przeciwciałem. Pokazuje tło: miejsca, które dają więcej odczytów niezależnie od celu."
+
+cut-and-run:
+  termin: "CUT&RUN"
+  ang: "Cleavage Under Targets and Release Using Nuclease"
+  krotko: "Metoda, w której przeciwciało w nieutrwalonym jądrze przyciąga nukleazę MNase. Nukleaza wycina DNA wokół celu, a wycięte fragmenty wypływają z jądra do sekwencjonowania."
+  zobacz: [mnaza, bialko-a]
+
+cut-and-tag:
+  termin: "CUT&Tag"
+  ang: "Cleavage Under Targets and Tagmentation"
+  krotko: "Metoda, w której przeciwciało w jądrze przyciąga transpozazę Tn5 połączoną z białkiem A. Tn5 tnie DNA tylko obok celu i od razu dokleja adaptery."
+  zobacz: [tn5, bialko-a]
+
+mnaza:
+  termin: "nukleaza mikrokokowa (MNase)"
+  ang: "micrococcal nuclease"
+  krotko: "Bakteryjny enzym tnący DNA, aktywowany jonami wapnia. Łatwiej tnie DNA łącznikowe niż DNA nawinięte na nukleosomy."
+
+bialko-a:
+  termin: "białko A"
+  ang: "protein A"
+  krotko: "Białko bakterii Staphylococcus aureus, które mocno wiąże stałą część przeciwciał. Doczepione do enzymu kieruje go tam, gdzie siedzi przeciwciało."
+
+polycomb:
+  termin: "białka Polycomb"
+  ang: "Polycomb group proteins"
+  krotko: "Grupa białek, które wyłączają geny na długo, m.in. dokładając znacznik H3K27me3 na histony wokół nich."
+
+sekwencjonowanie-bisulfitowe:
+  termin: "sekwencjonowanie bisulfitowe"
+  ang: "bisulfite sequencing"
+  krotko: "Pomiar metylacji DNA: wodorosiarczyn sodu zamienia niemetylowaną cytozynę w uracyl, a zmetylowana zostaje cytozyną. Po PCR i sekwencjonowaniu C oznacza metylację, T jej brak."
+  zobacz: [metylacja-dna, cpg]
+
+hydroksymetylocytozyna:
+  termin: "5-hydroksymetylocytozyna (5hmC)"
+  ang: "5-hydroxymethylcytosine"
+  krotko: "Cytozyna z grupą hydroksymetylową, powstająca z 5-metylocytozyny przez enzymy TET. W sekwencjonowaniu bisulfitowym wygląda jak 5mC."
+
+em-seq:
+  termin: "EM-seq"
+  ang: "enzymatic methyl-seq"
+  krotko: "Pomiar metylacji bez wodorosiarczynu: enzymy chronią zmetylowane cytozyny, a enzym APOBEC3A zamienia pozostałe w uracyl. Mniej niszczy DNA niż bisulfit."
+
+mikromacierz-metylacyjna:
+  termin: "mikromacierz metylacyjna"
+  ang: "methylation array"
+  krotko: "Szkiełko z sondami dla wybranych pozycji CpG, np. Illumina EPIC (ponad 850 tys. pozycji). Mierzy metylację tylko w tych pozycjach, tanio i w wielu próbkach."
+
+wartosc-beta:
+  termin: "wartość beta"
+  ang: "beta value, methylation level"
+  krotko: "Odsetek zmetylowanych kopii danej pozycji CpG w próbce, od 0 do 1. W sekwencjonowaniu to liczba odczytów z C podzielona przez sumę odczytów z C i T."
+
+dbit:
+  termin: "DBiT (barkodowanie przez mikrokanały)"
+  ang: "deterministic barcoding in tissue"
+  krotko: "Barkodowanie skrawka tkanki dwoma zestawami równoległych mikrokanałów, poziomych i pionowych. Każde skrzyżowanie kanałów dostaje unikalną parę barkodów, czyli staje się pikselem."

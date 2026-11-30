@@ -1,0 +1,157 @@
+---
+lead: "Odczyt z sekwenatora nie niesie informacji, skąd pochodzi. Mapowanie szuka mu miejsca w genomie, a liczenie zamienia miliony takich miejsc w tabelę liczb dla genów. Na obu etapach zapadają decyzje, które zmieniają wynik: co zrobić z odczytem pasującym do kilku miejsc, z której nici ma pochodzić, jak krótki kawałek wystarczy."
+math: true
+---
+import CigarDecode from '../../components/fig/CigarDecode.astro';
+import Pileup from '../../components/fig/Pileup.astro';
+import Multimap from '../../components/fig/Multimap.astro';
+
+Po mapowaniu STAR zapisuje w pliku `Log.final.out` kilka odsetków: odczyty zmapowane jednoznacznie, zmapowane do wielu miejsc, do zbyt wielu miejsc i niezmapowane, bo dopasowanie wyszło za krótkie. Program featureCounts, który przypisuje odczyty do <T id="gen">genów</T>, kończy pracę tabelą: ile odczytów przypisał (`Assigned`), ile leżało poza genami (`Unassigned_NoFeatures`), ile zachodziło na dwa geny naraz (`Unassigned_Ambiguity`) i ile pasowało do kilku miejsc genomu (`Unassigned_MultiMapping`). Każda z tych liczb odpowiada jednej decyzji podjętej po drodze od <T id="odczyt">odczytu</T> do tabeli zliczeń.
+
+## Na czym polega mapowanie
+
+<T id="mapowanie">Mapowanie</T> to znalezienie dla odczytu miejsca w <T id="genom-referencyjny">genomie referencyjnym</T>, z którego najpewniej pochodzi. Genom człowieka ma około 3,1 miliarda liter, a przebieg sekwenatora setki milionów odczytów, więc porównanie każdego odczytu z całym genomem litera po literze nie wchodzi w grę. Program mapujący buduje raz <T id="indeks-genomu">indeks genomu</T>, strukturę danych, w której każde krótkie słowo sekwencji znajduje się bez przeglądania całego genomu. Jak takie indeksy powstają i ile zajmują, opisuje <Ch slug="referencja-i-deduplikacja">rozdział</Ch>.
+
+Większość programów działa metodą <T id="seed-and-extend">ziarna i rozszerzenia</T>. Najpierw szuka w indeksie miejsc, gdzie krótkie kawałki odczytu, ziarna, pasują dokładnie. Potem w tych miejscach dopasowuje cały odczyt algorytmem programowania dynamicznego, w rodzaju algorytmu Smitha i Watermana, który dopuszcza <T id="niedopasowanie">niedopasowania</T>, czyli pozycje z inną literą niż w genomie, oraz <T id="indel">indele</T>, wstawione i brakujące litery. Każde dopasowanie dostaje wynik: punkty za zgodne litery minus kary za różnice. Wygrywa miejsce z najlepszym wynikiem.
+
+## Programy do różnych danych
+
+Odczyty RNA wymagają innych programów niż odczyty DNA. Gen składa się z <T id="ekson">egzonów</T>, odcinków, które zostają w dojrzałym <T id="mrna">mRNA</T>, i <T id="intron">intronów</T>, odcinków wycinanych z RNA (<Ch slug="gen-transkrypcja-splicing">rozdział</Ch>). Odczyt z mRNA może więc leżeć na genomie w dwóch kawałkach odległych o tysiące liter.
+
+- **DNA, krótkie odczyty.** BWA-MEM i jego szybsza wersja bwa-mem2, która daje te same wyniki, oraz bowtie2. Odczyt DNA leży na genomie zwykle w jednym kawałku; odczyt rozcięty między dwa odległe miejsca dostaje drugie, uzupełniające dopasowanie (bit 2048).
+- **RNA, krótkie odczyty.** Odczyt przechodzący przez <T id="zlacze-splicingowe">złącze</T> dwóch egzonów leży na genomie w dwóch kawałkach rozdzielonych intronem. <T id="mapowanie-splicingowe">Mapowanie ze splicingiem</T> robią STAR i HISAT2. STAR wbudowuje do indeksu złącza znane z <T id="adnotacja">adnotacji</T> genów, a nowe znajduje sam.
+- **Długie odczyty.** Minimap2 mapuje odczyty Nanopore i PacBio z ustawieniami dobranymi do platformy (`-x map-ont`, `-x map-hifi`) i długie odczyty RNA ze splicingiem (`-x splice`) (<Ch slug="aviti-i-nanopore">rozdział</Ch>).
+- **Bez mapowania na genom.** Kallisto robi <T id="pseudomapowanie">pseudomapowanie</T>: rozkłada odczyt na krótkie słowa (domyślnie po 31 liter) i sprawdza, z którymi <T id="transkrypt">transkryptami</T> wszystkie te słowa się zgadzają, bez wyznaczania dopasowania litera po literze. Salmon od wersji 1.0 w miejscach wskazanych przez wspólne słowa dodatkowo ocenia dopasowanie odczytu do transkryptu. Oba programy szacują potem statystycznie ilość każdego transkryptu, rozdzielając niejednoznaczne odczyty między <T id="izoforma">izoformy</T>. Działają wielokrotnie szybciej od mapowania na genom i domyślnie nie zapisują pliku BAM, w którym można obejrzeć pojedyncze odczyty.
+
+## Plik SAM i BAM
+
+Wynik mapowania zapisuje się w formacie <T id="sam-bam">SAM</T>: jeden wiersz na każde dopasowanie odczytu, 11 kolumn rozdzielonych tabulatorem i znaczniki na końcu. BAM to ta sama treść skompresowana do postaci binarnej. Przykładowy wiersz:
+
+```text
+odczyt_17 99 chr1 1001 255 3S9M2I4M1D5M250N5M = 1180 420 ACGTTCAG… FFFF:FF… NH:i:1 HI:i:1 nM:i:1
+```
+
+Kolumny po kolei:
+
+- **1. QNAME**: nazwa odczytu z pliku FASTQ, do pierwszej spacji (<Ch slug="jakosc-i-fastq">rozdział</Ch>).
+- **2. FLAG**: <T id="flaga-sam">flaga</T>, suma bitów opisujących dopasowanie. Najczęstsze bity: 1: odczyt z pary; 2: <T id="para-prawidlowa">para prawidłowa</T>; 4: odczyt niezmapowany; 16: odczyt na nici minus; 32: partner tego odczytu leży na nici minus; 64 i 128: pierwszy albo drugi odczyt pary; 256: <T id="dopasowanie-glowne">dopasowanie drugorzędne</T>; 1024: duplikat; 2048: dopasowanie uzupełniające. Flaga 99 to 1 + 2 + 32 + 64: pierwszy odczyt prawidłowej pary, ten odczyt na nici plus, jego partner na minus.
+- **3–4. RNAME, POS**: chromosom i pozycja pierwszej dopasowanej litery, liczona od 1 (<Ch slug="genom-i-chromosomy">rozdział</Ch>). Litery miękko przycięte, opisane niżej, się nie liczą.
+- **5. MAPQ**: <T id="jakosc-mapowania">jakość mapowania</T>. Każdy program liczy ją inaczej. W BWA i bowtie2 to oszacowanie prawdopodobieństwa, że miejsce jest złe, w skali <T id="phred">Phred</T>; BWA-MEM daje najwyżej 60, bowtie2 najwyżej 42, a odczyt z kilkoma równie dobrymi miejscami dostaje 0 albo 1. STAR wpisuje 255 odczytom jednoznacznym, a odczytom pasującym do $N$ miejsc część całkowitą liczby $-10 \log_{10}(1 - 1/N)$: 3 dla dwóch miejsc, 1 dla trzech i czterech, 0 dla pięciu i więcej.
+- **6. CIGAR**: opis ułożenia odczytu na genomie, rozpisany na rysunku poniżej.
+- **7–9. RNEXT, PNEXT, TLEN**: chromosom i pozycja drugiego odczytu pary oraz długość całego fragmentu (`=` znaczy „ten sam chromosom”).
+- **10–11. SEQ, QUAL**: sekwencja i jakości. Dla odczytu na nici minus (bit 16) program zapisuje <T id="odwrotne-dopelnienie">odwrotne dopełnienie</T> odczytu, tak żeby zgadzało się z genomem (<Ch slug="dna-i-sekwencja">rozdział</Ch>).
+
+<T id="cigar">CIGAR</T> to ciąg par liczba i litera. Litera mówi, co robi dany odcinek: M dopasowany (litera zgodna albo nie), I wstawiony w odczycie, D brakujący w odczycie, N pominięty odcinek genomu, czyli intron, S <T id="soft-clipping">miękko przycięty</T>, H twardo przycięty (litery usunięte z SEQ). Operacje M, D i N zużywają genom, a M, I i S zużywają odczyt.
+
+<Figure caption="Odczyt RNA na genomie, kolumna po kolumnie. Szare litery na początku odczytu nie pasują do genomu i zostają miękko przycięte.">
+  <CigarDecode />
+</Figure>
+
+Z CIGAR `3S9M2I4M1D5M250N5M` wynika: odczyt ma 3 + 9 + 2 + 4 + 5 + 5 = 28 liter, a na genomie zajmuje 9 + 4 + 1 + 5 + 250 + 5 = 274 pozycje, więc kończy się na pozycji POS + 273. Odległość edycyjna od genomu, czyli znacznik `NM`, wynosi 4: jedno niedopasowanie wewnątrz 9M, dwie wstawione litery i jedna brakująca. Operacji N (intronu) nie liczy się do NM. STAR zapisuje `NM` tylko na życzenie (`--outSAMattributes NH HI AS nM NM`); w przykładowym wierszu jest jego własny znacznik `nM`, liczba samych niedopasowań.
+
+Na końcu wiersza stoją <T id="tag-bam">znaczniki</T> w postaci `XX:typ:wartość`. STAR zapisuje domyślnie `NH` (do ilu miejsc pasuje odczyt), `HI` (numer tego dopasowania), `AS` (wynik dopasowania) i `nM` (liczba niedopasowań w parze).
+
+Cell Ranger dopisuje znaczniki danych jednokomórkowych: `CR` i `UR` to <T id="barkod-komorkowy">barkod komórki</T> i <T id="umi">UMI</T> tak, jak je odczytał sekwenator, `CB` i `UB` to te same sekwencje po korekcie błędów, a `GX` i `GN` to identyfikator i nazwa <T id="gen">genu</T>, z którym zgadza się dopasowanie.
+
+Plik BAM posortowany według pozycji ogląda się w <T id="przegladarka-genomu">przeglądarce genomu</T>, na przykład w IGV. Przeglądarka rysuje <T id="pokrycie">pokrycie</T> (liczbę odczytów nad każdą pozycją), odczyty ułożone w rzędach i geny z <T id="adnotacja">adnotacji</T>.
+
+<Figure caption="Schemat widoku przeglądarki genomu: pokrycie, odczyty pod genem z trzema egzonami i miejsce, w którym część odczytów ma inną literę niż genom.">
+  <Pileup />
+</Figure>
+
+## Odczyt w wielu miejscach
+
+Mniej więcej połowa genomu człowieka to powtórzenia: sekwencje obecne w wielu podobnych kopiach. Do tego dochodzą rodziny podobnych genów i <T id="pseudogen">pseudogeny</T>, nieczynne kopie genów. Pseudogen powstały z mRNA skopiowanego z powrotem na DNA nie ma intronów, więc odczyt przechodzący przez złącze egzonów genu pasuje do niego w jednym kawałku. Odczyt, który pasuje równie dobrze do kilku miejsc, to <T id="multimapping">odczyt wielokrotnie mapowany</T>.
+
+<Figure caption="Trzy odczyty o różnej jednoznaczności. Odczyt b przechodzi przez złącze w genie A i leży w jednym kawałku na pseudogenie A′.">
+  <Multimap />
+</Figure>
+
+STAR zapisuje odczyt pasujący do kilku miejsc we wszystkich tych miejscach: jedno dopasowanie jest główne, pozostałe mają bit 256. Domyślnie robi tak dla odczytów pasujących do najwyżej 10 miejsc; odczyt pasujący do większej liczby miejsc trafia do kategorii „mapped to too many loci” i jest traktowany jak niezmapowany. BWA i bowtie2 zapisują jedno miejsce i obniżają MAPQ.
+
+Program liczący musi zdecydować, co z takim odczytem zrobić:
+
+| Ustawienie | odczyt a (NH 1) | odczyt b (NH 2) | odczyt c (NH 5) |
+|---|---|---|---|
+| featureCounts, domyślnie | 1 dla genu A | nie liczony | nie liczony |
+| featureCounts `-M` | 1 | 1 w każdym miejscu | 1 w każdym miejscu |
+| featureCounts `-M --fraction` | 1 | po 1/2 | po 1/5 |
+| featureCounts `--primary` | 1 | 1 tam, gdzie jest główne | 1 tam, gdzie jest główne |
+| featureCounts `-Q 10` (dane ze STAR) | 1 | nie liczony | nie liczony |
+| salmon, kallisto | 1 | rozdzielony według oszacowanej ilości transkryptów | rozdzielony |
+
+featureCounts rozpoznaje odczyty wielokrotnie mapowane po znaczniku `NH`. Cell Ranger liczy tylko odczyty pewnie przypisane do jednego genu. Według dokumentacji odczyt, który STAR zmapował do kilku miejsc genomu, ale z tych miejsc tylko jedno leży w egzonie genu, dostaje od Cell Rangera MAPQ 255 i znacznik `mm` i jest liczony. Które odczyty weszły do macierzy jako cząsteczki, pokazuje znacznik `xf`: bit 8 ma jeden odczyt na każdą policzoną cząsteczkę.
+
+Przy domyślnym ustawieniu geny z bliskimi kopiami w genomie mają zaniżone liczby, bo część ich odczytów pasuje też do kopii. Odczyty <T id="rrna">rRNA</T> trafiają na kilka kopii <T id="rdna">rDNA</T> w genomie referencyjnym i na rozsiane po genomie fragmenty podobne do rRNA, więc są w większości odczytami wielokrotnie mapowanymi i znikają z tabeli zliczeń. Odsetek odczytów wielokrotnie mapowanych w raporcie STAR daje więc przybliżenie, ile rRNA było w bibliotece; dolicza się do niego też inne powtórzenia.
+
+## Miękkie przycięcie i krótkie dopasowania
+
+Gdy koniec odczytu nie pasuje do genomu, program może go nie dopasowywać. Litery zostają w kolumnie SEQ, a CIGAR oznacza je literą S. Tak wygląda adapter na końcu odczytu, którego nie przycięto, koniec o niskiej jakości albo kilka liter z sąsiedniego egzonu, za mało, żeby STAR rozpoznał złącze. STAR przycina końce domyślnie (`--alignEndsType Local`), bowtie2 domyślnie dopasowuje cały odczyt i przycina dopiero z opcją `--local`.
+
+Miękkie przycięcie pozwala zmapować odczyt z pozostałościami <T id="adapter">adaptera</T>, ale ma drugą stronę. STAR domyślnie wymaga, żeby dopasowane litery stanowiły co najmniej 66 % długości odczytu (dla par: sumy długości obu odczytów) i żeby wynik dopasowania osiągał 66 % tej długości (`--outFilterMatchNminOverLread` i `--outFilterScoreMinOverLread`). Oba progi można obniżyć, żeby zachować odczyty z krótkich <T id="insert">insertów</T>. Przy progu 0,3 i odczycie 50 liter wystarcza 15 dopasowanych liter.
+
+Tak krótki kawałek łatwo znaleźć przypadkiem. Losowe słowo długości $k$ występuje w genomie o długości $G$, licząc obie nici, średnio $2G / 4^k$ razy. Dla $G = 3{,}1 \cdot 10^9$ i $k = 15$ to około 6 trafień, dla $k = 20$ około 0,006. Odczyt-artefakt, na przykład z <T id="pusty-konstrukt">pustego konstruktu</T>, z ciągu A albo z kawałka adaptera, może więc dopasować w genomie kilkanaście liter, a resztę mieć miękko przyciętą. Jeśli to miejsce wypada w egzonie, featureCounts policzy go jako <T id="ekspresja">ekspresję</T> genu. Rozkład długości dopasowanej części odczytu (w pysam `query_alignment_length`) pokazuje, czy takich odczytów jest dużo; geny, które dostają głównie krótkie dopasowania, warto sprawdzić w przeglądarce genomu.
+
+## Nić biblioteki
+
+W <T id="biblioteka-niciowa">bibliotece niciowej</T> wiadomo, z której nici genu pochodzi odczyt (<Ch slug="dna-i-sekwencja">rozdział</Ch>). W protokole dUTP, na przykład w zestawach Illumina TruSeq Stranded, drugą nić <T id="cdna">cDNA</T> buduje się z uracylem zamiast tyminy i niszczy przed PCR, więc w bibliotece zostaje tylko pierwsza nić. R1 leży wtedy na nici przeciwnej do genu, a R2 na zgodnej. W bibliotekach 10x Genomics 3′ odczyt z cDNA, R2, leży na nici zgodnej z genem.
+
+Program liczący trzeba o tym poinformować. featureCounts ma opcję `-s`: 0 dla biblioteki bez informacji o nici (domyślnie), 1 gdy odczyt (przy parach: pierwszy odczyt) leży na nici genu, 2 gdy leży na przeciwnej. Dla par z biblioteki dUTP to `-s 2`. STAR z opcją `--quantMode GeneCounts` liczy wszystkie trzy warianty naraz w pliku `ReadsPerGene.out.tab`: kolumna 2 bez nici, 3 dla odczytów zgodnych z genem, 4 dla przeciwnych.
+
+Gdy nie wiadomo, jak przygotowano bibliotekę, porównaj liczby z `-s 1` i `-s 2` (albo kolumny 3 i 4 z STAR) albo użyj skryptu `infer_experiment.py` z pakietu RSeQC. W bibliotece niciowej jeden wariant daje wielokrotnie więcej przypisanych odczytów niż drugi, w bibliotece bez nici oba dają podobnie. Zły wybór zmienia liczby. `-s 1` dla biblioteki dUTP gubi większość odczytów i przypisuje część z nich genom leżącym na przeciwnej nici. `-s 0` dla biblioteki niciowej odkłada do `Unassigned_Ambiguity` odczyty z miejsc, gdzie nakładają się egzony dwóch genów z przeciwnych nici, a genowi dolicza odczyty RNA przepisanego z jego przeciwnej nici.
+
+## Geny, egzony i introny
+
+featureCounts domyślnie liczy odczyty na egzonach zapisanych w pliku <T id="gtf">GTF</T> (`-t exon`) i sumuje je dla genu (`-g gene_id`). Odczyt, który nie zachodzi na żaden egzon, trafia do `Unassigned_NoFeatures`; to odczyty z <T id="intron">intronów</T>, z obszarów między genami albo z <T id="dna-genomowe">DNA genomowego</T>. Odczyt zachodzący na egzony dwóch genów (z tej samej nici albo, w bibliotece bez nici, z dowolnych) trafia do `Unassigned_Ambiguity`, chyba że użyje się `-O` (policz w obu) albo `--largestOverlap` (policz tam, gdzie zachodzi bardziej). Opcja `-t gene` liczy odczyty na całej długości genu, z intronami, a `-f` liczy osobno każdy egzon. Przy parach `-p --countReadPairs` liczy fragmenty zamiast pojedynczych odczytów.
+
+Liczenie z intronami ma sens, gdy duża część RNA to niedojrzałe <T id="pre-mrna">pre-mRNA</T>, jeszcze z intronami, jak w danych z izolowanych jąder (<Ch slug="komorka">rozdział</Ch>). Cell Ranger od wersji 7.0 liczy domyślnie odczyty z intronów razem z egzonowymi (ustawienie `include-introns`). Dla porównań z danymi liczonymi tylko na egzonach trzeba to ustawienie wyrównać.
+
+## Macierz zliczeń
+
+Wynikiem liczenia jest <T id="macierz-zliczen">macierz zliczeń</T>: wiersz na gen, kolumna na próbkę albo na komórkę. W danych z całych próbek liczbą jest liczba odczytów albo fragmentów. W danych jednokomórkowych z <T id="umi">UMI</T> liczbą jest liczba różnych cząsteczek: odczyty z tym samym barkodem komórki, tym samym UMI i tym samym genem liczy się jako jedną cząsteczkę (<Ch slug="pcr-i-duplikaty">rozdział</Ch>). Macierz jednokomórkowa jest prawie pusta. W zbiorze PBMC 3k od 10x Genomics (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>) spośród 88,4 mln pól (32 738 genów × 2700 komórek) niezerowych jest 2,29 mln, czyli 2,6 %. Dlatego zapisuje się ją w postaci rzadkiej. Cell Ranger zapisuje ją w trzech plikach: `matrix.mtx.gz` (niezerowe pola jako trójki: wiersz, kolumna, wartość), `features.tsv.gz` i `barcodes.tsv.gz`.
+
+Macierz zawiera surowe liczby. Próbki i komórki różnią się liczbą odczytów, więc przed porównaniem trzeba je znormalizować.
+
+## Jak to wygląda w danych
+
+- **Raport STAR.** Wysoki odsetek „unmapped: too short” to zwykle adaptery i krótkie inserty albo zły genom. Wysoki odsetek „mapped to multiple loci” w RNA-seq często oznacza dużo rRNA.
+- **Podsumowanie featureCounts.** Dużo `Unassigned_NoFeatures` to odczyty z intronów i spoza genów: pre-mRNA, DNA genomowe albo zła adnotacja. Dużo `Unassigned_MultiMapping` to powtórzenia i rRNA.
+- **Kolumny 3 i 4 w `ReadsPerGene.out.tab`.** Ich stosunek mówi, czy biblioteka jest niciowa i w którą stronę.
+- **<T id="wariant">Wariant</T> <T id="heterozygota">heterozygotyczny</T> w przeglądarce.** Mniej więcej połowa odczytów ma w jednej kolumnie inną literę (<Ch slug="genom-i-chromosomy">rozdział</Ch>). Kolumna, w której inną literę mają tylko odczyty jednej nici albo tylko ich końce, to częściej błąd niż wariant.
+- **Geny liczone z krótkich dopasowań.** Gdy gen dostaje głównie dopasowania z kilkunastu liter, odczyty to raczej artefakty niż RNA tego genu.
+
+## Na co uważać
+
+- Mapuj i licz z tą samą wersją genomu i adnotacji (<Ch slug="referencja-i-deduplikacja">rozdział</Ch>).
+- Sprawdź nić biblioteki przed liczeniem, nie po.
+- Ustal jedną zasadę dla odczytów wielokrotnie mapowanych w całym projekcie i zapisz ją w metodach.
+- Progi MAPQ nie przenoszą się między programami. `-Q 255` ma sens tylko dla STAR; w BWA i bowtie2 MAPQ jest w skali Phred, więc próg 20 odrzuca odczyty, którym program przypisuje ponad 1 % szans na złe miejsce.
+- Jeśli obniżasz progi długości dopasowania w STAR, przejrzyj rozkład długości dopasowań i geny, które zyskały najwięcej odczytów.
+
+## Źródła
+
+<div class="sources">
+
+1. Li H., Durbin R. Fast and accurate short read alignment with Burrows–Wheeler transform. *Bioinformatics* 25, 1754–1760 (2009). [doi:10.1093/bioinformatics/btp324](https://doi.org/10.1093/bioinformatics/btp324)
+2. Vasimuddin Md. i in. Efficient architecture-aware acceleration of BWA-MEM for multicore systems. *2019 IEEE International Parallel and Distributed Processing Symposium (IPDPS)*, 314–324 (2019). [doi:10.1109/IPDPS.2019.00041](https://doi.org/10.1109/IPDPS.2019.00041)
+3. Langmead B., Salzberg S. L. Fast gapped-read alignment with Bowtie 2. *Nature Methods* 9, 357–359 (2012). [doi:10.1038/nmeth.1923](https://doi.org/10.1038/nmeth.1923)
+4. Dobin A. i in. STAR: ultrafast universal RNA-seq aligner. *Bioinformatics* 29, 15–21 (2013). [doi:10.1093/bioinformatics/bts635](https://doi.org/10.1093/bioinformatics/bts635)
+5. Dobin A. STAR manual 2.7 (MAPQ, znaczniki, filtry, `--quantMode GeneCounts`). [github.com/alexdobin/STAR](https://github.com/alexdobin/STAR/blob/master/doc/STARmanual.pdf)
+6. Kim D. i in. Graph-based genome alignment and genotyping with HISAT2 and HISAT-genotype. *Nature Biotechnology* 37, 907–915 (2019). [doi:10.1038/s41587-019-0201-4](https://doi.org/10.1038/s41587-019-0201-4)
+7. Li H. Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics* 34, 3094–3100 (2018). [doi:10.1093/bioinformatics/bty191](https://doi.org/10.1093/bioinformatics/bty191)
+8. Bray N. L. i in. Near-optimal probabilistic RNA-seq quantification. *Nature Biotechnology* 34, 525–527 (2016). [doi:10.1038/nbt.3519](https://doi.org/10.1038/nbt.3519)
+9. Patro R. i in. Salmon provides fast and bias-aware quantification of transcript expression. *Nature Methods* 14, 417–419 (2017). [doi:10.1038/nmeth.4197](https://doi.org/10.1038/nmeth.4197)
+10. Srivastava A. i in. Alignment and mapping methodology influence transcript abundance estimation. *Genome Biology* 21, 239 (2020). [doi:10.1186/s13059-020-02151-8](https://doi.org/10.1186/s13059-020-02151-8); dokumentacja salmon (`--writeMappings`): [salmon.readthedocs.io](https://salmon.readthedocs.io/en/latest/salmon.html)
+11. Smith T. F., Waterman M. S. Identification of common molecular subsequences. *Journal of Molecular Biology* 147, 195–197 (1981). [doi:10.1016/0022-2836(81)90087-5](https://doi.org/10.1016/0022-2836(81)90087-5)
+12. Li H. i in. The Sequence Alignment/Map format and SAMtools. *Bioinformatics* 25, 2078–2079 (2009). [doi:10.1093/bioinformatics/btp352](https://doi.org/10.1093/bioinformatics/btp352)
+13. The SAM/BAM Format Specification Working Group. *Sequence Alignment/Map Format Specification*. [samtools.github.io/hts-specs/SAMv1.pdf](https://samtools.github.io/hts-specs/SAMv1.pdf)
+14. Liao Y., Smyth G. K., Shi W. featureCounts: an efficient general purpose program for assigning sequence reads to genomic features. *Bioinformatics* 30, 923–930 (2014). [doi:10.1093/bioinformatics/btt656](https://doi.org/10.1093/bioinformatics/btt656); opcje według featureCounts 2.0.3.
+15. Treangen T. J., Salzberg S. L. Repetitive DNA and next-generation sequencing: computational challenges and solutions. *Nature Reviews Genetics* 13, 36–46 (2012). [doi:10.1038/nrg3117](https://doi.org/10.1038/nrg3117)
+16. Levin J. Z. i in. Comprehensive comparative analysis of strand-specific RNA sequencing methods. *Nature Methods* 7, 709–715 (2010). [doi:10.1038/nmeth.1491](https://doi.org/10.1038/nmeth.1491)
+17. Wang L., Wang S., Li W. RSeQC: quality control of RNA-seq experiments. *Bioinformatics* 28, 2184–2185 (2012). [doi:10.1093/bioinformatics/bts356](https://doi.org/10.1093/bioinformatics/bts356)
+18. Robinson J. T. i in. Integrative genomics viewer. *Nature Biotechnology* 29, 24–26 (2011). [doi:10.1038/nbt.1754](https://doi.org/10.1038/nbt.1754)
+19. 10x Genomics. Cell Ranger: BAM output (znaczniki CB, UB, CR, UR, GX, GN, mm). [10xgenomics.com](https://www.10xgenomics.com/support/software/cell-ranger/latest/analysis/outputs/cr-outputs-bam)
+20. 10x Genomics. Cell Ranger 7.0 release notes; Intron mode recommendations. [10xgenomics.com](https://www.10xgenomics.com/support/software/cell-ranger/latest/miscellaneous/cr-intron-mode-rec)
+21. Zheng G. X. Y. i in. Massively parallel digital transcriptional profiling of single cells. *Nature Communications* 8, 14049 (2017). [doi:10.1038/ncomms14049](https://doi.org/10.1038/ncomms14049)
+
+</div>

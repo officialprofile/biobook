@@ -1,0 +1,118 @@
+---
+// Cluster formation on an Illumina flow cell in four steps: a library
+// molecule hybridises to a surface oligo, the oligo is extended into a copy,
+// the copy bends over to a neighbouring oligo (bridge) and is copied again,
+// repeated cycles give a cluster of identical strands in one spot.
+import { roundRect, cubic, resample, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+import { proteinBlob } from '../../lib/shapes';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Powstawanie klastra na komorze przepływowej' } = Astro.props;
+const p = new Pen('bridge');
+const extra: { d: string; fill: string }[] = [];
+const S = 168; // surface
+const H = S + 60;
+const PW = (width - 40) / 4;
+const X0 = (k: number) => 20 + k * PW;
+const C5 = 'var(--teal)';
+const C7 = 'var(--plum)';
+const CI = 'var(--denim)';
+const CC = 'var(--terra)';
+// alternating lawn of P5 and P7 oligos
+const lawn = [5, 7, 7, 5, 7, 5, 5, 7, 5, 7, 7, 5, 7];
+const oligoX = (k: number, i: number) => X0(k) + 12 + i * 11.2;
+function surface(k: number) {
+  const x0 = X0(k);
+  p.fill(roundRect(x0, S, PW - 14, 14, 3), 'var(--sky)', 0.45, 0.4, [0, 0]);
+  p.line([[x0, S], [x0 + PW - 14, S]], 'var(--ink)', 2, 0.4, 1);
+  lawn.forEach((t, i) => {
+    const x = oligoX(k, i);
+    p.fill(roundRect(x - 1.6, S - 13, 3.2, 12, 1.5), t === 5 ? C5 : C7, undefined, 0.15, [0, 0]);
+  });
+}
+// a strand along `pts`, coloured in segments by fraction of its length
+function strand(pts: Pt[], segs: [number, string][], size = 4.4) {
+  const r = resample(pts, 2);
+  let from = 0;
+  for (const [to, fill] of segs) {
+    const a = Math.round(from * (r.length - 1));
+    const b = Math.max(a + 1, Math.round(to * (r.length - 1)));
+    p.line(r.slice(a, b + 1), fill, size, 0.25, 0.6);
+    from = to;
+  }
+}
+const up = (x: number, h: number, lean = 0): Pt[] => [[x, S - 13], [x + lean * 0.5, S - 13 - h / 2], [x + lean, S - 13 - h]];
+
+surface(0);
+surface(1);
+surface(2);
+surface(3);
+
+// 1. a library molecule sits on a P7 oligo
+{
+  const x = oligoX(0, 7) + 3.2;
+  strand([[x, S - 2], [x, S - 132]], [[0.14, C7], [0.86, CI], [1, C5]]);
+}
+// 2. the oligo is extended into a copy; the template washes away
+{
+  const xo = oligoX(1, 7);
+  strand(up(xo, 118), [[0.14, C7], [0.86, CC], [1, C5]]);
+  const xt = xo + 7;
+  for (let y = S - 6; y > S - 132; y -= 12) p.line([[xt + (S - y) * 0.06, y], [xt + (S - y) * 0.06 + 0.6, y - 7]], 'var(--ink-3)', 1.6, 0.1, 0.5);
+  p.arrow([[xt + 14, S - 96], [xt + 30, S - 112]], 'var(--ink-3)', 1.3, 6);
+}
+// 3. the copy bends over to a neighbouring P5 oligo and is copied again
+{
+  const xa = oligoX(2, 4);
+  const xb = oligoX(2, 8);
+  const arch = cubic([xa, S - 13], [xa - 6, S - 150], [xb + 6, S - 150], [xb, S - 13], 60);
+  strand(arch, [[0.1, C7], [0.9, CC], [1, C5]]);
+  const inner = cubic([xb - 5, S - 13], [xb - 1, S - 122], [xa + 8, S - 132], [xa + 4, S - 40], 50);
+  const grown = inner.slice(0, 34);
+  strand(grown, [[0.2, C5], [1, CI]], 3.6);
+  const tip = grown[grown.length - 1];
+  for (const s of proteinBlob(tip[0] - 7, tip[1] + 2, 8, 'br-pol', 'var(--sage)')) extra.push(s);
+}
+// 4. many identical strands in one spot
+{
+  const lean = [-6, -3, 2, -2, 4, 1, -4, 3, 0, 5, -1, 2, -3];
+  const hgt = [104, 112, 98, 116, 108, 120, 102, 114, 110, 100, 118, 106, 96];
+  lawn.forEach((t, i) => {
+    if (i === 0 || i === lawn.length - 1) return;
+    strand(up(oligoX(3, i), hgt[i], lean[i]), [[0.14, t === 7 ? C7 : C5], [0.86, CI], [1, t === 7 ? C5 : C7]], 3.4);
+  });
+}
+const steps = [
+  ['1. przyłączenie', 'do oligonukleotydu'],
+  ['2. kopia', 'matryca odpływa'],
+  ['3. mostek', 'kopia sięga sąsiada'],
+  ['4. klaster', 'tysiące kopii, ok. 1 µm'],
+];
+const legend: [string, string][] = [
+  [C5, 'P5'],
+  [C7, 'P7'],
+  [CI, 'insert'],
+  [CC, 'kopia'],
+];
+const lg = new Pen('bridge-lg');
+legend.forEach(([fill], i) => lg.line([[24 + i * 92, 14], [44 + i * 92, 14]], fill, 5, 0.1, 0.5));
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {extra.map((s) => <path d={s.d} fill={s.fill} />)}
+  {lg.shapes.map((s) => <path d={s.d} fill={s.fill} />)}
+  {legend.map(([, t], i) => <text class="lbl-s" x={50 + i * 92} y="18">{t}</text>)}
+  <text class="hand" x={X0(1) + PW / 2 + 22} y={S - 124} text-anchor="start" font-size="16">wymyta</text>
+  <text class="hand" x={X0(2) + 12} y={S - 70} text-anchor="start" font-size="16">polimeraza</text>
+  {steps.map(([a, b], k) => (
+    <>
+      <text class="lbl-b" x={X0(k) + (PW - 14) / 2} y={S + 36} text-anchor="middle">{a}</text>
+      <text class="lbl-s" x={X0(k) + (PW - 14) / 2} y={S + 52} text-anchor="middle">{b}</text>
+    </>
+  ))}
+</svg>

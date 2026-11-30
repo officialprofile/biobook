@@ -1,0 +1,140 @@
+---
+lead: "W metodach multiome jedna komórka daje dwie biblioteki: RNA i otwartą chromatynę. Z obu naraz da się szukać odcinków DNA, które sterują konkretnymi genami, choć korelacja w danych to jeszcze nie dowód regulacji."
+---
+
+import BarcodeScatter from '../../components/fig/BarcodeScatter.astro';
+import EnhancerLoop from '../../components/fig/EnhancerLoop.astro';
+import WnnSketch from '../../components/fig/WnnSketch.astro';
+import PeakGeneArcs from '../../components/fig/PeakGeneArcs.astro';
+import PeakGeneCorr from '../../components/widget/PeakGeneCorr.astro';
+
+Po analizie danych <T id="multiome">multiome</T> zostają dwie macierze z tymi samymi kolumnami: geny × komórki z biblioteki RNA i <T id="pik">piki</T> × komórki z biblioteki ATAC. W publicznym zbiorze 10x Genomics z jąder białych krwinek (<T id="pbmc">PBMC</T> Multiome 3k) Cell Ranger ARC uznał za komórki 2711 barkodów. Mediana to 3790 cząsteczek RNA i 14 479 fragmentów ATAC na komórkę. Pierwsza macierz mówi, które <T id="gen">geny</T> komórka przepisuje, druga, które odcinki DNA ma odsłonięte. Pomiar obu w tej samej komórce pozwala pytać, który odsłonięty odcinek idzie w parze z którym genem.
+
+## Jak geny są sterowane z daleka
+
+Jak <T id="czynnik-transkrypcyjny">czynniki transkrypcyjne</T> rozpoznają <T id="motyw">motywy</T> w <T id="promotor">promotorach</T> i <T id="enhancer">enhancerach</T> i uruchamiają <T id="ekspresja">ekspresję</T> genów, opisuje <Ch slug="chromatyna-i-nukleosomy">rozdział</Ch> o chromatynie. Tu ważny jest jeden szczegół: przy kontakcie enhancera z promotorem białka pośredniczące, m.in. kompleks Mediator, łączą czynnik transkrypcyjny siedzący w enhancerze z <T id="polimeraza-rna">polimerazą RNA</T> przy promotorze (Schoenfelder i Fraser 2019).
+
+<Figure caption="Enhancer oddalony od genu dotyka promotora przez pętlę DNA. Żółty odcinek to enhancer, zielony to promotor.">
+  <EnhancerLoop />
+</Figure>
+
+Gen ma zwykle kilka enhancerów, każdy czynny w innych typach komórek albo w innych warunkach. Enhancer nie musi sterować najbliższym genem: pętla może przeskoczyć sąsiada. Dlatego z samej mapy otwartej chromatyny nie da się powiedzieć, który gen włącza dany odcinek. Dane multiome pozwalają to sprawdzić statystycznie, bo w każdej komórce widać i otwarte odcinki, i RNA genów.
+
+## Dwie biblioteki z jednej komórki
+
+10x Multiome zaczyna od wyizolowanych <T id="jadro-komorkowe">jąder</T>. <T id="tn5">Transpozaza Tn5</T> tnie ich <T id="chromatyna">chromatynę</T> jeszcze w probówce, zanim jądra trafią do kropli. W kropli jądro spotyka <T id="kulka-zelowa">kulkę żelową</T> z dwoma rodzajami primerów: jedne łapią <T id="mrna">mRNA</T> za <T id="ogon-polia">ogon poli(A)</T>, drugie przyłączają się do adapterów na fragmentach DNA. Po rozbiciu kropel materiał dzieli się na dwie <T id="biblioteka">biblioteki</T>, które sekwencjonuje się osobno.
+
+Każdy z dwóch primerów na kulce niesie inny <T id="barkod-komorkowy">barkod</T>. W zbiorze PBMC Multiome 3k ta sama komórka ma barkod RNA `AAACAGCCAAATATCC-1` i barkod ATAC `ACAGCGGGTTGTGACT-1`; w żadnej parze barkody nie są identyczne. Cell Ranger ARC wie, które dwa barkody siedzą na tej samej kulce, i w pliku fragmentów zapisuje barkod ATAC przetłumaczony na barkod RNA. Kto łączy biblioteki z surowych odczytów własnym programem, musi to tłumaczenie powtórzyć, bo samo przecięcie list barkodów da pusty wynik.
+
+SHARE-seq robi to inaczej (<Ch slug="biblioteka">rozdział</Ch>). W utrwalonych komórkach Tn5 tnie chromatynę, a <T id="odwrotna-transkryptaza">odwrotna transkryptaza</T> przepisuje RNA na <T id="cdna">cDNA</T>. Potem komórki przechodzą trzy rundy <T id="split-pool">split-pool</T>, w których ten sam barkod przyłącza się do cDNA i do fragmentów DNA. Obie biblioteki mają więc identyczne barkody. Primer odwrotnej transkrypcji niesie biotynę, więc cDNA wyciąga się kulkami pokrytymi streptawidyną, białkiem, które bardzo mocno wiąże biotynę; fragmenty DNA zostają w roztworze. Ma i współpracownicy (2020) zebrali tak 34 774 komórki skóry myszy. Wcześniej to samo robiły sci-CAR (Cao i in. 2018) i SNARE-seq (Chen i in. 2019).
+
+Komórki wybiera się z obu bibliotek naraz. Każdy barkod ma dwie liczby: fragmenty ATAC i cząsteczki RNA.
+
+<Figure caption="Każdy punkt to barkod z publicznego zbioru 10x Multiome (PBMC Multiome 3k, cały genom). Do 2711 komórek należy 88,8 % fragmentów ATAC i 81,3 % cząsteczek RNA.">
+  <BarcodeScatter kind="multiome" />
+</Figure>
+
+Komórki leżą w prawym górnym rogu, z dużą liczbą i fragmentów, i cząsteczek. Puste krople tworzą ogromną chmurę przy zerze: w tym zbiorze przynajmniej jeden fragment albo jedną cząsteczkę miało 624 335 barkodów. RNA pochodzi tu z jąder, więc zawiera dużo <T id="pre-mrna">pre-mRNA</T>: mediana udziału cząsteczek z <T id="intron">intronów</T> wynosi 31 %. Cell Ranger ARC domyślnie liczy je razem z cząsteczkami z <T id="ekson">egzonów</T>, jak w <T id="snrna-seq">snRNA-seq</T> (<Ch slug="komorka">rozdział</Ch>).
+
+## Dlaczego razem
+
+Te same komórki w dwóch pomiarach dają kilka rzeczy, których nie da się uzyskać z dwóch osobnych doświadczeń:
+
+- **Nazwy typów komórek.** <T id="klaster">Klastry</T> z ATAC dostają nazwy od <T id="gen-markerowy">genów markerowych</T> z RNA tych samych komórek. Przy osobnych pomiarach trzeba przenosić etykiety między zbiorami algorytmem, który może się pomylić.
+- **Kontrola jakości.** Komórka słaba w jednej bibliotece wypada z obu. <T id="dublet">Dublet</T> widoczny w jednym pomiarze znika też z drugiego.
+- **Który czynnik działa.** <T id="odchylenie-chromvar">Odchylenie chromVAR</T> wskazuje rodzinę czynników o podobnym motywie (<Ch slug="scatac-seq">rozdział</Ch>). RNA tej samej komórki pokazuje, który członek rodziny ma ekspresję.
+- **Który pik steruje którym genem.** Korelacja dostępności piku z ekspresją genu w tych samych komórkach, opisana niżej.
+
+## Ważeni najbliżsi sąsiedzi
+
+Analiza pojedynczych komórek zaczyna się od grafu sąsiedztwa: każda komórka łączy się z kilkunastoma najbardziej podobnymi, a na tym grafie liczy się klastry i <T id="umap">UMAP</T> (<Ch slug="scrna-seq">rozdział</Ch>). Przy dwóch pomiarach można zbudować dwa grafy, jeden z RNA i jeden z ATAC. Dla jednych komórek trafniejszych sąsiadów daje RNA, dla innych ATAC.
+
+<T id="wnn">WNN</T> (ang. *weighted nearest neighbors*, Hao i in. 2021) daje każdej komórce własne wagi. Dla każdej komórki program sprawdza, jak dobrze jej sąsiedzi z RNA przewidują jej profil, a jak dobrze robią to sąsiedzi z ATAC. Pomiar, którego sąsiedzi przewidują lepiej, dostaje większą wagę. Podobieństwo dwóch komórek to suma podobieństw w obu pomiarach ważona tymi wagami, a z niego powstaje jeden wspólny graf. Autorzy opisali metodę na 211 000 komórek krwi z CITE-seq, gdzie drugim pomiarem było 228 białek powierzchniowych (<Ch slug="dodatkowe-warstwy">rozdział</Ch>). Ten sam algorytm działa dla RNA i ATAC.
+
+<Figure caption="Schemat WNN, punkty symulowane. RNA rozdziela typy 1 i 2, ale miesza 3 i 4; ATAC odwrotnie. Zaznaczona komórka typu 3 ma trafnych sąsiadów w ATAC, więc dostaje dużą wagę ATAC.">
+  <WnnSketch />
+</Figure>
+
+Inne podejścia łączą pomiary wcześniej. Najprostsze skleja składowe PCA z RNA ze składowymi <T id="lsi">LSI</T> z ATAC w jeden wektor. MOFA+ szuka wspólnych ukrytych zmiennych, które tłumaczą zmienność obu macierzy naraz (Argelaguet i in. 2020).
+
+## Od piku do genu
+
+<T id="powiazanie-pik-gen">Powiązanie pik–gen</T> to para, w której dostępność piku i ekspresja genu korelują ze sobą w komórkach. Procedura wygląda podobnie we wszystkich narzędziach:
+
+1. Dla każdego genu bierze się piki w oknie wokół jego <T id="tss">TSS</T>. Signac domyślnie sięga 500 tys. pz w każdą stronę, ArchR 250 tys. pz, a Ma i współpracownicy w SHARE-seq 50 tys. pz.
+2. Dla każdej pary pik–gen liczy się korelację w komórkach: Pearsona w Signac, Spearmana w SHARE-seq.
+3. Tę samą korelację liczy się dla pików tła: losowych pików o podobnej <T id="zawartosc-gc">zawartości GC</T> i dostępności. Signac bierze 200 takich pików z innych chromosomów, dopasowanych też pod względem długości; SHARE-seq 100, dopasowanych tylko pod względem GC i dostępności. Z rozkładu tła liczy się z-score i wartość p.
+4. Zostają pary z p poniżej 0,05; Signac odrzuca dodatkowo pary z |r| poniżej 0,05.
+
+Tło usuwa część korelacji, które nie mają nic wspólnego z regulacją. Jądro z większą liczbą fragmentów ma zwykle więcej cząsteczek RNA, bo obie liczby zależą od jakości jądra i od tego, ile materiału złapano w kropli; w PBMC Multiome 3k korelacja Spearmana tych dwóch liczb w komórkach wynosi 0,21. Piki otwarte w wielu komórkach korelują przez to z wieloma genami naraz. Piki bogate w GC dokładają własny błąd: to, jak dobrze łapie się i powiela DNA o dużej zawartości GC, różni się między komórkami (Schep i in. 2017). Pik tła o tych samych cechach pokazuje, ile korelacji daje sama technika.
+
+Pojedyncza para pik–gen ma w komórce zwykle zero albo jeden fragment i zero albo kilka cząsteczek RNA, więc korelacje na poziomie komórek są małe. ArchR łączy dlatego komórki w <T id="metakomorka">metakomórki</T>: 500 grup po 100 sąsiednich komórek, i liczy korelację na sumach. Symulacja poniżej pokazuje, co to zmienia.
+
+<PeakGeneCorr />
+
+Symulacja ma 1500 komórek, każda z ukrytym stanem od 0 do 1, który określa, jak często pik jest otwarty. Suwak „powiązanie pik → gen” ustala, o ile otwarty pik podnosi ekspresję genu w tej samej komórce. Suwak „wspólna zależność” sprawia, że gen rośnie razem ze stanem komórki, niezależnie od piku. Przy samych komórkach (1 komórka w metakomórce) korelacja prawdziwego powiązania wychodzi mała, bo większość komórek ma w piku zero fragmentów. Metakomórki podnoszą ją wyraźnie; więcej fragmentów na komórkę też, bo mniej otwartych pików trafia przypadkiem na zero. Ustaw powiązanie na 0, a wspólną zależność na 1: korelacja metakomórek wychodzi nawet wyższa niż przy prawdziwym powiązaniu, choć pik w ogóle nie wpływa na gen. Symulacja grupuje komórki według prawdziwego ukrytego stanu, czyli w najlepszym możliwym przypadku, a suwak kończy się na 50 komórkach, podczas gdy ArchR używa 100.
+
+<Figure caption="Schemat ścieżki z powiązaniami: każdy łuk łączy pik z TSS genu, z którego ekspresją koreluje. Pozycje i siła powiązań wymyślone.">
+  <PeakGeneArcs />
+</Figure>
+
+Ma i współpracownicy (2020) znaleźli w skórze myszy 63 110 istotnych powiązań. Większość genów miała ich kilka, ale niektóre wyjątkowo dużo. Odcinek z ponad dziesięcioma powiązanymi pikami nazwali <T id="dorc">DORC</T> (ang. *domain of regulatory chromatin*) i znaleźli ich 857. DORC pokrywały się w dużej części ze <T id="superenhancer">superenhancerami</T>, skupiskami silnych enhancerów przy genach tożsamości komórki, i często należały do czynników transkrypcyjnych wyznaczających linię komórek. Dostępność DORC w komórce to suma fragmentów we wszystkich jego pikach, więc jest dużo mniej szumna niż pojedynczy pik.
+
+## Chromatyna przed RNA
+
+W tych samych danych ze skóry dostępność DORC rosła wcześniej niż ekspresja ich genów: komórki na drodze do nowego typu miały już otwarte enhancery, a jeszcze mało RNA. Na tej obserwacji opiera się <T id="potencjal-chromatyny">potencjał chromatyny</T>. Dla każdej komórki program wygładza dostępność DORC i ekspresję genów po 50 najbliższych sąsiadach. Potem szuka 10 komórek, których ekspresja najlepiej pasuje do dostępności chromatyny tej komórki. Strzałka od komórki do tych sąsiadów wskazuje, dokąd komórka zmierza. SCARlink liczy podobne strzałki z modelu regresji, który przewiduje ekspresję genu z dostępności <T id="kafelek-genomu">kafelków</T> wokół niego (Mitra i in. 2024).
+
+To podobna idea do <T id="predkosc-rna">prędkości RNA</T> z <Ch slug="roznicowanie">rozdziału</Ch> o różnicowaniu, z innym zegarem. Prędkość RNA korzysta z tego, że pre-mRNA powstaje przed dojrzałym mRNA, a ich proporcja zmienia się w ciągu godzin. Potencjał chromatyny korzysta z kolejności otwierania enhancerów i przepisywania genów. Obie metody rysują strzałki na UMAP i obie zakładają, że kolejność zdarzeń jest taka sama we wszystkich komórkach.
+
+## Sieci regulacyjne
+
+<T id="siec-regulacyjna">Sieć regulacyjna genów</T> to graf, w którym czynniki transkrypcyjne łączą się z genami, którymi sterują. Człowiek ma ponad 1600 czynników transkrypcyjnych, a motyw znamy dla mniej więcej dwóch trzecich z nich (Lambert i in. 2018).
+
+SCENIC (Aibar i in. 2017) buduje sieć z samego RNA. Najpierw szuka genów, których ekspresja idzie w parze z ekspresją czynnika. Potem zostawia tylko te, które mają motyw czynnika blisko swojego TSS. Czynnik z takimi genami to <T id="regulon">regulon</T>. Jego aktywność w komórce ocenia AUCell: program sprawdza, czy geny regulonu należą do najsilniej wyrażonych genów tej komórki.
+
+SCENIC+ (Bravo González-Blas i in. 2023) dokłada dane ATAC. Szuka otwartych odcinków, które mogą być enhancerami, sprawdza w nich ponad 30 000 motywów i łączy każdy odcinek z czynnikiem przez motyw, a z genem przez korelację dostępności z ekspresją. Wynikiem są trójki czynnik → enhancer → gen. FigR łączy w podobny sposób czynniki z DORC: przez motyw w pikach DORC i przez korelację ekspresji czynnika z dostępnością DORC (Kartha i in. 2022). Badia-i-Mompel i współpracownicy (2023), którzy porównali metody tego typu, wskazują, że trudno je ocenić, bo brakuje zbiorów z potwierdzoną odpowiedzią.
+
+Regulację sprawdza się doświadczeniem. Fulco i współpracownicy (2019) wyłączali kolejne kandydujące enhancery metodą <T id="crispri">CRISPRi</T> i mierzyli, czy ekspresja genu spada. Sprawdzili tak ponad 3500 par enhancer–gen dla 30 genów. Najlepiej przewidywał wynik prosty model: siła enhancera pomnożona przez częstość jego kontaktu z promotorem.
+
+## Jak to wygląda w danych
+
+- Dwie macierze z tymi samymi barkodami komórek.
+- RNA z jąder ma dużo odczytów z intronów (mediana 31 % cząsteczek w PBMC Multiome 3k) i mniej dojrzałego mRNA niż RNA z całych komórek.
+- Jeden pik mieści się zwykle w oknach kilku genów i bywa powiązany z kilkoma z nich naraz.
+- Lista powiązań pik–gen zależy od okna, liczby komórek w metakomórce i progów. Ten sam zbiór w Signac i w ArchR daje różne listy.
+- Geny DORC to w dużej części czynniki transkrypcyjne i geny tożsamości komórek.
+
+## Na co uważać
+
+- **Korelacja to nie regulacja.** Pik i gen, które oba są specyficzne dla jednego typu komórek, korelują w komórkach bez względu na to, czy pik steruje genem. Część tego efektu usuwa liczenie korelacji tylko w komórkach jednego typu albo wzdłuż jednej <T id="trajektoria">trajektorii</T>. Dowód daje wyłączenie enhancera, np. CRISPRi.
+- **Metakomórki zawyżają pewność.** Korelacja z sum 100 komórek jest wyższa niż z pojedynczych komórek. Komórki w sąsiednich metakomórkach nie są od siebie niezależne, więc wartości p liczone tak, jakby były, wychodzą zbyt optymistyczne. Porównuj korelacje tylko przy tym samym sposobie grupowania.
+- **Głębokość i GC.** Komórki głębiej zsekwencjonowane mają więcej wszystkiego. Bez normalizacji i bez pików tła o podobnym GC większość korelacji odzwierciedla jakość komórek.
+- **Okno decyduje, co znajdziesz.** Enhancer dalej niż granica okna nie zostanie przypisany do genu, a w szerokim oknie rośnie liczba przypadkowych powiązań.
+- **Dwie biblioteki, dwie kontrole jakości.** Biblioteki RNA i ATAC mają osobne <T id="saturacja">saturacje</T> i osobne problemy. Słaba biblioteka ATAC przy dobrej bibliotece RNA da poprawne klastry z RNA i bezużyteczne powiązania.
+- **Barkody 10x.** Nie łącz barkodów ATAC i RNA wprost. Zrób to przez tłumaczenie z Cell Ranger ARC albo na pliku fragmentów, w którym tłumaczenie już jest.
+
+## Źródła
+
+<div class="sources">
+
+1. Ma S. i in. Chromatin potential identified by shared single-cell profiling of RNA and chromatin. *Cell* 183, 1103–1116 (2020). [doi:10.1016/j.cell.2020.09.056](https://doi.org/10.1016/j.cell.2020.09.056)
+2. Cao J. i in. Joint profiling of chromatin accessibility and gene expression in thousands of single cells. *Science* 361, 1380–1385 (2018). [doi:10.1126/science.aau0730](https://doi.org/10.1126/science.aau0730)
+3. Chen S., Lake B. B., Zhang K. High-throughput sequencing of the transcriptome and chromatin accessibility in the same cell. *Nature Biotechnology* 37, 1452–1457 (2019). [doi:10.1038/s41587-019-0290-0](https://doi.org/10.1038/s41587-019-0290-0)
+4. Hao Y. i in. Integrated analysis of multimodal single-cell data. *Cell* 184, 3573–3587 (2021). [doi:10.1016/j.cell.2021.04.048](https://doi.org/10.1016/j.cell.2021.04.048)
+5. Argelaguet R. i in. MOFA+: a statistical framework for comprehensive integration of multi-modal single-cell data. *Genome Biology* 21, 111 (2020). [doi:10.1186/s13059-020-02015-1](https://doi.org/10.1186/s13059-020-02015-1)
+6. Stuart T. i in. Single-cell chromatin state analysis with Signac. *Nature Methods* 18, 1333–1341 (2021). [doi:10.1038/s41592-021-01282-5](https://doi.org/10.1038/s41592-021-01282-5)
+7. Granja J. M. i in. ArchR is a scalable software package for integrative single-cell chromatin accessibility analysis. *Nature Genetics* 53, 403–411 (2021). [doi:10.1038/s41588-021-00790-6](https://doi.org/10.1038/s41588-021-00790-6)
+8. Schoenfelder S., Fraser P. Long-range enhancer–promoter contacts in gene expression control. *Nature Reviews Genetics* 20, 437–455 (2019). [doi:10.1038/s41576-019-0128-0](https://doi.org/10.1038/s41576-019-0128-0)
+9. Lambert S. A. i in. The human transcription factors. *Cell* 172, 650–665 (2018). [doi:10.1016/j.cell.2018.01.029](https://doi.org/10.1016/j.cell.2018.01.029)
+10. Aibar S. i in. SCENIC: single-cell regulatory network inference and clustering. *Nature Methods* 14, 1083–1086 (2017). [doi:10.1038/nmeth.4463](https://doi.org/10.1038/nmeth.4463)
+11. Bravo González-Blas C. i in. SCENIC+: single-cell multiomic inference of enhancers and gene regulatory networks. *Nature Methods* 20, 1355–1367 (2023). [doi:10.1038/s41592-023-01938-4](https://doi.org/10.1038/s41592-023-01938-4)
+12. Schep A. N. i in. chromVAR: inferring transcription-factor-associated accessibility from single-cell epigenomic data. *Nature Methods* 14, 975–978 (2017). [doi:10.1038/nmeth.4401](https://doi.org/10.1038/nmeth.4401)
+13. Badia-i-Mompel P. i in. Gene regulatory network inference in the era of single-cell multi-omics. *Nature Reviews Genetics* 24, 739–754 (2023). [doi:10.1038/s41576-023-00618-5](https://doi.org/10.1038/s41576-023-00618-5)
+14. Fulco C. P. i in. Activity-by-contact model of enhancer–promoter regulation from thousands of CRISPR perturbations. *Nature Genetics* 51, 1664–1669 (2019). [doi:10.1038/s41588-019-0538-0](https://doi.org/10.1038/s41588-019-0538-0)
+15. Kartha V. K. i in. Functional inference of gene regulation using single-cell multi-omics. *Cell Genomics* 2, 100166 (2022). [doi:10.1016/j.xgen.2022.100166](https://doi.org/10.1016/j.xgen.2022.100166)
+16. Mitra S. i in. Single-cell multi-ome regression models identify functional and disease-associated enhancers and enable chromatin potential analysis. *Nature Genetics* 56, 627–636 (2024). [doi:10.1038/s41588-024-01689-8](https://doi.org/10.1038/s41588-024-01689-8)
+17. Domyślne parametry z kodu źródłowego Signac (`LinkPeaks`) i ArchR (`addPeak2GeneLinks`, `getReducedDims`). [github.com/stuart-lab/signac](https://github.com/stuart-lab/signac), [github.com/GreenleafLab/ArchR](https://github.com/GreenleafLab/ArchR)
+18. 10x Genomics. Cell Ranger ARC: fragments file (tłumaczenie barkodów ATAC na barkody RNA). [10xgenomics.com](https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/fragments-file)
+19. Dane: 10x Genomics, *PBMC from a healthy donor - granulocytes removed through cell sorting (3k)*, Cell Ranger ARC 2.0.0, plik `per_barcode_metrics.csv`, licencja CC BY 4.0.
+
+</div>

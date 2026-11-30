@@ -1,0 +1,99 @@
+---
+// A custom reference: the genome plus added sequences (ERCC spike-ins,
+// transgenes, a viral genome, one rDNA repeat unit), joined into one FASTA
+// and one GTF, from which a new index is built. Lengths of the added
+// sequences from GenBank records; blocks are not to scale.
+import { roundRect, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Genom referencyjny z dodanymi sekwencjami' } = Astro.props;
+const p = new Pen('rcu');
+type Txt = { x: number; y: number; t: string; cls?: string; anchor?: string; fill?: string; size?: number };
+const texts: Txt[] = [];
+
+const x0 = 20;
+const rowGap = 56;
+const y = (i: number) => 44 + i * rowGap;
+const bh = 16;
+
+// 1. the genome: chromosomes 1-22, X, Y (lengths in Mb, GRCh38), then chrM
+const mb = [249, 242, 198, 190, 182, 171, 159, 145, 138, 134, 135, 133, 114, 107, 102, 90, 83, 80, 59, 64, 47, 51, 156, 57];
+const total = mb.reduce((s, v) => s + v, 0);
+const gw = 360;
+let cx = x0;
+mb.forEach((v, i) => {
+  const ww = (v / total) * gw;
+  p.fill(roundRect(cx + 0.6, y(0) - bh / 2, ww - 1.2, bh, 2), i % 2 ? 'var(--sky)' : 'var(--denim)', undefined, 0.2, [0.6, 0.6] as Pt);
+  cx += ww;
+});
+p.outline(roundRect(x0, y(0) - bh / 2, gw, bh, 3), 'var(--ink)', 1.5, 0.3);
+p.shape(Array.from({ length: 25 }, (_, k) => [x0 + gw + 14 + 6.5 * Math.cos((k / 24) * Math.PI * 2), y(0) + 6.5 * Math.sin((k / 24) * Math.PI * 2)] as Pt), 'var(--mustard)', 1.3, 0.2);
+texts.push({ x: x0, y: y(0) - 16, t: 'genom GRCh38', cls: 'lbl-b' });
+texts.push({ x: x0 + 104, y: y(0) - 16, t: 'chromosomy 1–22, X, Y i chrM, 3,1 mld pz', cls: 'lbl-s' });
+
+// 2. ERCC: 92 short synthetic RNAs
+for (let k = 0; k < 92; k++) {
+  const xx = x0 + k * 3.9;
+  const hh = 8 + ((k * 37) % 11);
+  p.line([[xx, y(1) + bh / 2], [xx, y(1) + bh / 2 - hh]], 'var(--terra)', 2, 0.1, 0);
+}
+texts.push({ x: x0, y: y(1) - 16, t: 'ERCC', cls: 'lbl-b' });
+texts.push({ x: x0 + 42, y: y(1) - 16, t: '92 syntetyczne RNA z ogonem poli(A)', cls: 'lbl-s' });
+
+// 3. transgenes
+p.shape(roundRect(x0, y(2) - bh / 2, 44, bh, 3), 'var(--moss)', 1.5, 0.3);
+p.shape(roundRect(x0 + 56, y(2) - bh / 2, 62, bh, 3), 'var(--sage)', 1.5, 0.3);
+texts.push({ x: x0 + 22, y: y(2) + 4, t: 'EGFP', cls: 'lbl-s', anchor: 'middle', fill: 'var(--ink)', size: 10 });
+texts.push({ x: x0 + 87, y: y(2) + 4, t: 'Cre', cls: 'lbl-s', anchor: 'middle', fill: 'var(--ink)', size: 10 });
+texts.push({ x: x0, y: y(2) - 16, t: 'transgeny', cls: 'lbl-b' });
+texts.push({ x: x0 + 76, y: y(2) - 16, t: 'EGFP 720 pz, Cre 1032 pz (same CDS)', cls: 'lbl-s' });
+
+// 4. a viral genome (HPV16 is circular)
+p.shape(roundRect(x0, y(3) - bh / 2, 110, bh, 8), 'var(--plum)', 1.5, 0.3);
+texts.push({ x: x0, y: y(3) - 16, t: 'wirus', cls: 'lbl-b' });
+texts.push({ x: x0 + 44, y: y(3) - 16, t: 'HPV16, 7906 pz', cls: 'lbl-s' });
+
+// 5. one rDNA repeat unit
+p.shape(roundRect(x0, y(4) - bh / 2, 190, bh, 3), 'var(--clay)', 1.5, 0.3);
+texts.push({ x: x0, y: y(4) - 16, t: 'rDNA', cls: 'lbl-b' });
+texts.push({ x: x0 + 40, y: y(4) - 16, t: 'jedna jednostka 45S (U13369), 42 999 pz', cls: 'lbl-s' });
+
+// target files on the right
+const dx = 514;
+const dy = 92;
+function doc(x: number, yy: number, fill: string, ww: number, hh: number) {
+  const f = 14;
+  p.shape([[x, yy], [x + ww - f, yy], [x + ww, yy + f], [x + ww, yy + hh], [x, yy + hh], [x, yy]], fill, 1.7, 0.4);
+  p.line([[x + ww - f, yy], [x + ww - f, yy + f], [x + ww, yy + f]], 'var(--ink)', 1.2, 0.2, 0.5);
+}
+doc(dx + 46, dy + 14, 'var(--sage)', 100, 92);
+doc(dx, dy, 'var(--sky)', 100, 92);
+texts.push({ x: dx + 50, y: dy + 50, t: 'własny.fa', cls: 'mono', anchor: 'middle', fill: 'var(--ink)', size: 11 });
+texts.push({ x: dx + 123, y: dy + 64, t: '.gtf', cls: 'mono', anchor: 'middle', fill: 'var(--ink)', size: 11 });
+// arrows from each source row into the files
+const ends = [x0 + gw + 26, x0 + 92 * 3.9 + 6, x0 + 128, x0 + 120, x0 + 200];
+ends.forEach((ex, i) => {
+  const yy = y(i);
+  const tx = dx - 10;
+  const ty = dy + 22 + i * 13;
+  p.arrow([[ex + 4, yy], [440, yy], [tx, ty]] as Pt[], 'var(--ink-3)', 1.3, 7);
+});
+// then the index
+const iy = dy + 150;
+p.arrow([[dx + 60, dy + 112], [dx + 60, iy - 8]] as Pt[], 'var(--ink-2)', 1.6, 8);
+p.shape(roundRect(dx + 4, iy, 112, 30, 6), 'var(--sand)', 1.6, 0.4);
+texts.push({ x: dx + 60, y: iy + 20, t: 'nowy indeks', cls: 'lbl-b', anchor: 'middle' });
+texts.push({ x: dx + 60, y: iy + 58, t: 'wpis w .fa i w .gtf', cls: 'hand', anchor: 'middle', size: 17 });
+const H = y(4) + 40;
+---
+<svg viewBox={`0 0 ${width} ${Math.max(H, iy + 72)}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {texts.map((t) => (
+    <text class={t.cls ?? 'lbl-s'} x={t.x} y={t.y} text-anchor={t.anchor ?? 'start'} fill={t.fill} font-size={t.size}>{t.t}</text>
+  ))}
+</svg>

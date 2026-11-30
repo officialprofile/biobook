@@ -1,0 +1,131 @@
+---
+// A genome-browser view in the style of IGV: coverage track, stacked reads
+// (pointed end = direction; colour = strand), a heterozygous variant where
+// about half of the reads carry another letter, reads across splice
+// junctions, a few intronic reads, and the gene model below.
+import { roundRect, rng, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Odczyty pod genem w przeglądarce genomu' } = Astro.props;
+const p = new Pen('pu');
+const L = 20;
+const R = width - 20;
+type Iv = [number, number];
+const exons: Iv[] = [[50, 190], [300, 400], [520, 650]];
+const SNP = 352;
+const RL = 54; // read length in px
+const r = rng('pileup');
+type Read = { b: Iv[]; fwd: boolean; alt: boolean };
+const reads: Read[] = [];
+const inExon = (x: number) => exons.findIndex(([a, b]) => x >= a && x <= b);
+// exonic reads, more in the last exon (3′ end)
+const weights = [16, 14, 18];
+exons.forEach(([a, b], k) => {
+  for (let i = 0; i < weights[k]; i++) {
+    const s = a - 10 + r() * (b - a - RL + 20);
+    const e = s + RL;
+    if (e > b + 2) {
+      // runs off the exon end: spliced into the next exon if there is one
+      if (k < exons.length - 1) {
+        const over = e - b;
+        reads.push({ b: [[s, b], [exons[k + 1][0], exons[k + 1][0] + over]], fwd: r() < 0.5, alt: false });
+      }
+      continue;
+    }
+    if (s < a - 2) {
+      if (k > 0) reads.push({ b: [[exons[k - 1][1] - (a - s), exons[k - 1][1]], [a, e]], fwd: r() < 0.5, alt: false });
+      continue;
+    }
+    reads.push({ b: [[s, e]], fwd: r() < 0.5, alt: false });
+  }
+});
+// a few junction reads placed by hand so both junctions are visible
+reads.push({ b: [[160, 190], [300, 324]], fwd: true, alt: false });
+reads.push({ b: [[176, 190], [300, 340]], fwd: false, alt: false });
+reads.push({ b: [[372, 400], [520, 546]], fwd: true, alt: false });
+reads.push({ b: [[384, 400], [520, 558]], fwd: false, alt: false });
+// intronic reads
+for (const s of [424, 462]) reads.push({ b: [[s, s + RL]], fwd: r() < 0.5, alt: false });
+// heterozygous variant: about half of the reads over SNP carry the other letter
+let flip = false;
+reads
+  .filter((rd) => rd.b.some(([a, b]) => SNP >= a && SNP <= b))
+  .forEach((rd) => {
+    rd.alt = flip;
+    flip = !flip;
+  });
+// stack reads into rows
+reads.sort((u, v) => u.b[0][0] - v.b[0][0]);
+const rows: number[] = [];
+const top = 96;
+const RH = 8;
+const placed = reads.map((rd) => {
+  const s = rd.b[0][0];
+  const e = rd.b[rd.b.length - 1][1];
+  let row = rows.findIndex((end) => end + 5 < s);
+  if (row < 0) row = rows.length;
+  rows[row] = e;
+  return { ...rd, row };
+});
+const readsBottom = top + rows.length * RH;
+// coverage from the reads
+const cov = new Array(width).fill(0);
+for (const rd of reads) for (const [a, b] of rd.b) for (let x = Math.floor(a); x < Math.ceil(b); x++) cov[x] += 1;
+const cmax = Math.max(...cov);
+const cTop = 30;
+const cBot = 78;
+const cy = (v: number) => cBot - ((cBot - cTop) * v) / cmax;
+const covPts: Pt[] = [];
+for (let x = L; x <= R; x += 2) covPts.push([x, cy(cov[x])]);
+p.fill([[L, cBot], ...covPts, [R, cBot], [L, cBot]], 'var(--slate)', 0.9, 0.1, [0, 0]);
+// allele bar at the SNP in the coverage track
+const nAlt = reads.filter((rd) => rd.alt).length;
+const nAt = cov[SNP];
+const altH = ((cBot - cTop) * nAlt) / cmax;
+p.fill(roundRect(SNP - 2, cBot - altH, 4, altH, 1), 'var(--nt-t)', undefined, 0.05, [0, 0]);
+p.line([[L, cBot], [R, cBot]], 'var(--ink-3)', 1, 0.05, 0);
+// reads
+placed.forEach((rd) => {
+  const y = top + rd.row * RH;
+  const fill = rd.fwd ? 'var(--rose)' : 'var(--sky)';
+  for (let i = 0; i < rd.b.length - 1; i++) p.line([[rd.b[i][1], y + 3], [rd.b[i + 1][0], y + 3]], 'var(--ink-3)', 0.8, 0.05, 0);
+  rd.b.forEach(([a, b], k) => {
+    const tipR = rd.fwd && k === rd.b.length - 1;
+    const tipL = !rd.fwd && k === 0;
+    const pts: Pt[] = [[a + (tipL ? 4 : 0), y], [b - (tipR ? 4 : 0), y], [b, y + 3], [b - (tipR ? 4 : 0), y + 6], [a + (tipL ? 4 : 0), y + 6], [a, y + 3], [a + (tipL ? 4 : 0), y]];
+    p.fill(pts, fill, undefined, 0.05, [0, 0]);
+  });
+  if (rd.alt) p.fill(roundRect(SNP - 1.5, y - 0.5, 3.5, 7, 0.5), 'var(--nt-t)', undefined, 0.02, [0, 0]);
+});
+// gene model
+const gy = readsBottom + 26;
+for (let i = 0; i < exons.length - 1; i++) {
+  const a = exons[i][1];
+  const b = exons[i + 1][0];
+  p.line([[a, gy], [b, gy]], 'var(--ink-2)', 1.4, 0.2, 0.5);
+  for (let k = 1; k <= 3; k++) {
+    const x = a + ((b - a) * k) / 4;
+    p.line([[x - 3, gy - 4], [x + 2, gy], [x - 3, gy + 4]], 'var(--ink-2)', 1.1, 0.1, 0.5);
+  }
+}
+exons.forEach(([a, b]) => p.shape(roundRect(a, gy - 9, b - a, 18, 2.5), 'var(--denim)', 1.4, 0.3));
+const H = gy + 40;
+const intronRead = placed.find((rd) => rd.b.length === 1 && inExon(rd.b[0][0]) < 0 && inExon(rd.b[0][1]) < 0);
+const junction = placed.find((rd) => rd.b.length === 2 && rd.b[0][1] === 190);
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <text class="lbl-b" x={L} y={cTop - 10}>pokrycie</text>
+  <text class="lbl-s" x={L + 70} y={cTop - 10}>najwyżej {cmax} odczytów</text>
+  <text class="lbl-b" x={L} y={top - 8}>odczyty</text>
+  <text class="lbl-s" x={SNP + 6} y={cTop - 10}>wariant: {nAlt} z {nAt} odczytów ma T zamiast C</text>
+  <text class="lbl-b" x={L} y={gy + 30}>gen</text>
+  {junction && <text class="hand" x={245} y={top + junction.row * RH - 2} text-anchor="middle" font-size="15">przez złącze</text>}
+  {intronRead && <text class="hand" x={intronRead.b[0][0] + RL / 2} y={top + intronRead.row * RH - 4} text-anchor="middle" font-size="15">z intronu</text>}
+  <text class="lbl-s" x={R} y={gy + 30} text-anchor="end">odczyty różowe: nić plus, niebieskie: nić minus</text>
+</svg>

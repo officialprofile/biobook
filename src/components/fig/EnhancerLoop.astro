@@ -1,0 +1,67 @@
+---
+// An enhancer far from its gene reaches the promoter through a loop of DNA:
+// a transcription factor sits on its motif in the enhancer, bridging proteins
+// (Mediator) connect it to RNA polymerase at the promoter, and RNA comes out.
+import { ink, spline, roundRect, type Pt } from '../../lib/sketch';
+import { nucleosomeGlyph, proteinBlob } from '../../lib/shapes';
+import { Pen, wavy, leader } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Enhancer, pętla DNA i promotor' } = Astro.props;
+const H = 330;
+const pen = new Pen('el');
+const ctrl: Pt[] = [
+  [10, 280], [150, 280], [202, 272], [218, 240], [214, 190], [192, 130], [198, 76], [244, 44], [306, 46],
+  [350, 82], [362, 142], [350, 204], [334, 246], [350, 276], [390, 280], [width - 14, 280],
+];
+const dna = spline(ctrl, false, 16);
+const near = (c: Pt, r: number) => dna.filter((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) < r);
+const E: Pt = [217, 232];
+const P: Pt = [338, 240];
+pen.shapes.push({ d: ink(dna, { size: 5.5, seed: 'el-dna', amp: 0.5, taper: 3, vary: 0.15 }), fill: 'var(--denim)' });
+pen.shapes.push({ d: ink(near(E, 26), { size: 9, seed: 'el-enh', amp: 0.3, taper: 2, vary: 0.1 }), fill: 'var(--mustard)' });
+pen.shapes.push({ d: ink(near(P, 24), { size: 9, seed: 'el-pro', amp: 0.3, taper: 2, vary: 0.1 }), fill: 'var(--teal)' });
+
+// nucleosomes along the DNA away from the open stretches
+const at = (f: number) => dna[Math.round(f * (dna.length - 1))];
+[0.05, 0.12, 0.31, 0.38, 0.45, 0.52, 0.6].forEach((f, k) => {
+  const p = at(f);
+  nucleosomeGlyph(p[0], p[1], 0.85, `el-n${k}`).forEach((s) => pen.shapes.push(s));
+});
+
+// gene body with exons, TSS arrow
+const gy = 280;
+[[388, 420], [470, 492], [540, 560], [610, 650]].forEach(([a, b]) => pen.shape(roundRect(a, gy - 9, b - a, 18, 3), 'var(--sky)', 1.3, 0.3));
+pen.arrow([[370, gy - 12], [370, gy - 30], [398, gy - 30]], 'var(--ink)', 1.6, 6);
+
+// proteins: transcription factor, Mediator, RNA polymerase
+const tf: Pt = [242, 222];
+const med: Pt = [276, 206];
+const pol: Pt = [314, 228];
+proteinBlob(med[0], med[1], 19, 'el-med', 'var(--lav)').forEach((s) => pen.shapes.push(s));
+proteinBlob(tf[0], tf[1], 14, 'el-tf', 'var(--sage)').forEach((s) => pen.shapes.push(s));
+proteinBlob(pol[0], pol[1], 19, 'el-pol', 'var(--clay)').forEach((s) => pen.shapes.push(s));
+pen.line(wavy([326, 212], [420, 168], 3, 4), 'var(--terra)', 2.2, 0.3, 2);
+
+const notes: { from: Pt; to: Pt; t: string; x: number; y: number; anchor?: string }[] = [
+  { from: [120, 200], to: [208, 236], t: 'enhancer z motywem', x: 116, y: 196, anchor: 'end' },
+  { from: [120, 150], to: [232, 214], t: 'czynnik transkrypcyjny', x: 116, y: 146, anchor: 'end' },
+  { from: [440, 112], to: [290, 196], t: 'kompleks Mediator', x: 444, y: 112 },
+  { from: [470, 230], to: [330, 236], t: 'polimeraza RNA', x: 474, y: 234 },
+  { from: [300, 318], to: [338, 262], t: 'promotor', x: 296, y: 322, anchor: 'end' },
+];
+notes.forEach((n) => pen.arrow(leader(n.from, n.to), 'var(--ink-2)', 1.3, 6));
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {notes.map((n) => <text class="lbl-s" x={n.x} y={n.y} text-anchor={n.anchor ?? 'start'}>{n.t}</text>)}
+  <text class="lbl-s" x="424" y="166">RNA</text>
+  <text class="lbl-s" x="520" y="312" text-anchor="middle">gen</text>
+  <text class="hand" x="278" y="112" text-anchor="middle">pętla DNA,</text>
+  <text class="hand" x="278" y="134" text-anchor="middle">tysiące do setek</text>
+  <text class="hand" x="278" y="156" text-anchor="middle">tysięcy pz</text>
+</svg>

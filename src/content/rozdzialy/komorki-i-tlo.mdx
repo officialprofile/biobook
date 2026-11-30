@@ -1,0 +1,140 @@
+---
+lead: "W bibliotece kroplowej barkodów jest dużo więcej niż komórek, w publicznym zbiorze 1k PBMC około 190 razy. Większość niesie tylko RNA pływające w zawiesinie, a część barkodów, które wyglądają na komórki, to dwie komórki naraz albo komórka rozerwana."
+math: true
+---
+import KneePlot from '../../components/fig/KneePlot.astro';
+import AmbientDroplet from '../../components/fig/AmbientDroplet.astro';
+import Barnyard from '../../components/fig/Barnyard.astro';
+import KneeThreshold from '../../components/widget/KneeThreshold.astro';
+
+Publiczny zbiór 10x Genomics „1k PBMC” (wersja odczynników v3), z około tysiąca <T id="pbmc">komórek jednojądrzastych krwi</T>, zawiera 234 600 barkodów z co najmniej jedną cząsteczką RNA. Program Cell Ranger firmy 10x uznał za komórki 1222 z nich. 233 tys. barkodów ma najwyżej 100 cząsteczek, w medianie 2, ale razem niosą 8,9 % wszystkich <T id="umi">UMI</T> biblioteki. Cell Ranger zapisuje dwie <T id="macierz-zliczen">macierze zliczeń</T>: surową, z każdym barkodem (`raw_feature_bc_matrix`), i przefiltrowaną, tylko z barkodami uznanymi za komórki (`filtered_feature_bc_matrix`). Zanim zacznie się analizować komórki, trzeba zdecydować, które barkody nimi są, i sprawdzić, co poza RNA komórki trafiło do każdego z nich. Wszystkie liczby z tego zbioru w rozdziale pochodzą z obliczeń opisanych na końcu.
+
+## Wykres rang barkodów
+
+Barkody sortuje się malejąco według liczby UMI i rysuje na osiach logarytmicznych: numer barkodu w kolejce (rangę) na osi poziomej, liczbę UMI na pionowej. To <T id="wykres-rang-barkodow">wykres rang barkodów</T>, od kształtu nazywany też wykresem kolana.
+
+<Figure caption="Wszystkie barkody zbioru 1k PBMC (wersja odczynników v3). Kolorem zaznaczono barkody, które Cell Ranger uznał za komórki.">
+  <KneePlot />
+</Figure>
+
+Krzywa ma trzy części. Górny płaskowyż to krople z komórką, około tysiąca barkodów z 5–50 tys. UMI. Potem krzywa spada stromo: między rangą 1065 a 1289 liczba UMI maleje z 3516 do 270. Za klifem ciągnie się długi ogon <T id="pusta-kropla">pustych kropel</T>, czyli kropel z kulką żelową bez komórki. Ich barkody zbierają tylko RNA pływające w zawiesinie. Na krzywej wyznacza się dwa punkty. Kolano to miejsce, w którym krzywa zaczyna gwałtownie opadać (największa krzywizna przed spadkiem). Punkt przegięcia to najbardziej stromy punkt spadku. Funkcja barcodeRanks pakietu DropletUtils wyznacza tu kolano przy randze 961 i 4652 UMI, a punkt przegięcia przy randze 1171 i 1154 UMI.
+
+Ostry klif oznacza, że komórki i puste krople łatwo rozdzielić. Krzywa schodząca łagodnie, bez klifu, ma dużo barkodów o pośredniej liczbie UMI: komórek z małą ilością RNA, rozerwanych komórek albo kropel z dużą ilością tła. Wtedy każda granica odcina część prawdziwych komórek albo przepuszcza część pustych kropel.
+
+## Gdzie postawić granicę
+
+Najprostsza reguła ustala próg liczby UMI. Zheng i współpracownicy (2017) brali barkod na 99. percentylu wśród spodziewanej liczby komórek i za próg przyjmowali 10 % jego liczby UMI. Dla 1k PBMC i spodziewanych 3000 komórek to barkod nr 30 z 18 524 UMI, więc próg wynosi 1852 UMI i przechodzi go 1135 barkodów. Macosko i współpracownicy (2015) stawiali granicę w kolanie krzywej skumulowanego odsetka odczytów.
+
+Taki próg odrzuca komórki z małą ilością RNA, jeśli leżą na klifie. EmptyDrops (Lun i współpracownicy, 2019) robi to inaczej. Z barkodów, które mają najwyżej 100 UMI, składa profil tła: udział każdego genu w RNA pustych kropel. Potem dla każdego barkodu z większą liczbą UMI sprawdza testem opartym na rozkładzie Dirichleta-wielomianowym, czy jego zliczenia mogły powstać przez losowanie z tego profilu. Barkod, który od profilu tła odbiega istotnie (przy kontroli odsetka fałszywych odkryć), jest komórką, nawet gdy ma mało UMI. Barkody powyżej kolana zostają zawsze. Cell Ranger stosuje dziś podobne dwa kroki: próg z percentylu, a dla barkodów poniżej niego porównanie z profilem tła, ale tylko dla barkodów z ponad 500 UMI. W 1k PBMC 93 z 1222 komórek mają mniej niż 1852 UMI, a najmniejsza ma 503 UMI.
+
+Suwak przesuwa próg UMI po tej samej krzywej:
+
+<KneeThreshold />
+
+Przy progu 2000 UMI komórkami są 1124 barkody z 89,6 % wszystkich UMI. Przy progu 100 UMI byłoby ich 1367, ale dodatkowe barkody wnoszą niewiele cząsteczek: krzywa spada tak stromo, że między 100 a 2000 UMI leży tylko około 240 barkodów. Cell Ranger podaje w raporcie odsetek odczytów w komórkach. Dla tego zbioru wynosi 94,9 %.
+
+## RNA otoczenia
+
+Komórki pękają w zawiesinie przed zamknięciem w kroplach, a ich RNA trafia do każdej kropli. To <T id="rna-otoczenia">RNA otoczenia</T>, nazywane też zupą (ang. *soup*). Pusta kropla pokazuje zupę w czystej postaci, a kropla z komórką ma RNA komórki z domieszką tej samej zupy.
+
+<Figure caption="RNA z pękniętej komórki trafia do kropel z komórką i do kropel pustych.">
+  <AmbientDroplet />
+</Figure>
+
+W 1k PBMC suma zliczeń z 233 tys. pustych kropel wygląda prawie jak suma zliczeń wszystkich komórek. <i>LYZ</i>, gen lizozymu, enzymu wytwarzanego przez <T id="monocyt">monocyty</T>, stanowi 0,52 % UMI zupy i 0,53 % UMI komórek. Geny mitochondrialne mają 11,0 % w zupie i 10,7 % w komórkach. W nadmiarze w zupie są głównie <T id="geny-wczesnej-odpowiedzi">geny wczesnej odpowiedzi</T> na stres, np. <i>JUNB</i> i <i>FOS</i> mają w zupie 1,6 i 1,5 raza większy udział niż w komórkach. Część genów białek rybosomu ma w zupie mniejszy udział, np. <i>RPL37A</i> 0,58 raza tyle co w komórkach. Każda komórka dostaje więc trochę średniego profilu całej próbki, a najwięcej transkryptów najliczniejszych i najbardziej aktywnych typów. Dlatego <i>LYZ</i> pojawia się w limfocytach (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>), a hemoglobina, gdy w próbce było dużo rozpadających się <T id="erytrocyt">erytrocytów</T>, we wszystkich komórkach.
+
+Trzy programy usuwają zupę różnymi drogami. SoupX (Young i Behjati, 2020) bierze profil zupy z pustych kropel, a jej udział w komórkach szacuje z genów, których dane komórki na pewno nie wyrażają, np. genów hemoglobiny poza erytrocytami. CellBender (Fleming i współpracownicy, 2023) dopasowuje jeden model probabilistyczny do wszystkich barkodów, pustych i z komórkami, i przy okazji sam rozdziela komórki od pustych kropel. DecontX (Yang i współpracownicy, 2020) szacuje osobno dla każdej komórki, jaka część jej zliczeń pochodzi z innych klastrów. Każda korekta zmienia zliczenia, więc warto porównać wyniki przed nią i po niej.
+
+Puste krople są też najprostszą kontrolą dla odczytów z wirusów, bakterii i innych sekwencji spoza genomu gospodarza. Jeśli wirus ma w pustych kroplach podobny udział w UMI jak w komórkach, jego RNA pływa w zawiesinie. O zakażeniu konkretnych komórek mówi dopiero wyraźna nadwyżka w części komórek ponad poziom tła.
+
+Do tła dokładają się też cząsteczki przypisane do złej komórki: <T id="chimera-pcr">chimery z PCR</T>, w których cząsteczka dostała barkod innej komórki (<Ch slug="pcr-i-duplikaty">rozdział</Ch>), i odczyty z <T id="przeskakiwanie-indeksow">przeskoczonym indeksem próbki</T> (<Ch slug="biblioteka">rozdział</Ch>). Taka <T id="zamiana-barkodow">zamiana barkodów</T> przenosi cząsteczki między komórkami albo między próbkami sekwencjonowanymi razem.
+
+## Dublety
+
+Liczbę kropel z dwiema komórkami przewiduje rozkład Poissona, a 10x podaje ją w tabeli zależnej od liczby komórek w kanale, czyli jednym stanowisku chipu (<Ch slug="barkody-komorek">rozdział</Ch>). W danych <T id="dublet">dublet</T> ma zwykle więcej UMI i więcej genów niż pojedyncza komórka, ale ten sygnał jest słaby, bo liczba UMI w barkodach uznanych za komórki waha się bardzo: w 1k PBMC od 503 do 56 884.
+
+Gdy obie komórki są różnych typów, powstaje <T id="dublet-heterotypowy">dublet heterotypowy</T>: barkod ma jednocześnie <T id="gen-markerowy">geny markerowe</T> <T id="limfocyt-t">limfocytu T</T> i monocytu. Takie dublety tworzą często na mapie <T id="umap">UMAP</T> małe skupiska między dużymi <T id="klaster">klastrami</T>. Gdy obie są tego samego typu, powstaje <T id="dublet-homotypowy">dublet homotypowy</T>, nie do odróżnienia od jednej dużej komórki. Jeśli komórki łączą się w pary losowo, odsetek dubletów homotypowych wynosi $\sum_i p_i^2$, gdzie $p_i$ to udziały typów. Dla udziałów ośmiu typów komórek wyznaczonych z markerów w zbiorze PBMC 3k (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>) wychodzi 26 %: co czwarty dublet w tej próbce byłby niewidoczny w profilu ekspresji.
+
+Programy do wykrywania dubletów tworzą sztuczne dublety z prawdziwych danych i szukają komórek, które są do nich podobne:
+
+- **Scrublet** (Wolock i współpracownicy, 2019) sumuje profile losowych par komórek, a każdej prawdziwej komórce daje ocenę zależną od tego, ile sztucznych dubletów jest wśród jej najbliższych sąsiadów.
+- **DoubletFinder** (McGinnis i współpracownicy, 2019) uśrednia profile losowych par i liczy udział sztucznych dubletów w sąsiedztwie każdej komórki. W porównaniu 9 metod na 16 zbiorach z doświadczalnie oznaczonymi dubletami najlepiej wypadł pod względem trafności (Xi i Li, 2021).
+- **scDblFinder** (Germain i współpracownicy, 2022) łączy sztuczne dublety z klasyfikatorem uczonym na wielu cechach komórki i działa też na danych <T id="atac-seq">ATAC-seq</T>. Nie było go w pierwszym porównaniu Xi i Li. Jego autorzy powtórzyli je na tych samych 16 zbiorach z nowszymi wersjami programów i scDblFinder miał w nim najwyższą średnią trafność.
+
+Wszystkie trzy wykrywają dublety heterotypowe. Dublet dwóch komórek tego samego typu pochodzących z dwóch próbek wyłapie <T id="cell-hashing">hashowanie komórek</T> albo genotyp (<Ch slug="barkody-komorek">rozdział</Ch>). Dublet homotypowy z jednej próbki pozostaje niewidoczny.
+
+## Eksperyment z mieszaniną gatunków
+
+Częstość dubletów w danej metodzie mierzy się <T id="eksperyment-mieszania-gatunkow">eksperymentem z mieszaniną gatunków</T>. Komórki człowieka i myszy łączy się w zawiesinie, a odczyty <T id="mapowanie">mapuje</T> na <T id="referencja-dwugatunkowa">połączony genom obu gatunków</T>. Barkod z pojedynczą komórką ma odczyty z jednego gatunku, z domieszką tła z drugiego. Barkod z komórkami dwóch gatunków ma odczyty z obu.
+
+<Figure caption="Symulacja eksperymentu z mieszaniną 1:1 komórek człowieka i myszy. Każda kropka to barkod; liczby w nawiasach to liczby barkodów.">
+  <Barnyard />
+</Figure>
+
+Przy mieszaninie 1:1 dublet człowiek + mysz to połowa wszystkich dubletów, bo pary człowiek + człowiek i mysz + mysz są razem tak samo częste. Zmierzony odsetek barkodów mieszanych trzeba więc pomnożyć przez dwa. Zheng i współpracownicy mieli 1012 komórek, w tym 8 barkodów mieszanych, i stąd podali częstość multipletów 1,6 %. Bloom (2018) wyprowadził wzory dla mieszanin w dowolnych proporcjach.
+
+## Komórki uszkodzone
+
+Komórka z rozerwaną błoną traci RNA z <T id="cytoplazma">cytoplazmy</T>, a zatrzymuje RNA w <T id="mitochondrium">mitochondriach</T> i w jądrze. Ma przez to mniej UMI, mniej genów i wysoki <T id="odsetek-mitochondrialny">odsetek mitochondrialny</T>. Jak wygląda to w danych z całych komórek i z jąder, opisują <Ch slug="komorka">rozdział</Ch> i <Ch slug="markery-i-geny-podstawowe">rozdział</Ch>. Heumos i współpracownicy (2023) wymieniają te trzy miary jako podstawowe i zalecają oglądać je razem, bo każda z osobna myli się w inną stronę: mało UMI mają też małe komórki, a dużo genów mitochondrialnych komórki o intensywnym oddychaniu. Ilicic i współpracownicy (2016) rozpoznawali uszkodzone komórki po ponad 20 cechach biologicznych i technicznych.
+
+## Progi stałe i progi z MAD
+
+Stały próg, np. 5 % zliczeń z genów mitochondrialnych, przenosi się źle między tkankami i metodami; Osorio i Cai (2021) pokazali, że typowy odsetek mitochondrialny zależy od tkanki. W 1k PBMC mediana odsetka mitochondrialnego w komórkach wynosi 10,3 %. Próg 5 % odrzuciłby 98,2 % komórek, próg 10 % ponad połowę.
+
+Alternatywą są progi z rozrzutu w danej próbce. <T id="mad">MAD</T> (ang. *median absolute deviation*) to mediana odległości wartości od ich mediany; pomnożona przez 1,4826 odpowiada odchyleniu standardowemu rozkładu normalnego, ale wartości odstające wpływają na nią słabo. Pakiet scater i podręcznik Orchestrating Single-Cell Analysis (OSCA) projektu Bioconductor za odstającą uznają komórkę, która odbiega od mediany o ponad 3 MAD w stronę oznaczającą problem: w dół dla liczby UMI i liczby genów, liczonych w skali logarytmicznej, i w górę dla odsetka mitochondrialnego. Takie progi zakładają, że większość komórek w próbce jest w dobrym stanie. W 1k PBMC dają:
+
+| Miara | Próg (mediana ± 3 MAD) | Odrzucone komórki |
+|---|---|---|
+| odsetek mitochondrialny | powyżej 18,6 % | 122 |
+| liczba UMI | poniżej 1736 | 88 |
+| liczba genów | poniżej 680 | 90 |
+
+Próg z MAD dopasowuje się do próbki, więc w dwóch próbkach tej samej tkanki wychodzi inny. Heumos i współpracownicy (2023) zalecają liczyć progi osobno dla każdej próbki, bo rozkłady miar jakości różnią się między próbkami. Przy porównaniu próbek część zespołów woli jeden prosty próg dla wszystkich, żeby każda próbka przeszła ten sam filtr. W obu podejściach warto zapisać, ile komórek odrzucono w każdej próbce i z których klastrów, bo próg może usunąć cały typ komórek z naturalnie małą ilością RNA albo z dużą liczbą mitochondriów.
+
+## Jak to wygląda w danych
+
+- W surowej macierzy barkodów jest wielokrotnie więcej niż komórek, w 1k PBMC około 190 razy. Przefiltrowana macierz zawiera tylko komórki według reguły programu, który ją zapisał.
+- Klaster bez własnych markerów, z niską liczbą UMI i wysokim odsetkiem genów mitochondrialnych, to zwykle komórki uszkodzone.
+- Mały klaster z markerami dwóch typów, leżący na UMAP między nimi, to zwykle dublety heterotypowe.
+- Markery najliczniejszego typu w niewielkiej ilości w każdej komórce, np. <i>LYZ</i> w limfocytach albo hemoglobina wszędzie, to RNA otoczenia.
+- Odczyty patogenu w każdym barkodzie, także w pustych kroplach, pochodzą z zawiesiny.
+
+## Na co uważać
+
+- Obejrzyj wykres rang barkodów każdej próbki. Brak klifu oznacza problem z próbką, którego żadna reguła wyboru komórek nie naprawi.
+- Szukaj dubletów osobno w każdym kanale, bo dublety powstają tylko wewnątrz kanału.
+- Nie usuwaj komórek z wysokim odsetkiem mitochondrialnym, zanim sprawdzisz, czy nie tworzą one osobnego typu.
+- Porównuj ekspresję w komórkach z ekspresją w pustych kroplach, zanim uznasz gen o niskiej ekspresji za marker.
+- Zapisz progi i liczbę odrzuconych komórek dla każdej próbki.
+
+<details>
+<summary>Skąd liczby z 1k PBMC</summary>
+
+Zbiór 10x Genomics „1k PBMCs from a Healthy Donor (v3 chemistry)” (Cell Ranger 3.0.0, licencja CC BY 4.0), surowa i przefiltrowana macierz w formacie h5. Krzywa rang to suma UMI w każdym barkodzie surowej macierzy. Kolano i punkt przegięcia wyznaczyła funkcja barcodeRanks pakietu DropletUtils 1.18.1 (R 4.2.2) z ustawieniami domyślnymi. Profil zupy to suma zliczeń barkodów z 1–100 UMI. Progi z MAD liczono dla 1222 komórek z przefiltrowanej macierzy (MAD przemnożone przez 1,4826, UMI i geny w skali log10). Udział dubletów homotypowych liczono z liczebności ośmiu typów komórek w zbiorze PBMC 3k (skrypt `scripts/data/pbmc3k_umap.py`). Pozostałe liczby wypisuje skrypt `scripts/data/pbmc1k_knee.py`.
+
+</details>
+
+## Źródła
+
+<div class="sources">
+
+1. 10x Genomics. 1k PBMCs from a Healthy Donor (v3 chemistry), Cell Ranger 3.0.0. Licencja CC BY 4.0. [cf.10xgenomics.com](https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_1k_v3/pbmc_1k_v3_raw_feature_bc_matrix.h5)
+2. 10x Genomics. Cell Ranger: Barcode Rank Plot (opis wyboru komórek). [10xgenomics.com](https://www.10xgenomics.com/support/software/cell-ranger/latest/advanced/cr-barcode-rank-plot)
+3. Lun A. T. L. i in. EmptyDrops: distinguishing cells from empty droplets in droplet-based single-cell RNA sequencing data. *Genome Biology* 20, 63 (2019). [doi:10.1186/s13059-019-1662-y](https://doi.org/10.1186/s13059-019-1662-y)
+4. Zheng G. X. Y. i in. Massively parallel digital transcriptional profiling of single cells. *Nature Communications* 8, 14049 (2017). [doi:10.1038/ncomms14049](https://doi.org/10.1038/ncomms14049)
+5. Macosko E. Z. i in. Highly parallel genome-wide expression profiling of individual cells using nanoliter droplets. *Cell* 161, 1202–1214 (2015). [doi:10.1016/j.cell.2015.05.002](https://doi.org/10.1016/j.cell.2015.05.002)
+6. Young M. D., Behjati S. SoupX removes ambient RNA contamination from droplet-based single-cell RNA sequencing data. *GigaScience* 9, giaa151 (2020). [doi:10.1093/gigascience/giaa151](https://doi.org/10.1093/gigascience/giaa151)
+7. Fleming S. J. i in. Unsupervised removal of systematic background noise from droplet-based single-cell experiments using CellBender. *Nature Methods* 20, 1323–1335 (2023). [doi:10.1038/s41592-023-01943-7](https://doi.org/10.1038/s41592-023-01943-7)
+8. Yang S. i in. Decontamination of ambient RNA in single-cell RNA-seq with DecontX. *Genome Biology* 21, 57 (2020). [doi:10.1186/s13059-020-1950-6](https://doi.org/10.1186/s13059-020-1950-6)
+9. Wolock S. L., Lopez R., Klein A. M. Scrublet: computational identification of cell doublets in single-cell transcriptomic data. *Cell Systems* 8, 281–291 (2019). [doi:10.1016/j.cels.2018.11.005](https://doi.org/10.1016/j.cels.2018.11.005)
+10. McGinnis C. S., Murrow L. M., Gartner Z. J. DoubletFinder: doublet detection in single-cell RNA sequencing data using artificial nearest neighbors. *Cell Systems* 8, 329–337 (2019). [doi:10.1016/j.cels.2019.03.003](https://doi.org/10.1016/j.cels.2019.03.003)
+11. Germain P.-L. i in. Doublet identification in single-cell sequencing data using scDblFinder. *F1000Research* 10, 979 (2022). [doi:10.12688/f1000research.73600.2](https://doi.org/10.12688/f1000research.73600.2)
+12. Xi N. M., Li J. J. Benchmarking computational doublet-detection methods for single-cell RNA sequencing data. *Cell Systems* 12, 176–194 (2021). [doi:10.1016/j.cels.2020.11.008](https://doi.org/10.1016/j.cels.2020.11.008)
+13. Bloom J. D. Estimating the frequency of multiplets in single-cell RNA sequencing from cell-mixing experiments. *PeerJ* 6, e5578 (2018). [doi:10.7717/peerj.5578](https://doi.org/10.7717/peerj.5578)
+14. Ilicic T. i in. Classification of low quality cells from single-cell RNA-seq data. *Genome Biology* 17, 29 (2016). [doi:10.1186/s13059-016-0888-1](https://doi.org/10.1186/s13059-016-0888-1)
+15. McCarthy D. J. i in. Scater: pre-processing, quality control, normalization and visualization of single-cell RNA-seq data in R. *Bioinformatics* 33, 1179–1186 (2017). [doi:10.1093/bioinformatics/btw777](https://doi.org/10.1093/bioinformatics/btw777)
+16. Amezquita R. A. i in. Orchestrating single-cell analysis with Bioconductor. *Nature Methods* 17, 137–145 (2020). [doi:10.1038/s41592-019-0654-x](https://doi.org/10.1038/s41592-019-0654-x). Podręcznik OSCA, rozdział o kontroli jakości: [bioconductor.org/books/release/OSCA.basic](https://bioconductor.org/books/release/OSCA.basic/quality-control.html)
+17. Heumos L. i in. Best practices for single-cell analysis across modalities. *Nature Reviews Genetics* 24, 550–572 (2023). [doi:10.1038/s41576-023-00586-w](https://doi.org/10.1038/s41576-023-00586-w)
+18. Osorio D., Cai J. J. Systematic determination of the mitochondrial proportion in human and mice tissues for single-cell RNA-sequencing data quality control. *Bioinformatics* 37, 963–967 (2021). [doi:10.1093/bioinformatics/btaa751](https://doi.org/10.1093/bioinformatics/btaa751)
+
+</div>

@@ -1,0 +1,76 @@
+---
+// Narrow and broad signals over 200 kb, simulated: a transcription factor
+// (sharp peaks a few hundred bp wide), H3K4me3 at active promoters (1-2 kb)
+// and H3K27me3 over a silent stretch (tens of kb). Bars: called regions.
+import { rng, noise1d, roundRect } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+import { signal, track, type Bump } from '../../lib/warstwy';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Sygnał wąski i szeroki' } = Astro.props;
+const x0 = 150;
+const x1 = width - 16;
+const L = 200;
+const n = 520;
+const X = (kb: number) => x0 + ((x1 - x0) * kb) / L;
+const xs = Array.from({ length: n }, (_, i) => x0 + ((x1 - x0) * i) / (n - 1));
+const r = rng('bn');
+const broad: Bump[] = [];
+for (let kb = 100; kb <= 184; kb += 1.4) broad.push({ at: kb + (r() - 0.5), h: 0.9 + r() * 1.1, w: 1.1 });
+const rows = [
+  { name: 'czynnik transkrypcyjny', fill: 'var(--teal)', bumps: [{ at: 20, h: 9, w: 0.3 }, { at: 48, h: 7, w: 0.3 }, { at: 61, h: 5, w: 0.3 }], noise: 0.25, calls: [[19.4, 20.6], [47.4, 48.6], [60.4, 61.6]], scale: 4.6 },
+  { name: 'H3K4me3', fill: 'var(--clay)', bumps: [{ at: 21, h: 6, w: 1.1 }, { at: 75.5, h: 4.5, w: 1.1 }], noise: 0.3, calls: [[18.5, 23.5], [73, 78]], scale: 6.4 },
+  { name: 'H3K27me3', fill: 'var(--plum)', bumps: broad, noise: 0.35, calls: [[99, 185]], scale: 9 },
+  { name: 'kontrola (input)', fill: 'var(--slate)', bumps: [] as Bump[], noise: 0.45, calls: [] as number[][], scale: 9 },
+];
+const trackH = 52;
+const gap = 26;
+const t0 = 14;
+const pen = new Pen('bn');
+const base = (i: number) => t0 + (i + 1) * trackH + i * gap;
+rows.forEach((row, i) => {
+  const nz = noise1d(`bn-n${i}`);
+  const rr = rng(`bn-r${i}`);
+  const vals = signal(n, 0, L, row.bumps, (x) => row.noise * (0.7 + 0.5 * nz(x * 1.7) + 0.6 * rr()));
+  const y0 = base(i);
+  pen.line([[x0, y0], [x1, y0]], 'var(--rule)', 1, 0.2, 0.5);
+  track(xs, vals, y0, row.scale, row.fill, `bn-t${i}`).forEach((s) => pen.shapes.push(s));
+  row.calls.forEach(([a, b]) => pen.fill(roundRect(X(a), y0 + 5, Math.max(3, X(b) - X(a)), 7, 2), 'var(--ink-2)', undefined, 0.2, [0, 0]));
+});
+// genes
+const gy = base(3) + 44;
+const genes: { a: number; b: number; fill: string; dir: 1 | -1 }[] = [
+  { a: 20, b: 44, fill: 'var(--sky)', dir: 1 },
+  { a: 75, b: 94, fill: 'var(--sky)', dir: 1 },
+  { a: 112, b: 132, fill: 'var(--slate)', dir: -1 },
+  { a: 150, b: 176, fill: 'var(--slate)', dir: 1 },
+];
+genes.forEach((g) => {
+  pen.line([[X(g.a), gy], [X(g.b), gy]], 'var(--ink-2)', 1.5, 0.2, 1);
+  [0, 0.45, 0.75, 1].forEach((f) => {
+    const x = X(g.a + (g.b - g.a) * f);
+    pen.shape(roundRect(x - 3, gy - 6, 6, 12, 2), g.fill, 1, 0.2);
+  });
+  const s = g.dir === 1 ? X(g.a) : X(g.b);
+  pen.arrow([[s, gy - 8], [s, gy - 20], [s + g.dir * 12, gy - 20]], 'var(--ink)', 1.3, 5);
+});
+const H = gy + 46;
+const barY = H - 12;
+pen.line([[X(180), barY], [X(200), barY]], 'var(--ink-2)', 1.6, 0.2, 0.5);
+pen.line([[X(180), barY - 4], [X(180), barY + 4]], 'var(--ink-2)', 1.2, 0.1, 0.5);
+pen.line([[X(200), barY - 4], [X(200), barY + 4]], 'var(--ink-2)', 1.2, 0.1, 0.5);
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {rows.map((row, i) => <text class="lbl-b" x={x0 - 12} y={base(i) - 14} text-anchor="end">{row.name}</text>)}
+  <text class="lbl-s" x={x0 - 12} y={gy + 4} text-anchor="end">geny</text>
+  <text class="hand" x={X(142)} y={base(2) - 42} text-anchor="middle">jedna szeroka domena</text>
+  <text class="hand" x={X(80)} y={base(0) - 14}>piki wąskie jak igły</text>
+  <text class="lbl-s" x={X(54)} y={gy + 24} text-anchor="middle">geny aktywne</text>
+  <text class="lbl-s" x={X(144)} y={gy + 24} text-anchor="middle">geny wyłączone</text>
+  <text class="lbl-s" x={X(190)} y={barY - 8} text-anchor="middle">20 tys. pz</text>
+</svg>

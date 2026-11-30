@@ -1,0 +1,91 @@
+---
+// Deduplication by position vs by UMI. The same eight reads in both panels:
+// six start at the same position on the same strand, two elsewhere. Without
+// UMIs the six collapse into one molecule; with UMIs they make three.
+import { roundRect, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Deduplikacja po pozycji i po UMI' } = Astro.props;
+const p = new Pen('rdd');
+type Txt = { x: number; y: number; t: string; cls?: string; anchor?: string; fill?: string; size?: number };
+const texts: Txt[] = [];
+
+const S = 200; // shared 5′ start of the stacked reads
+const L = 150; // read length on the drawing
+const ROW = 13;
+const KEEP = 'var(--denim)';
+const DUP = 'var(--sand)';
+const UMI_FILL = ['var(--terra)', 'var(--moss)', 'var(--plum)', 'var(--mustard)', 'var(--rose)'];
+// stack at one position: UMI group of each read (0, 1, 2) and the two reads elsewhere (3, 4)
+const stack = [0, 0, 1, 0, 2, 1];
+const umiSeq = ['ACGTTA', 'GGATCC', 'TTCAGA'];
+const others: [number, number, number][] = [[380, 0, 3], [470, 1, 4]]; // start, row, UMI group
+
+function panel(y0: number, withUmi: boolean) {
+  const gy = y0 + 22;
+  p.line([[150, gy], [660, gy]], 'var(--ink-2)', 1.6, 0.3, 1);
+  for (let x = 180; x <= 640; x += 46) p.line([[x, gy - 3], [x, gy + 3]], 'var(--ink-3)', 1, 0.1, 0);
+  texts.push({ x: 142, y: gy + 4, t: 'genom', cls: 'lbl-s', anchor: 'end' });
+  const first = y0 + 40;
+  const seen = new Set<number>();
+  stack.forEach((g, i) => {
+    const y = first + i * ROW;
+    const kept = withUmi ? !seen.has(g) : i === 0;
+    seen.add(g);
+    if (withUmi) {
+      p.line([[S, y], [S + 16, y]], UMI_FILL[g], 6, 0.1, 0.3);
+      p.line([[S + 17, y], [S + L, y]], kept ? KEEP : DUP, 5, 0.1, 0.5);
+      texts.push({ x: S - 8, y: y + 4, t: umiSeq[g], cls: 'mono', anchor: 'end', fill: 'var(--ink-2)', size: 10.5 });
+    } else {
+      p.line([[S, y], [S + L, y]], kept ? KEEP : DUP, 5, 0.1, 0.5);
+    }
+  });
+  for (const [x, r, g] of others) {
+    const y = first + r * ROW;
+    if (withUmi) {
+      p.line([[x, y], [x + 16, y]], UMI_FILL[g], 6, 0.1, 0.3);
+      p.line([[x + 17, y], [x + L, y]], KEEP, 5, 0.1, 0.5);
+    } else p.line([[x, y], [x + L, y]], KEEP, 5, 0.1, 0.5);
+  }
+  // the shared start
+  const yEnd = first + (stack.length - 1) * ROW + 8;
+  p.line([[S, gy + 6], [S, yEnd]], 'var(--accent)', 1.3, 0.2, 0.5);
+  return { mid: first + 3.2 * ROW, yEnd };
+}
+
+const A = panel(0, false);
+texts.push({ x: 0, y: 16, t: 'bez UMI', cls: 'lbl-b' });
+texts.push({ x: 0, y: 32, t: 'pozycja i nić', cls: 'lbl-s' });
+texts.push({ x: 660, y: A.mid, t: '8 odczytów → 3 cząsteczki', cls: 'lbl-b', anchor: 'end' });
+
+const y1 = A.yEnd + 34;
+const B = panel(y1, true);
+texts.push({ x: 0, y: y1 + 16, t: 'z UMI', cls: 'lbl-b' });
+texts.push({ x: 0, y: y1 + 32, t: 'pozycja, nić i UMI', cls: 'lbl-s' });
+texts.push({ x: 660, y: B.mid, t: '8 odczytów → 5 cząsteczek', cls: 'lbl-b', anchor: 'end' });
+texts.push({ x: S + 8, y: B.yEnd + 22, t: 'ten sam początek, różne cząsteczki', cls: 'hand', size: 18 });
+
+// legend
+const H = B.yEnd + 62;
+const lgY = H - 12;
+const lg = new Pen('rdd-lg');
+const legend: [string, string, number][] = [[KEEP, 'odczyt zostaje', 150], [DUP, 'duplikat (flaga 1024)', 290]];
+legend.forEach(([f, t, x]) => {
+  lg.line([[x, lgY - 4], [x + 22, lgY - 4]], f, 5, 0.1, 0.5);
+  texts.push({ x: x + 30, y: lgY, t, cls: 'lbl-s' });
+});
+lg.fill(roundRect(470, lgY - 9, 14, 10, 2), UMI_FILL[0], undefined, 0.3, [0, 0] as Pt);
+texts.push({ x: 490, y: lgY, t: 'UMI', cls: 'lbl-s' });
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {lg.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {texts.map((t) => (
+    <text class={t.cls ?? 'lbl-s'} x={t.x} y={t.y} text-anchor={t.anchor ?? 'start'} fill={t.fill} font-size={t.size}>{t.t}</text>
+  ))}
+</svg>

@@ -1,0 +1,56 @@
+# ---------- rozdział: Multiome i regulacja genów ----------
+
+multiome:
+  termin: "multiome"
+  ang: "single-cell multiome"
+  krotko: "Pomiar RNA i otwartej chromatyny w tych samych komórkach lub jądrach, np. 10x Multiome albo SHARE-seq. Barkody łączą obie biblioteki w jedną komórkę."
+  zobacz: [scatac-seq, scrna-seq]
+
+wnn:
+  termin: "WNN (ważeni najbliżsi sąsiedzi)"
+  ang: "weighted nearest neighbors"
+  krotko: "Metoda łączenia dwóch pomiarów tej samej komórki. Każda komórka dostaje własne wagi pomiarów, zależne od tego, który lepiej wskazuje jej podobne komórki."
+
+metakomorka:
+  termin: "metakomórka"
+  ang: "metacell"
+  krotko: "Grupa kilkudziesięciu do stu podobnych komórek, których zliczenia się sumuje albo uśrednia. Zmniejsza szum rzadkich danych kosztem rozdzielczości."
+
+powiazanie-pik-gen:
+  termin: "powiązanie pik–gen"
+  ang: "peak-to-gene link"
+  krotko: "Para pik i gen, dla której dostępność piku i ekspresja genu korelują ze sobą w komórkach. Kandydat na enhancer sterujący genem, nie dowód."
+  zobacz: [enhancer, pik]
+
+dorc:
+  termin: "DORC"
+  ang: "domain of regulatory chromatin"
+  krotko: "Odcinek wokół genu z wyjątkowo dużą liczbą pików powiązanych z tym genem, np. ponad dziesięcioma. Takie geny to często czynniki transkrypcyjne wyznaczające linię komórek."
+  zobacz: [powiazanie-pik-gen]
+
+superenhancer:
+  termin: "superenhancer"
+  ang: "super-enhancer"
+  krotko: "Skupisko enhancerów obok siebie, bardzo silnie oznaczonych aktywnymi znacznikami chromatyny. Leży zwykle przy genach, które wyznaczają tożsamość komórki."
+
+potencjal-chromatyny:
+  termin: "potencjał chromatyny"
+  ang: "chromatin potential"
+  krotko: "Różnica między stanem, który zapowiada otwarta chromatyna komórki, a stanem jej RNA. Wskazuje, dokąd zmierza komórka, bo dostępność zmienia się zwykle przed ekspresją."
+
+siec-regulacyjna:
+  termin: "sieć regulacyjna genów"
+  ang: "gene regulatory network, GRN"
+  krotko: "Graf, w którym czynniki transkrypcyjne łączą się strzałkami z genami, które włączają lub wyłączają."
+
+regulon:
+  termin: "regulon"
+  ang: "regulon"
+  krotko: "Czynnik transkrypcyjny razem z genami, którymi według analizy steruje, np. w programie SCENIC."
+  zobacz: [siec-regulacyjna]
+
+crispri:
+  termin: "CRISPRi"
+  ang: "CRISPR interference"
+  krotko: "Wyciszanie odcinka DNA przez Cas9 bez zdolności cięcia (dCas9) z przyczepionym białkiem zamykającym chromatynę. Nie tnie DNA, więc nadaje się do wyłączania enhancerów i promotorów."
+  zobacz: [cas9, sgrna]

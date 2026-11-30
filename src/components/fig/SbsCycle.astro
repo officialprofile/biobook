@@ -1,0 +1,128 @@
+---
+// One cycle of sequencing by synthesis on one strand of a cluster:
+// a labelled, 3′-blocked nucleotide is built in, the flow cell is imaged,
+// then the dye and the block are cut off and the next cycle can start.
+import { roundRect, circle, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+import { proteinBlob } from '../../lib/shapes';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Jeden cykl sekwencjonowania przez syntezę' } = Astro.props;
+const p = new Pen('sbs');
+const extra: { d: string; fill: string }[] = [];
+type Txt = { x: number; y: number; t: string; cls?: string; fill?: string; size?: number; anchor?: string };
+const texts: Txt[] = [];
+const PW = (width - 20) / 3;
+const X0 = (k: number) => 10 + k * PW;
+const B = 21; // box size
+const comp: Record<string, string> = { A: 'T', C: 'G', G: 'C', T: 'A' };
+const template = 'GCATAGCA';
+const grown = ['', '', '', 'A', 'T'];
+const NEW = 5;
+const yTop = 100;
+const yBot = yTop + B + 5;
+const H = yBot + B + 56;
+const bx = (k: number, i: number) => X0(k) + 18 + i * (B + 1.5);
+const ntFill = (b: string) => `var(--nt-${b.toLowerCase()}-f)`;
+const ntInk = (b: string) => `var(--nt-${b.toLowerCase()})`;
+
+function box(x: number, y: number, b: string, fill: string) {
+  p.fill(roundRect(x, y, B - 2, B - 2, 3), fill, undefined, 0.3, [0.8, 0.8]);
+  p.outline(roundRect(x, y, B - 2, B - 2, 3), 'var(--ink-2)', 1.1, 0.2);
+  if (b) texts.push({ x: x + (B - 2) / 2, y: y + B / 2 + 3.5, t: b, cls: 'mono', fill: fill === 'var(--slate)' ? 'var(--ink)' : ntInk(b), size: 12 });
+}
+// five-pointed star: the dye
+function star(cx: number, cy: number, r: number): Pt[] {
+  const pts: Pt[] = [];
+  for (let i = 0; i <= 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.45 : r;
+    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+  }
+  return pts;
+}
+function dye(cx: number, cy: number, r: number, op?: number) {
+  p.fill(star(cx, cy, r), ntFill('C'), op, 0.3, [0.6, 0.6]);
+  p.outline(star(cx, cy, r), 'var(--ink)', 1.3, 0.2);
+}
+function strands(k: number, labelled: boolean): Pt {
+  template.split('').forEach((b, i) => box(bx(k, i), yBot, b, ntFill(b)));
+  for (let i = 0; i < 3; i++) box(bx(k, i), yTop, comp[template[i]], 'var(--slate)');
+  grown.forEach((b, i) => b && box(bx(k, i), yTop, b, ntFill(b)));
+  const nb = comp[template[NEW]];
+  box(bx(k, NEW), yTop, nb, ntFill(nb));
+  texts.push({ x: bx(k, 0) - 4, y: yTop + 14, t: '5′', cls: 'lbl-s', anchor: 'end' });
+  texts.push({ x: bx(k, 0) - 4, y: yBot + 14, t: '3′', cls: 'lbl-s', anchor: 'end' });
+  texts.push({ x: bx(k, template.length - 1) + B + 1, y: yBot + 14, t: '5′', cls: 'lbl-s' });
+  const x = bx(k, NEW);
+  if (labelled) {
+    // the 3′ block: a dark cap on the free end; the dye on a short linker
+    p.fill(roundRect(x + B - 2, yTop + 4, 7, B - 10, 2), 'var(--ink-2)', undefined, 0.2, [0.4, 0.4]);
+    p.line([[x + B / 2 - 1, yTop - 1], [x + B / 2 + 1, yTop - 12]], 'var(--ink-2)', 1.2, 0.1, 0);
+  }
+  return [x + B / 2 + 1, yTop - 24];
+}
+
+// 1. build in one labelled, blocked nucleotide
+{
+  const s = strands(0, true);
+  dye(s[0], s[1], 12);
+  const px = bx(0, 7) + B + 2;
+  for (const sh of proteinBlob(px, yTop + 9, 15, 'sbs-pol', 'var(--sage)')) extra.push(sh);
+  texts.push({ x: px, y: yTop - 16, t: 'polimeraza', cls: 'hand', size: 16, anchor: 'middle' });
+}
+// 2. light in, the dye glows; the camera sees every cluster of the tile
+{
+  const s = strands(1, true);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    p.line([[s[0] + Math.cos(a) * 15, s[1] + Math.sin(a) * 15], [s[0] + Math.cos(a) * 20, s[1] + Math.sin(a) * 20]], ntInk('C'), 1.4, 0.1, 0.4);
+  }
+  dye(s[0], s[1], 12);
+  p.arrow([[s[0] - 58, 20], [s[0] - 20, s[1] - 14]], 'var(--accent)', 1.8, 8);
+  texts.push({ x: s[0] - 62, y: 15, t: 'światło lasera', cls: 'hand', size: 16, anchor: 'middle' });
+  const gx = X0(1) + PW - 40;
+  const gy = 28;
+  ['C', 'A', 'G', 'T', 'A', 'C', 'T', 'G', 'C'].forEach((b, i) => {
+    const cx = gx + (i % 3) * 17;
+    const cy = gy + Math.floor(i / 3) * 17;
+    p.fill(circle(cx, cy, 6, { n: 16 }), ntFill(b), undefined, 0.3, [0, 0]);
+    p.outline(circle(cx, cy, 6, { n: 16 }), i === 0 ? 'var(--ink)' : 'var(--ink-3)', i === 0 ? 1.6 : 0.9, 0.2);
+  });
+  texts.push({ x: gx + 17, y: gy - 12, t: 'kafelek', cls: 'lbl-s', anchor: 'middle' });
+}
+// 3. dye and block cut off, the 3′ end is free again
+{
+  strands(2, false);
+  const x = bx(2, NEW);
+  const fly: Pt = [x + 42, yTop - 50];
+  dye(fly[0], fly[1], 10, 0.85);
+  p.fill(roundRect(fly[0] + 18, fly[1] + 10, 7, 11, 2), 'var(--ink-2)', undefined, 0.2, [0.4, 0.4]);
+  p.arrow([[x + B / 2 + 4, yTop - 6], [fly[0] - 10, fly[1] + 14]], 'var(--ink-3)', 1.3, 6);
+  texts.push({ x: fly[0] - 14, y: fly[1] - 6, t: 'barwnik', cls: 'hand', size: 16, anchor: 'end' });
+  texts.push({ x: fly[0] + 22, y: fly[1] + 38, t: 'blokada', cls: 'hand', size: 16, anchor: 'middle' });
+  texts.push({ x: x + B + 1, y: yTop + 13, t: 'OH', cls: 'lbl-s' });
+}
+const labels = [
+  ['1. wbudowanie', 'jeden nukleotyd z barwnikiem'],
+  ['2. zdjęcie', 'kolor wskazuje literę'],
+  ['3. odcięcie', 'koniec 3′ znów wolny'],
+];
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {extra.map((s) => <path d={s.d} fill={s.fill} />)}
+  {texts.map((t) => (
+    <text class={t.cls ?? 'lbl-s'} x={t.x} y={t.y} text-anchor={t.anchor ?? (t.cls === 'mono' ? 'middle' : 'start')} fill={t.fill} font-size={t.size} font-weight={t.cls === 'mono' ? 600 : undefined}>{t.t}</text>
+  ))}
+  {labels.map(([a, b], k) => (
+    <>
+      <text class="lbl-b" x={X0(k) + PW / 2} y={yBot + B + 32} text-anchor="middle">{a}</text>
+      <text class="lbl-s" x={X0(k) + PW / 2} y={yBot + B + 48} text-anchor="middle">{b}</text>
+    </>
+  ))}
+</svg>

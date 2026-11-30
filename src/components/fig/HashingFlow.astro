@@ -1,0 +1,72 @@
+---
+// Cell hashing: cells of each sample get an antibody with its own barcode
+// (HTO), samples are pooled into one run, and the HTO counts of each droplet
+// tell its sample, a cross-sample doublet or an empty droplet. Counts invented.
+import { ellipse, roundRect, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+import { lumpy } from '../../lib/komorki';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Cell hashing' } = Astro.props;
+const H = 280;
+const pen = new Pen('hf');
+const fills = ['var(--teal)', 'var(--clay)', 'var(--plum)'];
+const cell = (x: number, y: number, s: number, seed: string) => {
+  pen.shape(lumpy(x, y, 9, 8.5, seed, 0.08), 'var(--oat)', 1.2, 0.3);
+  // two tags on the surface in the sample colour
+  [-0.9, 0.6].forEach((a) => pen.fill(ellipse(x + Math.cos(a) * 10, y + Math.sin(a) * 10, 3.2, 3.2, { n: 10 }), fills[s], undefined, 0.2, [0, 0]));
+};
+// tubes
+const tube = (x: number, y: number, w: number, h: number) => {
+  const pts: Pt[] = [[x, y], [x, y + h - w / 2], ...ellipse(x + w / 2, y + h - w / 2, w / 2, w / 2, { from: Math.PI, sweep: -Math.PI, n: 16 }), [x + w, y + h - w / 2], [x + w, y]];
+  pen.outline(pts, 'var(--ink-2)', 1.6, 0.4);
+};
+const tubes = [40, 112, 184];
+tubes.forEach((x, s) => {
+  tube(x, 46, 50, 96);
+  [[x + 16, 96], [x + 34, 110], [x + 22, 124]].forEach(([cx, cy], k) => cell(cx, cy, s, `hf-c${s}${k}`));
+});
+// pooled tube
+tube(300, 40, 62, 112);
+const pooled: [number, number, number][] = [[316, 88, 0], [342, 96, 1], [322, 112, 2], [346, 120, 0], [330, 134, 1], [312, 136, 2]];
+pooled.forEach(([x, y, s], k) => cell(x, y, s, `hf-pc${k}`));
+pen.arrow([[240, 96], [292, 96]]);
+pen.arrow([[370, 96], [396, 96]]);
+// droplets with HTO counts
+const drops = [
+  { x: 432, cells: [0], counts: [180, 6, 4], name: 'próbka 1' },
+  { x: 500, cells: [2], counts: [5, 9, 150], name: 'próbka 3' },
+  { x: 568, cells: [0, 1], counts: [120, 140, 7], name: 'dublet' },
+  { x: 636, cells: [] as number[], counts: [6, 4, 8], name: 'pusta' },
+];
+drops.forEach((d) => {
+  pen.outline(ellipse(d.x, 92, 29, 29, { n: 36 }), 'var(--ink-3)', 1.4, 0.4);
+  d.cells.forEach((s, j) => cell(d.x - (d.cells.length - 1) * 9 + j * 18, 92 + (j % 2) * 6, s, `hf-d${d.x}${j}`));
+  // bar chart of HTO counts
+  const by = 210;
+  d.counts.forEach((v, j) => pen.fill(roundRect(d.x - 24 + j * 17, by - v * 0.4 - 2, 13, v * 0.4 + 2, 2), fills[j], undefined, 0.3, [0, 0]));
+  pen.line([[d.x - 28, by], [d.x + 28, by]], 'var(--ink-3)', 1.1, 0.1, 0.5);
+});
+// the empty droplet holds only a few free antibodies
+[[628, 84, 0], [644, 100, 2]].forEach(([x, y, s]) => pen.fill(ellipse(x, y, 3.2, 3.2, { n: 10 }), fills[s], undefined, 0.2, [0, 0]));
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {tubes.map((x, s) => <text class="lbl-s" x={x + 25} y="34" text-anchor="middle">próbka {s + 1}</text>)}
+  <text class="lbl-s" x="331" y="28" text-anchor="middle">jedna pula</text>
+  {drops.map((d) => <text class="lbl-b" x={d.x} y="232" text-anchor="middle">{d.name}</text>)}
+  <text class="lbl-s" x="534" y="48" text-anchor="middle">krople</text>
+  <text class="lbl-s" x={396} y="200" text-anchor="end">zliczenia HTO</text>
+  <text class="hand" x="40" y="196">każda próbka dostaje</text>
+  <text class="hand" x="40" y="218">przeciwciało z innym barkodem</text>
+  {[0, 1, 2].map((s) => (
+    <g>
+      <circle cx={46 + s * 96} cy="250" r="5" fill={fills[s]} />
+      <text class="lbl-s" x={56 + s * 96} y="254">HTO {s + 1}</text>
+    </g>
+  ))}
+</svg>

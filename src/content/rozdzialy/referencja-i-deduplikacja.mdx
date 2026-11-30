@@ -1,0 +1,166 @@
+---
+lead: "Program mapujący czyta trzy pliki przygotowane przed analizą: sekwencję genomu, adnotację genów i indeks, a jego wynik trzeba potem posortować, przefiltrować i oczyścić z duplikatów. Każdy z tych kroków zmienia liczby w tabeli wyników, zwykle bez żadnego komunikatu o błędzie."
+---
+import RefBundle from '../../components/fig/RefBundle.astro';
+import RefCustom from '../../components/fig/RefCustom.astro';
+import RefDedup from '../../components/fig/RefDedup.astro';
+
+`featureCounts` kończy pracę bez błędu i zwraca same zera, bo plik z <T id="gen">genami</T> nazywa chromosomy `1`, `2`, `3`, a plik z <T id="odczyt">odczytami</T> `chr1`, `chr2`, `chr3` (<Ch slug="genom-i-chromosomy">rozdział</Ch>). Odczyty rybosomowego RNA zostają niezmapowane, bo z sekwencji genomu usunięto drobne odcinki spoza chromosomów. Po usunięciu duplikatów z danych RNA najsilniejsze geny tracą najwięcej odczytów, choć duża część z nich pochodzi z różnych cząsteczek.
+
+Wszystkie trzy problemy biorą się z <T id="genom-referencyjny">genomu referencyjnego</T>, czyli uzgodnionej sekwencji genomu gatunku, albo z obróbki wyniku <T id="mapowanie">mapowania</T>, czyli przypisania każdemu odczytowi miejsca w tym genomie. Jak działa samo mapowanie i co zapisuje <T id="sam-bam">plik BAM</T>, opisuje <Ch slug="mapowanie-i-liczenie">rozdział</Ch>.
+
+## Zestaw referencyjny
+
+Do mapowania i liczenia potrzebne są cztery pliki: sekwencja genomu w formacie FASTA (tekst z nazwą i sekwencją każdego chromosomu), adnotacja genów w formacie GTF, <T id="indeks-genomu">indeks</T> zbudowany z nich przez program mapujący i, tylko przy porównaniach ze starszymi danymi, plik chain. Pierwsze trzy muszą pochodzić z tej samej wersji genomu i używać tych samych nazw chromosomów (<Ch slug="genom-i-chromosomy">rozdział</Ch>).
+
+<Figure caption="Cztery pliki zestawu referencyjnego. Wersje na rysunku to przykład zgodnego zestawu.">
+  <RefBundle />
+</Figure>
+
+### Który plik z sekwencją genomu
+
+Genome Reference Consortium wydaje genom człowieka w głównych wersjach (GRCh37 w 2009 roku, GRCh38 w 2013), a między nimi w <T id="latka-genomu">łatkach</T>. GRCh38.p14 to GRCh38 z czternastym wydaniem łatek. Łatki leżą w osobnych rekordach, więc współrzędne chromosomów pozostają te same.
+
+Ensembl udostępnia genom w dwóch plikach. `toplevel` zawiera chromosomy, nieumiejscowione <T id="contig">kontigi</T>, łatki i <T id="sekwencja-alt">sekwencje alternatywne</T>, czyli inne wersje odcinków, które u ludzi bardzo się różnią. `primary_assembly` zawiera to samo bez łatek i sekwencji alternatywnych; GENCODE oznacza taki plik skrótem PRI. Instrukcja programu STAR zaleca właśnie ten drugi: chromosomy 1–22, X, Y i M (DNA mitochondrialne) oraz nieumiejscowione kontigi. Kontigi dodają tylko kilka milionów <T id="para-zasad">par zasad</T> (pz), ale leżą na nich powtórzenia genów <T id="rrna">rRNA</T>. Bez nich odczyty rRNA zostają niezmapowane albo trafiają w złe miejsca na chromosomach.
+
+Do szukania <T id="wariant">wariantów</T> zwykle używa się <T id="zestaw-analityczny">zestawu analitycznego</T> NCBI (GRCh38 no-alt analysis set). Ma chromosomy, chrM i kontigi, ale nie ma sekwencji alternatywnych (<Ch slug="genom-i-chromosomy">rozdział</Ch>). Niektóre odcinki genomu mają drugą, identyczną kopię: <T id="region-pseudoautosomalny">regiony PAR</T> na X i Y oraz powtórzenia przy <T id="centromer">centromerach</T> chromosomów 5, 14, 19, 21 i 22. Odczyt pasujący do obu kopii dostaje <T id="jakosc-mapowania">jakość mapowania</T> 0, więc w zestawie jedną kopię zastąpiono literami N.
+
+Zestaw analityczny zawiera też genom wirusa Epsteina-Barr (chrEBV, 171 823 pz), który do genomu człowieka nie należy. To <T id="sekwencja-wabik">sekwencja-wabik</T>. Przyciąga odczyty wirusa, często obecne w próbkach, które inaczej trafiłyby w przypadkowe miejsca. Wersja `no_alt_plus_hs38d1` dokłada wabiki hs38d1, sekwencje z genomów ludzi nieobecne w GRCh38. Zestaw hs38DH z pakietu bwa-kit ma jeszcze sekwencje alternatywne i setki wersji genów <T id="hla">HLA</T>, najbardziej zmiennych genów człowieka. Wymaga programu, który je rozumie, na przykład BWA-MEM z plikiem `.alt`, czyli listą, która przypisuje każdą sekwencję alternatywną do jej miejsca na chromosomie.
+
+T2T-CHM13, genom bez luk (<Ch slug="genom-i-chromosomy">rozdział</Ch>), poprawia mapowanie tam, gdzie GRCh38 ma braki. Aganezov i współpracownicy zmapowali na niego odczyty 3202 osób: zniknęły dziesiątki tysięcy fałszywych wariantów na próbkę, a w 269 genach ważnych medycznie fałszywych wariantów było do 12 razy mniej. Adnotacje genów i bazy wariantów nadal opisują głównie GRCh38, więc wybór zależy od tego, z czym wyniki mają się potem łączyć.
+
+U myszy obowiązuje GRCm39; poprzednia wersja to GRCm38, w serwisie UCSC nazywana mm10. GENCODE M25 z kwietnia 2020 roku była ostatnią adnotacją na GRCm38, M26 z lutego 2021 pierwszą na GRCm39. Te same geny mają w obu wersjach inne współrzędne.
+
+### Która adnotacja
+
+<T id="adnotacja">Adnotację genów</T> w formacie <T id="gtf">GTF</T> wydają GENCODE i Ensembl. Ich pliki opisują te same geny, transkrypty i egzony, a wydania mają różne numery: GENCODE 44 to Ensembl 110 (lipiec 2023), GENCODE 50 to Ensembl 116 (czerwiec 2026). Pliki różnią się nazwami chromosomów (`chr1` albo `1`) i tym, że GENCODE dopisuje wersję do identyfikatora genu (`ENSG00000244734.6` zamiast `ENSG00000244734`). Między wydaniami geny zmieniają granice, typy, a czasem identyfikatory (<Ch slug="gen-transkrypcja-splicing">rozdział</Ch>), dlatego numer adnotacji zapisuje się razem z wynikami.
+
+## Indeks: skorowidz genomu
+
+Program mapujący szuka odczytów w indeksie, tak jak czytelnik szuka hasła w skorowidzu na końcu książki (<Ch slug="mapowanie-i-liczenie">rozdział</Ch>).
+
+Najłatwiej opisać <T id="tablica-sufiksowa">tablicę sufiksową</T>. Wypisz wszystkie pozycje genomu i posortuj je alfabetycznie według tekstu, który się od nich zaczyna. Wszystkie pozycje, od których zaczyna się `ACGTTGCA`, leżą wtedy obok siebie, a znajduje się je wyszukiwaniem binarnym. Przy 3 miliardach pozycji wystarcza na to około 32 porównań, bo 2³² to ponad 4 miliardy. Taki indeks buduje STAR.
+
+<T id="indeks-fm">Indeks FM</T>, używany przez bowtie2 i BWA, zapisuje tę samą informację w postaci skompresowanej, opartej na transformacji Burrowsa–Wheelera, i zajmuje znacznie mniej pamięci. Minimap2 zapamiętuje tylko <T id="minimizer">minimizery</T>, wybrane krótkie słowa genomu, w tablicy mieszającej. Programy do pseudomapowania, salmon i kallisto, indeksują krótkie słowa samych transkryptów.
+
+Każdy program buduje indeks inaczej:
+
+- **STAR.** `STAR --runMode genomeGenerate --genomeDir indeks/ --genomeFastaFiles genom.fa --sjdbGTFfile geny.gtf --sjdbOverhang 99` (dla odczytów 100-literowych). STAR wyciąga z pliku GTF <T id="zlacze-splicingowe">złącza egzonów</T> i wbudowuje je w indeks, więc indeks zależy także od adnotacji. `--sjdbOverhang` to długość sekwencji brana z obu stron złącza: najlepiej długość odczytu minus 1, choć domyślne 100 prawie zawsze działa równie dobrze. Dla genomu ssaka STAR potrzebuje co najmniej 16 GB pamięci operacyjnej, najlepiej 32 GB, i około 100 GB miejsca na dysku. Dla bardzo małego genomu, na przykład samego wirusa, `--genomeSAindexNbases` zmniejsza się do min(14, log₂(L)/2 − 1), gdzie L to długość genomu.
+- **bowtie2.** `bowtie2-build genom.fa genom` zapisuje sześć plików `.bt2`, a dla sekwencji dłuższych niż 4 miliardy liter `.bt2l`. Do samego mapowania plik FASTA nie jest już potrzebny.
+- **minimap2.** Indeks genomu człowieka powstaje w kilka minut, więc minimap2 często buduje go przy każdym uruchomieniu. Indeks zapisany opcją `-d` (plik `.mmi`) ma na stałe wpisane parametry `-k`, `-w`, `-H` i `-I`. Preset wybrany przy mapowaniu (`-x map-ont`, `-x map-hifi`, `-x sr`) ich nie zmieni, więc do różnych rodzajów odczytów trzeba trzymać osobne indeksy.
+- **salmon i kallisto.** Programy do <T id="pseudomapowanie">pseudomapowania</T> indeksują tylko <T id="transkrypt">transkrypty</T>, więc odczyt z miejsca genomu spoza adnotacji, podobnego do znanego transkryptu, trafia do tego transkryptu. Srivastava i współpracownicy pokazali, że takie fałszywe przypisania zmieniają szacowaną <T id="ekspresja">ekspresję</T>, i dodali do programu salmon wabiki: genom dopisany za transkryptami i listę jego sekwencji w pliku `decoys.txt` (`salmon index --decoys decoys.txt`). Odczyt, który lepiej pasuje do wabika, nie zostaje policzony. Nowsze wersje kallisto mają podobny filtr, listę D (`--d-list`): z podanych sekwencji spoza transkryptów, zwykle z genomu, program zapamiętuje krótkie słowa leżące tuż obok słów wspólnych z transkryptami i odrzuca odczyty, które je zawierają.
+
+## Własne sekwencje w genomie
+
+Genom referencyjny zawiera tylko DNA danego gatunku. Każdą inną sekwencję, która jest w próbce i ma zostać policzona, trzeba dopisać: jako osobny rekord w pliku FASTA i jako wiersz `exon` w pliku GTF z tą samą nazwą sekwencji w pierwszej kolumnie. Po każdej zmianie indeks buduje się od nowa.
+
+<Figure caption="Genom referencyjny z dopisanymi sekwencjami. Długości z rekordów GenBank; prostokąty nie są w skali.">
+  <RefCustom />
+</Figure>
+
+- **Kontrole dodane.** <T id="spike-in">Kontrola dodana</T> (ang. *spike-in*) to znana ilość obcych cząsteczek dodana do próbki przed przygotowaniem <T id="biblioteka">biblioteki</T>. W RNA-seq, czyli sekwencjonowaniu RNA, najczęściej używa się <T id="ercc">ERCC</T>: handlowe mieszanki zawierają 92 syntetyczne RNA z <T id="ogon-polia">ogonem poli(A)</T>, a ich stężenia obejmują zakres 2²⁰, czyli około miliona razy. Liczby odczytów zestawione ze znanymi stężeniami pokazują, od jakiego stężenia metoda coś wykrywa i czy sygnał rośnie proporcjonalnie.
+- **Transgeny.** <T id="transgen">Transgen</T> to gen wprowadzony do komórek z zewnątrz, na przykład gen <T id="gfp">GFP</T>, białka świecącego na zielono, albo gen <T id="rekombinaza-cre">rekombinazy Cre</T>, enzymu wycinającego wybrane odcinki DNA. Część kodująca białko ma w EGFP, najczęstszej wersji GFP, 720 pz, a w Cre 1032 pz. Transgen trafia do komórek w <T id="wektor">wektorze</T>, cząsteczce DNA, która ma za częścią kodującą własny koniec 3′ z sygnałem, po którym komórka dokleja ogon poli(A). Biblioteki z końca 3′ czytają ostatnie kilkaset nukleotydów przed ogonem poli(A) (<Ch slug="biblioteka">rozdział</Ch>), czyli właśnie ten odcinek wektora. Do genomu dopisuje się więc cały przepisywany odcinek, inaczej odczyty z transgenu zostaną niezmapowane.
+- **Wirusy.** Genom wirusa dopisuje się tak samo: HPV16 ma 7906 pz, SARS-CoV-2 29 903 nukleotydy. Żeby program liczący przypisał wirusowi odczyty, plik GTF musi zawierać jego geny albo jeden wpis obejmujący cały genom.
+- **Dwa gatunki.** Doświadczenia z mieszaniną komórek człowieka i myszy mapuje się na <T id="referencja-dwugatunkowa">referencję dwugatunkową</T>. Oba genomy mają chromosom `chr1`, więc nazwy chromosomów i genów dostają przedrostek z nazwą genomu. Komórka z dużą liczbą odczytów obu gatunków to <T id="dublet">dublet</T>, czyli dwie komórki pod jednym <T id="barkod-komorkowy">barkodem komórkowym</T>. Widać tylko dublety z komórek różnych gatunków; przy mieszaninie 1 : 1 to mniej więcej połowa wszystkich, więc prawdziwa częstość dubletów jest około dwa razy wyższa niż odsetek komórek mieszanych. Odczyty z genów prawie identycznych u obu gatunków pasują równie dobrze do obu i dostają niską jakość mapowania, więc te geny tracą odczyty w porównaniu z mapowaniem na jeden genom.
+- **rDNA.** GRCh38 zawiera tylko pojedyncze i pocięte kopie <T id="rdna">rDNA</T>, genów rybosomowego RNA. George i współpracownicy, żeby mapować odczyty na rDNA, najpierw zastąpili literami N wszystkie odcinki genomu podobne do rDNA, a potem dopisali jedną pełną jednostkę powtórzenia jako osobny chromosom (dla człowieka jednostka 45S ma około 43 tys. pz, na przykład rekord U13369, 42 999 pz). Bez zastąpienia odczyty rRNA pasują do dwóch miejsc i dostają jakość mapowania 0.
+- **mtDNA i NUMT.** <T id="numt">NUMT</T> to odcinek <T id="mtdna">DNA mitochondrialnego</T>, który w przeszłości został skopiowany do DNA jądrowego. Wei i współpracownicy znaleźli w genomach 66 083 osób 1637 różnych NUMT; ponad 99 % badanych miało co najmniej jeden z nich, a co ósma osoba miała NUMT bardzo rzadki, obecny u mniej niż 0,1 % populacji. Odczyt z mtDNA pasujący też do NUMT w genomie referencyjnym dostaje niską jakość mapowania i odpada w filtrach, a odczyt z NUMT nieobecnego w genomie referencyjnym trafia na chrM i udaje wariant mtDNA. Lareau i współpracownicy w metodzie mtscATAC-seq zastępują literami N odcinki genomu jądrowego podobne do mtDNA, żeby odczyty mitochondrialne zostawały na chrM (<Ch slug="dna-mitochondrialne">rozdział</Ch>).
+
+## Przenoszenie współrzędnych
+
+Pozycje z jednej wersji genomu na drugą przelicza <T id="liftover">program liftOver</T> z UCSC albo CrossMap. Oba korzystają z <T id="plik-chain">pliku chain</T>, który opisuje dopasowanie dwóch wersji jako ciąg bloków dopasowanych bez przerw; litery w bloku mogą się różnić. Pozycja wewnątrz bloku dostaje nową współrzędną, pozycja w przerwie między blokami nie ma odpowiednika. Część rekordów przepada zawsze:
+
+- Odcinka nie ma w nowej wersji albo zmienił się zbyt mocno; liftOver domyślnie wymaga, żeby dało się przenieść co najmniej 95 % zasad.
+- Odcinek rozpada się w nowej wersji na kilka kawałków; liftOver domyślnie go wtedy nie zwraca.
+- Pozycja trafia w nowej wersji w dwa miejsca; CrossMap oznacza taki wariant `Fail(Multiple_hits)`.
+- Genom ma w tej pozycji inną literę; CrossMap wpisuje do pliku VCF (tekstowej listy wariantów) nową literę, a gdy zrówna się ona z literą wariantu, odrzuca rekord (`Fail(REF==ALT)`).
+
+Odrzucone rekordy oba programy zapisują w osobnym pliku. Adnotacji i odczytów lepiej nie przenosić: plik GTF pobiera się od razu dla docelowej wersji, a odczyty mapuje od nowa z plików <T id="fastq">FASTQ</T>.
+
+## Po mapowaniu: sortowanie, indeks, filtry
+
+STAR i bowtie2 domyślnie zapisują odczyty bez sortowania po współrzędnych; STAR potrafi je posortować od razu (`--outSAMtype BAM SortedByCoordinate`). Większość dalszych narzędzi potrzebuje pliku BAM posortowanego po współrzędnych i jego indeksu. `samtools sort` porządkuje odczyty, a `samtools index` zapisuje obok plik `.bai`, dzięki któremu narzędzia i <T id="przegladarka-genomu">przeglądarka genomu</T> czytają tylko wybrany odcinek. Format `.bai` obsługuje chromosomy do 512 milionów pz (2²⁹); dla dłuższych potrzebny jest indeks `.csi`.
+
+Dwa polecenia dają szybkie podsumowanie. `samtools flagstat` liczy odczyty według bitów <T id="flaga-sam">flagi</T>: zmapowane, w parach, duplikaty, dopasowania drugorzędne i uzupełniające. `samtools idxstats` podaje liczbę odczytów na każdej sekwencji genomu, więc w kilka sekund widać odsetek odczytów na chrM, na chrY, na sekwencjach ERCC albo na genomie wirusa.
+
+Filtry ustawia się opcjami `samtools view`. `-q 30` zostawia odczyty z jakością mapowania co najmniej 30, `-f 2` tylko <T id="para-prawidlowa">prawidłowe pary</T>, a `-F 0x900` usuwa <T id="dopasowanie-glowne">dopasowania drugorzędne i uzupełniające</T>, zostawiając główne.
+
+Potok projektu ENCODE, katalogu elementów funkcjonalnych genomu, dla <T id="atac-seq">ATAC-seq</T> filtruje odczyty poleceniem `samtools view -F 1804 -f 2 -q 30`, czyli odrzuca odczyty niezmapowane (bit 4), z niezmapowanym partnerem (8), drugorzędne (256), oznaczone jako nieudane w kontroli jakości (512) i duplikaty (1024). Potem oznacza duplikaty programem Picard, usuwa je tym samym filtrem i na końcu wyrzuca odczyty z chrM. Odcinki z <T id="blacklista">czarnej listy</T> (<Ch slug="chromatyna-i-nukleosomy">rozdział</Ch>) usuwa się osobno.
+
+Próg jakości mapowania wyrzuca też odczyty pasujące do kilku miejsc genomu, czyli <T id="multimapping">odczyty wielokrotnie mapowane</T>. W ATAC-seq i przy szukaniu wariantów to zwykle właściwy wybór, bo odczyt bez pewnego miejsca nie wskaże ani <T id="pik">piku</T>, ani wariantu. Przy liczeniu ekspresji powtórzeń, rRNA albo rodzin podobnych genów takie odczyty trzeba zatrzymać i rozdzielić; jak robią to programy liczące, opisuje <Ch slug="mapowanie-i-liczenie">rozdział</Ch>. Skala jakości mapowania zależy od programu (STAR daje każdemu odczytowi jednoznacznemu 255), więc progu z jednego programu nie przenosi się na drugi.
+
+## Deduplikacja w praktyce
+
+Skąd biorą się <T id="duplikat-pcr">duplikaty PCR</T> i kiedy ich usunięcie pomaga, opisuje <Ch slug="pcr-i-duplikaty">rozdział</Ch>. <T id="deduplikacja">Deduplikacja</T>, czyli połączenie kopii jednej cząsteczki w jeden odczyt, rozpoznaje te kopie na trzy sposoby.
+
+<Figure caption="Te same osiem odczytów bez UMI i z UMI. Sześć z nich zaczyna się w tym samym miejscu na tej samej nici.">
+  <RefDedup />
+</Figure>
+
+- **Po pozycji.** Picard MarkDuplicates porównuje pozycje <T id="kierunek-nici">końców 5′</T> obu odczytów pary i ich orientację. Z każdej grupy zostawia odczyt o największej sumie jakości zasad, a pozostałe oznacza bitem 1024 we fladze; usuwa je dopiero opcja `REMOVE_DUPLICATES=true`. Samtools robi to samo w czterech krokach: `samtools collate`, `samtools fixmate -m`, `samtools sort` i `samtools markdup`.
+- **Duplikaty optyczne.** Picard rozpoznaje <T id="duplikat-optyczny">duplikaty optyczne</T> po współrzędnych <T id="klaster-sekwencjonowania">klastra</T> zapisanych w nazwie odczytu, domyślnie w odległości 100 pikseli. Samtools markdup robi to tylko z opcją `-d` (domyślnie 0, czyli wyłączone). Odległość dobiera się do typu <T id="komora-przeplywowa">komory przepływowej</T> (<Ch slug="pcr-i-duplikaty">rozdział</Ch>). W RNA-seq dokumentacja Picard radzi wyłączyć szukanie duplikatów optycznych (`READ_NAME_REGEX=null`), bo grupy duplikatów są tam ogromne.
+- **Po UMI.** Gdy biblioteka ma <T id="umi">UMI</T>, losowy numer każdej cząsteczki, `umi_tools extract` przenosi go z sekwencji odczytu do jego nazwy, zanim odczyty trafią do mapowania. Po mapowaniu `umi_tools dedup` grupuje odczyty po pozycji początku, nici i UMI, a UMI różniące się jedną literą łączy metodą kierunkową (`--method directional`, domyślną; <Ch slug="pcr-i-duplikaty">rozdział</Ch>). Początek liczy razem z literami <T id="soft-clipping">miękko przyciętymi</T>, więc odczyt w pozycji 500 z polem <T id="cigar">CIGAR</T> `2S98M` zaczyna się w 498. Opcja `--per-gene` grupuje odczyty jednego genu zamiast jednej pozycji, a `--per-cell` dodatkowo wymaga tego samego barkodu komórki.
+- **Pojedyncze komórki.** Cell Ranger grupuje odczyty po barkodzie komórki, UMI i genie. W obrębie jednego barkodu i genu UMI o mniejszej liczbie odczytów, różniący się jedną literą od częstszego, zamienia na ten częstszy. Każda grupa to jedna cząsteczka i jedno zliczenie w <T id="macierz-zliczen">macierzy zliczeń</T>. Pozycja odczytu nie gra roli, więc kopie jednej cząsteczki pocięte w różnych miejscach i tak łączą się w jedną.
+
+W bibliotekach ATAC z pojedynczych komórek duplikatem jest para odczytów z tym samym barkodem komórki i tymi samymi oboma końcami fragmentu. Cell Ranger ATAC zapisuje każdy unikalny fragment raz w <T id="plik-fragmentow">pliku fragmentów</T>, a w piątej kolumnie podaje, ile par odczytów go potwierdziło, z duplikatami włącznie.
+
+Duplikatów po pozycji nie usuwa się w dwóch sytuacjach:
+
+- **RNA-seq bez UMI.** Deduplikacja po pozycji obcina najsilniejsze geny, bo ich różne cząsteczki zaczynają się w tych samych miejscach (<Ch slug="pcr-i-duplikaty">rozdział</Ch>).
+- **Biblioteki <T id="amplikon">amplikonowe</T>.** Wszystkie odczyty danego odcinka zaczynają się przy <T id="primer">primerach</T> <T id="pcr">PCR</T>, więc deduplikacja po pozycji zostawia z każdego odcinka jedną parę odczytów.
+
+Odsetek duplikatów mówi o <T id="zlozonosc-biblioteki">złożoności biblioteki</T> tylko przy znanej <T id="glebokosc-sekwencjonowania">głębokości sekwencjonowania</T> (<Ch slug="pcr-i-duplikaty">rozdział</Ch>). ENCODE używa <T id="nrf">NRF</T>, liczby różnych pozycji startu odczytów podzielonej przez liczbę odczytów zmapowanych jednoznacznie. Wytyczne dla ChIP-seq (Landt i współpracownicy) oczekują co najmniej 0,8 przy 10 milionach odczytów. Standardy ENCODE dla ATAC-seq wymagają NRF powyżej 0,9 i dwóch podobnych miar: PBC1 (odsetek pozycji z dokładnie jedną parą odczytów wśród pozycji z co najmniej jedną) powyżej 0,9 i PBC2 (stosunek pozycji z jedną parą do pozycji z dwiema) powyżej 3.
+
+## Jak to wygląda w danych
+
+- **Same zera w tabeli zliczeń.** Nazwy chromosomów w pliku BAM i w pliku GTF się nie zgadzają. Porównaj nagłówek BAM (`samtools view -H`) z pierwszą kolumną GTF.
+- **Dużo odczytów RNA niezmapowanych albo z jakością mapowania 0.** Genom bez nieumiejscowionych kontigów, na których leży rRNA, albo genom z sekwencjami alternatywnymi zmapowany programem, który ich nie rozumie.
+- **Odczyty na chrEBV w `samtools idxstats`.** W próbce jest materiał wirusa Epsteina-Barr; wabik zatrzymał te odczyty, zamiast rozrzucić je po genomie człowieka.
+- **Odsetek odczytów ERCC.** Ta sama ilość kontroli dodanej daje większy odsetek odczytów, gdy w próbce było mniej własnego RNA.
+- **Geny prawie identyczne u człowieka i myszy z małą liczbą odczytów.** Tak wygląda mapowanie na referencję dwugatunkową: odczyty tych genów pasują do obu genomów i odpadają z powodu niskiej jakości mapowania.
+- **Piąta kolumna pliku fragmentów.** Przy niskiej <T id="saturacja">saturacji</T> większość fragmentów ma wartość 1; wiele fragmentów potwierdzonych kilkoma parami odczytów oznacza bibliotekę bliską nasycenia.
+
+## Na co uważać
+
+- Zapisz wersje: genom (GRCh38, primary assembly albo no-alt), adnotację (np. GENCODE 44) i wersję programu mapującego. Indeksu zbudowanego z inną adnotacją nie da się rozpoznać po nazwie katalogu.
+- Używaj tego samego pliku FASTA do budowy indeksu, do szukania wariantów i w przeglądarce genomu. Nazwy i kolejność sekwencji w nagłówku BAM muszą się zgadzać z plikiem `.fai`, indeksem pliku FASTA z nazwami i długościami sekwencji (`samtools faidx`).
+- Nie mapuj na plik `toplevel` ani na pełny zestaw z sekwencjami alternatywnymi programem, który ich nie obsługuje.
+- Każdą dopisaną sekwencję nazwij inaczej niż istniejące chromosomy i dodaj do GTF. Po zmianie zbuduj indeks od nowa i zmapuj na niego wszystkie próbki.
+- Oznaczaj duplikaty zamiast je usuwać, dopóki nie wiesz, czego wymaga dalsza analiza. Bit 1024 można odfiltrować w każdej chwili.
+- Po przeniesieniu współrzędnych policz rekordy w pliku odrzuconych.
+
+## Źródła
+
+<div class="sources">
+
+1. Schneider V. A. i in. Evaluation of GRCh38 and de novo haploid genome assemblies demonstrates the enduring quality of the reference assembly. *Genome Research* 27, 849–864 (2017). [doi:10.1101/gr.213611.116](https://doi.org/10.1101/gr.213611.116)
+2. Genome Reference Consortium. Assembly patches. [ncbi.nlm.nih.gov/grc/help/patches](https://www.ncbi.nlm.nih.gov/grc/help/patches/)
+3. NCBI. README_analysis_sets.txt, GCA_000001405.15_GRCh38, seqs_for_alignment_pipelines.ucsc_ids (2022). [ftp.ncbi.nlm.nih.gov](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/seqs_for_alignment_pipelines.ucsc_ids/README_analysis_sets.txt)
+4. Ensembl. README dla plików FASTA genomu człowieka (toplevel, primary_assembly), wydanie 113. [ftp.ensembl.org](https://ftp.ensembl.org/pub/release-113/fasta/homo_sapiens/dna/README)
+5. Li H. bwa-kit: README (zestaw hs38DH). [github.com/lh3/bwa](https://github.com/lh3/bwa/blob/master/bwakit/README.md)
+6. Aganezov S. i in. A complete reference genome improves analysis of human genetic variation. *Science* 376, eabl3533 (2022). [doi:10.1126/science.abl3533](https://doi.org/10.1126/science.abl3533)
+7. GENCODE. Release history, człowiek i mysz. [gencodegenes.org/human/releases.html](https://www.gencodegenes.org/human/releases.html), [gencodegenes.org/mouse/releases.html](https://www.gencodegenes.org/mouse/releases.html)
+8. Dobin A. i in. STAR: ultrafast universal RNA-seq aligner. *Bioinformatics* 29, 15–21 (2013). [doi:10.1093/bioinformatics/bts635](https://doi.org/10.1093/bioinformatics/bts635)
+9. Dobin A. STAR manual i README (wymagania pamięci, wybór genomu, `--sjdbOverhang`). [github.com/alexdobin/STAR](https://github.com/alexdobin/STAR)
+10. Li H., Homer N. A survey of sequence alignment algorithms for next-generation sequencing. *Briefings in Bioinformatics* 11, 473–483 (2010). [doi:10.1093/bib/bbq015](https://doi.org/10.1093/bib/bbq015)
+11. Langmead B., Salzberg S. L. Fast gapped-read alignment with Bowtie 2. *Nature Methods* 9, 357–359 (2012). [doi:10.1038/nmeth.1923](https://doi.org/10.1038/nmeth.1923); podręcznik: [github.com/BenLangmead/bowtie2](https://github.com/BenLangmead/bowtie2/blob/master/MANUAL)
+12. Li H. Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics* 34, 3094–3100 (2018). [doi:10.1093/bioinformatics/bty191](https://doi.org/10.1093/bioinformatics/bty191); README: [github.com/lh3/minimap2](https://github.com/lh3/minimap2)
+13. Srivastava A. i in. Alignment and mapping methodology influence transcript abundance estimation. *Genome Biology* 21, 239 (2020). [doi:10.1186/s13059-020-02151-8](https://doi.org/10.1186/s13059-020-02151-8); dokumentacja salmon: [salmon.readthedocs.io](https://salmon.readthedocs.io/en/latest/salmon.html); dokumentacja kallisto (lista D): [kallisto.readthedocs.io](https://kallisto.readthedocs.io/en/latest/index/index_generation.html)
+14. Jiang L. i in. Synthetic spike-in standards for RNA-seq experiments. *Genome Research* 21, 1543–1551 (2011). [doi:10.1101/gr.121095.111](https://doi.org/10.1101/gr.121095.111)
+15. Munro S. A. i in. Assessing technical performance in differential gene expression experiments with external spike-in RNA control ratio mixtures. *Nature Communications* 5, 5125 (2014). [doi:10.1038/ncomms6125](https://doi.org/10.1038/ncomms6125)
+16. NCBI GenBank: U55762.1 (pEGFP-N1, CDS EGFP), X03453.1 (bakteriofag P1, gen cre), U13369.1 (jednostka rDNA człowieka), NC_007605.1 (EBV), NC_001526.4 (HPV16), NC_045512.2 (SARS-CoV-2). [ncbi.nlm.nih.gov/nuccore](https://www.ncbi.nlm.nih.gov/nuccore/)
+17. 10x Genomics. Cell Ranger: references, w tym referencje dla dwóch gatunków. [10xgenomics.com](https://www.10xgenomics.com/support/software/cell-ranger/latest/analysis/inputs/cr-3p-references)
+18. Wei W. i in. Nuclear-embedded mitochondrial DNA sequences in 66,083 human genomes. *Nature* 611, 105–114 (2022). [doi:10.1038/s41586-022-05288-7](https://doi.org/10.1038/s41586-022-05288-7)
+19. Lareau C. A. i in. Massively parallel single-cell mitochondrial DNA genotyping and chromatin profiling. *Nature Biotechnology* 39, 451–461 (2021). [doi:10.1038/s41587-020-0645-6](https://doi.org/10.1038/s41587-020-0645-6)
+20. Hinrichs A. S. i in. The UCSC Genome Browser Database: update 2006. *Nucleic Acids Research* 34, D590–D598 (2006). [doi:10.1093/nar/gkj144](https://doi.org/10.1093/nar/gkj144); ustawienia liftOver: [genome.ucsc.edu](https://genome.ucsc.edu/goldenPath/help/hgTracksHelp.html)
+21. Zhao H. i in. CrossMap: a versatile tool for coordinate conversion between genome assemblies. *Bioinformatics* 30, 1006–1007 (2014). [doi:10.1093/bioinformatics/btt730](https://doi.org/10.1093/bioinformatics/btt730); dokumentacja: [crossmap.sourceforge.net](https://crossmap.sourceforge.net/)
+22. Danecek P. i in. Twelve years of SAMtools and BCFtools. *GigaScience* 10, giab008 (2021). [doi:10.1093/gigascience/giab008](https://doi.org/10.1093/gigascience/giab008); strony podręcznika `samtools markdup` i `samtools index`: [htslib.org/doc](https://www.htslib.org/doc/samtools-markdup.html)
+23. Broad Institute. Picard: MarkDuplicates. [broadinstitute.github.io/picard](https://broadinstitute.github.io/picard/command-line-overview.html#MarkDuplicates)
+24. Smith T., Heger A., Sudbery I. UMI-tools: modeling sequencing errors in Unique Molecular Identifiers to improve quantification accuracy. *Genome Research* 27, 491–499 (2017). [doi:10.1101/gr.209601.116](https://doi.org/10.1101/gr.209601.116); dokumentacja `dedup`: [umi-tools.readthedocs.io](https://umi-tools.readthedocs.io/en/latest/reference/dedup.html)
+25. 10x Genomics. Cell Ranger: algorytm zliczania UMI; Cell Ranger ATAC: plik fragmentów. [10xgenomics.com](https://www.10xgenomics.com/support/software/cell-ranger/8.0/algorithms-overview/cr-gex-algorithm), [10xgenomics.com](https://www.10xgenomics.com/support/software/cell-ranger-atac/latest/analysis/outputs/fragments-file)
+26. ENCODE DCC. ATAC-seq pipeline: filtrowanie BAM (`atac.wdl`, `encode_task_filter.py`). [github.com/ENCODE-DCC/atac-seq-pipeline](https://github.com/ENCODE-DCC/atac-seq-pipeline)
+27. ENCODE. ATAC-seq data standards and processing pipeline. [encodeproject.org/atac-seq](https://www.encodeproject.org/atac-seq/)
+28. George S. S., Pimkin M., Paralkar V. R. Construction and validation of customized genomes for human and mouse ribosomal DNA mapping. *Journal of Biological Chemistry* 299, 104766 (2023). [doi:10.1016/j.jbc.2023.104766](https://doi.org/10.1016/j.jbc.2023.104766)
+29. Bloom J. D. Estimating the frequency of multiplets in single-cell RNA sequencing from cell-mixing experiments. *PeerJ* 6, e5578 (2018). [doi:10.7717/peerj.5578](https://doi.org/10.7717/peerj.5578)
+30. Landt S. G. i in. ChIP-seq guidelines and practices of the ENCODE and modENCODE consortia. *Genome Research* 22, 1813–1831 (2012). [doi:10.1101/gr.136184.111](https://doi.org/10.1101/gr.136184.111)
+
+</div>

@@ -1,0 +1,130 @@
+---
+// Left: an Illumina cluster, many separate copies of one molecule, each
+// attached to the glass. Right: an AVITI polony, one long concatemer made by
+// rolling circle amplification from a circular template, with avidites
+// (a dye-labelled core and several arms ending in the same nucleotide)
+// binding several copies at once.
+import { roundRect, circle, spline, resample, rng, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+import { proteinBlob } from '../../lib/shapes';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Klaster Illuminy i polonia AVITI' } = Astro.props;
+const p = new Pen('pc');
+const extra: { d: string; fill: string }[] = [];
+type Txt = { x: number; y: number; t: string; cls?: string; size?: number; anchor?: string; fill?: string };
+const texts: Txt[] = [];
+const S = 200;
+const H = S + 58;
+const CI = 'var(--denim)';
+const CA = 'var(--teal)';
+
+function surface(x0: number, x1: number) {
+  p.fill(roundRect(x0, S, x1 - x0, 12, 3), 'var(--sky)', 0.45, 0.4, [0, 0]);
+  p.line([[x0, S], [x1, S]], 'var(--ink)', 2, 0.4, 1);
+}
+// colour a path in repeating copies: a short adapter piece, then the insert
+function copies(pts: Pt[], period: number, adapter: number, size: number) {
+  const r = resample(pts, 2);
+  const step = 2;
+  let i = 0;
+  while (i < r.length - 1) {
+    const a = Math.min(r.length - 1, i + Math.round(adapter / step));
+    const b = Math.min(r.length - 1, i + Math.round(period / step));
+    if (a > i) p.line(r.slice(i, a + 1), CA, size, 0.15, 0.3);
+    if (b > a) p.line(r.slice(a, b + 1), CI, size, 0.15, 0.3);
+    i = b;
+  }
+  return r;
+}
+
+// ---------- left: cluster ----------
+surface(20, 300);
+{
+  const rr = rng('pc-cl');
+  for (let i = 0; i < 16; i++) {
+    const x = 36 + i * 16.5 + (rr() - 0.5) * 4;
+    const h = 110 + rr() * 30 - Math.abs(i - 7.5) * 4;
+    const lean = (rr() - 0.5) * 12;
+    const pts: Pt[] = [[x, S - 1], [x + lean * 0.4, S - h / 2], [x + lean, S - h]];
+    const r = resample(pts, 2);
+    const cut = Math.round(r.length * 0.12);
+    p.line(r.slice(0, cut + 1), CA, 3.2, 0.2, 0.4);
+    p.line(r.slice(cut, r.length - cut + 1), CI, 3.2, 0.2, 0.4);
+    p.line(r.slice(r.length - cut), CA, 3.2, 0.2, 0.4);
+  }
+}
+texts.push({ x: 160, y: S + 34, t: 'klaster (Illumina)', cls: 'lbl-b', anchor: 'middle' });
+texts.push({ x: 160, y: S + 50, t: 'tysiące osobnych nici przyczepionych do szkła', cls: 'lbl-s', anchor: 'middle' });
+
+// ---------- right: polony ----------
+const pcx = 500;
+const pcy = 118;
+surface(370, 640);
+{
+  const rr = rng('pc-coil');
+  const pts: Pt[] = [[pcx, S - 1], [pcx + 4, S - 18]];
+  let a = 1.2;
+  for (let i = 0; i < 30; i++) {
+    a += 0.55 + rr() * 0.6;
+    const rad = 0.35 + rr() * 0.65;
+    pts.push([pcx + Math.cos(a) * 92 * rad, pcy + Math.sin(a) * 66 * rad]);
+  }
+  const coil = copies(spline(pts, false, 10), 74, 16, 3);
+  // avidites: dye-labelled core, three arms to three copies of the same base
+  const cores: Pt[] = [
+    [pcx - 104, pcy - 44],
+    [pcx + 112, pcy + 18],
+  ];
+  // each avidite reaches the three nearest stretches of the coil that lie
+  // far enough apart along it to be different copies
+  const nearest = (c: Pt) => {
+    const order = coil.map((q, i) => [Math.hypot(q[0] - c[0], q[1] - c[1]), i]).sort((u, v) => u[0] - v[0]);
+    const picked: number[] = [];
+    for (const [, i] of order) {
+      if (picked.every((j) => Math.abs(j - i) > 30)) picked.push(i);
+      if (picked.length === 3) break;
+    }
+    return picked.map((i) => coil[i]);
+  };
+  cores.forEach((c, k) => {
+    nearest(c).forEach((q, j) => {
+      p.line([c, [(c[0] + q[0]) / 2, (c[1] + q[1]) / 2 + (j - 1) * 6], q], 'var(--ink-2)', 1.3, 0.3, 0.5);
+      p.fill(roundRect(q[0] - 3.5, q[1] - 3.5, 7, 7, 1.5), 'var(--nt-c-f)', undefined, 0.1, [0, 0]);
+      p.outline(roundRect(q[0] - 3.5, q[1] - 3.5, 7, 7, 1.5), 'var(--ink)', 1, 0.1);
+    });
+    for (const s of proteinBlob(c[0], c[1], 9, `pc-av${k}`, 'var(--mustard)')) extra.push(s);
+  });
+}
+// circular template with a polymerase going round it
+{
+  const ox = 600;
+  const oy = 36;
+  p.line(circle(ox, oy, 15, { n: 30 }), CI, 2.6, 0.2, 0.3);
+  p.line(circle(ox, oy, 15, { from: -0.5, sweep: 0.6, n: 6 }), CA, 2.8, 0.1, 0.3);
+  for (const s of proteinBlob(ox + 15, oy + 4, 6, 'pc-rca', 'var(--sage)')) extra.push(s);
+  p.arrow([[ox - 24, oy + 14], [pcx + 64, pcy - 46]], 'var(--ink-3)', 1.3, 6);
+  texts.push({ x: ox - 22, y: oy - 8, t: 'koło', cls: 'hand', size: 16, anchor: 'end' });
+}
+texts.push({ x: pcx - 104, y: pcy - 60, t: 'awidyt', cls: 'hand', size: 16, anchor: 'middle' });
+texts.push({ x: 505, y: S + 34, t: 'polonia (AVITI)', cls: 'lbl-b', anchor: 'middle' });
+texts.push({ x: 505, y: S + 50, t: 'jedna długa nić z wieloma kopiami (RCA)', cls: 'lbl-s', anchor: 'middle' });
+
+const lg = new Pen('pc-lg');
+lg.line([[24, 14], [44, 14]], CA, 5, 0.1, 0.5);
+lg.line([[112, 14], [132, 14]], CI, 5, 0.1, 0.5);
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {extra.map((s) => <path d={s.d} fill={s.fill} />)}
+  {lg.shapes.map((s) => <path d={s.d} fill={s.fill} />)}
+  <text class="lbl-s" x="50" y="18">adapter</text>
+  <text class="lbl-s" x="138" y="18">insert</text>
+  {texts.map((t) => (
+    <text class={t.cls ?? 'lbl-s'} x={t.x} y={t.y} text-anchor={t.anchor ?? 'start'} font-size={t.size} fill={t.fill}>{t.t}</text>
+  ))}
+</svg>

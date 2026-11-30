@@ -1,0 +1,67 @@
+---
+// One FASTQ record from an Illumina run (example values), with the header
+// fields named and one quality character decoded.
+import { roundRect, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Rekord FASTQ z opisem pól' } = Astro.props;
+const p = new Pen('fq');
+const CW = 7.5; // mono char width at 12.5px
+const X0 = 16;
+const cx = (i: number) => X0 + i * CW;
+const header = '@LH00123:45:22FKJMLT3:1:1101:10283:1056 1:N:0:ACGTTGCAGT+TTGACCGTAA';
+const seq = 'GATTACAGCTTGACCATGGCAATTGCAGGGTCAAGT';
+const qual = 'IIIII9IIIIIIIII*IIII9IIIIIII99IIII9';
+const yH = 84;
+const yS = yH + 34;
+const yP = yS + 22;
+const yQ = yP + 22;
+const H = yQ + 74;
+// header fields: [first char, last char, label, row]
+const fields: [number, number, string, number][] = [
+  [1, 7, 'sekwenator', 0],
+  [9, 10, 'przebieg', 1],
+  [12, 20, 'komora', 0],
+  [22, 22, 'linia', 1],
+  [24, 27, 'kafelek', 0],
+  [29, 33, 'x', 1],
+  [35, 38, 'y', 0],
+  [40, 40, 'odczyt', 1],
+  [42, 42, 'filtr', 0],
+  [44, 44, 'kontrola', 2],
+  [46, 66, 'indeksy i7 + i5', 0],
+];
+fields.forEach(([a, b]) => {
+  const y = yH - 18;
+  p.line([[cx(a) + 0.5, y + 4], [cx(a) + 0.5, y], [cx(b + 1) - 0.5, y], [cx(b + 1) - 0.5, y + 4]], 'var(--ink-3)', 1.1, 0.05, 0);
+});
+// highlight one column in the sequence and quality lines
+const col = 5;
+p.fill(roundRect(cx(col) - 1.5, yS - 13, CW + 3, yQ - yS + 18, 3), 'var(--mustard)', 0.55, 0.2, [0, 0]);
+const lead: Pt[] = [[cx(col) + CW / 2, yQ + 6], [cx(col) + 18, yQ + 30], [cx(col) + 46, yQ + 38]];
+p.arrow(lead.slice().reverse(), 'var(--ink-2)', 1.3, 6);
+const right = width - 12;
+const lines = [
+  [yH, 'nazwa odczytu'],
+  [yS, 'sekwencja'],
+  [yP, 'separator'],
+  [yQ, 'jakość każdej litery'],
+];
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {fields.map(([a, b, t, row]) => (
+    <text class="lbl-s" x={(cx(a) + cx(b + 1)) / 2} y={yH - 24 - row * 14} text-anchor="middle">{t}</text>
+  ))}
+  <text class="mono" x={X0} y={yH} font-size="12.5" fill="var(--ink)">{header}</text>
+  <text class="mono" x={X0} y={yS} font-size="12.5" fill="var(--ink)">{seq}…</text>
+  <text class="mono" x={X0} y={yP} font-size="12.5" fill="var(--ink)">+</text>
+  <text class="mono" x={X0} y={yQ} font-size="12.5" fill="var(--ink)">{qual}…</text>
+  {lines.map(([y, t]) => <text class="lbl-b" x={right} y={y} text-anchor="end">{t}</text>)}
+  <text class="hand" x={cx(col) + 52} y={yQ + 42}>„9” → kod ASCII 57 → Q = 57 − 33 = 24 → p ≈ 0,004</text>
+</svg>

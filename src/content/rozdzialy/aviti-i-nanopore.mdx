@@ -1,0 +1,129 @@
+---
+lead: "Element AVITI czyta krótkie odczyty jak Illumina, ale innym odczynnikiem i z jakością, która w plikach sięga Q40 i wyżej. Oxford Nanopore czyta pojedyncze cząsteczki przeciągane przez por w białku, bez powielania, na długość dziesiątek tysięcy liter. Obie technologie zostawiają w danych własne ślady."
+---
+import PolonyCluster from '../../components/fig/PolonyCluster.astro';
+import NanoporeSquiggle from '../../components/fig/NanoporeSquiggle.astro';
+import ReadLengths from '../../components/fig/ReadLengths.astro';
+
+Plik <T id="fastq">FASTQ</T> z sekwenatora AVITI wygląda prawie jak plik z Illuminy: <T id="odczyt">odczyty</T> po 150 liter, pary R1 i R2. Różnice widać w szczegółach: inne nazwy plików, inny nagłówek odczytu i jakości liter, które w publicznym przebiegu AVITI sięgają Q45, bez zaokrąglania do kilku wartości. W pliku z Oxford Nanopore różnicę widać już w pierwszych rekordach: jeden odczyt ma 300 liter, następny 40 tysięcy, a w środku niektórych tkwi sekwencja adaptera. Obie platformy czytają to samo DNA na inne sposoby, a każdy sposób daje inne błędy.
+
+## AVITI: polonie i awidyty
+
+Element AVITI, jak Illumina (<Ch slug="illumina">rozdział</Ch>), powiela każdą cząsteczkę <T id="biblioteka">biblioteki</T> na <T id="komora-przeplywowa">komorze przepływowej</T> i czyta po jednej literze na cykl. Inaczej powiela i inaczej rozpoznaje litery.
+
+Cząsteczki biblioteki zamyka się w koła. <T id="polimeraza">Polimeraza</T> krąży po kole i bez przerwy dobudowuje nową nić, więc z jednego koła powstaje jedna bardzo długa nić z kopiami tej samej sekwencji ułożonymi jedna za drugą. To <T id="amplifikacja-rca">amplifikacja metodą toczącego się koła</T> (RCA), a jej produkt to <T id="konkatemer">konkatemer</T>. Na jednej komorze powstaje około miliarda konkatemerów.
+
+Każdy konkatemer zwija się w kłębek przyczepiony do szkła, nazywany <T id="polonia">polonią</T>. W klastrze Illuminy każda kopia jest osobną nicią przyczepioną do szkła; w polonii wszystkie kopie leżą na jednej nici.
+
+<Figure caption="Klaster i polonia. Awidyt łączy się jednocześnie z kilkoma kopiami w polonii.">
+  <PolonyCluster />
+</Figure>
+
+Cykl AVITI ma dwa osobne kroki. W kroku rozpoznania komorę zalewa się <T id="awidyt">awidytami</T>: każdy ma rdzeń białkowy z barwnikiem i średnio trzy ramiona zakończone tym samym nukleotydem. Awidyt przyłącza się jednocześnie do kilku kopii w polonii, w miejscu, gdzie na każdej z nich czeka ta sama następna litera. Wiązanie kilkoma ramionami naraz jest około 100 razy silniejsze niż wiązanie pojedynczego nukleotydu, więc awidyty wystarczają w stężeniach nanomolowych, podczas gdy nukleotydy z barwnikiem podaje się w stężeniach mikromolowych. Kamera robi zdjęcie, a awidyty się zmywa. W kroku przesunięcia polimeraza dokłada do każdej nici jeden nukleotyd bez barwnika, z zablokowanym <T id="kierunek-nici">końcem 3′</T>. Po zdjęciu blokady zaczyna się następny cykl. Awidyt odchodzi w całości, więc w nici nie zostaje ślad po barwniku, a rozpoznanie i przesunięcie można dostroić osobno.
+
+Arslan i współpracownicy, którzy opisali tę chemię, podają dla odczytów 2 × 150 ludzkiego <T id="genom">genomu</T> 96,2 % liter z <T id="phred">jakością</T> powyżej Q30 i 85,4 % powyżej Q40, czyli z mniej niż jednym błędem na 10 tysięcy liter. Odsetek błędów AVITI nie rósł za długimi <T id="homopolimer">homopolimerami</T> (ciągami tej samej litery, np. AAAAAAA), a w odczytach z NovaSeq 6000 i NextSeq 2000 rósł za nimi ponad pięciokrotnie.
+
+## Pliki z AVITI
+
+Program bases2fastq, odpowiednik BCL Convert, zamienia wyniki przebiegu na pliki FASTQ:
+
+- **Nazwy plików.** Pliki mają nazwy `NazwaPróbki_R1.fastq.gz` i `NazwaPróbki_R2.fastq.gz`, bez części `_S1_L001_..._001` znanej z Illuminy. Skrypty, które szukają plików po wzorcu Illuminy, ich nie znajdą.
+- **Nagłówek.** Odczyt zaczyna się od `@nazwa:nazwa-przebiegu:id-komory:linia:kafelek:x:y`, przy czym do nazwy sekwenatora dochodzi zwykle `_AVITI`, gdy plik przebiegu podaje model. Po spacji stoi `1:N:0:` i zaobserwowana sekwencja <T id="indeks-probki">indeksów próbki</T>, przy dwóch indeksach rozdzielonych plusem. Pola `N` i `0` są stałe; zostawiono je dla zgodności z formatem Illuminy.
+- **Indeksy.** Jak BCL Convert, bases2fastq domyślnie zapisuje tylko pliki R1 i R2, a sekwencje indeksów wpisuje do nagłówka. Metoda, która trzyma barkod komórki w odczycie indeksu, potrzebuje go w osobnym pliku. U Illuminy włącza to ustawienie `CreateFastqForIndexReads` (<Ch slug="biblioteka">rozdział</Ch>), w bases2fastq oznaczenie cykli indeksu jako UMI (`UmiMask`) i zapis ich do osobnego pliku (`UmiFastQ`).
+- **Odczyty nieprzypisane.** Zamiast pliku `Undetermined` jest tabela `UnassignedSequences.csv` z najczęstszymi nieznanymi indeksami i ich liczbą.
+- **Skala jakości.** Jakość zapisuje się tak samo jak u Illuminy (<Ch slug="jakosc-i-fastq">rozdział</Ch>), ale skala sięga wyżej: tabela kodowania bases2fastq kończy się na Q56, a w publicznym przebiegu AVITI z archiwum ENA jakości przyjmują wszystkie wartości od 0 do 45. NovaSeq X zapisuje najwyżej Q40 albo Q41, zależnie od wersji oprogramowania.
+
+## Nanopore: prąd przez por
+
+Oxford Nanopore niczego nie powiela i nie używa barwników. <T id="nanopor">Nanopor</T> to białkowy kanał osadzony w membranie. Membrana nie przepuszcza jonów, więc prąd płynie tylko przez por, gdy przyłoży się do niej napięcie. Na wlocie siedzi <T id="bialko-motorowe">białko motorowe</T>, które rozplata podwójną nić DNA i przesuwa jedną nić przez por z kontrolowaną prędkością, dla poru R10.4.1 około 400 liter na sekundę. Litery, które akurat wypełniają najwęższe miejsce poru, częściowo blokują przepływ jonów, a każda kombinacja kilku sąsiednich liter blokuje go inaczej.
+
+Sekwenator zapisuje natężenie prądu kilka tysięcy razy na sekundę. Taki zapis to <T id="squiggle">sygnał prądu</T> (ang. *squiggle*), a Nanopore przechowuje go w plikach POD5. Na jednej komorze przepływowej Nanopore pracują setki albo tysiące porów naraz, każdy czyta swoją cząsteczkę.
+
+<Figure caption="Nanopor z nicią DNA i symulowany sygnał prądu. W uproszczeniu poziom prądu zależy od pięciu liter w porze; litera pod wykresem to środkowa z nich.">
+  <NanoporeSquiggle />
+</Figure>
+
+Z sygnału litery odtwarza sieć neuronowa. Ten etap to <T id="basecalling">basecalling</T>, a obecny program Oxford Nanopore do tego celu to Dorado. Dorado ma dla każdej chemii trzy modele: `fast` (najszybszy, najmniej dokładny), `hac` (wysoka dokładność, zalecany przez producenta do większości zastosowań) i `sup` (najdokładniejszy, najwolniejszy). Nazwa modelu zapisuje warunki, w jakich go wytrenowano, na przykład `dna_r10.4.1_e8.2_400bps_sup@v5.0.0`: DNA, por R10.4.1, chemia z zestawu Kit 14, 400 liter na sekundę, model `sup`, wersja 5.0.0. Model musi pasować do poru i chemii, na których czytano próbkę. Ten sam plik POD5 można przeliczyć później nowszym modelem i dostać dokładniejsze odczyty bez ponownego sekwencjonowania.
+
+Dorado zapisuje wynik w pliku <T id="sam-bam">BAM</T> bez mapowania: litery i jakości jak w FASTQ, plus <T id="tag-bam">znaczniki</T>. Z tego samego sygnału odczytuje też <T id="metylacja-dna">metylację DNA</T>, czyli zasady z dołączoną grupą metylową (5-metylocytozynę, 5-hydroksymetylocytozynę i 6-metyloadeninę), bo zmodyfikowana zasada zmienia prąd inaczej niż zwykła. Przy bibliotekach RNA szacuje długość <T id="ogon-polia">ogona poli(A)</T>.
+
+## Błędy Nanopore
+
+Według producenta odczyty z poru R10.4.1 mają ponad 99 % liter poprawnych, a najczęstsza (modalna) dokładność odczytu z modelami Dorado w wersji 5 wynosi około 99,75 % (Q26). Dokładność zmienia się z każdą wersją poru, chemii i modelu, więc wartości z publikacji sprzed kilku lat opisują dane gorsze niż obecne.
+
+Rodzaj błędów zmienia się wolniej niż ich liczba. Delahaye i Nicolas badali odczyty z MinION, najmniejszego sekwenatora Nanopore, z porem R9.4.1. Około połowy błędów przypadało tam na homopolimery i krótkie powtórzenia, głównie jako brakujące litery. Sygnał z rysunku tłumaczy dlaczego: w ciągu siedmiu A kolejne piątki liter w porze są identyczne (AAAAA), więc prąd przez kilka kroków się nie zmienia. Długość ciągu basecaller musi wtedy wnioskować z czasu, przez jaki trwał ten sam poziom, a białko motorowe nie przesuwa nici idealnie równo. Modele dla poru R10.4.1 biorą pod uwagę jeszcze dłuższe okno, do dziewięciu liter. Por R10 ma dwa zwężenia wzdłuż kanału, co ma poprawiać odczyt długości homopolimerów. W prototypowym porze z dwoma zwężeniami Van der Verren i współpracownicy uzyskali o 25–70 % dokładniejsze odczyty homopolimerów długości do 9 liter, a Sereika i współpracownicy złożyli z odczytów R10.4 prawie kompletne genomy bakterii bez poprawiania ich krótkimi odczytami.
+
+W danych Nanopore przeważają więc <T id="indel">indele</T>, czyli wstawione i brakujące litery, a w danych Illuminy zamiany liter. Indel w <T id="cds">sekwencji kodującej</T> białko przesuwa <T id="ramka-odczytu">ramkę odczytu</T>. Genom złożony (zmontowany) z samych odczytów Nanopore, czyli odtworzony przez łączenie zachodzących na siebie odczytów, może przez to mieć geny, które wyglądają na uszkodzone. Program szukający wariantów w takich danych musi mieć model błędów tej platformy.
+
+## Długie odczyty
+
+Długość odczytu Nanopore wyznacza długość cząsteczek w bibliotece; nie ma tu cykli, które by ją ograniczały. Rozkład opisuje się zwykle przez <T id="n50">N50</T>: długość, przy której odczyty tej długości i dłuższe niosą połowę wszystkich liter. Jain i współpracownicy, izolując DNA tak, żeby jak najmniej je łamać, uzyskali N50 ponad 100 tysięcy liter i odczyty do 882 tysięcy.
+
+<Figure caption="Rozkłady długości odczytów, ważone liczbą zasad, w skali logarytmicznej. Kształty poglądowe; N50 policzone z narysowanej krzywej Nanopore. Kreska przy 882 tys. to najdłuższy odczyt protokołu ultra-long z pracy Jaina i współpracowników.">
+  <ReadLengths />
+</Figure>
+
+Długie odczyty łatwiej <T id="mapowanie">zmapować</T>, czyli znaleźć ich miejsce w genomie, także w powtórzeniach, gdzie krótki odczyt pasuje do wielu miejsc. Obejmują też całe cząsteczki <T id="mrna">mRNA</T>. Odczyt <T id="cdna">cDNA</T> długości całego <T id="transkrypt">transkryptu</T> pokazuje <T id="izoforma">izoformę</T> wprost, bez składania jej z kawałków (<Ch slug="gen-transkrypcja-splicing">rozdział</Ch>). Do mapowania takich odczytów służy minimap2 (<Ch slug="mapowanie-i-liczenie">rozdział</Ch>).
+
+Nanopore czyta też samo RNA. W <T id="bezposrednie-rna">bezpośrednim sekwencjonowaniu RNA</T> przez por przechodzi cząsteczka RNA, bez przepisywania na cDNA i bez <T id="pcr">PCR</T>. Odczyt zachowuje informację o nici i pokazuje modyfikacje zasad, które przepisanie na cDNA by zatarło. Często obejmuje całą cząsteczkę, ale nie zawsze: w pracy Workman i współpracowników odczyty RNA miały medianę długości 771 liter, a wiele kończyło się przed końcem 5′. RNA przesuwa się wolniej niż DNA: modele Dorado dla zestawu RNA004 mają w nazwie `130bps`.
+
+## Adaptery i odczyty chimeryczne
+
+Odczyt Nanopore zaczyna się od adaptera, na którym siedzi białko motorowe, a gdy na jednej komorze czyta się kilka próbek, także od barkodu: krótkiej sekwencji oznaczającej próbkę, tak jak indeks w Illuminie. Dorado umie je rozpoznać i przyciąć oraz rozdzielić odczyty według barkodów. Zdarza się też, że tuż po jednej cząsteczce w ten sam por wchodzi następna, a sekwenator zapisuje obie jako jeden odczyt. Taki <T id="odczyt-chimeryczny">odczyt chimeryczny</T> ma w środku sekwencję adaptera, a jego dwie połowy mapują się na zupełnie różne miejsca genomu. Dorado domyślnie rozcina takie odczyty na części; każda część dostaje nowy identyfikator, a znacznik `pi` w pliku BAM wskazuje odczyt, z którego powstała. Starsze dane przepuszczano przez program Porechop, który szukał adapterów w środku odczytów i rozcinał je.
+
+## PacBio HiFi
+
+Drugą platformą długich odczytów jest Pacific Biosciences. Polimeraza siedzi na dnie mikroskopijnej studzienki i dobudowuje nić na kolistej cząsteczce, a kamera rejestruje błysk barwnika przy każdym wbudowanym nukleotydzie. Pojedyncze przejście po kole ma dużo błędów, głównie wstawień i braków liter. Polimeraza okrąża jednak koło wiele razy, a z kolejnych przejść składa się sekwencję zgodną (konsensus): na każdej pozycji wybiera się literę, którą pokazała większość przejść. Tak powstają <T id="hifi">odczyty HiFi</T>: Wenger i współpracownicy uzyskali odczyty o średniej długości 13,5 tysiąca liter i dokładności 99,8 %.
+
+## Porównanie
+
+| | Illumina | Element AVITI | Oxford Nanopore | PacBio HiFi |
+|---|---|---|---|---|
+| Powielanie | klaster na komorze | polonia z RCA | brak | brak, wiele przejść po kole |
+| Odczyt sygnału | barwniki na wbudowanych nukleotydach | barwniki na awidytach | prąd jonów w porze | błyski barwników w studzience |
+| Długość odczytu | do 2 × 300 (MiSeq), na NovaSeq zwykle 2 × 150 | 2 × 150, w pracy Arslana także 1 × 300 | zależna od cząsteczek; N50 ponad 100 tys. w protokole ultra-long | średnio 13,5 tys. |
+| Dokładność | błędy zamian rzędu 0,1 % | 96,2 % liter ≥ Q30, 85,4 % ≥ Q40 | ponad 99 % liter według producenta (R10.4.1) | 99,8 % |
+| Typowy błąd | zamiana litery | rzadki, także za homopolimerami | brak lub nadmiar litery w homopolimerze | rzadki; w pojedynczym przejściu wstawienia i braki liter |
+| Od sygnału do odczytu | BCL → BCL Convert → FASTQ | bases2fastq → FASTQ | POD5 → Dorado → BAM lub FASTQ | sekwencja zgodna z przejść → BAM |
+
+## Jak to wygląda w danych
+
+- **Jakości AVITI powyżej Q41.** Jeśli program kontroli jakości albo przycinania ma wpisany zakres jakości z danych Illuminy, sprawdź na kilku odczytach z AVITI, czy nie zgłasza błędu i nie obcina wyższych wartości.
+- **Rozrzut długości w Nanopore.** W jednym pliku są odczyty po kilkaset i po kilkadziesiąt tysięcy liter. Średnia długość mówi mało; patrz na N50 i na histogram w skali logarytmicznej.
+- **Indele w homopolimerach.** <T id="wariant">Warianty</T> z odczytów Nanopore, które polegają na braku jednej litery w ciągu tych samych liter, sprawdź, zanim uznasz je za prawdziwe.
+- **Adapter w środku odczytu.** Odczyt Nanopore, którego dwie części mapują się na różne chromosomy, to częściej chimera z dwóch cząsteczek niż przebudowa genomu.
+
+## Na co uważać
+
+- Zapisuj wersję modelu Dorado razem z danymi. Odczyty z modeli `fast` i `sup` tej samej próbki różnią się liczbą błędów, więc nie łącz ich bez zaznaczenia.
+- Zachowaj pliki POD5. Nowszy model może z nich później dać dokładniejsze odczyty.
+- Skrypty napisane pod nazwy plików i nagłówki Illuminy sprawdź na plikach z bases2fastq.
+- Porównując próbki z różnych platform, pamiętaj, że różnią się typem błędów. Różnica w liczbie indeli między próbką z Nanopore a próbką z Illuminy to w dużej części różnica platform.
+
+## Źródła
+
+<div class="sources">
+
+1. Arslan S. i in. Sequencing by avidity enables high accuracy with low reagent consumption. *Nature Biotechnology* 42, 132–138 (2024). [doi:10.1038/s41587-023-01750-7](https://doi.org/10.1038/s41587-023-01750-7)
+2. Element Biosciences. Bases2Fastq: output files; troubleshooting. [docs.elembio.io](https://docs.elembio.io/docs/bases2fastq/outputs/), [docs.elembio.io](https://docs.elembio.io/docs/bases2fastq/troubleshooting/)
+3. European Nucleotide Archive: przebieg DRR1076230 (Element AVITI); wartości jakości z pierwszych 20 000 odczytów R1 (`scripts/data/quality_bins.py`). [ebi.ac.uk/ena](https://www.ebi.ac.uk/ena/browser/view/DRR1076230)
+4. Goodwin S., McPherson J. D., McCombie W. R. Coming of age: ten years of next-generation sequencing technologies. *Nature Reviews Genetics* 17, 333–351 (2016). [doi:10.1038/nrg.2016.49](https://doi.org/10.1038/nrg.2016.49)
+5. Deamer D., Akeson M., Branton D. Three decades of nanopore sequencing. *Nature Biotechnology* 34, 518–524 (2016). [doi:10.1038/nbt.3423](https://doi.org/10.1038/nbt.3423)
+6. Wang Y. i in. Nanopore sequencing technology, bioinformatics and applications. *Nature Biotechnology* 39, 1348–1365 (2021). [doi:10.1038/s41587-021-01108-x](https://doi.org/10.1038/s41587-021-01108-x)
+7. Oxford Nanopore Technologies. Dorado: basecalling models. [software-docs.nanoporetech.com](https://software-docs.nanoporetech.com/dorado/latest/models/models/)
+8. Oxford Nanopore Technologies. Dorado (repozytorium i dokumentacja: metylacja, poli(A), przycinanie adapterów). [github.com/nanoporetech/dorado](https://github.com/nanoporetech/dorado)
+9. Oxford Nanopore Technologies. Dorado: read splitting. [software-docs.nanoporetech.com](https://software-docs.nanoporetech.com/dorado/1.4.0/basecaller/read_splitting/)
+10. Oxford Nanopore Technologies. Nanopore sequencing accuracy. [nanoporetech.com/accuracy](https://nanoporetech.com/accuracy)
+11. Oxford Nanopore Technologies. kmer_models: modele poziomów prądu dla porów R9.4.1 i R10.4.1. [github.com/nanoporetech/kmer_models](https://github.com/nanoporetech/kmer_models)
+12. Delahaye C., Nicolas J. Sequencing DNA with nanopores: troubles and biases. *PLoS ONE* 16, e0257521 (2021). [doi:10.1371/journal.pone.0257521](https://doi.org/10.1371/journal.pone.0257521)
+13. Van der Verren S. E. i in. A dual-constriction biological nanopore resolves homonucleotide sequences with high fidelity. *Nature Biotechnology* 38, 1415–1420 (2020). [doi:10.1038/s41587-020-0570-8](https://doi.org/10.1038/s41587-020-0570-8)
+14. Sereika M. i in. Oxford Nanopore R10.4 long-read sequencing enables the generation of near-finished bacterial genomes from pure cultures and metagenomes without short-read or reference polishing. *Nature Methods* 19, 823–826 (2022). [doi:10.1038/s41592-022-01539-7](https://doi.org/10.1038/s41592-022-01539-7)
+15. Jain M. i in. Nanopore sequencing and assembly of a human genome with ultra-long reads. *Nature Biotechnology* 36, 338–345 (2018). [doi:10.1038/nbt.4060](https://doi.org/10.1038/nbt.4060)
+16. Garalde D. R. i in. Highly parallel direct RNA sequencing on an array of nanopores. *Nature Methods* 15, 201–206 (2018). [doi:10.1038/nmeth.4577](https://doi.org/10.1038/nmeth.4577)
+17. Workman R. E. i in. Nanopore native RNA sequencing of a human poly(A) transcriptome. *Nature Methods* 16, 1297–1305 (2019). [doi:10.1038/s41592-019-0617-2](https://doi.org/10.1038/s41592-019-0617-2)
+18. Wick R. R. i in. Completing bacterial genome assemblies with multiplex MinION sequencing. *Microbial Genomics* 3, e000132 (2017). [doi:10.1099/mgen.0.000132](https://doi.org/10.1099/mgen.0.000132)
+19. Wenger A. M. i in. Accurate circular consensus long-read sequencing improves variant detection and assembly of a human genome. *Nature Biotechnology* 37, 1155–1162 (2019). [doi:10.1038/s41587-019-0217-9](https://doi.org/10.1038/s41587-019-0217-9)
+20. Logsdon G. A., Vollger M. R., Eichler E. E. Long-read human genome sequencing and its applications. *Nature Reviews Genetics* 21, 597–614 (2020). [doi:10.1038/s41576-020-0236-x](https://doi.org/10.1038/s41576-020-0236-x)
+21. Illumina. NovaSeq X Series Q-score bins. Baza wiedzy Illumina, artykuł 000008320. [knowledge.illumina.com](https://knowledge.illumina.com/instrumentation/general/instrumentation-general-reference_material-list/000008320)
+
+</div>

@@ -1,0 +1,68 @@
+# ---------- rozdział: mapowanie i liczenie ----------
+
+indeks-genomu:
+  termin: "indeks genomu"
+  ang: "genome index"
+  krotko: "Struktura danych zbudowana z genomu referencyjnego jeden raz przed mapowaniem, w której program szybko znajduje każde krótkie słowo sekwencji. Każdy program mapujący ma własny format indeksu."
+
+seed-and-extend:
+  termin: "ziarno i rozszerzenie (seed and extend)"
+  ang: "seed and extend"
+  krotko: "Sposób mapowania: najpierw znaleźć w indeksie miejsca, gdzie krótkie dokładnie pasujące kawałki odczytu (ziarna) leżą w genomie, potem dopasować w tych miejscach cały odczyt z błędami i przerwami."
+
+niedopasowanie:
+  termin: "niedopasowanie (mismatch)"
+  ang: "mismatch"
+  krotko: "Pozycja, w której litera odczytu różni się od litery genomu referencyjnego. Bierze się z błędu sekwenatora, z wariantu w próbce albo z mapowania w złe miejsce."
+
+mapowanie-splicingowe:
+  termin: "mapowanie ze splicingiem"
+  ang: "splice-aware alignment"
+  krotko: "Mapowanie odczytów RNA, w którym odczyt może leżeć na genomie w kilku kawałkach rozdzielonych intronami. Robią to STAR, HISAT2 i minimap2 w trybie splice."
+  zobacz: [zlacze-splicingowe]
+
+pseudomapowanie:
+  termin: "pseudomapowanie"
+  ang: "pseudoalignment"
+  krotko: "Przypisanie odczytu do zbioru transkryptów, z którymi zgadzają się jego krótkie słowa, bez dopasowania litera po literze. Tak działa kallisto; salmon dodatkowo ocenia dopasowanie w znalezionych miejscach."
+
+sam-bam:
+  termin: "SAM i BAM"
+  ang: "Sequence Alignment/Map format"
+  krotko: "Format wyników mapowania: jeden wiersz na dopasowanie odczytu z 11 kolumnami (nazwa, flaga, chromosom, pozycja, MAPQ, CIGAR, ...) i znacznikami. SAM to tekst, BAM jego skompresowana postać binarna."
+  zobacz: [flaga-sam, cigar, tag-bam]
+
+flaga-sam:
+  termin: "flaga (FLAG)"
+  ang: "SAM FLAG"
+  krotko: "Liczba w drugiej kolumnie pliku SAM, której bity opisują dopasowanie, np. 4 = odczyt niezmapowany, 16 = nić minus, 256 = dopasowanie drugorzędne, 1024 = duplikat."
+
+tag-bam:
+  termin: "znacznik (tag) w BAM"
+  ang: "SAM/BAM tag"
+  krotko: "Dodatkowe pole na końcu wiersza pliku BAM: dwuliterowa nazwa, typ i wartość. Na przykład NH:i:2 znaczy, że odczyt pasuje do dwóch miejsc genomu."
+
+multimapping:
+  termin: "odczyt wielokrotnie mapowany (multimapper)"
+  ang: "multimapping read"
+  krotko: "Odczyt, który pasuje równie dobrze do kilku miejsc genomu, np. do powtórzeń, rodzin podobnych genów albo kopii rDNA. Ma niską jakość mapowania i znacznik NH większy od 1."
+
+soft-clipping:
+  termin: "miękkie przycięcie (soft clipping)"
+  ang: "soft clipping"
+  krotko: "Część odczytu na jego końcu, której program mapujący nie dopasował do genomu. Litery zostają w pliku BAM, a CIGAR oznacza je literą S."
+
+biblioteka-niciowa:
+  termin: "biblioteka niciowa (stranded)"
+  ang: "stranded library"
+  krotko: "Biblioteka RNA, w której wiadomo, z której nici genu pochodzi każdy odczyt. Program liczący musi znać orientację (np. featureCounts -s 1 albo -s 2)."
+
+przegladarka-genomu:
+  termin: "przeglądarka genomu"
+  ang: "genome browser"
+  krotko: "Program rysujący odczyty, pokrycie i geny wzdłuż chromosomu, np. IGV albo UCSC Genome Browser. Służy do oglądania pojedynczych miejsc genomu."
+
+pseudogen:
+  termin: "pseudogen"
+  ang: "pseudogene"
+  krotko: "Niedziałająca kopia genu w genomie. Pseudogen powstały z mRNA nie ma intronów, więc odczyty z mRNA genu pasują do niego w jednym kawałku."

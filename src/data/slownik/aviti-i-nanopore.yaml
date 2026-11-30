@@ -1,0 +1,63 @@
+# ---------- rozdział: AVITI i Nanopore ----------
+
+polonia:
+  termin: "polonia"
+  ang: "polony"
+  krotko: "Kłębek kopii jednej cząsteczki biblioteki na komorze sekwenatora AVITI; wszystkie kopie leżą na jednej długiej nici."
+  zobacz: [klaster-sekwencjonowania, amplifikacja-rca]
+
+amplifikacja-rca:
+  termin: "amplifikacja metodą toczącego się koła (RCA)"
+  ang: "rolling circle amplification"
+  krotko: "Powielanie kolistej cząsteczki DNA polimerazą, która krąży po kole i dobudowuje jedną długą nić z kolejnymi kopiami."
+  zobacz: [konkatemer]
+
+konkatemer:
+  termin: "konkatemer"
+  ang: "concatemer"
+  krotko: "Cząsteczka DNA z wielu kopii jednej sekwencji połączonych koniec do początku."
+
+awidyt:
+  termin: "awidyt"
+  ang: "avidite"
+  krotko: "Odczynnik sekwenatora AVITI: rdzeń z barwnikiem i kilkoma ramionami zakończonymi tym samym nukleotydem. Przyłącza się jednocześnie do kilku kopii w polonii, więc trzyma się mocno nawet przy niskim stężeniu."
+
+nanopor:
+  termin: "nanopor"
+  ang: "nanopore"
+  krotko: "Białkowy kanał w membranie o średnicy rzędu nanometra. Przez kanał płynie prąd jonów, a nić DNA lub RNA przeciągana przez niego zmienia natężenie tego prądu."
+
+bialko-motorowe:
+  termin: "białko motorowe"
+  ang: "motor protein"
+  krotko: "Enzym (w Nanopore helikaza), który siedzi na wlocie poru, rozplata DNA i przesuwa jedną nić przez por z kontrolowaną prędkością."
+
+squiggle:
+  termin: "sygnał prądu (squiggle)"
+  ang: "squiggle, raw current signal"
+  krotko: "Surowy zapis natężenia prądu w porze w czasie, próbkowany kilka tysięcy razy na sekundę. Z niego basecaller odtwarza sekwencję; Nanopore zapisuje go w plikach POD5."
+
+homopolimer:
+  termin: "homopolimer"
+  ang: "homopolymer"
+  krotko: "Ciąg tej samej zasady, np. AAAAAAA. W danych Nanopore, a dawniej 454 i Ion Torrent, długość takiego ciągu bywa odczytana o jedną lub dwie zasady za krótko albo za długo."
+
+bezposrednie-rna:
+  termin: "bezpośrednie sekwencjonowanie RNA"
+  ang: "direct RNA sequencing"
+  krotko: "Odczytanie cząsteczki RNA przeciąganej przez nanopor bez przepisywania jej na cDNA i bez PCR. Zachowuje modyfikacje zasad i długość ogona poli(A)."
+
+n50:
+  termin: "N50"
+  ang: "N50 read length"
+  krotko: "Długość, przy której odczyty tej długości i dłuższe zawierają połowę wszystkich zasad. Opisuje rozkład długości odczytów lepiej niż średnia."
+
+odczyt-chimeryczny:
+  termin: "odczyt chimeryczny"
+  ang: "chimeric read"
+  krotko: "Odczyt złożony z dwóch niezwiązanych cząsteczek, np. gdy dwie nici przeszły przez por jedna za drugą albo gdy w bibliotece skleiły się dwa fragmenty. Często ma w środku sekwencję adaptera."
+
+hifi:
+  termin: "odczyty HiFi (PacBio)"
+  ang: "HiFi reads, circular consensus sequencing"
+  krotko: "Długie odczyty PacBio, w których ta sama kolista cząsteczka jest czytana wiele razy, a z kolejnych przejść składa się sekwencję zgodną. Mają kilkanaście tysięcy zasad i dokładność powyżej 99 %."

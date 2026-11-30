@@ -1,0 +1,23 @@
+{
+ "source": "10x Genomics PBMC granulocyte-sorted 3k, Cell Ranger ARC 2.0.0 (CC BY 4.0): atac_peaks.bed, first 3,000,000 fragments (chr1), called cells",
+ "peaks_genome": 98319,
+ "peaks_genome_mb": 84.2,
+ "peak_median_width": 881,
+ "peaks_region": 6345,
+ "cells": 2711,
+ "nonzero_fraction": 0.0807,
+ "median_peaks_hit_fraction": 0.0865,
+ "lsi_abs_r_with_log_depth": [
+  0.94,
+  0.05,
+  0.06,
+  0.06,
+  0.19
+ ],
+ "nonzero_split": {
+  "1": 0.75,
+  "2": 0.184,
+  "3": 0.049,
+  "4+": 0.017
+ }
+}

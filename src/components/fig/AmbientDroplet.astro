@@ -1,0 +1,79 @@
+---
+// Ambient RNA: a burst cell in the suspension spills its RNA, which ends up in
+// every droplet, both in droplets with a cell and in droplets without one.
+import { Pen, type Pt } from '../../lib/biblio';
+import { circle, arrowHead, rng } from '../../lib/sketch';
+import { cellGlyph, lumpy } from '../../lib/komorki';
+import type { Shape } from '../../lib/shapes';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'RNA otoczenia w kroplach' } = Astro.props;
+const H = 250;
+const back = new Pen('ab');
+const top = new Pen('abt');
+const cells: Shape[] = [];
+const r = rng('ab-rna');
+
+// A short wavy RNA strand.
+function rna(x: number, y: number, a: number, fill = 'var(--terra)', len = 16) {
+  const pts: Pt[] = [];
+  for (let s = 0; s <= len; s += 2) {
+    const w = Math.sin(s / 2.6) * 2.2;
+    pts.push([x + Math.cos(a) * s - Math.sin(a) * w, y + Math.sin(a) * s + Math.cos(a) * w]);
+  }
+  top.line(pts, fill, 1.6, { amp: 0.1, taper: 1.5 });
+}
+
+// suspension: whole cells and one burst cell
+back.fill([[20, 40], [230, 40], [230, 200], [20, 200], [20, 40]] as Pt[], 'var(--sky)', { amp: 0.8, op: 0.25 });
+cells.push(...cellGlyph('tcell', 62, 80, 17, 'ab-c1'));
+cells.push(...cellGlyph('bcell', 186, 76, 16, 'ab-c2'));
+cells.push(...cellGlyph('nk', 70, 160, 16, 'ab-c3'));
+cells.push(...cellGlyph('tcell', 190, 164, 15, 'ab-c4'));
+const burst = lumpy(126, 118, 22, 20, 'ab-burst', 0.12, 11);
+const cut = (a: number, b: number) => burst.slice(Math.round(burst.length * a), Math.round(burst.length * b));
+back.fill(cut(0, 0.75), 'var(--clay)', { amp: 0.6, op: 0.6 });
+back.line(cut(0, 0.36), 'var(--ink)', 1.6, { amp: 0.4 });
+back.line(cut(0.46, 0.78), 'var(--ink)', 1.6, { amp: 0.4 });
+for (let k = 0; k < 18; k++) {
+  const a = r() * Math.PI * 2;
+  const d = 30 + r() * 58;
+  const x = 126 + Math.cos(a) * d;
+  const y = 118 + Math.sin(a) * d * 0.7;
+  const nearCell = [[62, 80], [186, 76], [70, 160], [190, 164]].some(([cx, cy]) => Math.hypot(x - cx, y - cy) < 26);
+  if (x > 30 && x < 205 && y > 48 && y < 188 && !nearCell) rna(x, y, r() * Math.PI * 2);
+}
+
+// arrow to the droplets
+const arr: Pt[] = [[246, 120], [276, 112], [306, 120]];
+top.line(arr, 'var(--ink-2)', 1.8, { amp: 0.3 });
+top.strokes(arrowHead(arr, 9), 'var(--ink-2)', 1.6);
+
+// two droplets: with a cell, without a cell
+for (const [cx, withCell] of [[410, true], [580, false]] as [number, boolean][]) {
+  back.fill(circle(cx, 116, 62), 'var(--sky)', { amp: 0.8, shift: [2, 2], op: 0.5 });
+  back.outline(circle(cx, 116, 62), 1.8, 'var(--ink-2)');
+  back.fill(circle(cx - 28, 88, 13), 'var(--mustard)', { amp: 0.3 });
+  back.outline(circle(cx - 28, 88, 13), 1.3);
+  if (withCell) cells.push(...cellGlyph('tcell', cx + 16, 124, 26, 'ab-dc'));
+  const spots: Pt[] = withCell
+    ? [[cx - 44, 124], [cx - 30, 150], [cx + 22, 70], [cx - 6, 92]]
+    : [[cx - 40, 132], [cx - 8, 152], [cx + 22, 82], [cx + 6, 116], [cx + 30, 140]];
+  spots.forEach(([x, y]) => rna(x, y, r() * Math.PI * 2));
+}
+const note: Pt[] = [[150, 226], [140, 196], [130, 146]];
+top.line(note, 'var(--ink-2)', 1.3, { amp: 0.4 });
+top.strokes(arrowHead(note, 7), 'var(--ink-2)', 1.2);
+const shapes = [...back.out, ...cells, ...top.out];
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <text class="lbl" x="20" y="28">zawiesina komórek</text>
+  <text class="hand" x="160" y="240">pęknięta komórka</text>
+  <text class="lbl" x="410" y="206" text-anchor="middle">komórka + tło</text>
+  <text class="lbl" x="580" y="206" text-anchor="middle">pusta kropla: samo tło</text>
+</svg>

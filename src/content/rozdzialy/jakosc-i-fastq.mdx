@@ -1,0 +1,136 @@
+---
+lead: "Plik FASTQ zapisuje przy każdej literze, jak bardzo sekwenator był jej pewien, a w nazwie odczytu miejsce na komorze, z którego pochodzi. Z tych dwóch rzeczy i z kilku wykresów kontroli jakości da się wyczytać kłopoty biblioteki albo przebiegu, zanim cokolwiek trafi do mapowania."
+math: true
+---
+import FastqRecord from '../../components/fig/FastqRecord.astro';
+import QualityProfile from '../../components/fig/QualityProfile.astro';
+import PhredSlider from '../../components/widget/PhredSlider.astro';
+
+Raport programu FastQC, który sprawdza plik kilkunastoma testami, potrafi dla <T id="biblioteka">biblioteki</T> RNA pokazać czerwone krzyżyki przy połowie testów, a mimo to biblioteka jest w porządku. Wykres jakości z NovaSeq wygląda jak schody, bo sekwenator zapisuje tylko kilka wartości. Odczyt 150 liter z jakością Q30 na każdej pozycji ma średnio 0,15 błędu, więc mniej więcej co siódmy taki odczyt ma jakiś błąd. Wszystkie te liczby pochodzą z czterech linii, które plik <T id="fastq">FASTQ</T> zapisuje dla każdego <T id="odczyt">odczytu</T>.
+
+## Cztery linie
+
+Każdy rekord ma cztery linie. Pierwsza zaczyna się od `@` i podaje nazwę odczytu. Druga to sekwencja liter. Trzecia zawiera sam znak `+` (dawniej powtarzano za nim nazwę). Czwarta ma tyle znaków, ile liter ma sekwencja: każdy znak zapisuje jakość litery na tej samej pozycji. Pliki trzyma się skompresowane programem gzip (`.fastq.gz`). Przy <T id="paired-end">sekwencjonowaniu z dwóch końców</T> R1 i R2 leżą w osobnych plikach, a pary łączy kolejność: n-ty rekord w pliku R1 i n-ty w R2 to dwa końce tej samej cząsteczki. Prosty przykład rekordu pokazuje <Ch slug="dna-i-sekwencja">rozdział</Ch>.
+
+<Figure caption="Rekord FASTQ z przebiegu Illuminy (wartości przykładowe). Zaznaczona kolumna to jedna litera i jej jakość.">
+  <FastqRecord />
+</Figure>
+
+## Jakość Phred
+
+Jakość litery to <T id="phred">jakość Phred</T>, liczba wprowadzona dla programu phred, który rozpoznawał litery w sekwencjonowaniu metodą Sangera, starszej metodzie czytającej jeden fragment DNA na raz. Jeśli $p$ to prawdopodobieństwo, że litera jest błędna, to
+
+$$
+Q = -10 \log_{10} p, \qquad p = 10^{-Q/10}.
+$$
+
+Q10 oznacza jeden błąd na 10 liter, Q20 jeden na 100, Q30 jeden na 1000, Q40 jeden na 10 000. Każde 10 punktów to dziesięć razy mniej błędów.
+
+Jakość zapisuje się jednym znakiem: <T id="kodowanie-jakosci">kodem ASCII równym Q + 33</T>. Znak `!` (kod 33) to Q0, `+` (43) to Q10, `5` (53) to Q20, `?` (63) to Q30, `I` (73) to Q40. Starsze sekwenatory Illuminy (oprogramowanie od 1.3 do 1.7) dodawały 64 zamiast 33; w plikach z wersji 1.5–1.7 najniższy znak to zwykle `B` (Q2). Jeszcze starsze dane z sekwenatorów Solexa też mają przesunięcie 64, ale inną skalę jakości. Program, który założy przesunięcie 33, odczyta jakości z takich plików zawyżone o 31.
+
+Z jakości liczy się oczekiwaną liczbę błędów w odczycie: suma $p$ po wszystkich literach. Filtrowanie odczytów po tej sumie usuwa błędne odczyty skuteczniej niż próg średniej jakości, bo kilka liter z Q5 waży więcej niż setka liter z Q37. Przy stałej jakości oczekiwana liczba błędów to $n \cdot p$, a szansa, że odczyt nie ma żadnego błędu, to $(1-p)^n$.
+
+<PhredSlider />
+
+Jakość to prognoza sekwenatora. Sekwenator przypisuje ją z tabel kalibrowanych na znanych sekwencjach, osobnych dla każdego modelu i chemii. Manley i współpracownicy zauważyli, że jakości bywają zawyżone i nie da się ich wprost porównywać między sekwenatorami. Prawdziwy odsetek błędów mierzy się na znanej sekwencji, na przykład na odczytach <T id="phix">PhiX</T> (<Ch slug="illumina">rozdział</Ch>).
+
+Nowe sekwenatory zaokrąglają jakości do kilku wartości. To <T id="binowanie-jakosci">binowanie jakości</T>: pliki są mniejsze, a według producenta wyniki analiz się nie zmieniają. W publicznych przebiegach NovaSeq 6000 z archiwum ENA jakości mają tylko wartości 2, 11, 25 i 37; nota Illuminy z 2017 roku podawała 12 i 23 zamiast 11 i 25 i zastrzegała, że wartości mogą się zmienić. NovaSeq X z oprogramowaniem 1.3 zapisuje Q2 (dla liter Q0–2 i nieodczytanych N), Q9 (Q3–17), Q24 (Q18–29) i Q40 (Q30 i więcej); wersja 1.2 zapisywała Q12 zamiast Q9, a wersja 1.4 zapisuje Q41 zamiast Q40. NextSeq 500 zapisuje sześć wartości: 2, 14, 21, 27, 32 i 36. AVITI zapisuje jakości bez takiego zaokrąglenia, w publicznym przebiegu do Q45 (<Ch slug="aviti-i-nanopore">rozdział</Ch>).
+
+## Nazwa odczytu
+
+Nazwa odczytu z Illuminy ma postać
+
+```text
+@sekwenator:przebieg:komora:linia:kafelek:x:y[:UMI] odczyt:filtr:kontrola:indeks
+```
+
+Część przed spacją identyfikuje <T id="klaster-sekwencjonowania">klaster</T>: numer sekwenatora, numer przebiegu, identyfikator <T id="komora-przeplywowa">komory przepływowej</T>, linię (osobny kanał komory), kafelek (fragment powierzchni fotografowany na raz) i współrzędne klastra na kafelku. Jeśli przy konwersji zaznaczono cykle <T id="umi">UMI</T>, jego sekwencja dochodzi na końcu tej części.
+
+Po spacji stoją numer odczytu (1 albo 2) i flaga filtra: `Y`, gdy klaster nie przeszedł filtra jakości; BCL Convert takich klastrów nie zapisuje, więc jest tam zawsze `N`. Dalej idą pole kontrolne (zwykle `0`) i zaobserwowana sekwencja <T id="indeks-probki">indeksów</T> albo numer próbki. AVITI używa tego samego układu z kilkoma różnicami opisanymi w <Ch slug="aviti-i-nanopore">rozdziale</Ch>. Z tych pól korzysta się tak:
+
+- **Współrzędne** pozwalają rozpoznać <T id="duplikat-optyczny">duplikaty optyczne</T>: dwa identyczne odczyty z sąsiednich miejsc tego samego kafelka (<Ch slug="pcr-i-duplikaty">rozdział</Ch>).
+- **Linia i kafelek** pokazują kłopot ograniczony do części komory: gdy niska jakość skupia się w kilku kafelkach, kłopot powstał na komorze albo w przebiegu, bo biblioteka jest ta sama w całej linii.
+- **Indeks w pliku `Undetermined`** mówi, jakie indeksy miały nieprzypisane odczyty: indeks próbki pominiętej w arkuszu, indeks z błędem w jednej literze albo same G.
+
+Programy mapujące zwykle zachowują z nazwy tylko część przed spacją; STAR obcina też starsze końcówki `/1` i `/2`. Niektóre programy dopisują do nazwy barkod komórki albo UMI, na przykład `umi_tools extract` przenosi UMI z sekwencji do nazwy, żeby przetrwał mapowanie.
+
+## Jakość wzdłuż odczytu
+
+Podstawowy wykres kontroli jakości pokazuje rozkład jakości liter na każdej pozycji odczytu. Program FastQC rysuje go jako wykres pudełkowy.
+
+<Figure caption="Symulowany profil jakości odczytów 150-literowych. Pudełko: kwartyle; wąsy: 10. i 90. percentyl; kreska: mediana. Dół: te same wartości po binowaniu jak w NovaSeq X.">
+  <QualityProfile />
+</Figure>
+
+Jakość spada ku końcowi odczytu, bo z każdym cyklem przybywa w klastrze nici, które utraciły fazę (<Ch slug="illumina">rozdział</Ch>). Kilka pierwszych pozycji bywa nieco gorszych, bo w pierwszych cyklach sekwenator dopiero wyznacza położenie klastrów i kalibruje kanały. Po binowaniu mediana stoi zwykle na najwyższej wartości, a spadek widać dopiero, gdy kwartyle przeskakują o cały przedział. FastQC ostrzega, gdy na jakiejś pozycji dolny kwartyl spada poniżej 10 albo mediana poniżej 25, a zgłasza błąd przy dolnym kwartylu poniżej 5 albo medianie poniżej 20.
+
+## Przycinanie
+
+Przed <T id="mapowanie">mapowaniem</T> usuwa się z odczytów sekwencje, które nie pochodzą z badanej cząsteczki, i litery, którym nie warto ufać. Najczęściej używa się programów fastp i cutadapt; oba przetwarzają pliki R1 i R2 razem, więc pary zostają w tej samej kolejności.
+
+- **Adapter.** Gdy <T id="insert">insert</T> jest krótszy niż odczyt, na końcu odczytu pojawia się <T id="adapter">adapter</T> z drugiego końca cząsteczki (<Ch slug="biblioteka">rozdział</Ch>). Cutadapt szuka podanej sekwencji adaptera z dopuszczeniem 10 % błędów i wymaga, żeby pasowały co najmniej 3 litery. fastp potrafi znaleźć miejsce cięcia z samego nakładania się R1 i R2.
+- **Ciągi G.** Na sekwenatorach dwukolorowych cykl bez światła to G (<Ch slug="illumina">rozdział</Ch>). fastp przycina końcowe ciągi co najmniej 10 G samoczynnie, gdy rozpozna dane z NextSeq albo NovaSeq. Cutadapt ma opcję `--nextseq-trim`, która przycina koniec odczytu według jakości, ale jakość liter G pomija, bo ciemne cykle mają wysoką jakość.
+- **Ciągi A.** Odczyt z końca 3′ <T id="mrna">mRNA</T> wchodzi w <T id="ogon-polia">ogon poli(A)</T>. Cutadapt usuwa opcją `--poly-a` ciągi A z końca R1 (od wersji 4.4) i ciągi T z początku R2 (od wersji 4.5), a fastp ciągi dowolnej jednej litery na końcu opcją `--trim_poly_x`.
+- **Niska jakość.** <T id="przycinanie-jakosci">Przycinanie jakościowe</T> odcina koniec, od którego jakość spada poniżej progu, na przykład `cutadapt -q 20` (algorytm z programu BWA) albo okno przesuwane w fastp. Williams i współpracownicy pokazali, że w RNA-seq, czyli sekwencjonowaniu RNA, agresywne przycinanie jakościowe zmieniło oszacowaną <T id="ekspresja">ekspresję</T> ponad 10 % genów. Większość zmian znikała po odrzuceniu odczytów, które po przycięciu stały się krótkie i mapowały się przypadkowo.
+
+Po przycinaniu odrzuca się odczyty za krótkie do sensownego mapowania; fastp robi to domyślnie dla odczytów krótszych niż 15 liter, cutadapt dopiero z opcją `-m`. Odczytów o stałej budowie, takich jak R1 w bibliotece 10x Genomics z <T id="barkod-komorkowy">barkodem komórki</T> i UMI na ustalonych pozycjach, się nie przycina: przycięcie skraca barkod albo UMI albo odrzuca cały odczyt filtrem długości.
+
+## FastQC i MultiQC
+
+FastQC czyta plik FASTQ i rysuje kilkanaście wykresów, każdy z oceną „zaliczony”, „ostrzeżenie” albo „błąd”. Progi ustawiono z myślą o bibliotekach z <T id="dna-genomowe">DNA genomowego</T>, więc oceny dla innych bibliotek porównuje się z próbkami tego samego typu. MultiQC zbiera raporty FastQC i wielu innych programów ze wszystkich próbek w jedną stronę, a próbka odstająca wyróżnia się na wspólnym wykresie.
+
+- **Jakość na pozycjach** (*per base sequence quality*): rysunek wyżej.
+- **Skład liter na pozycjach** (*per base sequence content*): udział A, C, G i T na każdej pozycji. W bibliotece z losowo pociętego DNA linie są płaskie. W RNA-seq z <T id="losowe-primery">losowymi primerami</T> początek odczytu faluje, bo primery nie przyłączają się równie chętnie do każdej sekwencji, co opisali Hansen i współpracownicy. FastQC zgłasza wtedy błąd, a biblioteka jest normalna.
+- **Zawartość GC odczytów** (*per sequence GC content*): rozkład <T id="zawartosc-gc">zawartości GC</T> odczytów porównany z krzywą normalną dopasowaną do danych. Wąski pik na gładkim rozkładzie to zwykle jedna nadreprezentowana sekwencja, na przykład <T id="dimer-adapterow">dimery adapterów</T>. Szeroki drugi garb to możliwe zanieczyszczenie DNA innego gatunku o innym składzie.
+- **Poziom duplikacji** (*sequence duplication levels*): ile odczytów ma identyczną sekwencję. FastQC liczy to tylko dla sekwencji z pierwszych 100 tysięcy odczytów, odczyty dłuższe niż 75 liter skraca do 50 i ostrzega, gdy powtórzenia stanowią ponad 20 % odczytów. W RNA-seq geny o wysokiej ekspresji dają tysiące identycznych odczytów, więc wysoka duplikacja jest tam oczekiwana; duplikaty liczy się dokładniej dopiero po mapowaniu (<Ch slug="pcr-i-duplikaty">rozdział</Ch>).
+- **Sekwencje nadreprezentowane** (*overrepresented sequences*): każda <T id="sekwencja-nadreprezentowana">sekwencja</T>, która stanowi ponad 0,1 % odczytów. FastQC porównuje je z listą znanych zanieczyszczeń i adapterów i podaje najlepsze trafienie. Typowe znaleziska to adaptery, ciągi G, <T id="rrna">rRNA</T> i bardzo silnie wyrażone geny.
+- **Zawartość adapterów** (*adapter content*): odsetek odczytów, w których do danej pozycji pojawił się początek znanego adaptera. Krzywa rosnąca ku końcowi odczytu oznacza krótkie inserty.
+
+## Odczyty o niskiej złożoności
+
+Część odczytów składa się prawie z jednej litery albo z powtórzonej pary liter: same G z pustych klastrów, same A z ogona poli(A), powtórzenia `ATATAT`. Takie <T id="niska-zlozonosc">odczyty o niskiej złożoności</T> nie niosą informacji o tym, skąd pochodzą, a podobne odcinki występują w genomie w tysiącach miejsc. Mapują się przypadkowo, często na krótkim odcinku, i mogą zawyżyć liczbę odczytów genów, które mają w sobie taki odcinek (<Ch slug="mapowanie-i-liczenie">rozdział</Ch>).
+
+fastp ma filtr niskiej złożoności (`-y`): liczy odsetek pozycji, na których litera różni się od następnej, i domyślnie odrzuca odczyty, w których ten odsetek nie sięga 30 %. Program DUST, używany przez BLAST (program do szukania podobnych sekwencji w bazach danych), maskuje takie odcinki wewnątrz sekwencji zamiast odrzucać cały odczyt.
+
+## Jak to wygląda w danych
+
+- **Schody na wykresach jakości.** Na danych z NovaSeq jakości przyjmują cztery wartości, z NextSeq 500 sześć, więc mediana i kwartyle skaczą między nimi.
+- **Wszystkie jakości równe 30.** Pliki z archiwum SRA w wersji SRA Lite mają jedną jakość na cały odczyt: 30 dla odczytów, które przeszły filtr, i 3 dla pozostałych. Tak wyglądały dwa z czterech sprawdzonych przebiegów NovaSeq 6000 z archiwum ENA. Z takich plików nie da się ocenić jakości liter.
+- **Falujący skład liter na początku odczytu.** W RNA-seq z losowymi primerami pierwsze pozycje odbiegają od reszty, bo tak przyłączają się primery. Tych pozycji nie trzeba przycinać.
+- **Nadreprezentowane ciągi G i A.** Pierwsze pochodzą z pustych klastrów i krótkich cząsteczek, drugie z ogonów poli(A).
+- **Drugi garb w rozkładzie GC.** Sprawdź, czy odczyty z tego garbu mapują się na genom badanego gatunku.
+- **Pliki R1 i R2 o różnej liczbie rekordów.** Jeden z plików jest ucięty albo przycinano je osobno. Program mapujący zgłosi wtedy, że nazwy par się nie zgadzają.
+
+## Na co uważać
+
+- Sprawdź przesunięcie jakości w starych danych. Plik z przesunięciem 64 przeczytany jako 33 ma zawyżone jakości, a odwrotnie zaniżone.
+- Nie porównuj jakości z różnych sekwenatorów wprost. Q37 z NovaSeq 6000 i Q40 z NovaSeq X to górne przedziały dwóch różnych skal.
+- Przycinaj R1 i R2 razem, jednym wywołaniem programu, i ustaw minimalną długość odczytu po przycięciu.
+- Nie przycinaj odczytów z barkodami i UMI na ustalonych pozycjach.
+- Czerwone krzyżyki FastQC dla RNA-seq, amplikonów i bibliotek jednokomórkowych czytaj razem z wiedzą o budowie biblioteki. Ocenia się je przez porównanie z innymi próbkami tego samego typu, najwygodniej w MultiQC.
+
+## Źródła
+
+<div class="sources">
+
+1. Cock P. J. A. i in. The Sanger FASTQ file format for sequences with quality scores, and the Solexa/Illumina FASTQ variants. *Nucleic Acids Research* 38, 1767–1771 (2010). [doi:10.1093/nar/gkp1137](https://doi.org/10.1093/nar/gkp1137)
+2. Ewing B., Green P. Base-calling of automated sequencer traces using phred. II. Error probabilities. *Genome Research* 8, 186–194 (1998). [doi:10.1101/gr.8.3.186](https://doi.org/10.1101/gr.8.3.186)
+3. Edgar R. C., Flyvbjerg H. Error filtering, pair assembly and error correction for next-generation sequencing reads. *Bioinformatics* 31, 3476–3482 (2015). [doi:10.1093/bioinformatics/btv401](https://doi.org/10.1093/bioinformatics/btv401)
+4. Manley L. J., Ma D., Levine S. S. Monitoring error rates in Illumina sequencing. *Journal of Biomolecular Techniques* 27, 125–128 (2016). [doi:10.7171/jbt.16-2704-002](https://doi.org/10.7171/jbt.16-2704-002)
+5. Illumina. NovaSeq 6000 System Quality Scores and RTA3 Software. Nota aplikacyjna 770-2017-010. [illumina.com](https://www.illumina.com/content/dam/illumina-marketing/documents/products/appnotes/novaseq-hiseq-q30-app-note-770-2017-010.pdf)
+6. Illumina. NovaSeq X Series Q-score bins. Baza wiedzy Illumina, artykuł 000008320. [knowledge.illumina.com](https://knowledge.illumina.com/instrumentation/general/instrumentation-general-reference_material-list/000008320)
+7. Illumina. BaseSpace Sequence Hub: FASTQ files (format nazwy odczytu). [help.connected.illumina.com](https://help.connected.illumina.com/basespace/files-used-by-basespace/fastq-files)
+8. Illumina. Upgrading from bcl2fastq to BCL Convert. Baza wiedzy Illumina, artykuł 000003710. [knowledge.illumina.com](https://knowledge.illumina.com/software/general/software-general-reference_material-list/000003710)
+9. Dobin A. STAR manual (opcja `--outSAMreadID`). [github.com/alexdobin/STAR](https://github.com/alexdobin/STAR/blob/master/doc/STARmanual.pdf)
+10. Smith T., Heger A., Sudbery I. UMI-tools: modeling sequencing errors in Unique Molecular Identifiers to improve quantification accuracy. *Genome Research* 27, 491–499 (2017). [doi:10.1101/gr.209601.116](https://doi.org/10.1101/gr.209601.116)
+11. Chen S. i in. fastp: an ultra-fast all-in-one FASTQ preprocessor. *Bioinformatics* 34, i884–i890 (2018). [doi:10.1093/bioinformatics/bty560](https://doi.org/10.1093/bioinformatics/bty560)
+12. Martin M. Cutadapt removes adapter sequences from high-throughput sequencing reads. *EMBnet.journal* 17, 10–12 (2011). [doi:10.14806/ej.17.1.200](https://doi.org/10.14806/ej.17.1.200); dokumentacja: [cutadapt.readthedocs.io](https://cutadapt.readthedocs.io/en/stable/guide.html)
+13. Williams C. R. i in. Trimming of sequence reads alters RNA-Seq gene expression estimates. *BMC Bioinformatics* 17, 103 (2016). [doi:10.1186/s12859-016-0956-2](https://doi.org/10.1186/s12859-016-0956-2)
+14. Andrews S. FastQC: a quality control tool for high throughput sequence data. Dokumentacja modułów. [bioinformatics.babraham.ac.uk](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/3%20Analysis%20Modules/)
+15. Ewels P. i in. MultiQC: summarize analysis results for multiple tools and samples in a single report. *Bioinformatics* 32, 3047–3048 (2016). [doi:10.1093/bioinformatics/btw354](https://doi.org/10.1093/bioinformatics/btw354)
+16. Hansen K. D., Brenner S. E., Dudoit S. Biases in Illumina transcriptome sequencing caused by random hexamer priming. *Nucleic Acids Research* 38, e131 (2010). [doi:10.1093/nar/gkq224](https://doi.org/10.1093/nar/gkq224)
+17. NCBI. SRA Data Formats (SRA Lite i jakości 30 / 3). [ncbi.nlm.nih.gov/sra/docs/sra-data-formats](https://www.ncbi.nlm.nih.gov/sra/docs/sra-data-formats/)
+18. European Nucleotide Archive: przebiegi DRR336476, SRR23100406, SRR22520262 i SRR22721100 (NovaSeq 6000), DRR1000124, DRR1000974 i DRR1000999 (NovaSeq X), DRR191195 (NextSeq 500), DRR1076230 (AVITI); wartości jakości z pierwszych 20 000 odczytów R1 (`scripts/data/quality_bins.py`). [ebi.ac.uk/ena](https://www.ebi.ac.uk/ena/browser/)
+19. Morgulis A. i in. A fast and symmetric DUST implementation to mask low-complexity DNA sequences. *Journal of Computational Biology* 13, 1028–1040 (2006). [doi:10.1089/cmb.2006.13.1028](https://doi.org/10.1089/cmb.2006.13.1028)
+
+</div>

@@ -199,7 +199,8 @@ a:hover {
 
 @media (min-width: 1360px) {
   .layout {
-    grid-template-columns: var(--side-w) auto;
+    /* the content column includes the notes margin, which floats outside .prose */
+    grid-template-columns: var(--side-w) minmax(0, calc(var(--text-w) + var(--gap-w) + var(--margin-w)));
     justify-content: center;
   }
 
@@ -283,13 +284,20 @@ a:hover {
   margin: 0 auto;
 }
 
-.prose {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+/* Narrow screens: notes sit under their paragraph. The aside comes first in
+   the markup (so it can float beside the paragraph on wide screens), so flex
+   order moves it below. */
+.blk {
+  display: flex;
+  flex-direction: column;
 }
 
-.prose > * {
-  grid-column: 1;
+.blk > .notes {
+  order: 2;
+}
+
+.prose > *,
+.blk > * {
   min-width: 0;
 }
 
@@ -298,32 +306,39 @@ a:hover {
     max-width: calc(var(--text-w) + var(--gap-w) + var(--margin-w));
   }
 
+  /* Text column plus a margin for notes. Notes float into the margin, as in
+     Tufte's books: each starts level with its paragraph, stacks under earlier
+     notes and never stretches the paragraph, so the text has no gaps. */
   .prose {
-    grid-template-columns: [text] minmax(0, var(--text-w)) var(--gap-w) [margin] var(--margin-w);
+    max-width: var(--text-w);
   }
 
-  .prose > .blk {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: subgrid;
+  .blk {
+    display: block;
   }
 
-  .prose > .blk > :first-child {
-    grid-column: 1;
-  }
-
-  .prose > .blk > .notes {
-    grid-column: 3;
-    margin: 0.35rem 0 1rem;
+  .blk > .notes {
+    float: right;
+    clear: right;
+    width: var(--margin-w);
+    margin: 0.35rem calc(-1 * (var(--margin-w) + var(--gap-w))) 1rem 0;
   }
 
   .prose > .wide,
-  .prose > .blk > .wide {
-    grid-column: 1 / -1;
+  .blk > .wide {
+    clear: right;
+    width: calc(var(--text-w) + var(--gap-w) + var(--margin-w));
+    max-width: none;
   }
 
   .chapter-head {
     max-width: var(--text-w);
+  }
+
+  .chapter::after {
+    content: '';
+    display: block;
+    clear: both;
   }
 }
 
@@ -387,6 +402,7 @@ h1 {
 }
 
 .prose code {
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 0.86em;
   background: var(--paper-deep);
@@ -409,6 +425,8 @@ h1 {
 }
 
 .prose table {
+  display: block;
+  overflow-x: auto;
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-sans);
@@ -428,6 +446,13 @@ h1 {
   color: var(--ink-2);
 }
 
+/* Wide display formulas scroll sideways on phones instead of widening the page. */
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2rem 0;
+}
+
 /* ---------- pojęcia i notki ---------- */
 
 .t-first {
@@ -443,6 +468,7 @@ h1 {
   line-height: 1.45;
   color: var(--ink-2);
   margin: -0.3rem 0 1.2rem;
+  box-sizing: border-box;
   padding: 0.7rem 0.9rem;
   background: var(--paper-deep);
   border-radius: 8px;

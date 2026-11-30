@@ -31,7 +31,7 @@ utr:
 cds:
   termin: "sekwencja kodująca (CDS)"
   ang: "coding sequence"
-  krotko: "Część mRNA od kodonu start do kodonu stop, którą rybosom tłumaczy na białko. W pliku GTF ma osobne wiersze typu CDS."
+  krotko: "Część mRNA od kodonu start do kodonu stop, którą komórka tłumaczy na białko. W pliku z adnotacją genów ma osobne wiersze typu CDS."
 
 czapeczka:
   termin: "czapeczka 5′"
@@ -74,7 +74,7 @@ splicing-alternatywny:
 izoforma:
   termin: "izoforma"
   ang: "isoform, transcript isoform"
-  krotko: "Jedna z wersji transkryptu tego samego genu, różniąca się zestawem egzonów, miejscem startu albo końcem 3′. W adnotacji każda ma własny identyfikator ENST."
+  krotko: "Jedna z wersji transkryptu tego samego genu, różniąca się zestawem egzonów, miejscem startu albo końcem 3′. W adnotacji każda ma własny identyfikator transkryptu (w Ensembl zaczyna się od ENST)."
 
 nic-plus-minus:
   termin: "nić plus i nić minus"

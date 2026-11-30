@@ -1,0 +1,64 @@
+# ---------- rozdział: Illumina ----------
+
+sekwencjonowanie-przez-synteze:
+  termin: "sekwencjonowanie przez syntezę (SBS)"
+  ang: "sequencing by synthesis"
+  krotko: "Odczytywanie sekwencji przez dobudowywanie nici komplementarnej po jednym nukleotydzie i rozpoznawanie każdego dołożonego nukleotydu po świeceniu barwnika."
+  zobacz: [terminator-odwracalny]
+
+terminator-odwracalny:
+  termin: "terminator odwracalny"
+  ang: "reversible terminator"
+  krotko: "Nukleotyd z barwnikiem i z zablokowanym końcem 3′. Polimeraza dokłada tylko jeden taki nukleotyd; po zdjęciu blokady i barwnika nić może rosnąć dalej."
+
+amplifikacja-mostkowa:
+  termin: "amplifikacja mostkowa"
+  ang: "bridge amplification"
+  krotko: "Powielanie cząsteczki biblioteki na powierzchni komory przepływowej. Kopia wygina się łukiem do sąsiedniego oligonukleotydu, więc wszystkie kopie zostają w jednym miejscu i tworzą klaster."
+  zobacz: [klaster-sekwencjonowania]
+
+komora-wzorzysta:
+  termin: "komora przepływowa z wzorem studzienek"
+  ang: "patterned flow cell"
+  krotko: "Komora przepływowa, której powierzchnia ma regularną siatkę nanostudzienek. Klaster może urosnąć tylko w studzience, więc klastry leżą w stałych miejscach i się nie zlewają."
+
+chemia-dwukolorowa:
+  termin: "chemia dwukolorowa"
+  ang: "2-channel SBS chemistry"
+  krotko: "Odczyt czterech zasad z dwóch zdjęć w każdym cyklu: jedna zasada świeci w obu kolorach, dwie w jednym, a G nie świeci wcale. Używają jej NextSeq, NovaSeq i MiniSeq."
+  zobacz: [poli-g]
+
+basecalling:
+  termin: "basecalling (rozpoznawanie zasad)"
+  ang: "base calling"
+  krotko: "Zamiana surowego sygnału sekwenatora (jasności klastrów albo prądu w porze) na litery A, C, G, T z oceną jakości każdej litery."
+
+utrata-fazy:
+  termin: "utrata fazy (phasing, prephasing)"
+  ang: "phasing and prephasing"
+  krotko: "Rozjeżdżanie się kopii w klastrze: część nici zostaje w cyklu o zasadę z tyłu (phasing) albo wyprzedza resztę (prephasing). Sygnał klastra się miesza, więc jakość spada z każdym cyklem."
+
+phix:
+  termin: "PhiX"
+  ang: "PhiX control library"
+  krotko: "Biblioteka z genomu małego bakteriofaga ΦX174 (około 5,4 tys. zasad), dodawana do puli jako kontrola. Ma zrównoważony skład liter, a znana sekwencja pozwala zmierzyć odsetek błędów przebiegu."
+
+roznorodnosc-biblioteki:
+  termin: "różnorodność liter (biblioteka o niskiej różnorodności)"
+  ang: "nucleotide diversity, low-diversity library"
+  krotko: "Udział czterech zasad w danym cyklu u wszystkich klastrów. Biblioteka, w której w jakimś cyklu prawie wszystkie cząsteczki mają tę samą literę (np. amplikony, stałe łączniki), ma niską różnorodność."
+
+bcl:
+  termin: "BCL"
+  ang: "base call file"
+  krotko: "Binarny plik sekwenatora Illuminy z literą i jakością każdego klastra w jednym cyklu. Program BCL Convert (dawniej bcl2fastq) składa z nich pliki FASTQ."
+
+arkusz-probek:
+  termin: "arkusz próbek (sample sheet)"
+  ang: "sample sheet"
+  krotko: "Plik CSV z nazwami próbek i ich indeksami oraz ustawieniami konwersji. Na jego podstawie BCL Convert przypisuje odczyty do próbek."
+
+fastq:
+  termin: "FASTQ"
+  ang: "FASTQ format"
+  krotko: "Tekstowy format odczytów: na każdy odczyt cztery linie (nazwa, sekwencja, separator +, jakość każdej litery zapisana jednym znakiem)."

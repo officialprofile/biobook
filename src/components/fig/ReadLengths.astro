@@ -1,0 +1,88 @@
+---
+// Read-length distributions, weighted by bases, on a log axis. Shapes are
+// illustrative: short reads are fixed by the number of cycles (2 × 150);
+// PacBio HiFi is a narrow peak (mean 13.5 kb in Wenger et al. 2019);
+// Nanopore is a broad log-normal (median read 8 kb here) whose N50 is
+// computed from the simulated curve; the ultra-long protocol of Jain et al.
+// 2018 reached N50 > 100 kb and reads up to 882 kb.
+import { blob, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Rozkład długości odczytów' } = Astro.props;
+const p = new Pen('rl');
+const L = 30;
+const R = width - 20;
+const T = 34;
+const B = 200;
+const H = B + 50;
+const lo = Math.log10(50);
+const hi = Math.log10(1e6);
+const X = (len: number) => L + ((R - L) * (Math.log10(len) - lo)) / (hi - lo);
+const Y = (v: number) => B - (B - T) * v;
+// bases-weighted density per log10 unit for a log-normal of read counts:
+// shifting mu by sigma^2 turns read counts into bases
+const lognorm = (medianReads: number, sdLn: number) => {
+  const mu = Math.log(medianReads) + sdLn * sdLn;
+  return (len: number) => Math.exp(-((Math.log(len) - mu) ** 2) / (2 * sdLn * sdLn));
+};
+const grid = Array.from({ length: 400 }, (_, i) => 10 ** (lo + ((hi - lo) * i) / 399));
+const curve = (f: (l: number) => number, peak = 1) => {
+  const v = grid.map(f);
+  const m = Math.max(...v);
+  return grid.map((l, i) => [X(l), Y((peak * v[i]) / m)] as Pt);
+};
+const ont = lognorm(8000, 1.0);
+const hifi = lognorm(13500, 0.18);
+// N50 of the simulated Nanopore curve: median of the bases-weighted density
+const w = grid.map((l, i) => ont(l) * (i ? Math.log(grid[i] / grid[i - 1]) : 0));
+const tot = w.reduce((a, b) => a + b, 0);
+let acc = 0;
+let n50 = grid[0];
+for (let i = 0; i < grid.length; i++) {
+  acc += w[i];
+  if (acc >= tot / 2) {
+    n50 = grid[i];
+    break;
+  }
+}
+const area = (pts: Pt[], fill: string, seed: string, op = 0.55) => {
+  p.shapes.push({ d: blob([[pts[0][0], B], ...pts, [pts[pts.length - 1][0], B], [pts[0][0], B]], { seed, amp: 0.2, shift: [0, 0] }), fill, op });
+};
+const ontPts = curve(ont, 0.8);
+const hifiPts = curve(hifi, 0.95);
+area(ontPts, 'var(--terra)', 'rl-ont', 0.45);
+area(hifiPts, 'var(--plum)', 'rl-hifi', 0.55);
+p.line(ontPts, 'var(--ink-2)', 1.6, 0.2, 1);
+p.line(hifiPts, 'var(--ink-2)', 1.6, 0.2, 1);
+// short reads: a spike at the run length
+for (const len of [150, 300]) {
+  const x = X(len);
+  p.fill([[x - 3, B], [x - 1.2, Y(len === 150 ? 1 : 0.55)], [x + 1.2, Y(len === 150 ? 1 : 0.55)], [x + 3, B], [x - 3, B]], 'var(--denim)', undefined, 0.1, [0, 0]);
+  p.line([[x, B], [x, Y(len === 150 ? 1 : 0.55)]], 'var(--ink-2)', 1.4, 0.1, 0.3);
+}
+// axis
+p.line([[L, B], [R, B]], 'var(--ink-2)', 1.6, 0.3, 1);
+const ticks: [number, string][] = [[100, '100'], [1000, '1 tys.'], [1e4, '10 tys.'], [1e5, '100 tys.'], [1e6, '1 mln']];
+ticks.forEach(([v]) => p.line([[X(v), B], [X(v), B + 5]], 'var(--ink-3)', 1.1, 0.05, 0));
+const n50x = X(n50);
+const fmt = (v: number) => (v >= 1000 ? `${Math.round(v / 1000)} tys.` : `${Math.round(v)}`);
+const ul = X(882000);
+p.line([[ul, B], [ul, B - 18]], 'var(--ink-3)', 1.2, 0.1, 0.3);
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <line x1={n50x} x2={n50x} y1={T} y2={B} stroke="var(--ink-2)" stroke-width="1.2" stroke-dasharray="4 3" />
+  <text class="lbl-s" x={n50x + 5} y={T + 8}>N50 = {fmt(n50)}</text>
+  {ticks.map(([v, t]) => <text class="lbl-s" x={X(v)} y={B + 18} text-anchor="middle">{t}</text>)}
+  <text class="lbl-s" x={(L + R) / 2} y={B + 38} text-anchor="middle">długość odczytu (zasady, skala logarytmiczna)</text>
+  <text class="lbl-b" x={X(150) + 8} y={Y(1) + 8}>Illumina, AVITI</text>
+  <text class="lbl-s" x={X(150) + 8} y={Y(1) + 23}>2 × 150 albo 2 × 300</text>
+  <text class="lbl-b" x={X(13500) - 14} y={Y(0.97)} text-anchor="end">PacBio HiFi</text>
+  <text class="lbl-b" x={X(2500)} y={Y(0.62)} text-anchor="end">Nanopore</text>
+  <text class="hand" x={ul} y={B - 24} text-anchor="middle" font-size="16">882 tys.</text>
+</svg>

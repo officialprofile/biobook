@@ -1,0 +1,88 @@
+---
+// Three reads and where they fit: one only in gene A (NH 1), one across an
+// exon junction of A that also fits the intron-less processed pseudogene A′
+// in one piece (NH 2), one from a repeat present in five copies (NH 5).
+// MAPQ as STAR assigns it: 255 for unique, int(-10 log10(1 - 1/N)) otherwise.
+import { roundRect, cubic } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Odczyty jednoznaczne i wielokrotnie mapowane' } = Astro.props;
+const p = new Pen('mm');
+type Txt = { x: number; y: number; t: string; cls?: string; anchor?: string; fill?: string; size?: number };
+const texts: Txt[] = [];
+const LX = 96;
+const mapq = (n: number) => (n === 1 ? 255 : Math.floor(-10 * Math.log10(1 - 1 / n)));
+const chrom = (y: number, name: string, x1 = width - 20) => {
+  p.line([[LX, y], [x1, y]], 'var(--ink-3)', 1.6, 0.4, 1);
+  texts.push({ x: LX - 10, y: y + 4, t: name, cls: 'lbl-b', anchor: 'end' });
+};
+const exon = (a: number, b: number, y: number, fill: string) => p.shape(roundRect(a, y - 8, b - a, 16, 2.5), fill, 1.4, 0.3);
+const read = (a: number, b: number, y: number, fill = 'var(--ink)') => p.line([[a, y], [b, y]], fill, 4.5, 0.1, 0.6);
+
+// chr1: gene A with two exons
+const y1 = 92;
+chrom(y1, 'chr1');
+const e1: [number, number] = [150, 250];
+const e2: [number, number] = [400, 500];
+exon(...e1, y1, 'var(--denim)');
+exon(...e2, y1, 'var(--denim)');
+p.line([[e1[1], y1], [e2[0], y1]], 'var(--ink-2)', 1.3, 0.2, 0.5);
+texts.push({ x: (e1[0] + e2[1]) / 2, y: y1 + 26, t: 'gen A', cls: 'lbl-s', anchor: 'middle' });
+
+// chr7: processed pseudogene A′, the two exons joined without the intron
+const y2 = 170;
+chrom(y2, 'chr7');
+const pa = 300;
+exon(pa, pa + 100, y2, 'var(--sky)');
+exon(pa + 100, pa + 200, y2, 'var(--sky)');
+texts.push({ x: pa + 100, y: y2 + 26, t: 'pseudogen A′ (bez intronu)', cls: 'lbl-s', anchor: 'middle' });
+
+// chr21 and unplaced contigs: a repeat in five copies
+const y3 = 250;
+chrom(y3, 'powtórzenie');
+const reps = [120, 190, 260, 330, 400];
+reps.forEach((x) => exon(x, x + 60, y3, 'var(--mustard)'));
+texts.push({ x: 120, y: y3 + 26, t: 'pięć prawie identycznych kopii, np. rDNA', cls: 'lbl-s' });
+
+// read a: unique, inside exon 1 of A
+const ra = y1 - 44;
+read(170, 220, ra);
+texts.push({ x: 166, y: ra - 9, t: 'a', cls: 'lbl-b', anchor: 'middle' });
+// read b: across the junction of A, and in one piece on A′
+const rb = y1 - 22;
+read(222, 250, rb, 'var(--accent)');
+read(400, 424, rb, 'var(--accent)');
+p.line([[250, rb], [400, rb]], 'var(--accent)', 1, 0.1, 0);
+const rb2 = y2 - 22;
+read(pa + 72, pa + 124, rb2, 'var(--accent)');
+p.line(cubic([412, rb + 6], [440, rb + 40], [pa + 140, rb2 - 40], [pa + 124, rb2 - 6], 30), 'var(--accent)', 1, 0.3, 0.5);
+texts.push({ x: 236, y: rb - 9, t: 'b', cls: 'lbl-b', anchor: 'middle', fill: 'var(--accent)' });
+// read c: in every repeat copy
+const rc = y3 - 22;
+reps.forEach((x, i) => read(x + 6, x + 54, rc, i === 2 ? 'var(--plum)' : 'var(--lav)'));
+texts.push({ x: 290, y: rc - 9, t: 'c', cls: 'lbl-b', anchor: 'middle', fill: 'var(--plum)' });
+
+// tags as STAR writes them
+const tx = width - 20;
+const tags: [number, string, string][] = [
+  [ra, 'a', `NH:i:1  MAPQ ${mapq(1)}`],
+  [rb2, 'b', `NH:i:2  MAPQ ${mapq(2)}`],
+  [rc, 'c', `NH:i:5  MAPQ ${mapq(5)}`],
+];
+const H = y3 + 40;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {texts.map((t) => (
+    <text class={t.cls ?? 'lbl-s'} x={t.x} y={t.y} text-anchor={t.anchor ?? 'start'} fill={t.fill} font-size={t.size}>{t.t}</text>
+  ))}
+  <text class="lbl-s" x={tx} y="16" text-anchor="end">znaczniki w pliku BAM ze STAR</text>
+  {tags.map(([y, k, t]) => (
+    <text class="mono" x={tx} y={y + 4} text-anchor="end" font-size="11.5" fill="var(--ink)"><tspan font-weight="600">{k}: </tspan>{t}</text>
+  ))}
+</svg>

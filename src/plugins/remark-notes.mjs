@@ -3,7 +3,7 @@
 // 1. The first <T id="..."> of every glossary term in a chapter gets a margin
 //    note. Notes cannot live inside the paragraph (on a phone they must sit
 //    under it), so the plugin wraps the top-level block that holds the term in
-//    <div class="blk"> and appends <aside class="notes"> with a <Note id>.
+//    <div class="blk"> together with <aside class="notes"> holding a <Note id>.
 // 2. <Side>...</Side> is a free-form margin note; it is moved out of the
 //    paragraph into the same aside.
 // 3. <Figure> gets num="<chapter>.<k>" so figures are numbered per chapter.
@@ -57,7 +57,9 @@ export default function remarkNotes() {
       const notes = [];
       collect({ children: [block] }, notes);
       if (!notes.length) return block;
-      return el('div', { class: 'blk' }, [block, el('aside', { class: 'notes' }, notes)]);
+      // The aside goes first so it can float beside the block on wide screens;
+      // on narrow screens CSS moves it under the block.
+      return el('div', { class: 'blk' }, [el('aside', { class: 'notes' }, notes), block]);
     });
   };
 }

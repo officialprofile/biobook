@@ -1,0 +1,52 @@
+---
+// Share of variance carried by each of the first 50 principal components of
+// PBMC 3k (scaled highly variable genes). Data: src/data/pbmc3k_umap.json.
+import { pcaVariance } from '../../lib/umap';
+import { Pen, type Pt } from '../../lib/biblio';
+import { blob, roundRect, arrowHead } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  used?: number;
+  title?: string;
+}
+const { width = 680, used = 40, title = 'Wariancja wyjaśniana przez kolejne składowe główne (PBMC 3k)' } = Astro.props;
+const H = 250;
+const left = 58;
+const right = width - 16;
+const top = 20;
+const bottom = 196;
+const v = pcaVariance.map((x) => x * 100);
+const yMax = 2.5;
+const bw = (right - left) / v.length;
+const Y = (p: number) => bottom - ((bottom - top) * p) / yMax;
+const bars = v.map((p, i) => ({
+  d: blob(roundRect(left + i * bw + 1.5, Y(p), bw - 3, bottom - Y(p) + 1, Math.min(2, (bottom - Y(p)) / 2)), { seed: `sc${i}`, amp: 0.25, shift: [0, 0] }),
+  fill: i < used ? 'var(--accent-soft)' : 'var(--oat)',
+}));
+const p = new Pen('sc');
+p.line([[left, top - 4], [left, bottom], [right + 2, bottom]], 'var(--ink-2)', 1.4, { amp: 0.2, taper: 0.5 });
+const elbow: Pt[] = [[left + bw * 13, Y(1.5)], [left + bw * 9, Y(1.1)], [left + bw * 5.6, Y(0.62)]];
+p.line(elbow, 'var(--ink-2)', 1.3, { amp: 0.4 });
+p.strokes(arrowHead(elbow, 7), 'var(--ink-2)', 1.2);
+const brk: Pt[] = [[left + 2, bottom + 30], [left + 2, bottom + 34], [left + bw * used - 2, bottom + 34], [left + bw * used - 2, bottom + 30]];
+p.line(brk, 'var(--ink-3)', 1.3, { amp: 0.2, taper: 0.5 });
+const ticks = [0, 0.5, 1, 1.5, 2, 2.5];
+const fmt = (x: number) => x.toLocaleString('pl-PL');
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {ticks.map((t) => (
+    <g>
+      <line x1={left} x2={right} y1={Y(t)} y2={Y(t)} stroke="var(--rule)" stroke-width="1" />
+      <text class="lbl-s" x={left - 8} y={Y(t) + 4} text-anchor="end">{fmt(t)} %</text>
+    </g>
+  ))}
+  {bars.map((b) => <path d={b.d} fill={b.fill} />)}
+  {p.out.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {[1, 10, 20, 30, 40, 50].map((i) => <text class="lbl-s" x={left + bw * (i - 0.5)} y={bottom + 16} text-anchor="middle">{i}</text>)}
+  <text class="lbl-s" x={left + (bw * used) / 2} y={bottom + 48} text-anchor="middle">składowe użyte do grafu sąsiadów ({used})</text>
+  <text class="lbl-s" x={right} y={bottom + 48} text-anchor="end">numer składowej</text>
+  <text class="hand" x={left + bw * 13 + 4} y={Y(1.5) - 2}>łokieć</text>
+  <text class="lbl-s" x="14" y={(top + bottom) / 2} text-anchor="middle" transform={`rotate(-90 14 ${(top + bottom) / 2})`}>wariancja (%)</text>
+</svg>

@@ -1,0 +1,53 @@
+# Hasła rozdziału „scRNA-seq: od macierzy do typów komórek”.
+
+normalizacja:
+  termin: "normalizacja"
+  ang: "normalization"
+  krotko: "Przeliczenie zliczeń tak, żeby dało się porównać komórki z różną liczbą złapanych cząsteczek. Najprościej dzieli się zliczenia przez sumę zliczeń komórki i logarytmuje."
+  zobacz: [czynnik-wielkosci]
+
+czynnik-wielkosci:
+  termin: "czynnik wielkości"
+  ang: "size factor"
+  krotko: "Liczba, przez którą dzieli się wszystkie zliczenia komórki przy normalizacji; najczęściej suma jej zliczeń podzielona przez wspólną stałą."
+  zobacz: [normalizacja]
+
+geny-zmienne:
+  termin: "geny wysoce zmienne"
+  ang: "highly variable genes, HVG"
+  krotko: "Geny, których rozrzut między komórkami jest większy, niż wynika z ich średniej ekspresji. Na nich liczy się PCA, graf sąsiadów i klastry."
+
+pca:
+  termin: "PCA (analiza składowych głównych)"
+  ang: "principal component analysis"
+  krotko: "Obrót układu współrzędnych tak, by pierwsza oś niosła najwięcej wariancji danych, druga najwięcej z reszty itd. Kilkadziesiąt pierwszych składowych streszcza tysiące genów."
+
+graf-sasiadow:
+  termin: "graf najbliższych sąsiadów"
+  ang: "k-nearest-neighbour graph, kNN graph"
+  krotko: "Sieć, w której każda komórka jest połączona z kilkoma najbardziej podobnymi komórkami (np. 10) w przestrzeni składowych PCA. Na nim liczy się klastry i UMAP."
+  zobacz: [pca, leiden]
+
+leiden:
+  termin: "algorytm Leiden"
+  ang: "Leiden algorithm"
+  krotko: "Algorytm dzielenia grafu na grupy gęsto połączonych węzłów, w scRNA-seq na klastry komórek. Parametr rozdzielczości ustala, jak drobny będzie podział."
+  zobacz: [klaster, graf-sasiadow]
+
+efekt-partii:
+  termin: "efekt partii"
+  ang: "batch effect"
+  krotko: "Systematyczna różnica między próbkami przygotowanymi w inny dzień, innym zestawem odczynników albo na innym sekwenatorze, niezwiązana z biologią."
+  zobacz: [integracja]
+
+integracja:
+  termin: "integracja danych"
+  ang: "data integration, batch correction"
+  krotko: "Usunięcie efektu partii tak, by te same typy komórek z różnych próbek leżały razem. Zbyt silna integracja usuwa też prawdziwe różnice między grupami."
+  zobacz: [efekt-partii]
+
+replikat-biologiczny:
+  termin: "replikat biologiczny"
+  ang: "biological replicate"
+  krotko: "Niezależna próbka biologiczna, np. inna osoba albo inne zwierzę. Tysiące komórek jednej osoby to wciąż jeden replikat."
+  zobacz: [pseudobulk]
