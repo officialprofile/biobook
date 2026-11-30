@@ -1,0 +1,59 @@
+# Hasła rozdziału 1: Komórka w pigułce.
+
+organellum:
+  termin: "organellum"
+  ang: "organelle"
+  krotko: "Wyodrębniona część komórki o własnym zadaniu, zwykle otoczona błoną, np. jądro, mitochondrium albo retikulum endoplazmatyczne."
+
+otoczka-jadrowa:
+  termin: "otoczka jądrowa"
+  ang: "nuclear envelope"
+  krotko: "Podwójna błona wokół jądra komórkowego. Przechodzą przez nią pory jądrowe, którymi RNA wychodzi do cytoplazmy."
+  zobacz: [por-jadrowy]
+
+por-jadrowy:
+  termin: "por jądrowy"
+  ang: "nuclear pore"
+  krotko: "Kanał z białek w otoczce jądrowej. Przez pory dojrzałe mRNA wychodzi z jądra, a białka potrzebne w jądrze wchodzą do środka."
+
+jaderko:
+  termin: "jąderko"
+  ang: "nucleolus"
+  krotko: "Gęsty obszar wewnątrz jądra bez własnej błony. Tu komórka przepisuje geny rRNA i składa z rRNA i białek podjednostki rybosomów."
+
+mitochondrium:
+  termin: "mitochondrium"
+  ang: "mitochondrion"
+  krotko: "Organellum, które wytwarza większość energii komórki. Ma własne DNA (mtDNA) z 37 genami i własne rybosomy, więc samo przepisuje i tłumaczy swoje geny."
+  zobacz: [mtdna]
+
+retikulum-endoplazmatyczne:
+  termin: "retikulum endoplazmatyczne (ER)"
+  ang: "endoplasmic reticulum"
+  krotko: "Sieć spłaszczonych błoniastych worków połączona z otoczką jądrową. Część pokryta rybosomami (szorstka) wytwarza białka błonowe i wydzielane."
+
+transkrypt:
+  termin: "transkrypt"
+  ang: "transcript"
+  krotko: "Cząsteczka RNA przepisana z genu. Jeden gen może dawać kilka różnych transkryptów."
+
+snrna-seq:
+  termin: "snRNA-seq"
+  ang: "single-nucleus RNA sequencing"
+  krotko: "Sekwencjonowanie RNA pojedynczych jąder komórkowych zamiast całych komórek. Działa na mrożonej tkance; daje więcej odczytów z intronów i mało transkryptów mitochondrialnych."
+  zobacz: [scrna-seq]
+
+liza:
+  termin: "liza komórki"
+  ang: "cell lysis"
+  krotko: "Rozerwanie błony komórkowej, po którym zawartość komórki wycieka na zewnątrz. W laboratorium wywołuje się ją celowo, żeby uwolnić RNA i DNA."
+
+odsetek-mitochondrialny:
+  termin: "odsetek mitochondrialny"
+  ang: "mitochondrial fraction, percent.mt, pct_counts_mt"
+  krotko: "Udział zliczeń z genów mitochondrialnych (u człowieka nazwy z przedrostkiem MT-) we wszystkich zliczeniach komórki. Wysoki odsetek oznacza zwykle uszkodzoną komórkę."
+
+macierz-zliczen:
+  termin: "macierz zliczeń"
+  ang: "count matrix"
+  krotko: "Tabela, w której wiersze to geny, kolumny to komórki (albo próbki), a wartości to liczby cząsteczek RNA lub odczytów przypisanych do genu."

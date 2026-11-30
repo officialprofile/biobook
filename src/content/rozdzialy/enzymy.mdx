@@ -1,0 +1,150 @@
+---
+lead: "Bibliotekę do sekwencjonowania budują enzymy: jedne kopiują DNA, inne przepisują RNA, tną albo sklejają. Każdy zostawia w danych swój ślad: błędy kopiowania, obce sekwencje na końcach odczytów, przesunięte miejsca cięcia."
+---
+import EnzymeToolbox from '../../components/fig/EnzymeToolbox.astro';
+import TemplateSwitch from '../../components/fig/TemplateSwitch.astro';
+
+<T id="odczyt">Odczyt</T>, czyli sekwencja jednego fragmentu DNA z sekwenatora, to kopia kopii. Zanim cząsteczka RNA z komórki trafi do pliku FASTQ, jeden <T id="enzym">enzym</T> przepisuje ją na DNA, drugi ją powiela, trzeci tnie, a czwarty dokleja do końców znane sekwencje. Enzym to białko, które przyspiesza jedną określoną reakcję chemiczną. Właściwości tych enzymów widać potem w danych.
+
+<T id="polimeraza-taq">Polimeraza Taq</T>, która kopiuje DNA w reakcji <T id="pcr">PCR</T> (wielokrotnym powielaniu wybranych fragmentów DNA, <Ch slug="pcr-i-duplikaty">rozdział</Ch>), wstawia złą literę średnio raz na 7 tysięcy zasad w każdym cyklu. <T id="tn5">Transpozaza Tn5</T> tnie dwie nici DNA w miejscach oddalonych o 9 par zasad. <T id="odwrotna-transkryptaza">Odwrotna transkryptaza</T>, enzym przepisujący RNA na DNA, dokłada na końcu kopii kilka liter C, których w RNA nie było.
+
+Rysunek zbiera enzymy, które spotkasz w opisach metod. Każdy wiersz pokazuje, co enzym dostaje i co z tego robi.
+
+<Figure caption="Enzymy używane przy budowie bibliotek: co wchodzi i co wychodzi.">
+  <EnzymeToolbox />
+</Figure>
+
+## Polimerazy DNA: kopiowanie z błędami
+
+<T id="polimeraza">Polimeraza DNA</T> buduje nową nić DNA na wzór istniejącej nici, czyli matrycy. Potrzebuje <T id="primer">primera</T>, krótkiego odcinka DNA przyłączonego do matrycy, i dokłada do jego końca 3′ kolejne nukleotydy z roztworu, zawsze <T id="komplementarnosc">komplementarne</T> do matrycy: naprzeciw A wstawia T, naprzeciw G wstawia C.
+
+Wiele polimeraz ma drugą część, która cofa się o jedną pozycję, gdy świeżo wstawiony nukleotyd źle pasuje, wycina go i pozwala wstawić jeszcze raz. To <T id="aktywnosc-korekcyjna">aktywność korekcyjna</T> (ang. *proofreading*). Taq, polimeraza bakterii *Thermus aquaticus* z gorących źródeł, jej nie ma. Taq wytrzymuje za to grzanie w każdym cyklu PCR: w 97,5 °C traci połowę aktywności dopiero po 9 minutach, a najszybciej pracuje w 75–80 °C. Odkąd w 1988 roku zastąpiła w PCR polimerazy niszczone przez grzanie, reakcja nie wymaga dokładania enzymu po każdym cyklu. Polimerazy z aktywnością korekcyjną, takie jak Pfu, Phusion, Q5 czy KAPA HiFi, nazywa się polimerazami wysokiej wierności.
+
+Potapov i Ong (2017) policzyli błędy kilku polimeraz, sekwencjonując pojedyncze cząsteczki po PCR. Błąd podstawienia to wstawienie innej litery niż w matrycy, a podwojenie to jeden cykl PCR przy wydajności 100 %:
+
+| Polimeraza | Błędy podstawienia na zasadę na podwojenie | Jedna zła litera średnio co |
+|---|---|---|
+| Taq | 1,5 × 10⁻⁴ | 6,7 tys. zasad |
+| KAPA HiFi | 1,6 × 10⁻⁵ | 63 tys. zasad |
+| KOD | 1,2 × 10⁻⁵ | 83 tys. zasad |
+| Pfu | 5,1 × 10⁻⁶ | 196 tys. zasad |
+| Phusion | 3,9 × 10⁻⁶ | 256 tys. zasad |
+| Q5 | 5,3 × 10⁻⁷ | 1,9 mln zasad |
+
+Częstość mnoży się przez długość fragmentu i liczbę podwojeń. Fragment długości 300 par zasad po 20 podwojeniach z Taq niesie średnio 1,5 × 10⁻⁴ × 300 × 20 ≈ 0,9 błędu, z Q5 około 0,003. W tym samym badaniu samo grzanie DNA w 16 cyklach PCR, bez polimerazy, wprowadziło 2,3 × 10⁻⁵ zmian na zasadę, w 97 % zamian C→T. To skutek <T id="deaminacja">deaminacji</T>: cytozyna traci grupę aminową i staje się uracylem, który polimeraza czyta jak T. Przy Q5 uszkodzenia od temperatury dają więcej błędów niż sama polimeraza.
+
+Taq potrafi też dołożyć na końcu 3′ nowej nici jeden nukleotyd bez matrycy. Tę samą cechę ma fragment Klenowa, skrócona polimeraza bakterii *Escherichia coli*, w wersji pozbawionej aktywności korekcyjnej. Tym enzymem, a czasem Taq, dodaje się adeninę na końcach fragmentów przed doklejeniem adapterów (<Ch slug="biblioteka">rozdział</Ch>). Z kolei polimerazy z aktywnością korekcyjną pochodzące od archeonów, jednokomórkowych organizmów podobnych do bakterii, zatrzymują się na uracylu w matrycy. Wiele archeonów, od których pochodzą te enzymy, żyje w gorących źródłach, a w wysokiej temperaturze cytozyna szybciej traci grupę aminową. Zatrzymanie przed uracylem daje komórce czas na jego usunięcie, zanim utrwali się <T id="mutacja">mutacja</T>, czyli trwała zmiana sekwencji. W laboratorium ta cecha blokuje kopiowanie DNA z uracylem, na przykład po deaminacji w tkance <T id="ffpe">FFPE</T>. Do takich zastosowań producenci zmieniają te enzymy tak, żeby przechodziły przez uracyl.
+
+## Odwrotna transkryptaza i przełączanie matrycy
+
+Sekwenatory czytają DNA, więc każdą bibliotekę RNA zaczyna odwrotna transkryptaza. Ten enzym pochodzi z retrowirusów, które przepisują swoje RNA na DNA; w laboratorium używa się zwykle zmienionych wersji enzymu mysiego wirusa białaczki Moloneya (MMLV). Odwrotna transkryptaza też potrzebuje primera. W bibliotekach z <T id="mrna">mRNA</T> jest nim zwykle <T id="oligo-dt">oligo-dT</T>, odcinek samych T, który przyłącza się do <T id="ogon-polia">ogona poli(A)</T> na końcu 3′ mRNA. Inne metody używają <T id="losowe-primery">losowych primerów</T>, przyłączających się w dowolnym miejscu RNA. Wynikiem jest <T id="cdna">cDNA</T>, nić DNA komplementarna do RNA.
+
+Gdy odwrotna transkryptaza MMLV dojdzie do końca 5′ RNA, dokłada do cDNA kilka nukleotydów bez matrycy, głównie C. Wystające C wykorzystuje <T id="przelaczanie-matrycy">przełączanie matrycy</T>. Do reakcji dodaje się <T id="oligonukleotyd">oligonukleotyd</T>, czyli krótki syntetyczny odcinek kwasu nukleinowego, zakończony trzema G w wersji RNA. Ten <T id="tso">TSO</T> (ang. *template-switching oligo*) paruje z wystającymi C, a odwrotna transkryptaza przeskakuje na niego i kopiuje go dalej, jakby był przedłużeniem RNA. Przełączanie idzie sprawniej, gdy mRNA ma na początku <T id="czapeczka">czapeczkę 5′</T>, zmodyfikowaną guaninę, którą komórka zakłada na mRNA.
+
+<Figure caption="Przełączanie matrycy. Gotowe cDNA ma na obu końcach znane sekwencje: kopię TSO i primer z adapterem.">
+  <TemplateSwitch />
+</Figure>
+
+Po przełączeniu każda kopia cDNA ma na obu końcach sekwencje znane z góry, więc całe cDNA da się powielić w PCR jedną parą primerów. Działa to nawet na RNA z jednej komórki. Na przełączaniu matrycy opierają się Smart-seq2, metody kropelkowe firmy 10x Genomics i biblioteki RNA w SHARE-seq.
+
+## Tn5: cięcie i doklejanie naraz
+
+Tn5 pochodzi z bakteryjnego <T id="transpozon">transpozonu</T>, odcinka DNA, który przenosi się w inne miejsca <T id="genom">genomu</T>, czyli całego DNA organizmu. Jego transpozaza wycina transpozon i wstawia go gdzie indziej. W laboratorium ładuje się ją krótkimi <T id="adapter">adapterami</T> (znanymi sekwencjami, które sekwenator rozpoznaje) zakończonymi <T id="sekwencja-me">sekwencją ME</T>, czyli końcem transpozonu. Tak przygotowany enzym tnie DNA i od razu dokleja adapter do obu nowych końców. Ten połączony proces to <T id="tagmentacja">tagmentacja</T>. Zastępuje osobne cięcie DNA i doklejanie adapterów, a bibliotekę da się z niej zrobić nawet z mniej niż nanograma DNA.
+
+Tn5 przecina dwie nici w miejscach oddalonych o 9 par zasad. Lukę między cięciami wypełnia potem polimeraza w pierwszym kroku PCR, więc ten 9-nukleotydowy odcinek występuje na końcach obu sąsiednich fragmentów. Dlatego w danych <T id="atac-seq">ATAC-seq</T> przesuwa się początki odczytów o +4 pary zasad na <T id="nic-plus-minus">nici plus</T> genomu i o −5 na nici minus, żeby wskazywały środek miejsca cięcia. Tn5 ma słabe preferencje sekwencji. W <T id="chromatyna">chromatynie</T>, czyli DNA nawiniętym na białka, tnie głównie odsłonięte DNA między <T id="nukleosom">nukleosomami</T>, białkowymi szpulkami, co opisuje <Ch slug="chromatyna-i-nukleosomy">rozdział</Ch>. Ta sama reakcja tnie cDNA w Smart-seq2 i w SHARE-seq.
+
+## Ligaza: sklejanie końców
+
+<T id="ligaza">Ligaza DNA</T> łączy dwa odcinki DNA w jedną nić. Spina koniec 3′ jednego z końcem 5′ drugiego, o ile ten drugi niesie grupę fosforanową. W klasycznej bibliotece DNA tnie się DNA, wyrównuje końce fragmentów, dokłada na końcach 3′ jedną adeninę, a ligaza dokleja adaptery z wystającą tyminą. Nadmiar adapterów ligaza skleja też ze sobą w cząsteczki bez badanego DNA, które opisuje <Ch slug="biblioteka">rozdział</Ch>.
+
+Ligazy doklejają też <T id="barkod-komorkowy">barkody komórkowe</T>, sekwencje wspólne dla wszystkich cząsteczek jednej komórki, w metodach typu <T id="split-pool">split-pool</T>. W SHARE-seq utrwalone komórki trzy razy rozdziela się do 96 dołków płytki. W każdym dołku inny barkod przyłącza się do adaptera na cDNA i na fragmentach DNA, a ligaza go dokleja. Komórkę rozpoznaje potem kombinacja trzech barkodów.
+
+## Nukleazy: enzymy, które tną
+
+<T id="nukleaza">Nukleazy</T> tną kwasy nukleinowe. Jedne służą do cięcia, inne trzeba usunąć albo zablokować.
+
+<T id="enzym-restrykcyjny">Enzymy restrykcyjne</T> bakterie wytwarzają przeciw wirusom. Każdy rozpoznaje krótką sekwencję, zwykle palindromową, czyli czytaną tak samo na obu niciach od końca 5′. EcoRI tnie w GAATTC między G i A na obu niciach, więc z każdego końca wystają cztery niesparowane nukleotydy, AATT. Takie <T id="lepki-koniec">lepkie końce</T> parują z każdym innym końcem po cięciu EcoRI. W losowej sekwencji sześcioliterowe miejsce wypada średnio co 4⁶ = 4096 par zasad, czteroliterowe co 256. Metody, które tną genom enzymem restrykcyjnym, dają odczyty zaczynające się od tych samych kilku liter.
+
+<T id="dnaza">DNaza I</T> tnie DNA prawie w dowolnym miejscu. Dodaje się ją do preparatów RNA, żeby usunąć <T id="dna-genomowe">DNA genomowe</T>, które w bibliotece RNA daje odczyty z <T id="intron">intronów</T> (odcinków genu wycinanych z RNA) i obszarów między genami. W metodzie DNase-seq DNaza, podobnie jak Tn5, tnie głównie odsłonięte DNA w chromatynie.
+
+<T id="rnaza">RNazy</T> tną RNA, więc każda RNaza, która trafi do probówki, niszczy próbkę RNA. Są w każdej komórce, a naskórek człowieka wydziela RNazę 7, więc RNazy trafiają do probówki z gołych palców. RNaza A działa bez żadnych dodatkowych jonów, więc nie da się jej wyłączyć, odbierając jej jony metali, jak wielu innych enzymów. Dlatego z RNA pracuje się w rękawiczkach, na odczynnikach wolnych od RNaz, a do reakcji dodaje się <T id="inhibitor-rnaz">inhibitor RNaz</T>. To białko występuje w cytoplazmie komórek ssaków, najobficiej w łożysku i wątrobie, skąd się je pozyskuje. Wiąże RNazę A ze stałą dysocjacji 4,4 × 10⁻¹⁴ M; tyle wynosi stężenie wolnego inhibitora, przy którym połowa RNazy jest związana.
+
+<T id="rnaza-h">RNaza H</T> tnie RNA tylko w parze z DNA. Na tym opiera się jeden ze sposobów <T id="deplecja-rrna">deplecji rRNA</T>, czyli usuwania <T id="rrna">rybosomowego RNA</T>, które stanowi większość RNA komórki: do RNA dodaje się <T id="sonda">sondy</T>, krótkie odcinki DNA komplementarne do rRNA, a RNaza H tnie rRNA tam, gdzie się przyłączyły. W porównaniu metod dla uszkodzonego RNA ten sposób dał najlepsze biblioteki z RNA pociętego chemicznie.
+
+## Proteinaza K
+
+<T id="proteinaza-k">Proteinaza K</T> tnie białka, prawie bez względu na ich sekwencję. Pochodzi z grzyba *Tritirachium album*, a nazwę wzięła od keratyny, białka naskórka i włosów, które trawi. Działa także w obecności detergentów, które niszczą większość innych białek. W bibliotekach uwalnia DNA i RNA z komórek, trawi białka związane z DNA, także białka przyczepione formaldehydem do DNA i RNA w tkance utrwalonej (<Ch slug="ffpe">rozdział</Ch>). Proteinaza K trawi też inne enzymy, więc przed kolejnym krokiem trzeba ją zniszczyć wysoką temperaturą albo usunąć.
+
+## UDG: enzym, który usuwa uracyl
+
+Uracyl (U) należy do RNA. W DNA pojawia się po deaminacji cytozyny albo gdy wstawi się go celowo, podając polimerazie zamiast zwykłego nukleotydu z tyminą nukleotyd z uracylem (dUTP). <T id="udg">UDG</T> wycina uracyl z DNA i zostawia w nici miejsce bez zasady. Polimeraza go nie przepisze, a po podgrzaniu nić w tym miejscu pęka. Na DNA bez uracylu UDG nie działa. Ma trzy zastosowania:
+
+- **Ochrona przed zanieczyszczeniem.** Jeśli każdy PCR w laboratorium używa dUTP, produkty starych reakcji zawierają U. UDG dodany do nowej reakcji niszczy je przed pierwszym cyklem, a potem sam ginie w wysokiej temperaturze.
+- **Biblioteki RNA z zachowaną nicią.** W metodzie dUTP drugą nić cDNA buduje się z dUTP, a UDG ją niszczy. Powielona zostaje tylko pierwsza nić, więc wiadomo, z której nici genomu pochodzi RNA.
+- **DNA z FFPE.** UDG usuwa uracyle powstałe przez deaminację w tkance utrwalonej formaliną i zmniejsza liczbę fałszywych zamian C→T.
+
+## Cas9: nożyczki z adresem
+
+<T id="cas9">Cas9</T> to bakteryjny enzym, który przecina obie nici DNA w miejscu wskazanym przez RNA. Prowadzi go <T id="sgrna">sgRNA</T>, RNA, którego 20 nukleotydów paruje z docelowym DNA. Cas9 tnie tylko wtedy, gdy tuż za tym odcinkiem leży krótka sekwencja <T id="pam">PAM</T>; dla Cas9 z bakterii *Streptococcus pyogenes* jest to NGG, gdzie N oznacza dowolną zasadę. Cięcie wypada 3 pary zasad przed PAM. Komórka skleja przecięte DNA, często z błędem: wypada albo dochodzi kilka nukleotydów. Taki <T id="indel">indel</T> w genie kodującym białko zwykle przesuwa <T id="ramka-odczytu">ramkę odczytu</T>, podział sekwencji na trójki liter, i psuje białko. Tak powstaje <T id="knockout">knockout</T>, trwałe wyłączenie <T id="gen">genu</T>.
+
+W danych sekwencjonowania Cas9 pojawia się na trzy sposoby:
+
+- **Ekrany.** W <T id="ekran-crispr">ekranie CRISPR</T> każda komórka dostaje jedno sgRNA z biblioteki; biblioteka GeCKO obejmowała 64 751 sgRNA dla 18 080 genów. Po hodowli albo selekcji sekwencjonuje się same sgRNA i liczy, których ubyło, a których przybyło. sgRNA działa tu jak barkod. W metodzie Perturb-seq odczytuje się razem sgRNA i <T id="ekspresja">ekspresję genów</T> pojedynczych komórek.
+- **Śledzenie pochodzenia komórek.** Cas9 może stopniowo zmieniać wbudowany w genom sztuczny barkod złożony z wielu miejsc docelowych. Zmiany dziedziczą komórki potomne, więc wspólny wzór zmian wskazuje wspólnego przodka. To <T id="sledzenie-linii">śledzenie linii</T>; metoda GESTALT odtworzyła tak pochodzenie komórek w narządach danio pręgowanego, ryby używanej w badaniach rozwoju.
+- **Usuwanie niechcianych cząsteczek.** W metodzie DASH Cas9 z zestawem sgRNA tnie gotową bibliotekę w niechcianych sekwencjach, na przykład w rRNA zapisanym w DNA <T id="mitochondrium">mitochondriów</T>. Przecięte cząsteczki nie dają się powielić; w bibliotece z komórek HeLa, popularnej linii komórek nowotworowych, udział mitochondrialnego rRNA spadł o ponad 99 %.
+
+## Jak to wygląda w danych
+
+- **Rzadkie warianty z polimerazy.** Błąd z wczesnego cyklu PCR trafia do wszystkich dalszych kopii tej cząsteczki i może udawać prawdziwy <T id="wariant">wariant</T> widoczny w kilku procentach odczytów. Błędy z późnych cykli są częste, ale każdy dotyczy niewielu kopii.
+- **Nadmiar zamian C→T.** Zamiany C→T o niskiej częstości pochodzą z deaminacji: podczas grzania w PCR albo w tkance FFPE.
+- **Obce sekwencje na końcach odczytów.** Kopia TSO na początku cDNA (w bibliotekach 10x Genomics `AAGCAGTGGTATCAACGCAGAGTACAT`), koniec Tn5 `CTGTCTCTTATACACATCT` w odczycie z krótkiego fragmentu, ciąg T z primera oligo-dT. Przycina się je przed <T id="mapowanie">mapowaniem</T>.
+- **Przesunięte cięcia Tn5.** Początki odczytów ATAC-seq trzeba przesunąć o +4 pary zasad (nić plus) i −5 (nić minus), żeby wskazywały środek miejsca cięcia.
+- **Ślady RNaz.** RNA pocięte przez RNazy daje mniej cząsteczek, a przy wychwycie przez oligo-dT odczyty skupione przy końcach 3′ genów (<T id="obciazenie-3">obciążenie 3′</T>).
+- **DNA genomowe w bibliotece RNA.** Odczyty z intronów i obszarów między genami, z obu nici, wskazują DNA, którego nie usunęła DNaza.
+
+## Na co uważać
+
+- Zanim ocenisz warianty obecne w kilku procentach odczytów, sprawdź, jaką polimerazą powielano bibliotekę i w ilu cyklach.
+- W metodach z dUTP i w DNA z FFPE polimerazy archeonów z aktywnością korekcyjną zatrzymują się na uracylu. Potrzebna jest ich zmieniona wersja.
+- Długość fragmentów po tagmentacji zależy od proporcji Tn5 do DNA i od składu buforu. Inna ilość DNA na wejściu przesuwa rozkład długości fragmentów.
+- TSO potrafi przyłączyć się w środku cDNA, w odcinku podobnym do jego końca, i dać fałszywy początek <T id="transkrypt">transkryptu</T>. Zanim uznasz odczyt zaczynający się od kopii TSO w środku genu za nowy początek transkryptu, sprawdź, czy genom tuż przed nim nie przypomina końca TSO.
+
+## Źródła
+
+<div class="sources">
+
+1. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdziały 5 i 8.
+2. Saiki R. K. i in. Primer-directed enzymatic amplification of DNA with a thermostable DNA polymerase. *Science* 239, 487–491 (1988). [doi:10.1126/science.2448875](https://doi.org/10.1126/science.2448875)
+3. Lawyer F. C. i in. High-level expression, purification, and enzymatic characterization of full-length Thermus aquaticus DNA polymerase and a truncated form deficient in 5′ to 3′ exonuclease activity. *PCR Methods and Applications* 2, 275–287 (1993). [doi:10.1101/gr.2.4.275](https://doi.org/10.1101/gr.2.4.275)
+4. Mullis K. B., Faloona F. A. Specific synthesis of DNA in vitro via a polymerase-catalyzed chain reaction. *Methods in Enzymology* 155, 335–350 (1987). [doi:10.1016/0076-6879(87)55023-6](https://doi.org/10.1016/0076-6879(87)55023-6)
+5. Potapov V., Ong J. L. Examining sources of error in PCR by single-molecule sequencing. *PLoS ONE* 12, e0169774 (2017). [doi:10.1371/journal.pone.0169774](https://doi.org/10.1371/journal.pone.0169774)
+6. McInerney P., Adams P., Hadi M. Z. Error rate comparison during polymerase chain reaction by DNA polymerase. *Molecular Biology International* 2014, 287430 (2014). [doi:10.1155/2014/287430](https://doi.org/10.1155/2014/287430)
+7. Clark J. M. Novel non-templated nucleotide addition reactions catalyzed by procaryotic and eucaryotic DNA polymerases. *Nucleic Acids Research* 16, 9677–9686 (1988). [doi:10.1093/nar/16.20.9677](https://doi.org/10.1093/nar/16.20.9677)
+8. Fogg M. J., Pearl L. H., Connolly B. A. Structural basis for uracil recognition by archaeal family B DNA polymerases. *Nature Structural Biology* 9, 922–927 (2002). [doi:10.1038/nsb867](https://doi.org/10.1038/nsb867)
+9. Zhu Y. Y. i in. Reverse transcriptase template switching: a SMART approach for full-length cDNA library construction. *BioTechniques* 30, 892–897 (2001). [doi:10.2144/01304pf02](https://doi.org/10.2144/01304pf02)
+10. Wulf M. G. i in. Non-templated addition and template switching by Moloney murine leukemia virus (MMLV)-based reverse transcriptases co-occur and compete with each other. *Journal of Biological Chemistry* 294, 18220–18231 (2019). [doi:10.1074/jbc.RA119.010676](https://doi.org/10.1074/jbc.RA119.010676)
+11. Picelli S. i in. Smart-seq2 for sensitive full-length transcriptome profiling in single cells. *Nature Methods* 10, 1096–1098 (2013). [doi:10.1038/nmeth.2639](https://doi.org/10.1038/nmeth.2639)
+12. Tang D. T. P. i in. Suppression of artifacts and barcode bias in high-throughput transcriptome analyses utilizing template switching. *Nucleic Acids Research* 41, e44 (2013). [doi:10.1093/nar/gks1128](https://doi.org/10.1093/nar/gks1128)
+13. Adey A. i in. Rapid, low-input, low-bias construction of shotgun fragment libraries by high-density in vitro transposition. *Genome Biology* 11, R119 (2010). [doi:10.1186/gb-2010-11-12-r119](https://doi.org/10.1186/gb-2010-11-12-r119)
+14. Buenrostro J. D. i in. Transposition of native chromatin for fast and sensitive epigenomic profiling of open chromatin, DNA-binding proteins and nucleosome position. *Nature Methods* 10, 1213–1218 (2013). [doi:10.1038/nmeth.2688](https://doi.org/10.1038/nmeth.2688)
+15. Picelli S. i in. Tn5 transposase and tagmentation procedures for massively scaled sequencing projects. *Genome Research* 24, 2033–2040 (2014). [doi:10.1101/gr.177881.114](https://doi.org/10.1101/gr.177881.114)
+16. Head S. R. i in. Library construction for next-generation sequencing: overviews and challenges. *BioTechniques* 56, 61–77 (2014). [doi:10.2144/000114133](https://doi.org/10.2144/000114133)
+17. Ma S. i in. Chromatin potential identified by shared single-cell profiling of RNA and chromatin. *Cell* 183, 1103–1116 (2020). [doi:10.1016/j.cell.2020.09.056](https://doi.org/10.1016/j.cell.2020.09.056)
+18. Loenen W. A. M. i in. Highlights of the DNA cutters: a short history of the restriction enzymes. *Nucleic Acids Research* 42, 3–19 (2014). [doi:10.1093/nar/gkt990](https://doi.org/10.1093/nar/gkt990)
+19. Harder J., Schröder J.-M. RNase 7, a novel innate immune defense antimicrobial protein of healthy human skin. *Journal of Biological Chemistry* 277, 46779–46784 (2002). [doi:10.1074/jbc.M207587200](https://doi.org/10.1074/jbc.M207587200)
+20. Raines R. T. Ribonuclease A. *Chemical Reviews* 98, 1045–1066 (1998). [doi:10.1021/cr960427h](https://doi.org/10.1021/cr960427h)
+21. Dickson K. A., Haigis M. C., Raines R. T. Ribonuclease inhibitor: structure and function. *Progress in Nucleic Acid Research and Molecular Biology* 80, 349–374 (2005). [doi:10.1016/S0079-6603(05)80009-1](https://doi.org/10.1016/S0079-6603(05)80009-1)
+22. Adiconis X. i in. Comparative analysis of RNA sequencing methods for degraded or low-input samples. *Nature Methods* 10, 623–629 (2013). [doi:10.1038/nmeth.2483](https://doi.org/10.1038/nmeth.2483)
+23. Ebeling W. i in. Proteinase K from Tritirachium album Limber. *European Journal of Biochemistry* 47, 91–97 (1974). [doi:10.1111/j.1432-1033.1974.tb03671.x](https://doi.org/10.1111/j.1432-1033.1974.tb03671.x)
+24. Longo M. C., Berninger M. S., Hartley J. L. Use of uracil DNA glycosylase to control carry-over contamination in polymerase chain reactions. *Gene* 93, 125–128 (1990). [doi:10.1016/0378-1119(90)90145-H](https://doi.org/10.1016/0378-1119(90)90145-H)
+25. Parkhomchuk D. i in. Transcriptome analysis by strand-specific sequencing of complementary DNA. *Nucleic Acids Research* 37, e123 (2009). [doi:10.1093/nar/gkp596](https://doi.org/10.1093/nar/gkp596)
+26. Do H., Dobrovic A. Sequence artifacts in DNA from formalin-fixed tissues: causes and strategies for minimization. *Clinical Chemistry* 61, 64–71 (2015). [doi:10.1373/clinchem.2014.223040](https://doi.org/10.1373/clinchem.2014.223040)
+27. Jinek M. i in. A programmable dual-RNA-guided DNA endonuclease in adaptive bacterial immunity. *Science* 337, 816–821 (2012). [doi:10.1126/science.1225829](https://doi.org/10.1126/science.1225829)
+28. Shalem O. i in. Genome-scale CRISPR-Cas9 knockout screening in human cells. *Science* 343, 84–87 (2014). [doi:10.1126/science.1247005](https://doi.org/10.1126/science.1247005)
+29. Dixit A. i in. Perturb-Seq: dissecting molecular circuits with scalable single-cell RNA profiling of pooled genetic screens. *Cell* 167, 1853–1866 (2016). [doi:10.1016/j.cell.2016.11.038](https://doi.org/10.1016/j.cell.2016.11.038)
+30. McKenna A. i in. Whole-organism lineage tracing by combinatorial and cumulative genome editing. *Science* 353, aaf7907 (2016). [doi:10.1126/science.aaf7907](https://doi.org/10.1126/science.aaf7907)
+31. Gu W. i in. Depletion of Abundant Sequences by Hybridization (DASH): using Cas9 to remove unwanted high-abundance species in sequencing libraries and molecular counting applications. *Genome Biology* 17, 41 (2016). [doi:10.1186/s13059-016-0904-5](https://doi.org/10.1186/s13059-016-0904-5)
+32. Kebschull J. M., Zador A. M. Sources of PCR-induced distortions in high-throughput sequencing data sets. *Nucleic Acids Research* 43, e143 (2015). [doi:10.1093/nar/gkv717](https://doi.org/10.1093/nar/gkv717)
+33. Chen X. i in. scg_lib_structs: struktury bibliotek metod jednokomórkowych (10x Chromium 3′, SHARE-seq). [teichlab.github.io/scg_lib_structs](https://teichlab.github.io/scg_lib_structs/)
+
+</div>

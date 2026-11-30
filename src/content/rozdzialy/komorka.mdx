@@ -1,0 +1,126 @@
+---
+lead: "Komórka ma kilka przedziałów i w każdym jest inne RNA. Od tego, skąd pochodzi cząsteczka, zależy, czy w danych pojawi się jako odczyt z egzonu, z intronu, czy z genu mitochondrialnego."
+---
+import Cell from '../../components/fig/Cell.astro';
+import CellVsNucleus from '../../components/fig/CellVsNucleus.astro';
+import LeakyCell from '../../components/fig/LeakyCell.astro';
+
+Wynik sekwencjonowania RNA pojedynczych komórek to zwykle tabela, w której każdy wiersz to <T id="gen">gen</T>, a każda kolumna to jedna komórka. Taka tabela to <T id="macierz-zliczen">macierz zliczeń</T>. Część wierszy opisuje stan samej komórki, niezależnie od jej typu. Geny z przedrostkiem `MT-` pochodzą z mitochondriów, <i>MALAT1</i> i <i>NEAT1</i> z jądra, a odczyty z intronów z RNA, które jeszcze nie opuściło jądra. Komórka z rozerwaną błoną ma w tych wierszach inne wartości niż komórka cała. Żeby to zobaczyć w danych, trzeba wiedzieć, z jakich części składa się komórka i gdzie w niej powstaje RNA.
+
+## Przedziały komórki
+
+Komórkę zwierzęcą otacza <T id="blona-komorkowa">błona komórkowa</T>, warstwa tłuszczopodobnych cząsteczek, lipidów, grubości kilku nanometrów. Wnętrze poza jądrem to <T id="cytoplazma">cytoplazma</T>: gęsty roztwór białek, w którym leżą <T id="organellum">organella</T>, wyodrębnione części komórki o własnych zadaniach. Większość organelli ma własną błonę, więc to, co jest w środku, nie miesza się z resztą cytoplazmy.
+
+<Figure caption="Przekrój komórki, w przybliżeniu w skali. Żółte nici w jądrze to pre-mRNA, turkusowe plamki to skupiska MALAT1, czerwone nici w cytoplazmie to mRNA z rybosomami.">
+  <Cell />
+</Figure>
+
+### Jądro
+
+<T id="jadro-komorkowe">Jądro</T> zawiera <T id="chromatyna">chromatynę</T>, czyli DNA nawinięte na białka (<Ch slug="chromatyna-i-nukleosomy">rozdział</Ch>). Od cytoplazmy oddziela je <T id="otoczka-jadrowa">otoczka jądrowa</T>, podwójna błona przebita kilkoma tysiącami <T id="por-jadrowy">porów jądrowych</T>. W jądrze zachodzi <T id="transkrypcja">transkrypcja</T>, czyli przepisywanie genów z DNA na RNA.
+
+Świeżo przepisane RNA genu, który koduje białko, to <T id="pre-mrna">pre-mRNA</T>. Ma ono odcinki, które zostaną w gotowej cząsteczce (<T id="ekson">egzony</T>), i odcinki, które komórka wytnie (<T id="intron">introny</T>). Wycinanie intronów to <T id="splicing">splicing</T>; opisuje go <Ch slug="gen-transkrypcja-splicing">rozdział</Ch>.
+
+Gotowe <T id="mrna">mRNA</T> wychodzi przez pory do cytoplazmy. Niektóre RNA zostają w jądrze na stałe, na przykład <i>MALAT1</i> i <i>NEAT1</i>. To <T id="lncrna-jadrowe">jądrowe lncRNA</T>: długie cząsteczki, które nie kodują białka.
+
+### Jąderko
+
+Wewnątrz jądra leży gęstszy obszar bez własnej błony, <T id="jaderko">jąderko</T>. Tu komórka przepisuje setki kopii genów <T id="rrna">rybosomowego RNA</T> (<T id="rdna">rDNA</T>) i składa z rRNA i białek <T id="podjednostka-rybosomu">podjednostki rybosomów</T>.
+
+### Rybosomy i retikulum
+
+<T id="rybosom">Rybosom</T> przesuwa się po mRNA i buduje według jego sekwencji <T id="bialko">białko</T>. Ten proces to <T id="translacja">translacja</T>. Komórka ssaka ma od 3 do 10 milionów rybosomów, a każdy niesie cztery cząsteczki rRNA, razem około 7 tysięcy nukleotydów. Dlatego rRNA stanowi 80–90 % masy całego RNA komórki. Część rybosomów pływa swobodnie w cytoplazmie. Część siedzi na <T id="retikulum-endoplazmatyczne">retikulum endoplazmatycznym</T> (ER), sieci błoniastych worków połączonej z otoczką jądrową, i buduje białka, które trafią do błon albo na zewnątrz komórki.
+
+### Mitochondria
+
+<T id="mitochondrium">Mitochondria</T> wytwarzają większość energii komórki. Mają własne <T id="mtdna">DNA mitochondrialne</T>: kolistą cząsteczkę 16 569 par zasad z 37 genami. Trzynaście z nich koduje białka, dwa rRNA, a dwadzieścia dwa <T id="trna">tRNA</T>, krótkie RNA, które przynoszą aminokwasy do rybosomu. Mitochondria przepisują wszystkie 37 genów u siebie, a 13 mRNA tłumaczą na białka własnymi rybosomami. Ich RNA nie wychodzi do cytoplazmy, a <T id="odczyt">odczyty</T> z niego trafiają na `chrM`. W <T id="adnotacja">adnotacji</T> człowieka te geny mają nazwy z przedrostkiem `MT-`, na przykład <i>MT-CO1</i> i <i>MT-ND1</i>.
+
+## Rozmiary i liczby
+
+Liczby w tabeli dotyczą typowej komórki ssaka. Konkretne komórki odbiegają od nich nawet o rząd wielkości.
+
+| Co | Ile |
+|---|---|
+| średnica komórki | 10–20 µm (czerwona krwinka 7–8 µm, komórka jajowa około 120 µm) |
+| objętość komórki HeLa (linia hodowanych komórek raka szyjki macicy) | około 2000 µm³ (500–4000 µm³) |
+| średnica jądra | zwykle 5–10 µm |
+| RNA w komórce | 10–30 pg (pikogram to 10⁻¹² g) |
+| cząsteczki mRNA | od 300 tysięcy do miliona |
+| rybosomy | 3–10 milionów |
+| cząsteczki tRNA | 30–100 milionów |
+| DNA mitochondrialne | 16 569 pz, 37 genów |
+
+W głęboko sekwencjonowanych pojedynczych komórkach kory myszy wykrywano po około 11 tysięcy genów. Kilkaset tysięcy cząsteczek mRNA rozkłada się więc średnio na kilkadziesiąt kopii na gen, ale bardzo nierówno: nieliczne geny mają setki i tysiące kopii, a większość mniej niż średnia. Metody pojedynczych komórek łapią tylko część cząsteczek, dlatego w macierzy zliczeń wiele genów w danej komórce ma zero albo jedynkę.
+
+## Skąd pochodzą odczyty
+
+<T id="biblioteka">Biblioteka</T> RNA z całej komórki zawiera RNA ze wszystkich przedziałów naraz, w proporcjach, które zależą od metody.
+
+- **Cytoplazma.** Dojrzałe mRNA, już po splicingu. Daje odczyty z egzonów i odczyty przechodzące z egzonu na egzon. To większość użytecznych odczytów.
+- **Jądro.** pre-mRNA z intronami, jądrowe lncRNA i mRNA, które czeka na wyjście. W neuronach kory wzrokowej myszy jądro zawierało od około 20 % transkryptów komórki (duże neurony) do ponad 50 % (małe).
+- **Mitochondria.** RNA z 37 genów `MT-`. W tkankach o małym zużyciu energii stanowi około 5 % mRNA, w sercu prawie 30 %.
+- **Rybosomy.** rRNA, czyli 80–90 % masy RNA. Metody dla mRNA usuwają je już przy przygotowaniu biblioteki (sposoby opisuje <Ch slug="rodzaje-rna">rozdział</Ch>). Co nie zostanie usunięte, daje odczyty, które zajmują miejsce w <T id="sekwencjonowanie">sekwencjonowaniu</T>, a nic nie mówią o <T id="ekspresja">ekspresji</T> genów.
+
+## Cała komórka czy samo jądro
+
+Do <T id="scrna-seq">scRNA-seq</T> potrzeba zawiesiny żywych, całych komórek. Tkankę rozbija się na pojedyncze komórki enzymami i mechanicznie (<T id="dysocjacja">dysocjacja</T>). Nie każda tkanka to znosi. Neurony dorosłego mózgu trudno wydobyć w całości, mrożona tkanka po rozmrożeniu nie daje całych komórek, a samo trawienie w 37 °C włącza w części komórek geny odpowiedzi na stres.
+
+Alternatywą jest <T id="snrna-seq">snRNA-seq</T>, czyli sekwencjonowanie pojedynczych jąder. Tkankę rozdrabnia się w łagodnym detergencie, który rozpuszcza błonę komórkową, a otoczkę jądrową oszczędza. Rozerwanie błony to <T id="liza">liza</T>. Cytoplazma razem z mitochondriami wypływa, a jądra zostają i trafiają do pomiaru. W ten sposób bada się mrożone próbki z biobanków, także mózg pobrany po śmierci.
+
+<Figure caption="Cała komórka i izolowane jądro. Na dole schemat odczytów z jednego genu o trzech egzonach.">
+  <CellVsNucleus />
+</Figure>
+
+Dane z jąder różnią się od danych z całych komórek w przewidywalny sposób. Bakken i współpracownicy porównali te same typy komórek kory wzrokowej myszy zmierzone obiema metodami:
+
+- W jądrach ponad połowa odczytów nie pasowała do dojrzałych transkryptów, czyli leżała głównie w intronach. W ponad połowie całych komórek odczyty z intronów stanowiły mniej niż 30 %.
+- Całe komórki miały średnio około 11 tysięcy wykrytych genów, jądra około 7 tysięcy.
+- Geny `MT-` są w jądrach prawie nieobecne, bo mitochondria zostają w cytoplazmie. Wysoki odsetek `MT-` w danych z jąder oznacza resztki cytoplazmy albo RNA spoza jąder.
+- Jądrowe lncRNA, takie jak <i>MALAT1</i> i <i>NEAT1</i>, zostają w izolowanych jądrach w całości, więc w danych z jąder mają wysokie zliczenia.
+
+Program liczący odczyty musi więc liczyć także introny. Cell Ranger, program firmy 10x Genomics, robi to domyślnie od wersji 7.0; według 10x Genomics odczyty z intronów stanowią 20–40 % odczytów także w bibliotekach z całych komórek.
+
+## Komórka w skrawku tkanki
+
+Metody przestrzenne (<Ch slug="transkryptomika-przestrzenna">rozdział</Ch>) mierzą RNA w <T id="skrawek">skrawku</T> tkanki grubości kilku mikrometrów, zwykle cieńszym niż komórka; bloki parafinowe tnie się na 3–5 µm (<Ch slug="ffpe">rozdział</Ch>). Skrawek przecina więc większość komórek. Przekrój przez środek komórki o średnicy 15 µm w skrawku grubości 5 µm obejmuje około połowy jej objętości, przekrój bliżej brzegu mniej, a jądro takiej komórki może do skrawka w ogóle nie trafić. Część metod obrazowych wyznacza granice komórki, poszerzając obrys jądra. W skrawku trafiają przez to na fragmenty cytoplazmy bez jądra i na jądra bez części cytoplazmy. Liczba cząsteczek na komórkę zależy więc od tego, jak komórkę przecięto.
+
+## Jak to wygląda w danych
+
+Komórka uszkodzona przed pomiarem wygląda w danych inaczej niż cała. Gdy błona pęka, cząsteczki mRNA z cytoplazmy wypływają, a RNA zamknięte w mitochondriach zostaje w środku. Wśród zliczeń, które zostały, rośnie udział genów `MT-`, a łączna liczba zliczeń spada.
+
+<Figure caption="Schemat: komórka cała i komórka z rozerwaną błoną. Liczby cząsteczek na rysunku są umowne.">
+  <LeakyCell />
+</Figure>
+
+- **<T id="odsetek-mitochondrialny">Odsetek mitochondrialny</T>.** Udział zliczeń z genów `MT-` we wszystkich zliczeniach komórki (`percent.mt` w Seurat, `pct_counts_mt` w scanpy). Wysoki odsetek razem z małą liczbą zliczeń i wykrytych genów to typowy obraz komórki uszkodzonej. Często używany próg 5 % pochodzi z pomiarów RNA zmielonych całych tkanek człowieka (Mercer i in., 2011). Osorio i Cai sprawdzili dane z 44 tkanek człowieka i 121 tkanek myszy. U człowieka próg 5 % nie pasował do 13 tkanek, więc proponują dla człowieka 10 %, a dla myszy 5 %.
+- **Komórki z naturalnie dużą liczbą mitochondriów.** Komórki serca i inne o dużym zużyciu energii mają wysoki odsetek `MT-` bez żadnego uszkodzenia. Jeden stały próg usunie je razem z komórkami uszkodzonymi.
+- **Krople bez komórki.** W najczęściej używanych metodach każda komórka trafia do osobnej kropli płynu, w której jej RNA dostaje wspólną etykietę, a część kropli zostaje bez komórki. RNA z komórek rozerwanych podczas przygotowania pływa w zawiesinie i trafia do wszystkich kropli. To <T id="rna-otoczenia">RNA otoczenia</T>. Pochodzi głównie z cytoplazmy, więc ma mało odczytów z intronów.
+- **Udział odczytów z intronów.** Program DropletQC rozdziela na podstawie udziału intronów i liczby zliczeń trzy grupy, osobno w każdym typie komórek: puste krople mają mało odczytów z intronów, komórki całe więcej, a komórki uszkodzone najwięcej przy mniejszej liczbie zliczeń, bo straciły część mRNA z cytoplazmy, a jądro zachowały.
+
+## Na co uważać
+
+- Sprawdź rozkład odsetka `MT-` w każdej próbce i w każdym typie komórek, zanim wybierzesz próg. Jedna liczba dla całego zbioru odetnie w jednej tkance za dużo, w innej za mało.
+- U myszy geny mitochondrialne mają przedrostek `mt-` pisany małymi literami (<i>mt-Co1</i>). Wyrażenie `^MT-` ich nie znajdzie i odsetek wyjdzie zerowy.
+- W danych z jąder geny `MT-` mierzą zanieczyszczenie resztkami cytoplazmy. Część zespołów usuwa je z macierzy przed dalszą analizą.
+- Nie łącz danych z komórek i z jąder tak, jakby pochodziły z jednej metody: te same typy komórek mają w obu inny udział intronów i inną liczbę wykrytych genów. Licz introny w obu zbiorach, a przy łączeniu traktuj metodę jak osobną partię pomiarów, tak jak próbki z różnych dni.
+- snRNA-seq (pojedyncze jądra) i snRNA (małe RNA jądrowe z <Ch slug="rodzaje-rna">rozdziału</Ch> o rodzajach RNA) to różne rzeczy o prawie tej samej nazwie.
+
+## Źródła
+
+<div class="sources">
+
+1. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdziały 6, 12 i 14.
+2. Milo R., Phillips R. *Cell Biology by the Numbers*. Garland Science, 2015. [book.bionumbers.org](http://book.bionumbers.org/)
+3. Palazzo A. F., Lee E. S. Non-coding RNA: what is functional and what is junk? *Frontiers in Genetics* 6, 2 (2015). [doi:10.3389/fgene.2015.00002](https://doi.org/10.3389/fgene.2015.00002)
+4. Anderson S. i in. Sequence and organization of the human mitochondrial genome. *Nature* 290, 457–465 (1981). [doi:10.1038/290457a0](https://doi.org/10.1038/290457a0)
+5. Mercer T. R. i in. The human mitochondrial transcriptome. *Cell* 146, 645–658 (2011). [doi:10.1016/j.cell.2011.06.051](https://doi.org/10.1016/j.cell.2011.06.051)
+6. Hutchinson J. N. i in. A screen for nuclear transcripts identifies two linked noncoding RNAs associated with SC35 splicing domains. *BMC Genomics* 8, 39 (2007). [doi:10.1186/1471-2164-8-39](https://doi.org/10.1186/1471-2164-8-39)
+7. Bakken T. E. i in. Single-nucleus and single-cell transcriptomes compared in matched cortical cell types. *PLOS ONE* 13, e0209648 (2018). [doi:10.1371/journal.pone.0209648](https://doi.org/10.1371/journal.pone.0209648)
+8. Lake B. B. i in. Neuronal subtypes and diversity revealed by single-nucleus RNA sequencing of the human brain. *Science* 352, 1586–1590 (2016). [doi:10.1126/science.aaf1204](https://doi.org/10.1126/science.aaf1204)
+9. van den Brink S. C. i in. Single-cell sequencing reveals dissociation-induced gene expression in tissue subpopulations. *Nature Methods* 14, 935–936 (2017). [doi:10.1038/nmeth.4437](https://doi.org/10.1038/nmeth.4437)
+10. Ilicic T. i in. Classification of low quality cells from single-cell RNA-seq data. *Genome Biology* 17, 29 (2016). [doi:10.1186/s13059-016-0888-1](https://doi.org/10.1186/s13059-016-0888-1)
+11. Osorio D., Cai J. J. Systematic determination of the mitochondrial proportion in human and mice tissues for single-cell RNA-sequencing data quality control. *Bioinformatics* 37, 963–967 (2021). [doi:10.1093/bioinformatics/btaa751](https://doi.org/10.1093/bioinformatics/btaa751)
+12. Muskovic W., Powell J. E. DropletQC: improved identification of empty droplets and damaged cells in single-cell RNA-seq data. *Genome Biology* 22, 329 (2021). [doi:10.1186/s13059-021-02547-0](https://doi.org/10.1186/s13059-021-02547-0)
+13. 10x Genomics. Cell Ranger: intron mode recommendations. [10xgenomics.com](https://www.10xgenomics.com/support/software/cell-ranger/latest/miscellaneous/cr-intron-mode-rec)
+
+</div>

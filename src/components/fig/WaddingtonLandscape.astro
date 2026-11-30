@@ -1,0 +1,100 @@
+---
+// Waddington's landscape drawn as stacked cross-sections of a slope, back to
+// front. One broad valley at the top splits into two and then into four; a
+// ball (an undifferentiated cell) sits at the top and its path follows one
+// valley to a cell type at the bottom.
+import { ink, blob, ellipse, arrowHead, type Pt } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Krajobraz Waddingtona' } = Astro.props;
+const H = 392;
+const cx = width / 2;
+const N = 15;
+const smooth = (a: number, b: number, t: number) => {
+  const u = Math.min(1, Math.max(0, (t - a) / (b - a)));
+  return u * u * (3 - 2 * u);
+};
+// four valley centres (fraction of row width) as a function of depth t
+const s1 = [-1, -1, 1, 1];
+const s2 = [-1, 1, -1, 1];
+const centre = (j: number, t: number) => 0.5 + 0.23 * smooth(0.2, 0.55, t) * s1[j] + 0.115 * smooth(0.55, 0.88, t) * s2[j];
+const rowY = (t: number) => 52 + t * 236;
+const rowW = (t: number) => 330 + t * 300;
+const depth = (t: number) => 12 + t * 44;
+const sigma = (t: number) => 0.17 - t * 0.11;
+const X = (u: number, t: number) => cx + (u - 0.5) * rowW(t);
+// valley profile: smooth maximum of four Gaussian dips, plus raised edges
+const dip = (u: number, t: number) => {
+  const k = 10;
+  let s = 0;
+  for (let j = 0; j < 4; j++) s += Math.exp(k * Math.exp(-((u - centre(j, t)) ** 2) / (2 * sigma(t) ** 2)));
+  return Math.log(s / 4) / k;
+};
+const Y = (u: number, t: number) => rowY(t) + depth(t) * dip(u, t) - 14 * (Math.abs(u - 0.5) * 2) ** 3;
+const rows = Array.from({ length: N }, (_, i) => {
+  const t = i / (N - 1);
+  const pts: Pt[] = Array.from({ length: 81 }, (_, k) => [X(k / 80, t), Y(k / 80, t)]);
+  const fillPts: Pt[] = [...pts, [X(1, t), H], [X(0, t), H], pts[0]];
+  return {
+    fill: blob(fillPts, { seed: `wl-f${i}`, amp: 0.6, shift: [0, 1.5] }),
+    line: ink(pts, { size: 1.2 + t * 1.2, seed: `wl-l${i}`, amp: 0.5, taper: 8, vary: 0.4 }),
+    t,
+  };
+});
+
+// path of the ball along valley 1 (myeloid, then the neutrophil valley)
+const path: Pt[] = Array.from({ length: 30 }, (_, k) => {
+  const t = 0.06 + (k / 29) * 0.94;
+  const u = centre(1, t);
+  return [X(u, t), Y(u, t) - 3];
+});
+const dashes: string[] = [];
+for (let k = 0; k + 2 < path.length; k += 3) dashes.push(ink(path.slice(k, k + 3), { size: 2, seed: `wl-p${k}`, amp: 0.2, taper: 2 }));
+const head = arrowHead(path, 10).map((p, k) => ink(p, { size: 2, seed: `wl-h${k}`, amp: 0.1, taper: 1 }));
+const ball: Pt = [cx, Y(0.5, 0) - 13];
+const ballFill = blob(ellipse(ball[0], ball[1], 12, 12, { n: 30 }), { seed: 'wl-ball', amp: 0.5 });
+const ballInk = ink(ellipse(ball[0], ball[1], 12, 12, { n: 30 }), { size: 1.8, closed: true, seed: 'wl-bi', amp: 0.3 });
+
+const types = ['erytrocyt', 'neutrofil', 'limfocyt T', 'limfocyt B'].map((name, j) => ({ name, x: X(centre(j, 1), 1), y: Y(centre(j, 1), 1) + 26 }));
+const note = (pts: Pt[], seed: string) => ({
+  line: ink(pts, { size: 1.3, seed, amp: 0.5, taper: 2 }),
+  head: arrowHead(pts, 7).map((p, k) => ink(p, { size: 1.2, seed: `${seed}h${k}`, amp: 0.1, taper: 1 })),
+});
+const notes = [
+  { ...note([[ball[0] + 112, ball[1] - 26], [ball[0] + 60, ball[1] - 26], [ball[0] + 16, ball[1] - 6]], 'wl-n1'), text: 'komórka macierzysta', tx: ball[0] + 118, ty: ball[1] - 20 },
+];
+const split: Pt = [X(0.5, 0.42), Y(0.5, 0.42) - 2];
+const splitNote = note([[split[0] - 150, split[1] - 40], [split[0] - 70, split[1] - 34], [split[0] - 8, split[1] - 6]], 'wl-n3');
+const frontRidge: Pt = [X(0.5, 1), Y(0.5, 1) - 2];
+const ridgeNote = note([[frontRidge[0], H - 22], [frontRidge[0] + 4, frontRidge[1] + 30], [frontRidge[0], frontRidge[1] + 6]], 'wl-n2');
+---
+<svg viewBox={`0 0 ${width} ${H + 6}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {rows.map((r) => (
+    <g>
+      <path d={r.fill} fill="var(--oat)" />
+      <path d={r.line} fill={r.t < 0.5 ? 'var(--ink-2)' : 'var(--ink)'} />
+    </g>
+  ))}
+  {dashes.map((d) => <path d={d} fill="var(--accent)" />)}
+  {head.map((d) => <path d={d} fill="var(--accent)" />)}
+  <path d={ballFill} fill="var(--accent-soft)" />
+  <path d={ballInk} fill="var(--ink)" />
+  {notes.map((n) => (
+    <g>
+      <path d={n.line} fill="var(--ink-2)" />
+      {n.head.map((d) => <path d={d} fill="var(--ink-2)" />)}
+      <text class="hand" x={n.tx} y={n.ty}>{n.text}</text>
+    </g>
+  ))}
+  <path d={splitNote.line} fill="var(--ink-2)" />
+  {splitNote.head.map((d) => <path d={d} fill="var(--ink-2)" />)}
+  <text class="hand" x={split[0] - 156} y={split[1] - 36} text-anchor="end">pierwszy wybór</text>
+  <path d={ridgeNote.line} fill="var(--ink-2)" />
+  {ridgeNote.head.map((d) => <path d={d} fill="var(--ink-2)" />)}
+  <text class="hand" x={frontRidge[0]} y={H - 2} text-anchor="middle">grzbiet: bariera</text>
+  {types.map((t) => <text class="lbl-s" x={t.x} y={t.y} text-anchor="middle">{t.name}</text>)}
+</svg>

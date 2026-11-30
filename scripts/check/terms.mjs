@@ -1,10 +1,10 @@
 // Fails the build when a chapter uses a glossary id that does not exist, or a
 // glossary entry lacks its short definition or points to a missing entry.
-import { loadGlossary, scanChapters } from '../../src/lib/terms-scan.mjs';
+import { loadGlossaryFiles, scanChapters } from '../../src/lib/terms-scan.mjs';
 import { rozdzialPoSlugu } from '../../src/data/spis.mjs';
 
-const g = loadGlossary();
-const errors = [];
+const { entries: g, duplicates } = loadGlossaryFiles();
+const errors = duplicates.map((d) => `słownik: hasło zdefiniowane dwa razy: ${d}`);
 for (const [id, h] of Object.entries(g)) {
   if (!h?.termin) errors.push(`słownik: "${id}" nie ma pola termin`);
   if (!h?.krotko) errors.push(`słownik: "${id}" nie ma pola krotko`);

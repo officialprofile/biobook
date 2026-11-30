@@ -1,0 +1,140 @@
+# Hasła rozdziału „Białka w skrócie”.
+
+bialko:
+  termin: "białko"
+  ang: "protein"
+  krotko: "Łańcuch aminokwasów zwinięty w określony kształt. Białka robią w komórce prawie wszystko: przyspieszają reakcje, budują struktury, przenoszą sygnały."
+
+translacja:
+  termin: "translacja"
+  ang: "translation"
+  krotko: "Budowanie białka według sekwencji mRNA. Rybosom czyta mRNA po trzy nukleotydy (kodon) i dokłada odpowiadający im aminokwas."
+  zobacz: [rybosom, trna, kodon]
+
+rybosom:
+  termin: "rybosom"
+  ang: "ribosome"
+  krotko: "Maszyna z rRNA i białek, która przesuwa się po mRNA i łączy aminokwasy w łańcuch. Ma dwie podjednostki, małą i dużą."
+
+trna:
+  termin: "tRNA"
+  ang: "transfer RNA"
+  krotko: "Krótkie RNA (70–90 nukleotydów), które przynosi do rybosomu jeden aminokwas. Trzy jego nukleotydy, antykodon, parują z kodonem w mRNA."
+  zobacz: [antykodon]
+
+antykodon:
+  termin: "antykodon"
+  ang: "anticodon"
+  krotko: "Trzy nukleotydy tRNA komplementarne do kodonu w mRNA. Dzięki nim tRNA z właściwym aminokwasem trafia na właściwy kodon."
+
+zwijanie-bialka:
+  termin: "zwijanie białka"
+  ang: "protein folding"
+  krotko: "Przyjmowanie przez łańcuch aminokwasów stałego kształtu przestrzennego, wyznaczonego przez sekwencję. Od kształtu zależy, co białko robi i z czym się łączy."
+
+jadro-komorkowe:
+  termin: "jądro komórkowe"
+  ang: "nucleus"
+  krotko: "Otoczona podwójną błoną część komórki, w której leży DNA i w której powstaje RNA. Białka do jądra przenikają przez pory w jego błonie."
+
+cytoplazma:
+  termin: "cytoplazma"
+  ang: "cytoplasm"
+  krotko: "Wnętrze komórki poza jądrem. Tu pracują rybosomy i tu powstaje większość białek."
+
+blona-komorkowa:
+  termin: "błona komórkowa"
+  ang: "plasma membrane"
+  krotko: "Cienka warstwa tłuszczów (lipidów) otaczająca komórkę, z zanurzonymi w niej białkami. Oddziela wnętrze komórki od otoczenia."
+
+bialko-blonowe:
+  termin: "białko błonowe"
+  ang: "membrane protein"
+  krotko: "Białko zanurzone w błonie komórki. Część z nich przechodzi przez błonę i wystaje na zewnątrz, gdzie mogą je rozpoznać przeciwciała."
+
+bialko-wydzielane:
+  termin: "białko wydzielane"
+  ang: "secreted protein"
+  krotko: "Białko, które komórka wypuszcza na zewnątrz, np. hormon, cytokina, przeciwciało albo enzym trawienny."
+
+peptyd-sygnalowy:
+  termin: "peptyd sygnałowy"
+  ang: "signal peptide"
+  krotko: "Krótki odcinek na początku łańcucha białka, który kieruje je do błon i dalej na powierzchnię komórki albo na zewnątrz. Zwykle zostaje odcięty."
+
+enzym:
+  termin: "enzym"
+  ang: "enzyme"
+  krotko: "Białko, które przyspiesza określoną reakcję chemiczną i samo się w niej nie zużywa. Polimerazy i odwrotna transkryptaza to enzymy."
+
+modyfikacja-potranslacyjna:
+  termin: "modyfikacja potranslacyjna"
+  ang: "post-translational modification"
+  krotko: "Zmiana chemiczna białka po jego zbudowaniu, np. przyłączenie fosforanu albo cukrów. Włącza, wyłącza lub przenosi białko; w RNA jej nie widać."
+
+receptor:
+  termin: "receptor"
+  ang: "receptor"
+  krotko: "Białko, zwykle na powierzchni komórki, które wiąże określoną cząsteczkę sygnałową (ligand) i przekazuje sygnał do wnętrza."
+  zobacz: [ligand]
+
+ligand:
+  termin: "ligand"
+  ang: "ligand"
+  krotko: "Cząsteczka, która przyłącza się do receptora i uruchamia sygnał, np. hormon albo cytokina."
+
+szlak-sygnalowy:
+  termin: "szlak sygnałowy"
+  ang: "signalling pathway"
+  krotko: "Łańcuch białek przekazujących sygnał od receptora do jądra. Kończy się zwykle włączeniem czynnika transkrypcyjnego i zmianą ekspresji genów."
+
+cytokina:
+  termin: "cytokina"
+  ang: "cytokine"
+  krotko: "Małe białko wydzielane przez komórki, głównie odpornościowe, które przekazuje sygnał innym komórkom, np. interleukina 7 albo interferon."
+
+antygen:
+  termin: "antygen"
+  ang: "antigen"
+  krotko: "Cząsteczka rozpoznawana przez przeciwciało albo receptor limfocytu. Fragment antygenu, do którego przyłącza się przeciwciało, to epitop."
+  zobacz: [epitop]
+
+epitop:
+  termin: "epitop"
+  ang: "epitope"
+  krotko: "Mały fragment antygenu, zwykle kilka do kilkunastu aminokwasów na powierzchni białka, do którego przyłącza się przeciwciało."
+
+nomenklatura-cd:
+  termin: "antygen CD (nomenklatura CD)"
+  ang: "cluster of differentiation"
+  krotko: "Numerowana nazwa białka z powierzchni komórek odpornościowych, np. CD20 albo CD16. Gen ma często inną nazwę: CD20 to gen MS4A1."
+
+cytometria-przeplywowa:
+  termin: "cytometria przepływowa"
+  ang: "flow cytometry"
+  krotko: "Pomiar pojedynczych komórek przepływających jedna za drugą przez wiązkę lasera. Przeciwciała ze znacznikami fluorescencyjnymi pokazują, które białka ma każda komórka."
+
+fluorochrom:
+  termin: "fluorochrom"
+  ang: "fluorophore"
+  krotko: "Barwnik, który oświetlony światłem jednej barwy świeci inną. Przyczepiony do przeciwciała pokazuje, gdzie ono się przyłączyło."
+
+immunobarwienie:
+  termin: "immunobarwienie"
+  ang: "immunostaining"
+  krotko: "Barwienie skrawka tkanki lub komórek przeciwciałem rozpoznającym wybrane białko. Pokazuje, w których komórkach i w której ich części białko leży."
+
+cite-seq:
+  termin: "CITE-seq"
+  ang: "cellular indexing of transcriptomes and epitopes by sequencing"
+  krotko: "Metoda, w której przeciwciała z doczepionym odcinkiem DNA (barkodem) przyłączają się do białek na powierzchni komórek, a sekwencjonowanie zlicza je razem z RNA tej samej komórki."
+
+proteom:
+  termin: "proteom"
+  ang: "proteome"
+  krotko: "Wszystkie białka obecne w komórce lub tkance w danym momencie."
+
+spektrometria-mas:
+  termin: "spektrometria mas"
+  ang: "mass spectrometry"
+  krotko: "Pomiar masy naładowanych cząsteczek. Przy pomiarze białek tnie się je na krótkie peptydy (odcinki kilku do kilkudziesięciu aminokwasów) i rozpoznaje po masie."

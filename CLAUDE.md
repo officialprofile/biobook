@@ -18,7 +18,7 @@ npm run shots -- dna-i-sekwencja galeria   # screenshots into shots/ (desktop/ph
 
 - `src/data/spis.mjs` - the table of contents; a chapter page exists when
   `src/content/rozdzialy/<slug>.mdx` exists. Numbers come from here, not from files.
-- `src/data/slownik.yaml` - glossary, values in double quotes (`termin`, `ang`, `krotko` for the margin note,
+- `src/data/slownik/*.yaml` - glossary split into files (shared terms in `podstawy.yaml`, chapter terms in `<slug>.yaml`), merged at build; an id defined twice fails the build; values in double quotes (`termin`, `ang`, `krotko` for the margin note,
   `dlugo` for the glossary page, `zobacz`).
 - `src/plugins/remark-notes.mjs` - first `<T id>` in a chapter gets a margin note;
   `<Side>` makes a free margin note; `<Figure>` gets its number.

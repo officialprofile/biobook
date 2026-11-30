@@ -1,0 +1,117 @@
+---
+lead: "80–90 % masy RNA w komórce to rybosomowe RNA, a mRNA, które zwykle chcemy mierzyć, to kilka procent. Obok nich są dziesiątki innych rodzajów RNA i to sposób przygotowania biblioteki decyduje, które z nich trafią do danych."
+---
+import RnaComposition from '../../components/fig/RnaComposition.astro';
+import Ribosome from '../../components/fig/Ribosome.astro';
+import CaptureStrategies from '../../components/fig/CaptureStrategies.astro';
+
+W bibliotece przygotowanej z całego RNA komórki prawie wszystkie <T id="odczyt">odczyty</T> pochodzą z <T id="rrna">rRNA</T>. W bibliotece z typowej metody dla pojedynczych komórek rRNA prawie nie ma, a wśród najsilniej wykrytych genów są geny `MT-` i <i>MALAT1</i>. Geny histonów w dzielących się komórkach mają w jednych <T id="biblioteka">bibliotekach</T> wysokie zliczenia, a w innych prawie zerowe; krótkie geny typu `snoRNA` tak samo. Rodzaje RNA różnią się długością, końcami i miejscem w komórce, a metody wybierają RNA właśnie po tych cechach.
+
+## Ile jakiego RNA
+
+Komórka ssaka zawiera około 10–30 pg RNA. Prawie całą masę stanowią rRNA i tRNA. Pod względem liczby cząsteczek najliczniejsze jest tRNA, bo każda cząsteczka jest krótka.
+
+<Figure caption="RNA w typowej komórce ssaka według zestawienia Palazzo i Lee (2015). U góry udział w masie, na dole przedziały liczby cząsteczek na komórkę.">
+  <RnaComposition />
+</Figure>
+
+<T id="mrna">mRNA</T> to 3–7 % masy, czyli od 300 tysięcy do miliona cząsteczek. <T id="pre-mrna">pre-mRNA</T>, jeszcze z intronami, jest w danej chwili tylko kilka tysięcy cząsteczek, bo komórka szybko je przerabia. Reszta to kilkanaście rodzajów RNA, z których każdy stanowi ułamek procenta masy.
+
+## rRNA i rybosom
+
+<T id="rybosom">Rybosom</T> składa się z dwóch <T id="podjednostka-rybosomu">podjednostek</T>. Mała (40S) zawiera jedną cząsteczkę rRNA 18S i około 33 białka. Duża (60S) zawiera rRNA 28S, 5,8S i 5S oraz około 47 białek. Liczby z literą S opisują, jak szybko cząsteczka opada w wirówce, i nie dodają się wprost. Długości ludzkich rRNA to 1869 nukleotydów (18S), 157 (5,8S), 5070 (28S) i 121 (5S).
+
+<Figure caption="Rybosom w trakcie translacji. Antykodony dwóch tRNA parują z kolejnymi kodonami mRNA.">
+  <Ribosome />
+</Figure>
+
+rRNA 18S, 5,8S i 28S powstają z jednej długiej cząsteczki, <T id="pre-rrna">pre-rRNA</T> 45S o długości 13 357 nukleotydów. Komórka przepisuje ją w <T id="jaderko">jąderku</T> z setek kopii <T id="rdna">rDNA</T> na krótkich ramionach chromosomów 13, 14, 15, 21 i 22, a potem tnie na trzy dojrzałe rRNA. rRNA 5S ma osobne geny.
+
+Genom referencyjny i adnotacja opisują te powtórzenia tylko częściowo. GRCh38 zawiera kilka kopii rDNA na krótkim ramieniu chromosomu 21 (około 8,2–8,45 Mb) i pojedyncze fragmenty na nieumiejscowionych odcinkach. Plik GTF GENCODE 50 dla chromosomów głównych nie ma jednak ani jednego genu rRNA 18S ani 28S. Ma dziewięć genów 5,8S (cztery na chromosomie 21, trzy na 20 i po jednym na 14 i 22) i 497 pseudogenów rRNA rozrzuconych po genomie, a w kopiach rDNA na chromosomie 21 geny typu lncRNA, miRNA i misc_RNA. Odczyty z rRNA trafiają więc na te geny i pseudogeny, do obszarów bez adnotacji albo nie mapują się wcale. Licznik genów pokaże tylko część rRNA, i to częściowo pod nazwami innych genów.
+
+## tRNA
+
+<T id="trna">tRNA</T> ma około 70–90 nukleotydów i zwija się w kształt litery L. Na jednym końcu niesie <T id="aminokwas">aminokwas</T>, na drugim trzy nukleotydy <T id="antykodon">antykodonu</T>, które parują z <T id="kodon">kodonem</T> w mRNA. Zestaw wysokiej pewności bazy GtRNAdb liczy w genomie człowieka 429 genów tRNA. Nie ma ich w podstawowym pliku GTF GENCODE; GENCODE podaje je w osobnym pliku `gencode.v50.tRNAs.gtf.gz`.
+
+Mimo dużej liczby cząsteczek zwykłe biblioteki pokazują mało tRNA. Cząsteczka jest krótka, ciasno zwinięta i ma wiele chemicznie zmienionych nukleotydów, na których zatrzymuje się <T id="odwrotna-transkryptaza">odwrotna transkryptaza</T>. Do pomiaru tRNA służą osobne protokoły.
+
+## mRNA i jego wyjątki
+
+mRNA ma <T id="czapeczka">czapeczkę 5′</T> i <T id="ogon-polia">ogon poli(A)</T>; jak powstaje, opisuje <Ch slug="gen-transkrypcja-splicing">rozdział</Ch>. Ogon jest uchwytem, za który łapie mRNA większość metod, więc liczą się wyjątki:
+
+- **mRNA histonów.** Główne geny <T id="histon">histonów</T>, włączane w fazie S <T id="cykl-komorkowy">cyklu komórkowego</T>, gdy komórka kopiuje DNA, dają mRNA bez ogona poli(A). Kończy je <T id="spinka">spinka</T>: krótki odcinek, który zwija się sam na siebie. Metody łapiące ogon poli(A) widzą te mRNA słabo.
+- **mRNA bakterii.** Bakterie nie dodają do mRNA trwałego ogona poli(A), więc metody oparte na oligo-dT prawie go nie wyłapują. Wraca do tego <Ch slug="bakterie-i-wirusy">rozdział</Ch> o drobnoustrojach.
+
+## Małe RNA
+
+Kilka rodzajów krótkich RNA ma stałe zadania w komórce:
+
+- <T id="snrna">snRNA</T> (małe RNA jądrowe) U1, U2, U4, U5 i U6 mają po około 100–200 nukleotydów i budują spliceosom, który wycina introny. W GENCODE 50 jest 1901 genów typu `snRNA`, ale 1777 z nich to ponumerowane kopie o nazwach pseudogenów, w rodzaju `RNU6-731P`.
+- <T id="snorna">snoRNA</T> (małe RNA jąderkowe) wskazują enzymom nukleotydy w rRNA, które trzeba chemicznie zmienić. Wiele z nich leży w intronach innych genów i powstaje z wyciętych intronów. GENCODE 50 ma 985 takich genów.
+- <T id="mirna">miRNA</T> mają około 22 nukleotydów. Przyłączają się do <T id="utr">3′ UTR</T> wybranych mRNA i zmniejszają ilość wytwarzanego z nich białka. GENCODE 50 ma 1878 genów miRNA.
+
+Małe RNA w większości nie mają ogona poli(A), a do tego są krótsze niż fragmenty, które zostają w zwykłej bibliotece po oczyszczeniu. Mierzy się je osobnym protokołem (small RNA-seq). W bibliotekach z całego RNA pojawiają się jako pojedyncze, często bardzo liczne geny, na przykład <i>RN7SK</i> (w GENCODE typ `snRNA`), <i>RN7SL1</i> (typ `misc_RNA`) albo snoRNA.
+
+## lncRNA
+
+<T id="lncrna">lncRNA</T> to RNA, które nie koduje białka i jest dłuższe niż umowna granica: 200 nukleotydów w GENCODE, 500 nukleotydów według propozycji Matticka i współpracowników z 2023 roku. Większość ma czapeczkę, introny i ogon poli(A), jak mRNA. GENCODE 50 opisuje prawie 35 tysięcy genów lncRNA, więcej niż genów kodujących białka, ale większość z nich ma niską <T id="ekspresja">ekspresję</T> i jest włączona tylko w niektórych tkankach. Kilka ma ekspresję wysoką i dobrze poznane zadania: <i>XIST</i> wyłącza drugi chromosom X u kobiet (<Ch slug="genom-i-chromosomy">rozdział</Ch>), a <i>MALAT1</i> i <i>NEAT1</i> zostają w jądrze i należą do najliczniejszych transkryptów w danych z pojedynczych jąder.
+
+## circRNA
+
+Spliceosom czasem łączy koniec egzonu z początkiem egzonu leżącego wcześniej w tym samym genie. Powstaje zamknięty pierścień, <T id="circrna">circRNA</T>. Nie ma wolnych końców, więc nie ma czapeczki ani ogona i długo nie ulega rozkładowi. Komórka ma od 3 do 20 tysięcy takich cząsteczek. W danych circRNA rozpoznaje się po odczytach przez złącze „wsteczne”: koniec egzonu dalszego łączy się w nich z początkiem egzonu bliższego, czego w liniowym mRNA nie ma.
+
+## RNA mitochondrialne
+
+<T id="mtdna">DNA mitochondrialne</T> koduje 13 mRNA, 2 rRNA (<i>MT-RNR1</i>, 12S, i <i>MT-RNR2</i>, 16S) i 22 tRNA. Mitochondrium przepisuje każdą nić mtDNA prawie w całości jako jedną długą cząsteczkę, <T id="policistronowy">transkrypt policistronowy</T>, i tnie ją w miejscach tRNA, które leżą między genami. 12 z 13 genów białek leży na jednej nici; <i>MT-ND6</i> leży na drugiej. mRNA mitochondriów mają krótki ogon poli(A), w medianie około 45 nukleotydów, więc metody oparte na oligo-dT je wyłapują. Wyjątkiem jest <i>MT-ND6</i>, dla którego nie znaleziono jednego stałego końca 3′. Udział RNA mitochondrialnego zależy od tkanki: od około 5 % mRNA w tkankach o małym zużyciu energii do prawie 30 % w sercu.
+
+## Jak wybiera się RNA do biblioteki
+
+Prawie każda biblioteka RNA zaczyna się od decyzji, którą część RNA zachować, bo bez niej 80–90 % odczytów przypadłoby na rRNA.
+
+- **<T id="selekcja-polia">Selekcja poli(A)</T>.** <T id="oligo-dt">Oligo-dT</T>, przyczepione do mikroskopijnych kulek magnetycznych, które wyciąga się z roztworu magnesem, albo użyte jako <T id="primer">primer</T> w odwrotnej transkrypcji, łapie cząsteczki z ogonem poli(A). Zostaje mRNA, większość lncRNA i mRNA mitochondriów. Odpada rRNA, tRNA, małe RNA, mRNA histonów, circRNA i mRNA bakterii. Tak działa większość metod dla pojedynczych komórek.
+- **<T id="deplecja-rrna">Deplecja rRNA</T>.** Sondy komplementarne do rRNA przyłączają się do niego, a potem rRNA wyłapuje się na kulkach albo rozcina enzymem. Resztę RNA przepisuje się <T id="losowe-primery">losowymi primerami</T>. Zostaje wszystko poza rRNA, także RNA bez ogona i pre-mRNA. Metoda działa na pofragmentowanym RNA, więc stosuje się ją do tkanek <T id="ffpe">FFPE</T>.
+- **<T id="total-rna">Całkowite RNA</T>.** Bez wyboru. Większość odczytów to rRNA, więc tak przygotowuje się biblioteki rzadko.
+- **Sondy na wybrane geny.** Pary krótkich <T id="sonda">sond</T> przyłączają się do wybranych odcinków mRNA (na przykład 10x Flex dla utrwalonych komórek i tkanek albo przestrzenna metoda Visium dla FFPE). Mierzą tylko geny z panelu, czyli z listy genów, dla których zaprojektowano sondy, ale znoszą mocno pocięte RNA.
+
+<Figure caption="Które rodzaje RNA zostają w bibliotece przy czterech sposobach wyboru RNA.">
+  <CaptureStrategies />
+</Figure>
+
+Zhao i współpracownicy porównali biblioteki z tych samych guzów piersi przygotowane z selekcją poli(A) i z deplecją rRNA. Po selekcji poli(A) 69 % zasad trafiało na transkrypty z adnotacji. Po deplecji tylko 20–30 %, a większość pozostałych na introny i obszary międzygenowe, bo deplecja zostawia pre-mRNA z jądra. Żeby wykryć tyle samo genów co mikromacierz DNA (starsza metoda pomiaru ekspresji sondami na płytce), biblioteka z selekcją poli(A) potrzebowała około 14 milionów odczytów, a biblioteka po deplecji 45–65 milionów.
+
+## Jak to wygląda w danych
+
+- **Udział rRNA.** W bibliotece z selekcją poli(A) albo po deplecji rRNA powinno go być niewiele. Duży udział oznacza nieudaną selekcję lub deplecję albo rozłożone RNA, w którym zostało mało cząsteczek z ogonem. Ponieważ adnotacja nie opisuje genów 18S i 28S, udział rRNA mierzy się osobno: mapując odczyty na sekwencję rDNA (na przykład RefSeq `NR_046235.3`) albo szukając w nich fragmentów rRNA.
+- **Geny `MT-`.** Należą do najsilniej wykrywanych genów prawie w każdej bibliotece z całych komórek. W bibliotekach po deplecji często prowadzą rRNA mitochondrialne <i>MT-RNR1</i> i <i>MT-RNR2</i>, jeśli zestaw do deplecji ich nie usuwa.
+- **Jądrowe lncRNA.** <i>MALAT1</i> jest jednym z najsilniej wykrywanych genów w danych z jąder i w wielu danych z całych komórek. Jego wysoka ekspresja nie wyróżnia żadnego typu komórek.
+- **Geny histonów.** W danych z selekcją poli(A) geny histonów zależne od podziału (nazwy w rodzaju <i>H4C3</i>, <i>H2AC6</i>) są słabe, a w danych po deplecji wyraźne. Sygnał fazy S w obu rodzajach danych wygląda więc inaczej.
+- **Krótkie geny niekodujące.** Geny typu `snoRNA`, `snRNA`, `misc_RNA` pojawiają się w bibliotekach po deplecji i z całego RNA, czasem z bardzo dużą liczbą zliczeń, a w danych z selekcją poli(A) prawie ich nie ma.
+
+## Na co uważać
+
+- Zanim porównasz dwa zbiory danych, sprawdź, jak wybrano w nich RNA. Różnica między selekcją poli(A) a deplecją rRNA zmienia ekspresję setek genów i udział odczytów z intronów.
+- Brak odczytów bakteryjnych w bibliotece z selekcją poli(A) nie znaczy, że w próbce nie było bakterii.
+- Jeden bardzo liczny gen niekodujący (rRNA mitochondrialne, <i>MALAT1</i>, <i>RN7SK</i>) potrafi zabrać dużą część zliczeń komórki. Gdy zliczenia każdej komórki dzieli się przez ich sumę, co jest najczęstszą normalizacją, taki gen obniża wartości wszystkich pozostałych.
+
+## Źródła
+
+<div class="sources">
+
+1. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdział 6.
+2. Khatter H. i in. Structure of the human 80S ribosome. *Nature* 520, 640–645 (2015). [doi:10.1038/nature14427](https://doi.org/10.1038/nature14427)
+3. Palazzo A. F., Lee E. S. Non-coding RNA: what is functional and what is junk? *Frontiers in Genetics* 6, 2 (2015). [doi:10.3389/fgene.2015.00002](https://doi.org/10.3389/fgene.2015.00002)
+4. NCBI RefSeq: *RNA45SN5* (NR_046235.3), *RNA18SN5* (NR_003286.4), *RNA28SN5* (NR_003287.4), *RNA5-8SN5* (NR_003285.3), *RNA5S1* (NR_023363.1). [ncbi.nlm.nih.gov/nuccore](https://www.ncbi.nlm.nih.gov/nuccore/NR_046235.3)
+5. Chan P. P., Lowe T. M. GtRNAdb 2.0: an expanded database of transfer RNA genes identified in complete and draft genomes. *Nucleic Acids Research* 44, D184–D189 (2016). [doi:10.1093/nar/gkv1309](https://doi.org/10.1093/nar/gkv1309)
+6. Zheng G. i in. Efficient and quantitative high-throughput tRNA sequencing. *Nature Methods* 12, 835–837 (2015). [doi:10.1038/nmeth.3478](https://doi.org/10.1038/nmeth.3478)
+7. Marzluff W. F., Wagner E. J., Duronio R. J. Metabolism and regulation of canonical histone mRNAs: life without a poly(A) tail. *Nature Reviews Genetics* 9, 843–854 (2008). [doi:10.1038/nrg2438](https://doi.org/10.1038/nrg2438)
+8. Bartel D. P. Metazoan microRNAs. *Cell* 173, 20–51 (2018). [doi:10.1016/j.cell.2018.03.006](https://doi.org/10.1016/j.cell.2018.03.006)
+9. Mattick J. S. i in. Long non-coding RNAs: definitions, functions, challenges and recommendations. *Nature Reviews Molecular Cell Biology* 24, 430–447 (2023). [doi:10.1038/s41580-022-00566-8](https://doi.org/10.1038/s41580-022-00566-8)
+10. Hutchinson J. N. i in. A screen for nuclear transcripts identifies two linked noncoding RNAs associated with SC35 splicing domains. *BMC Genomics* 8, 39 (2007). [doi:10.1186/1471-2164-8-39](https://doi.org/10.1186/1471-2164-8-39)
+11. Kristensen L. S. i in. The biogenesis, biology and characterization of circular RNAs. *Nature Reviews Genetics* 20, 675–691 (2019). [doi:10.1038/s41576-019-0158-7](https://doi.org/10.1038/s41576-019-0158-7)
+12. Anderson S. i in. Sequence and organization of the human mitochondrial genome. *Nature* 290, 457–465 (1981). [doi:10.1038/290457a0](https://doi.org/10.1038/290457a0)
+13. Mercer T. R. i in. The human mitochondrial transcriptome. *Cell* 146, 645–658 (2011). [doi:10.1016/j.cell.2011.06.051](https://doi.org/10.1016/j.cell.2011.06.051)
+14. Temperley R. J. i in. Human mitochondrial mRNAs: like members of all families, similar but different. *Biochimica et Biophysica Acta (BBA) - Bioenergetics* 1797, 1081–1085 (2010). [doi:10.1016/j.bbabio.2010.02.036](https://doi.org/10.1016/j.bbabio.2010.02.036)
+15. Zhao W. i in. Comparison of RNA-Seq by poly (A) capture, ribosomal RNA depletion, and DNA microarray for expression profiling. *BMC Genomics* 15, 419 (2014). [doi:10.1186/1471-2164-15-419](https://doi.org/10.1186/1471-2164-15-419)
+16. GENCODE, wydanie 50 (Ensembl 116): pliki `gencode.v50.annotation.gtf.gz` i `gencode.v50.tRNAs.gtf.gz`. [gencodegenes.org](https://www.gencodegenes.org/human/)
+
+</div>

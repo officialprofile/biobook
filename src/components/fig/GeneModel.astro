@@ -1,0 +1,158 @@
+---
+// The HBB gene from GENCODE 50 (src/data/gencode_hbb.json), drawn by hand.
+// mode="anatomy": transcript HBB-201 to scale, in the direction of
+//   transcription, with its parts named.
+// mode="isoforms": four HBB transcripts in genome coordinates (HBB lies on
+//   the minus strand); introns are shortened to a fixed gap so exons keep
+//   their relative size (the drawing logic of drawIsoGene in klusek-nano).
+import data from '../../data/gencode_hbb.json';
+import { roundRect } from '../../lib/sketch';
+import { Pen, fmtPl } from '../../lib/rnafig';
+
+interface Props {
+  mode?: 'anatomy' | 'isoforms';
+  width?: number;
+  title?: string;
+}
+const { mode = 'anatomy', width = 680, title = mode === 'anatomy' ? 'Budowa genu HBB' : 'Cztery transkrypty genu HBB' } = Astro.props;
+const p = new Pen(`gm-${mode}`);
+type Iv = [number, number];
+type Txt = { x: number; y: number; t: string; cls?: string; anchor?: string; fill?: string };
+const texts: Txt[] = [];
+
+// exon boxes: thin for UTR, thick for CDS; `cds` empty = non-coding
+function exonBoxes(ex: Iv[], cds: Iv[], X: (v: number) => number, y: number, fill: string) {
+  const inCds = (a: number, b: number) => cds.some(([c, d]) => a >= c && b <= d);
+  for (const [a, b] of ex) {
+    const cuts = [a, b + 1, ...cds.flatMap(([c, d]) => [c, d + 1])].filter((v) => v >= a && v <= b + 1);
+    const pts = [...new Set(cuts)].sort((u, v) => u - v);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const s = pts[i];
+      const e = pts[i + 1] - 1;
+      const thick = inCds(s, e);
+      const h = thick ? 24 : 12;
+      const x0 = Math.min(X(s), X(e + 1));
+      const x1 = Math.max(X(s), X(e + 1));
+      p.shape(roundRect(x0, y - h / 2, Math.max(2, x1 - x0), h, 2.5), thick ? fill : 'var(--sand)', 1.5, 0.3);
+    }
+  }
+}
+// intron line with chevrons pointing in the direction of transcription
+function intron(x0: number, x1: number, y: number, dir: 1 | -1) {
+  p.line([[x0, y], [x1, y]], 'var(--ink-2)', 1.4, 0.2, 0.5);
+  const n = Math.floor(Math.abs(x1 - x0) / 26);
+  for (let k = 1; k <= n; k++) {
+    const x = x0 + ((x1 - x0) * k) / (n + 1);
+    p.line([[x - 3 * dir, y - 4], [x + 2 * dir, y], [x - 3 * dir, y + 4]], 'var(--ink-2)', 1.2, 0.1, 0.5);
+  }
+}
+// bent TSS arrow at x, pointing in dir
+function tss(x: number, y: number, dir: 1 | -1, h = 26) {
+  p.arrow([[x, y - 8], [x, y - h], [x + 22 * dir, y - h]], 'var(--ink)', 1.7, 7);
+}
+
+let H = 0;
+if (mode === 'anatomy') {
+  // HBB-201 in transcript coordinates: 0 = TSS (genome 5227071, minus strand)
+  const t = data.transcripts.find((x) => x.name === 'HBB-201')!;
+  const tssG = Math.max(...t.exons.map((e) => e[1]));
+  const rel = (g: number) => tssG - g;
+  const ex: Iv[] = t.exons.map(([a, b]) => [rel(b), rel(a)] as Iv).sort((u, v) => u[0] - v[0]);
+  // CDS rows in GTF exclude the stop codon; draw it as part of the CDS
+  const cdsRaw: Iv[] = t.cds.map(([a, b]) => [rel(b), rel(a)] as Iv).sort((u, v) => u[0] - v[0]);
+  cdsRaw[cdsRaw.length - 1][1] += 3;
+  const end = ex[ex.length - 1][1];
+  const sc = 0.3;
+  const x0 = 120;
+  const X = (v: number) => x0 + v * sc;
+  const y = 126;
+  H = 252;
+  // promoter
+  p.fill(roundRect(x0 - 76, y - 6, 70, 12, 3), 'var(--mustard)', 0.8, 0.4);
+  intron(X(ex[0][1] + 1), X(ex[1][0]), y, 1);
+  intron(X(ex[1][1] + 1), X(ex[2][0]), y, 1);
+  exonBoxes(ex, cdsRaw, X, y, 'var(--sky)');
+  tss(X(0), y, 1, 34);
+  const pas = 1581;
+  p.line([[X(pas), y + 9], [X(pas + 5), y + 9]], 'var(--accent)', 3, 0.1, 0.5);
+  const start = cdsRaw[0][0];
+  const stop = cdsRaw[cdsRaw.length - 1][1] - 2;
+  for (const v of [start, stop]) p.line([[X(v), y + 15], [X(v), y + 24]], 'var(--ink-2)', 1.2, 0.1, 0.5);
+  // ruler
+  const ry = 222;
+  p.line([[X(0), ry], [X(1500), ry]], 'var(--ink-3)', 1.2, 0.1, 0.5);
+  for (const v of [0, 500, 1000, 1500]) {
+    p.line([[X(v), ry - 4], [X(v), ry + 4]], 'var(--ink-3)', 1.1, 0.1, 0.5);
+    texts.push({ x: X(v), y: ry + 18, t: v === 1500 ? '1500 nt' : `${v}`, cls: 'lbl-s', anchor: 'middle' });
+  }
+  texts.push(
+    { x: x0 - 41, y: y + 26, t: 'promotor', cls: 'lbl-s', anchor: 'middle' },
+    { x: X(0) - 8, y: y - 30, t: 'TSS', cls: 'lbl-b', anchor: 'end' },
+    { x: X(start), y: y + 38, t: 'ATG', cls: 'mono', anchor: 'middle' },
+    { x: X(stop), y: y + 38, t: 'TAA', cls: 'mono', anchor: 'middle' },
+    { x: X(20), y: y + 56, t: '5′ UTR', cls: 'lbl-s', anchor: 'middle' },
+    { x: X((stop + end) / 2), y: y + 56, t: '3′ UTR', cls: 'lbl-s', anchor: 'middle' },
+    { x: X(pas), y: y + 74, t: 'AATAAA', cls: 'mono', anchor: 'middle', fill: 'var(--accent)' },
+  );
+  ex.forEach(([a, b], i) => {
+    texts.push({ x: X((a + b) / 2), y: 40, t: `egzon ${i + 1}`, cls: 'lbl-b', anchor: 'middle' });
+    texts.push({ x: X((a + b) / 2), y: 56, t: `${b - a + 1} nt`, cls: 'lbl-s', anchor: 'middle' });
+  });
+  ex.slice(1).forEach(([a], i) => {
+    const c = X((ex[i][1] + a) / 2);
+    texts.push({ x: c, y: y - 30, t: `intron ${i + 1}`, cls: 'lbl-s', anchor: 'middle' });
+    texts.push({ x: c, y: y - 16, t: `${a - ex[i][1] - 1} nt`, cls: 'lbl-s', anchor: 'middle' });
+  });
+} else {
+  // merge exon blocks of all shown transcripts; introns become fixed gaps
+  const all = data.transcripts.flatMap((t) => t.exons as Iv[]).sort((u, v) => u[0] - v[0]);
+  const merged: Iv[] = [];
+  for (const [a, b] of all) {
+    const m = merged[merged.length - 1];
+    if (m && a <= m[1] + 1) m[1] = Math.max(m[1], b);
+    else merged.push([a, b]);
+  }
+  const GAP = 34;
+  const LBL = 200;
+  const right = width - 24;
+  const exonBp = merged.reduce((s, [a, b]) => s + b - a + 1, 0);
+  const sc = (right - LBL - GAP * (merged.length - 1)) / exonBp;
+  const starts: number[] = [];
+  let x = LBL;
+  merged.forEach(([a, b]) => {
+    starts.push(x);
+    x += (b - a + 1) * sc + GAP;
+  });
+  const X = (g: number) => {
+    const i = merged.findIndex(([a, b]) => g >= a && g <= b + 1);
+    return starts[i] + (g - merged[i][0]) * sc;
+  };
+  const rowH = 46;
+  const top = 64;
+  H = top + data.transcripts.length * rowH + 8;
+  const fills = ['var(--sky)', 'var(--sage)', 'var(--plum)', 'var(--clay)'];
+  data.transcripts.forEach((t, r) => {
+    const y = top + r * rowH;
+    const ex = (t.exons as Iv[]).slice().sort((u, v) => u[0] - v[0]);
+    for (let i = 0; i < ex.length - 1; i++) intron(X(ex[i][1] + 1), X(ex[i + 1][0]), y, -1);
+    exonBoxes(ex, t.cds as Iv[], X, y, fills[r]);
+    tss(X(ex[ex.length - 1][1] + 1), y, -1, 20);
+    texts.push({ x: LBL - 14, y: y - 2, t: t.name, cls: 'lbl-b', anchor: 'end' });
+    texts.push({ x: LBL - 14, y: y + 13, t: t.type, cls: 'mono', anchor: 'end' });
+  });
+  // genome axis with the gene's outer coordinates
+  const ay = 22;
+  p.arrow([[right, ay], [LBL, ay]], 'var(--ink-3)', 1.3, 7);
+  texts.push({ x: LBL, y: ay - 8, t: `${data.gene.chrom}:${fmtPl(merged[0][0])}`, cls: 'lbl-s' });
+  texts.push({ x: right, y: ay - 8, t: fmtPl(merged[merged.length - 1][1]), cls: 'lbl-s', anchor: 'end' });
+  texts.push({ x: (LBL + right) / 2, y: ay - 8, t: 'nić minus', cls: 'lbl-s', anchor: 'middle' });
+}
+const mono = (t: Txt) => t.cls === 'mono';
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {texts.map((t) => (
+    <text class={t.cls ?? 'lbl-s'} x={t.x} y={t.y} text-anchor={t.anchor ?? 'start'} fill={t.fill ?? (mono(t) ? 'var(--ink-2)' : undefined)} font-size={mono(t) ? 11.5 : undefined}>{t.t}</text>
+  ))}
+</svg>

@@ -1,0 +1,150 @@
+---
+// One library molecule (top strand, 5'→3', P5 on the left) drawn to a common
+// scale of 2 px per nucleotide, except the insert, which is cut short. Arrows
+// below show what each read covers. Structures: generic Illumina dual-index
+// (TruSeq adapters), 10x Genomics 3' v3 (CG000204, scg_lib_structs) and
+// SHARE-seq RNA/ATAC (Ma et al. 2020; scg_lib_structs), plus an adapter dimer.
+import { Pen, roundRect, type Pt } from '../../lib/biblio';
+
+type Kind = 'illumina' | '10x' | 'share-rna' | 'share-atac' | 'dimer';
+interface Props {
+  kind?: Kind;
+  width?: number;
+  title?: string;
+}
+const { kind = 'illumina', width = 680, title } = Astro.props;
+// [key, label, length (nt) or 0 for the insert, colour]
+type Seg = [string, string, number, string];
+const C = {
+  p: 'var(--c-p5p7)', i: 'var(--c-index)', r1: 'var(--c-ad1)', me: 'var(--c-me)', r2: 'var(--c-ad2)',
+  ins: 'var(--c-cdna)', t: 'var(--c-polyt)', umi: 'var(--c-umi)', bc: 'var(--c-bc)', l: 'var(--c-linker)',
+};
+const tailShare: Seg[] = [
+  ['me2', 'ME', 19, C.me], ['ad2', 'Ad2', 15, C.r2], ['lead', 'łącznik', 15, C.l],
+  ['bc1', 'BC1', 8, C.bc], ['l1', 'łącznik', 30, C.l], ['bc2', 'BC2', 8, C.bc], ['l2', 'łącznik', 30, C.l], ['bc3', 'BC3', 8, C.bc],
+  ['p7', 'P7', 24, C.p],
+];
+const headShare: Seg[] = [['p5', 'P5', 29, C.p], ['i5', 'i5', 8, C.i], ['ad1', 'Ad1', 14, C.r1], ['me1', 'ME', 19, C.me]];
+const specs: Record<Kind, Seg[]> = {
+  illumina: [['p5', 'P5', 29, C.p], ['i5', 'i5', 8, C.i], ['rs1', 'miejsce Read 1', 33, C.r1], ['ins', 'insert', 0, C.ins], ['rs2', 'miejsce Read 2', 34, C.r2], ['i7', 'i7', 8, C.i], ['p7', 'P7', 24, C.p]],
+  '10x': [['p5', 'P5', 29, C.p], ['rs1', 'Read 1', 29, C.r1], ['bc', 'BC 16', 16, C.bc], ['umi', 'UMI 12', 12, C.umi], ['t', 'poli(dT) 30', 30, C.t], ['ins', 'cDNA', 0, C.ins], ['rs2', 'Read 2', 34, C.r2], ['i7', 'i7', 8, C.i], ['p7', 'P7', 24, C.p]],
+  'share-rna': [...headShare, ['ins', 'cDNA', 0, C.ins], ['a', 'poli(A)', 15, C.t], ['umi', 'UMI', 10, C.umi], ...tailShare],
+  'share-atac': [...headShare, ['ins', 'DNA', 0, C.ins], ...tailShare],
+  dimer: [['p5', 'P5', 29, C.p], ['i5', 'i5', 8, C.i], ['rs1', 'miejsce Read 1', 33, C.r1], ['rs2', 'miejsce Read 2', 34, C.r2], ['i7', 'i7', 8, C.i], ['p7', 'P7', 24, C.p]],
+};
+// brackets above: [label, first key, last key]
+const groups: Record<Kind, [string, string, string][]> = {
+  illumina: [['adapter', 'p5', 'rs1'], ['adapter', 'rs2', 'p7']],
+  '10x': [['primer z kulki żelowej', 'rs1', 't'], ['adapter i PCR indeksu', 'rs2', 'p7']],
+  'share-rna': [['Tn5', 'ad1', 'me1'], ['primer RT', 'a', 'ad2'], ['barkod komórki: 3 rundy ligacji', 'lead', 'bc3']],
+  'share-atac': [['Tn5', 'ad1', 'me1'], ['Tn5', 'me2', 'ad2'], ['barkod komórki: 3 rundy ligacji', 'lead', 'bc3']],
+  dimer: [['adapter', 'p5', 'rs1'], ['adapter', 'rs2', 'p7']],
+};
+// reads: [label, from key, to key, direction, lane, fraction of insert covered]
+type Read = [string, string, string, 1 | -1 | 0, number, number?];
+const reads: Record<Kind, Read[]> = {
+  illumina: [['R1', 'ins', 'ins', 1, 0, 0.7], ['R2', 'ins', 'ins', -1, 1, 0.7], ['I2', 'i5', 'i5', 0, 2], ['I1', 'i7', 'i7', 0, 2]],
+  '10x': [['R1 · 28 nt', 'bc', 'umi', 1, 0], ['R2 · 91 nt', 'ins', 'ins', -1, 1, 0.75], ['I1 · 8 nt', 'i7', 'i7', 0, 2]],
+  'share-rna': [['R1', 'ins', 'ins', 1, 0, 0.7], ['R2', 'umi', 'ins', -1, 1, 0.3], ['I2 · 8 nt', 'i5', 'i5', 0, 2], ['I1 · 99 nt', 'lead', 'bc3', 1, 2]],
+  'share-atac': [['R1', 'ins', 'ins', 1, 0, 0.7], ['R2', 'ins', 'ins', -1, 1, 0.7], ['I2 · 8 nt', 'i5', 'i5', 0, 2], ['I1 · 99 nt', 'lead', 'bc3', 1, 2]],
+  dimer: [['R1', 'rs2', 'p7', 1, 0], ['I2', 'i5', 'i5', 0, 2], ['I1', 'i7', 'i7', 0, 2]],
+};
+
+const U = 2; // px per nucleotide
+const INS = 150; // drawn width of the insert (not to scale)
+const X0 = 8;
+const segs = specs[kind];
+const pos: Record<string, [number, number]> = {};
+let x = X0;
+for (const [k, , len] of segs) {
+  const w = len ? len * U : INS;
+  pos[k] = [x, x + w];
+  x += w;
+}
+const xEnd = x;
+const yB = 34;
+const hB = 22;
+const p = new Pen(`con-${kind}`);
+segs.forEach(([k, , , fill]) => {
+  const [a, b] = pos[k];
+  p.fill(roundRect(a, yB, b - a, hB, 1.5), fill, { amp: 0.25, shift: [0.8, 0.9] });
+});
+const bounds = segs.slice(1).map(([k]) => pos[k][0]);
+p.strokes(bounds.map((bx) => [[bx, yB + 1], [bx, yB + hB - 1]] as Pt[]), 'var(--ink-2)', 1);
+p.outline(roundRect(X0, yB, xEnd - X0, hB, 3), 1.6);
+if (pos.ins) {
+  const m = pos.ins[0] + INS * 0.72;
+  p.fill(roundRect(m - 6, yB - 3, 12, hB + 6, 0), 'var(--paper)', { amp: 0.2, shift: [0, 0] });
+  p.strokes([[[m - 8, yB + hB + 3], [m - 2, yB - 3]], [[m + 2, yB + hB + 3], [m + 8, yB - 3]]], 'var(--ink)', 1.4);
+}
+// labels: inside when they fit, otherwise below, staggered
+const lab: { x: number; y: number; t: string }[] = [];
+let lastBelow = -1e9;
+let row = 0;
+for (const [k, t] of segs) {
+  if (!t) continue;
+  const [a, b] = pos[k];
+  const need = t.length * 5.6 + 6;
+  if (k === 'ins') lab.push({ x: a + INS * 0.36, y: yB + hB / 2 + 4, t });
+  else if (need <= b - a) lab.push({ x: (a + b) / 2, y: yB + hB / 2 + 4, t });
+  else {
+    const cx = (a + b) / 2;
+    row = cx - need / 2 < lastBelow + 4 ? 1 - row : 0;
+    lab.push({ x: cx, y: yB + hB + 14 + row * 12, t });
+    if (row === 0) lastBelow = cx + need / 2;
+  }
+}
+// group brackets
+const brk = groups[kind].map(([t, f, l]) => {
+  const a = pos[f][0] + 1;
+  const b = pos[l][1] - 1;
+  p.line([[a, yB - 4], [a, yB - 9], [b, yB - 9], [b, yB - 4]], 'var(--ink-3)', 1.1, { amp: 0.15, taper: 0.5 });
+  return { x: (a + b) / 2, t };
+});
+// read arrows
+const lanes = [yB + hB + 46, yB + hB + 64, yB + hB + 82];
+const rlab: { x: number; y: number; t: string; anchor: string; fill: string }[] = [];
+for (const [t, f, l, dir, lane, frac] of reads[kind]) {
+  const y = lanes[lane];
+  let a = pos[f][0];
+  let b = pos[l][1];
+  if (f === 'ins' && l === 'ins') {
+    if (dir > 0) b = a + INS * (frac ?? 0.7);
+    else a = b - INS * (frac ?? 0.7);
+  } else if (l === 'ins' && dir < 0) {
+    b = pos[f][1];
+    a = pos.ins[1] - INS * (frac ?? 0.3);
+  }
+  const fill = kind === 'dimer' && t === 'R1' ? 'var(--accent)' : 'var(--ink)';
+  if (dir === 0) {
+    p.line([[a + 1, y], [b - 1, y]], fill, 1.8, { amp: 0.1, taper: 0 });
+    p.strokes([[[a + 1, y - 4], [a + 1, y + 4]], [[b - 1, y - 4], [b - 1, y + 4]]], fill, 1.4);
+    rlab.push({ x: (a + b) / 2, y: y + 14, t, anchor: 'middle', fill: 'var(--ink-2)' });
+  } else if (dir > 0) {
+    if (kind === 'dimer') b = xEnd + 34;
+    p.arrow([[a + 1, y], [b, y]], fill, 1.8, 7);
+    rlab.push({ x: a + 1, y: y - 5, t, anchor: 'start', fill: 'var(--ink-2)' });
+  } else {
+    p.arrow([[b - 1, y], [a, y]], fill, 1.8, 7);
+    rlab.push({ x: b - 1, y: y - 5, t, anchor: 'end', fill: 'var(--ink-2)' });
+  }
+}
+const H = lanes[2] + 20;
+const shapes = p.out;
+const names: Record<Kind, string> = {
+  illumina: 'Cząsteczka biblioteki Illuminy z dwoma indeksami',
+  '10x': 'Cząsteczka biblioteki 10x Genomics 3′ v3',
+  'share-rna': 'Cząsteczka biblioteki RNA SHARE-seq',
+  'share-atac': 'Cząsteczka biblioteki ATAC SHARE-seq',
+  dimer: 'Dimer adapterów',
+};
+const label = title ?? names[kind];
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={label}>
+  <title>{label}</title>
+  {shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {brk.map((b) => <text class="lbl-s" x={b.x} y={yB - 13} text-anchor="middle">{b.t}</text>)}
+  {lab.map((l) => <text class="lbl-s" x={l.x} y={l.y} text-anchor="middle" font-size="10" fill="var(--ink)">{l.t}</text>)}
+  {rlab.map((l) => <text class="lbl-b" x={l.x} y={l.y} text-anchor={l.anchor} font-size="11" fill={l.fill}>{l.t}</text>)}
+  {kind === 'dimer' && <text class="hand" x={xEnd + 40} y={lanes[0] + 6}>GGGG…</text>}
+</svg>

@@ -1,0 +1,162 @@
+---
+// Insert length vs read length. Top: one molecule with the median insert and
+// both reads; a read longer than the insert runs into the far adapter and,
+// past the end of the molecule, into cycles with no template. Bottom: a
+// log-normal insert-length distribution (illustrative, sd of log = 0.45)
+// split into inserts shorter than the read, overlapping read pairs and pairs
+// with a gap between the reads.
+interface Props {
+  id?: string;
+}
+const { id = 'insert-rt' } = Astro.props;
+---
+<div class="widget insertrt" data-widget="insertrt" id={id}>
+  <svg viewBox="0 0 680 330" role="img" aria-label="Długość insertu a długość odczytu"></svg>
+  <div class="controls">
+    <label>długość odczytu <input type="range" name="read" min="50" max="300" step="10" value="150" /><output></output></label>
+    <label>mediana długości insertu <input type="range" name="ins" min="40" max="500" step="10" value="180" /><output></output></label>
+  </div>
+</div>
+
+<style>
+  .insertrt svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .insertrt output {
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  import { onVisible, fmt, niceStep } from '../../lib/widget';
+  import { ink, blob, roundRect, arrowHead, type Pt } from '../../lib/sketch';
+
+  const SD = 0.45;
+  const BIN = 10;
+  const MAXL = 800;
+  const ADL = 70; // P5 + i5 + Read 1 site, nt
+  const ADR = 66; // Read 2 site + i7 + P7, nt
+  const CLS = [
+    ['var(--accent)', 'insert krótszy niż odczyt'],
+    ['var(--mustard)', 'odczyty się nakładają'],
+    ['var(--sky)', 'przerwa między odczytami'],
+  ];
+
+  // standard normal CDF (Abramowitz-Stegun 7.1.26)
+  function phi(z: number) {
+    const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
+    const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2);
+    return z >= 0 ? (1 + y) / 2 : (1 - y) / 2;
+  }
+  const cdf = (x: number, med: number) => (x <= 0 ? 0 : phi(Math.log(x / med) / SD));
+
+  function drawMolecule(parts: string[], read: number, ins: number) {
+    const S = 0.8;
+    const y = 62;
+    const x0 = 340 - ((ADL + ins + ADR) * S) / 2;
+    const a1 = x0 + ADL * S;
+    const b1 = a1 + ins * S;
+    const end = b1 + ADR * S;
+    const box = (a: number, b: number, fill: string, seed: string) =>
+      parts.push(`<path d="${blob(roundRect(a, y - 9, b - a, 18, 2), { seed, amp: 0.3, shift: [0.7, 0.8] })}" fill="${fill}"/>`);
+    box(x0, a1, 'var(--c-ad1)', 'ir-l');
+    box(a1, b1, 'var(--c-cdna)', 'ir-i');
+    box(b1, end, 'var(--c-ad2)', 'ir-r');
+    parts.push(`<path d="${ink(roundRect(x0, y - 9, end - x0, 18, 3), { size: 1.5, closed: true, seed: 'ir-o', amp: 0.3, taper: 1 })}" fill="var(--ink)"/>`);
+    parts.push(`<text class="lbl-s" x="${(x0 + a1) / 2}" y="${y + 4}" text-anchor="middle" font-size="10" fill="var(--ink)">adapter</text>`);
+    parts.push(`<text class="lbl-s" x="${(b1 + end) / 2}" y="${y + 4}" text-anchor="middle" font-size="10" fill="var(--ink)">adapter</text>`);
+    if (b1 - a1 > 46) parts.push(`<text class="lbl-s" x="${(a1 + b1) / 2}" y="${y + 4}" text-anchor="middle" font-size="10" fill="var(--ink)">insert ${ins} pz</text>`);
+    // reads: insert part in ink, adapter part in accent, beyond the molecule dashed
+    const read1 = (dir: 1 | -1, yy: number, seed: string) => {
+      const start = dir > 0 ? a1 : b1;
+      const L = read * S;
+      const inIns = Math.min(L, ins * S);
+      const inAd = Math.min(Math.max(0, L - ins * S), (dir > 0 ? ADR : ADL) * S);
+      const off = Math.max(0, L - ins * S - (dir > 0 ? ADR : ADL) * S);
+      const segs: [number, number, string][] = [];
+      let c = start;
+      segs.push([c, c + dir * inIns, 'var(--ink)']);
+      c += dir * inIns;
+      if (inAd > 0) {
+        segs.push([c, c + dir * inAd, 'var(--accent)']);
+        c += dir * inAd;
+      }
+      segs.forEach(([p, q, fill], k) => {
+        if (Math.abs(q - p) < 1) return;
+        parts.push(`<path d="${ink([[p, yy], [q, yy]] as Pt[], { size: 2.4, seed: `${seed}${k}`, amp: 0.2, taper: 0.5 })}" fill="${fill}"/>`);
+      });
+      if (off > 0) {
+        parts.push(`<line x1="${c}" x2="${c + dir * off}" y1="${yy}" y2="${yy}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 3"/>`);
+        parts.push(`<text class="hand" x="${c + dir * (off + 6)}" y="${yy + 6}" text-anchor="${dir > 0 ? 'start' : 'end'}" font-size="17">GGGG</text>`);
+        c += dir * off;
+      }
+      const tip: Pt[] = [[c - dir * 10, yy], [c, yy]];
+      arrowHead(tip, 7).forEach((h, k) => parts.push(`<path d="${ink(h, { size: 1.6, seed: `${seed}h${k}`, amp: 0.1, taper: 0.5 })}" fill="${off > 0 || inAd > 0 ? 'var(--accent)' : 'var(--ink)'}"/>`));
+      parts.push(`<text class="lbl-b" x="${start}" y="${yy + (dir > 0 ? -6 : 16)}" text-anchor="${dir > 0 ? 'start' : 'end'}" font-size="11">${dir > 0 ? 'R1' : 'R2'}</text>`);
+    };
+    read1(1, y - 22, 'ir-r1');
+    read1(-1, y + 22, 'ir-r2');
+  }
+
+  function drawHist(parts: string[], read: number, med: number) {
+    const left = 58;
+    const right = 664;
+    const top = 150;
+    const bottom = 282;
+    const nb = MAXL / BIN;
+    const mass: number[] = [];
+    for (let i = 0; i < nb; i++) mass.push(cdf((i + 1) * BIN, med) - cdf(i * BIN, med));
+    const share = [cdf(read, med), cdf(2 * read, med) - cdf(read, med), 1 - cdf(2 * read, med)];
+    const max = Math.max(...mass) * 100;
+    const step = niceStep(max, 3);
+    const ymax = step * Math.ceil(max / step);
+    const bw = (right - left) / nb;
+    const X = (l: number) => left + (l / BIN) * bw;
+    const Y = (v: number) => bottom - ((bottom - top) * v) / ymax;
+    for (let v = 0; v <= ymax + 1e-9; v += step) {
+      parts.push(`<line x1="${left}" x2="${right}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" stroke-width="1"/>`);
+      parts.push(`<text class="lbl-s" x="${left - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, step < 1 ? 1 : 0)} %</text>`);
+    }
+    mass.forEach((m, i) => {
+      const h = bottom - Y(m * 100);
+      if (h < 0.3) return;
+      const mid = (i + 0.5) * BIN;
+      const k = mid < read ? 0 : mid < 2 * read ? 1 : 2;
+      parts.push(`<rect x="${X(i * BIN) + 0.6}" y="${bottom - h}" width="${bw - 1.2}" height="${h}" rx="1" fill="${CLS[k][0]}"/>`);
+    });
+    for (const [l, t] of [[read, 'odczyt'], [2 * read, '2 × odczyt']] as [number, string][]) {
+      if (l > MAXL) continue;
+      parts.push(`<line x1="${X(l)}" x2="${X(l)}" y1="${top - 6}" y2="${bottom}" stroke="var(--ink-2)" stroke-width="1.2" stroke-dasharray="4 3"/>`);
+      parts.push(`<text class="lbl-s" x="${X(l) + 4}" y="${top - 6}">${t}</text>`);
+    }
+    for (let t = 0; t <= MAXL; t += 100) parts.push(`<text class="lbl-s" x="${X(t)}" y="${bottom + 16}" text-anchor="middle">${t}</text>`);
+    parts.push(`<text class="lbl-s" x="${(left + right) / 2}" y="${bottom + 34}" text-anchor="middle">długość insertu (pz)</text>`);
+    CLS.forEach(([fill, name], k) => {
+      const lx = left + k * 205;
+      parts.push(`<path d="${blob(roundRect(lx, 112, 14, 12, 3), { seed: `ir-lg${k}`, amp: 0.3, shift: [0, 0] })}" fill="${fill}"/>`);
+      parts.push(`<text class="lbl-s" x="${lx + 20}" y="122">${name}: <tspan font-weight="600" fill="var(--ink)">${fmt(100 * share[k])} %</tspan></text>`);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-widget="insertrt"]').forEach((el) => {
+    onVisible(el, () => {
+      const svg = el.querySelector('svg') as SVGSVGElement;
+      const read = el.querySelector('input[name="read"]') as HTMLInputElement;
+      const ins = el.querySelector('input[name="ins"]') as HTMLInputElement;
+      const run = () => {
+        (read.nextElementSibling as HTMLOutputElement).value = `${read.value} nt`;
+        (ins.nextElementSibling as HTMLOutputElement).value = `${ins.value} pz`;
+        const parts: string[] = [];
+        drawMolecule(parts, +read.value, +ins.value);
+        drawHist(parts, +read.value, +ins.value);
+        svg.innerHTML = parts.join('');
+      };
+      read.addEventListener('input', run);
+      ins.addEventListener('input', run);
+      run();
+    });
+  });
+</script>

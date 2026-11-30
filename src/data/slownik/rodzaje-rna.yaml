@@ -1,0 +1,68 @@
+# Hasła rozdziału 6: Rodzaje RNA.
+
+pre-rrna:
+  termin: "pre-rRNA (45S)"
+  ang: "45S pre-rRNA"
+  krotko: "Wspólny prekursor trzech rRNA (18S, 5,8S i 28S), u człowieka cząsteczka 13 357 nukleotydów. Komórka tnie go w jąderku na dojrzałe rRNA."
+
+podjednostka-rybosomu:
+  termin: "podjednostka rybosomu"
+  ang: "ribosomal subunit"
+  krotko: "Jedna z dwóch części rybosomu. U człowieka mała (40S) ma rRNA 18S i około 33 białka, duża (60S) rRNA 28S, 5,8S i 5S oraz około 47 białek."
+
+snrna:
+  termin: "snRNA"
+  ang: "small nuclear RNA"
+  krotko: "Małe RNA jądrowe, m.in. U1, U2, U4, U5 i U6 (około 100–200 nukleotydów), które razem z białkami tworzą spliceosom. Do tej grupy GENCODE zalicza też dłuższe 7SK (331 nukleotydów)."
+
+snorna:
+  termin: "snoRNA"
+  ang: "small nucleolar RNA"
+  krotko: "Małe RNA jąderkowe (około 60–300 nukleotydów), które wskazują enzymom miejsca do chemicznej modyfikacji w rRNA. Wiele z nich leży w intronach innych genów."
+
+mirna:
+  termin: "miRNA"
+  ang: "microRNA"
+  krotko: "RNA o długości około 22 nukleotydów, które przyłącza się do 3′ UTR wybranych mRNA i obniża ilość wytwarzanego z nich białka."
+
+lncrna:
+  termin: "lncRNA"
+  ang: "long non-coding RNA"
+  krotko: "Długie RNA, które nie koduje białka: umownie ponad 200 nukleotydów (granica używana przez GENCODE), według nowszej propozycji ponad 500. Zwykle ma czapeczkę, introny i ogon poli(A) jak mRNA; wiele lncRNA ma niską ekspresję."
+  zobacz: [lncrna-jadrowe]
+
+circrna:
+  termin: "circRNA"
+  ang: "circular RNA"
+  krotko: "RNA zamknięte w pierścień: koniec egzonu łączy się z początkiem wcześniejszego egzonu tego samego genu. Nie ma wolnych końców, więc nie ma też ogona poli(A)."
+
+policistronowy:
+  termin: "transkrypt policistronowy"
+  ang: "polycistronic transcript"
+  krotko: "Jedna cząsteczka RNA obejmująca kilka genów, cięta potem na osobne RNA. Tak przepisywane jest DNA mitochondrialne i grupy genów bakterii czytane razem (operony)."
+
+spinka:
+  termin: "spinka (stem-loop)"
+  ang: "stem-loop, hairpin"
+  krotko: "Odcinek RNA, który zwija się sam na siebie: dwa komplementarne fragmenty tworzą krótką dwuniciową łodygę zakończoną pętlą. Kończy mRNA histonów zamiast ogona poli(A)."
+
+selekcja-polia:
+  termin: "selekcja poli(A)"
+  ang: "poly(A) selection"
+  krotko: "Wybranie z całego RNA cząsteczek z ogonem poli(A) przez oligo-dT przyczepione do kulek albo przez primer oligo-dT w odwrotnej transkrypcji. Odrzuca rRNA, tRNA i RNA bez ogona."
+  zobacz: [oligo-dt]
+
+deplecja-rrna:
+  termin: "deplecja rRNA"
+  ang: "rRNA depletion, ribodepletion"
+  krotko: "Usunięcie rRNA z próbki sondami komplementarnymi do rRNA, po którym zostaje reszta RNA, także bez ogona poli(A). Przykłady zestawów: Ribo-Zero, RiboErase."
+
+total-rna:
+  termin: "całkowite RNA"
+  ang: "total RNA"
+  krotko: "Całe RNA wyizolowane z próbki, bez selekcji i usuwania. W 80–90 % to rRNA."
+
+losowe-primery:
+  termin: "losowe primery"
+  ang: "random primers"
+  krotko: "Krótkie primery (zwykle 6–9 nukleotydów) o losowej sekwencji, które przyłączają się w dowolnym miejscu RNA. Pozwalają przepisać także RNA bez ogona poli(A)."

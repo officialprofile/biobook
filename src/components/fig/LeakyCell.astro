@@ -1,0 +1,120 @@
+---
+// Intact versus damaged cell. Through a torn membrane the small mRNA
+// molecules leak out, while mRNA inside mitochondria stays, so the share of
+// MT- reads among what is left goes up. Molecule counts are schematic.
+import { ellipse, spline, rng, roundRect, type Pt } from '../../lib/sketch';
+import { Pen, wavy } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Komórka cała i uszkodzona' } = Astro.props;
+const H = 300;
+const p = new Pen('leak');
+const cy = 112;
+const panels = [
+  { cx: 170, inside: 22, outside: 0, torn: false },
+  { cx: 500, inside: 6, outside: 9, torn: true },
+];
+const MITO = 3; // mitochondria per cell, each carrying 2 MT- strands
+
+function strand(a: Pt, len: number, ang: number, col: string) {
+  const b: Pt = [a[0] + Math.cos(ang) * len, a[1] + Math.sin(ang) * len];
+  p.line(wavy(a, b, 1.8, 1.5, 16), col, 2, 0.1, 1);
+}
+
+for (const pn of panels) {
+  const r = rng(`leak${pn.cx}`);
+  const rx = 118;
+  const ry = 82;
+  const outline = spline(Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2;
+    const k = 0.95 + r() * 0.08;
+    return [pn.cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k] as Pt;
+  }), true, 10);
+  p.fill(outline, 'var(--oat)', pn.torn ? 0.75 : undefined, 1);
+  if (pn.torn) {
+    // membrane broken into pieces with gaps
+    const n = outline.length;
+    const gaps = [0.08, 0.3, 0.62, 0.86];
+    let from = 0;
+    for (const g of gaps) {
+      const to = Math.floor(g * n);
+      p.line(outline.slice(from, to), 'var(--ink)', 2.3, 0.8, 3);
+      from = to + 7;
+    }
+    p.line(outline.slice(from), 'var(--ink)', 2.3, 0.8, 3);
+  } else {
+    p.outline(outline, 'var(--ink)', 2.3, 0.8);
+  }
+  // nucleus
+  p.shape(ellipse(pn.cx + 10, cy, 40, 32, { n: 30 }), 'var(--lav)', 1.8, 0.5);
+  // mitochondria with MT- strands inside
+  const mpos: [number, number, number][] = [[-70, -34, -0.4], [-62, 40, 0.5], [74, 30, -0.5]];
+  mpos.slice(0, MITO).forEach(([dx, dy, rot]) => {
+    const x = pn.cx + dx;
+    const y = cy + dy;
+    p.shape(ellipse(x, y, 24, 11, { rot, n: 26 }), 'var(--clay)', 1.5, 0.4);
+    strand([x - 12 * Math.cos(rot), y - 12 * Math.sin(rot) - 2], 12, rot, 'var(--moss)');
+    strand([x + 1 * Math.cos(rot), y + 1 * Math.sin(rot) + 2], 12, rot, 'var(--moss)');
+  });
+  // cytoplasmic mRNA: scattered strands avoiding nucleus and mitochondria
+  let placed = 0;
+  let tries = 0;
+  while (placed < pn.inside && tries < 2000) {
+    tries++;
+    const a = r() * Math.PI * 2;
+    const d = 0.45 + r() * 0.4;
+    const q: Pt = [pn.cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d];
+    const nearNuc = ((q[0] - pn.cx - 10) / 56) ** 2 + ((q[1] - cy) / 46) ** 2 < 1;
+    const nearMito = mpos.some(([dx, dy]) => Math.hypot(q[0] - pn.cx - dx, q[1] - cy - dy) < 32);
+    if (nearNuc || nearMito) continue;
+    strand(q, 14, r() * Math.PI, 'var(--terra)');
+    placed++;
+  }
+  // leaked mRNA outside the torn cell, with drift arrows
+  for (let i = 0; i < pn.outside; i++) {
+    const a = -2.7 + (i / pn.outside) * 3.5 + r() * 0.2;
+    const q: Pt = [pn.cx + Math.cos(a) * (rx + 22 + r() * 26), cy + Math.sin(a) * (ry + 14 + r() * 16)];
+    strand(q, 14, r() * Math.PI, 'var(--terra)');
+  }
+  if (pn.torn) {
+    for (const a of [-0.25, -2.3]) {
+      const s: Pt = [pn.cx + Math.cos(a) * (rx - 6), cy + Math.sin(a) * (ry - 6)];
+      const e: Pt = [pn.cx + Math.cos(a) * (rx + 26), cy + Math.sin(a) * (ry + 22)];
+      p.arrow([s, e], 'var(--ink-2)', 1.5, 7);
+    }
+  }
+}
+
+// composition bars: share of MT- strands among the strands still in the cell
+const bars = panels.map((pn) => {
+  const mt = MITO * 2;
+  const tot = mt + pn.inside;
+  return { cx: pn.cx, frac: mt / tot };
+});
+const BW = 220;
+const BY = 238;
+const bp = new Pen('leak-bar');
+for (const b of bars) {
+  const x0 = b.cx - BW / 2;
+  const xm = x0 + BW * (1 - b.frac);
+  bp.fill(roundRect(x0, BY, xm - x0, 14, 2), 'var(--terra)', undefined, 0.3, [0, 0]);
+  bp.fill(roundRect(xm, BY, x0 + BW - xm, 14, 2), 'var(--moss)', undefined, 0.3, [0, 0]);
+  bp.outline(roundRect(x0, BY, BW, 14, 2), 'var(--ink-2)', 1.2, 0.3);
+}
+bp.fill(roundRect(196, H - 24, 18, 10, 2), 'var(--terra)', undefined, 0.2, [0, 0]);
+bp.fill(roundRect(400, H - 24, 18, 10, 2), 'var(--moss)', undefined, 0.2, [0, 0]);
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {bp.shapes.map((s) => <path d={s.d} fill={s.fill} />)}
+  <text class="lbl-b" x={panels[0].cx} y="16" text-anchor="middle">komórka cała</text>
+  <text class="lbl-b" x={panels[1].cx} y="16" text-anchor="middle">błona rozerwana</text>
+  <text class="hand" x="676" y="200" text-anchor="end">mRNA wycieka</text>
+  {bars.map((b) => <text class="lbl-s" x={b.cx} y={BY - 8} text-anchor="middle">skład RNA, które zostało w komórce</text>)}
+  <text class="lbl-s" x="220" y={H - 15}>mRNA z genów jądrowych</text>
+  <text class="lbl-s" x="424" y={H - 15}>RNA z genów MT- (w mitochondriach)</text>
+</svg>

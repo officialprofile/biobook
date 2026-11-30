@@ -1,0 +1,87 @@
+---
+// Template switching: oligo-dT primes reverse transcription at the poly(A)
+// tail, the RT reaches the 5' end of the mRNA, adds a few untemplated C, the
+// TSO pairs with them through its rGrGrG and the RT copies the TSO too.
+import { Pen } from '../../lib/biblio';
+import { ellipse } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Przełączanie matrycy przez odwrotną transkryptazę' } = Astro.props;
+const R0 = 268; // 5' end of the mRNA
+const R1 = 596; // 3' end
+const A0 = 532; // start of poly(A)
+const H1 = 664; // end of the primer handle
+const C0 = R0 - 22; // untemplated C overhang
+const T0 = 184; // TSO start
+const rowY = [50, 126, 202, 278];
+const H = 340;
+const RNA = 'var(--plum)';
+const NEW = 'var(--terra)';
+const p = new Pen('tsw');
+const txt: { x: number; y: number; t: string; cls: string; anchor?: string; fill?: string; size?: number }[] = [];
+
+rowY.forEach((y, k) => {
+  if (k === 0) {
+    p.ss(R0, A0, y - 3.5, RNA, 1.1);
+    p.ds(A0, R1, y, RNA, NEW);
+  } else {
+    p.ds(R0, R1, y, RNA, NEW);
+  }
+  // cap on the 5' end of the mRNA
+  const cap = ellipse(R0 + 6, y - 11, 4.5, 4.5, { n: 14 });
+  p.fill(cap, 'var(--mustard)', { amp: 0.2, shift: [0, 0] });
+  p.outline(cap, 1.1);
+  txt.push({ x: (A0 + R1) / 2, y: y - 9, t: 'AAAAAAAA', cls: 'mono', fill: 'var(--ink-2)', size: 10 });
+  // primer handle: adapter (and barcodes) upstream of the oligo-dT
+  p.box(R1 + 2, y - 1, H1 - R1 - 2, 10, 'var(--c-ad1)', 2, 1.1);
+  if (k >= 2) {
+    p.line([[R0 + 2, y + 3.5], [C0, y + 3.5]], 'var(--accent)', 2.6, { amp: 0.3, taper: 1 });
+    txt.push({ x: C0 + 10, y: y + 18, t: 'CCC', cls: 'mono', fill: 'var(--accent)', size: 11 });
+  }
+  if (k === 1 || k === 2) p.arrow([[R0 + 26, y + 3.5], [(k === 2 ? C0 : R0) + 1, y + 3.5]], k === 2 ? 'var(--accent)' : NEW, 1.4, 6);
+  if (k === 3) {
+    p.line([[T0, y - 3.5], [R0 - 1, y - 3.5]], 'var(--c-tso)', 3.2, { amp: 0.3, taper: 1 });
+    p.line([[C0 + 1, y + 3.5], [T0, y + 3.5]], NEW, 2.3, { amp: 0.3, taper: 1 });
+    p.strokes(Array.from({ length: Math.floor((R0 - T0) / 6) }, (_, i) => [[T0 + 4 + i * 6, y - 2], [T0 + 4 + i * 6, y + 2]]), 'var(--ink-3)', 1.1);
+    p.arrow([[T0 + 24, y + 3.5], [T0, y + 3.5]], NEW, 1.4, 6);
+    txt.push({ x: C0 + 10, y: y - 9, t: 'GGG', cls: 'mono', fill: 'var(--accent)', size: 11 });
+    txt.push({ x: (T0 + C0) / 2, y: y - 10, t: 'TSO', cls: 'lbl-b', size: 11 });
+  }
+});
+txt.push({ x: R0 - 8, y: rowY[0] - 8, t: '5′', cls: 'lbl-s', anchor: 'end' });
+txt.push({ x: R1 + 4, y: rowY[0] - 9, t: '3′', cls: 'lbl-s', anchor: 'start' });
+txt.push({ x: (A0 + R1) / 2, y: rowY[0] + 18, t: 'TTTTTTTT', cls: 'mono', fill: 'var(--ink-2)', size: 10 });
+txt.push({ x: (R1 + H1) / 2, y: rowY[0] + 24, t: 'adapter', cls: 'lbl-s' });
+txt.push({ x: R0 + 6, y: rowY[0] - 20, t: 'czapeczka', cls: 'lbl-s' });
+
+// the two known ends of the finished cDNA
+const yb = rowY[3] + 26;
+p.line([[T0, yb], [T0, yb + 5], [R0, yb + 5], [R0, yb]], 'var(--ink-2)', 1.2, { amp: 0.2, taper: 0.5 });
+p.line([[A0, yb], [A0, yb + 5], [H1, yb + 5], [H1, yb]], 'var(--ink-2)', 1.2, { amp: 0.2, taper: 0.5 });
+
+const steps = [
+  ['1. primer', 'oligo-dT na ogonie poli(A)'],
+  ['2. odwrotna transkrypcja', 'cDNA rośnie do końca 5′'],
+  ['3. dodanie C', 'kilka C bez matrycy'],
+  ['4. przełączenie', 'TSO paruje z C, enzym je kopiuje'],
+];
+const shapes = p.out;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {steps.map((s, k) => (
+    <g>
+      <text class="lbl-b" x="6" y={rowY[k] - 2}>{s[0]}</text>
+      <text class="lbl-s" x="6" y={rowY[k] + 14}>{s[1]}</text>
+    </g>
+  ))}
+  {txt.map((t) => (
+    <text class={t.cls} x={t.x} y={t.y} text-anchor={t.anchor ?? 'middle'} fill={t.fill} font-size={t.size}>{t.t}</text>
+  ))}
+  <text class="hand" x={(T0 + R0) / 2} y={yb + 26} text-anchor="middle">znana sekwencja</text>
+  <text class="hand" x={(A0 + H1) / 2} y={yb + 26} text-anchor="middle">znana sekwencja</text>
+</svg>

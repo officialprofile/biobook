@@ -1,0 +1,238 @@
+# Hasła rozdziału „Różnicowanie komórek” oraz typy komórek krwi używane w wielu rozdziałach.
+
+roznicowanie:
+  termin: "różnicowanie komórek"
+  ang: "cell differentiation"
+  krotko: "Przemiana komórki mniej wyspecjalizowanej w bardziej wyspecjalizowaną: włącza geny jednego typu komórek i wyłącza pozostałe. Zwykle przebiega przez kolejne podziały i stany pośrednie."
+
+zygota:
+  termin: "zygota"
+  ang: "zygote"
+  krotko: "Pierwsza komórka nowego organizmu, powstała z połączenia komórki jajowej i plemnika."
+
+totipotencja:
+  termin: "totipotencja"
+  ang: "totipotency"
+  krotko: "Zdolność komórki do dania początku całemu organizmowi razem z łożyskiem. Mają ją zygota i komórki z pierwszych podziałów zarodka."
+
+pluripotencja:
+  termin: "pluripotencja"
+  ang: "pluripotency"
+  krotko: "Zdolność komórki do dania początku każdemu typowi komórek ciała, ale nie łożysku. Mają ją komórki wczesnego zarodka i komórki iPS."
+
+multipotencja:
+  termin: "multipotencja"
+  ang: "multipotency"
+  krotko: "Zdolność komórki do dania początku kilku typom komórek jednej tkanki, np. wszystkim komórkom krwi."
+
+komorka-macierzysta:
+  termin: "komórka macierzysta"
+  ang: "stem cell"
+  krotko: "Komórka, która przy podziale odtwarza samą siebie i jednocześnie daje komórki, które się różnicują."
+  zobacz: [samoodnawianie]
+
+samoodnawianie:
+  termin: "samoodnawianie"
+  ang: "self-renewal"
+  krotko: "Podział, po którym co najmniej jedna komórka potomna pozostaje komórką macierzystą, więc zapas tych komórek się nie wyczerpuje."
+
+progenitor:
+  termin: "komórka progenitorowa (progenitor)"
+  ang: "progenitor cell"
+  krotko: "Komórka na drodze od komórki macierzystej do dojrzałej. Dzieli się szybko, może dać już tylko część typów komórek i nie odnawia się bez końca."
+
+terminalnie-zroznicowana:
+  termin: "komórka terminalnie zróżnicowana"
+  ang: "terminally differentiated cell"
+  krotko: "Komórka na końcu drogi różnicowania, np. neutrofil albo neuron. Zwykle już się nie dzieli."
+
+linia-rozwojowa:
+  termin: "linia rozwojowa"
+  ang: "lineage"
+  krotko: "Komórki, które pochodzą od wspólnego rodzaju komórek wyjściowych, np. linia mieloidalna (monocyty, neutrofile, erytrocyty, płytki) albo limfoidalna (limfocyty T, B i NK)."
+
+zaangazowanie-linii:
+  termin: "zaangażowanie w linię"
+  ang: "lineage commitment"
+  krotko: "Moment, od którego komórka może dać już tylko komórki jednej linii rozwojowej."
+
+nadrzedny-czynnik:
+  termin: "nadrzędny czynnik transkrypcyjny"
+  ang: "master transcription factor, master regulator"
+  krotko: "Czynnik transkrypcyjny, który włącza cały program genów jednego typu komórek, np. MYOD1 w mięśniach albo GATA1 w erytrocytach."
+
+pamiec-epigenetyczna:
+  termin: "pamięć epigenetyczna"
+  ang: "epigenetic memory"
+  krotko: "Przekazywanie komórkom potomnym informacji, które geny są włączone, a które wyłączone, przez znaczniki na chromatynie, bez zmiany sekwencji DNA."
+
+krajobraz-waddingtona:
+  termin: "krajobraz Waddingtona"
+  ang: "Waddington landscape"
+  krotko: "Obraz różnicowania jako kulki toczącej się w dół zbocza, które rozgałęzia się na doliny. Doliny to typy komórek, a grzbiety między nimi to bariery utrudniające zmianę typu."
+
+hematopoeza:
+  termin: "hematopoeza (krwiotworzenie)"
+  ang: "haematopoiesis"
+  krotko: "Wytwarzanie komórek krwi z krwiotwórczych komórek macierzystych. U dorosłego człowieka zachodzi w szpiku kostnym."
+
+szpik-kostny:
+  termin: "szpik kostny"
+  ang: "bone marrow"
+  krotko: "Miękka tkanka we wnętrzu kości, w której u dorosłego człowieka powstają komórki krwi."
+
+hsc:
+  termin: "krwiotwórcza komórka macierzysta (HSC)"
+  ang: "haematopoietic stem cell"
+  krotko: "Rzadka komórka szpiku, z której powstają wszystkie komórki krwi. Rozpoznaje się ją m.in. po białku CD34 na powierzchni."
+
+reprogramowanie:
+  termin: "reprogramowanie"
+  ang: "reprogramming"
+  krotko: "Cofnięcie komórki zróżnicowanej do stanu pluripotencji, np. przez wprowadzenie czterech czynników Yamanaki."
+  zobacz: [ipsc]
+
+ipsc:
+  termin: "komórki iPS"
+  ang: "induced pluripotent stem cells"
+  krotko: "Indukowane pluripotencjalne komórki macierzyste: komórki dorosłego organizmu (np. fibroblasty skóry) cofnięte do stanu pluripotencji."
+
+transdyferencjacja:
+  termin: "transdyferencjacja"
+  ang: "transdifferentiation"
+  krotko: "Bezpośrednia zamiana jednego typu zróżnicowanych komórek w inny, bez cofania się do stanu pluripotencji."
+
+fibroblast:
+  termin: "fibroblast"
+  ang: "fibroblast"
+  krotko: "Komórka tkanki łącznej, która wytwarza białka przestrzeni międzykomórkowej, np. kolagen. Łatwo rośnie w hodowli."
+
+typ-komorki:
+  termin: "typ komórki"
+  ang: "cell type"
+  krotko: "Trwała tożsamość komórki, np. limfocyt B albo neuron, utrzymywana przez czynniki transkrypcyjne i stan chromatyny."
+  zobacz: [stan-komorki]
+
+stan-komorki:
+  termin: "stan komórki"
+  ang: "cell state"
+  krotko: "Przejściowy program genów, który komórka danego typu włącza i wyłącza, np. podział, odpowiedź na interferon albo stres."
+
+plastycznosc:
+  termin: "plastyczność komórek"
+  ang: "cell plasticity"
+  krotko: "Zdolność komórek do zmiany stanu albo tożsamości pod wpływem sygnałów, np. po uszkodzeniu tkanki albo w nowotworze."
+
+trajektoria:
+  termin: "trajektoria"
+  ang: "trajectory"
+  krotko: "Ciągła ścieżka stanów, przez które przechodzą komórki podczas różnicowania, odtworzona z jednego pomiaru wielu komórek."
+
+pseudoczas:
+  termin: "pseudoczas"
+  ang: "pseudotime"
+  krotko: "Położenie komórki wzdłuż trajektorii, liczone od wybranej komórki początkowej. Porządkuje komórki, ale nie mierzy czasu w godzinach."
+
+predkosc-rna:
+  termin: "prędkość RNA"
+  ang: "RNA velocity"
+  krotko: "Szacunek, czy ekspresja genu w komórce rośnie, czy maleje, z proporcji RNA jeszcze niewyciętego (z intronami) do dojrzałego."
+
+sledzenie-linii:
+  termin: "śledzenie linii"
+  ang: "lineage tracing"
+  krotko: "Ustalenie, które komórki pochodzą od wspólnego przodka, dzięki dziedziczonemu znacznikowi w DNA: sztucznie wprowadzonemu barkodowi albo naturalnej mutacji."
+
+scrna-seq:
+  termin: "scRNA-seq"
+  ang: "single-cell RNA sequencing"
+  krotko: "Sekwencjonowanie RNA pojedynczych komórek. Każda cząsteczka dostaje sekwencję-etykietę komórki, z której pochodzi, więc ekspresję mierzy się osobno w tysiącach komórek."
+
+umap:
+  termin: "UMAP"
+  ang: "Uniform Manifold Approximation and Projection"
+  krotko: "Metoda rysowania komórek na płaszczyźnie: komórki o podobnej ekspresji leżą blisko siebie. Zachowuje sąsiedztwo, ale odległości między dalekimi grupami nic nie znaczą."
+
+klaster:
+  termin: "klaster"
+  ang: "cluster"
+  krotko: "Grupa komórek o podobnej ekspresji, wyznaczona algorytmem (np. Leiden). Klaster jest wynikiem obliczeń; nazwę typu komórek nadaje mu dopiero analiza markerów."
+
+cykl-komorkowy:
+  termin: "cykl komórkowy"
+  ang: "cell cycle"
+  krotko: "Kolejne etapy życia dzielącej się komórki: wzrost (G1), kopiowanie DNA (S), przygotowanie do podziału (G2) i podział (M)."
+
+# ---------- komórki krwi ----------
+
+leukocyt:
+  termin: "leukocyt (krwinka biała)"
+  ang: "leukocyte, white blood cell"
+  krotko: "Każda komórka krwi z jądrem: limfocyty, monocyty, granulocyty. Zajmują się obroną organizmu."
+
+erytrocyt:
+  termin: "erytrocyt (krwinka czerwona)"
+  ang: "erythrocyte, red blood cell"
+  krotko: "Komórka krwi przenosząca tlen, wypełniona hemoglobiną. Dojrzały erytrocyt człowieka nie ma jądra."
+
+plytka-krwi:
+  termin: "płytka krwi"
+  ang: "platelet"
+  krotko: "Mały fragment cytoplazmy odłączony od megakariocytu, bez jądra. Uczestniczy w krzepnięciu krwi."
+
+megakariocyt:
+  termin: "megakariocyt"
+  ang: "megakaryocyte"
+  krotko: "Duża komórka szpiku, z której odrywają się płytki krwi."
+
+granulocyt:
+  termin: "granulocyt"
+  ang: "granulocyte"
+  krotko: "Leukocyt z ziarnistościami (pęcherzykami z enzymami i białkami bakteriobójczymi) w cytoplazmie. Najliczniejszy jest neutrofil."
+
+neutrofil:
+  termin: "neutrofil"
+  ang: "neutrophil"
+  krotko: "Najliczniejszy leukocyt krwi człowieka. Ma jądro podzielone na płaty i ziarnistości z enzymami, którymi niszczy bakterie."
+
+monocyt:
+  termin: "monocyt"
+  ang: "monocyte"
+  krotko: "Leukocyt krążący we krwi, który po wejściu do tkanki staje się makrofagiem. We krwi człowieka są dwie główne grupy: CD14 (klasyczne) i CD16 (nieklasyczne)."
+
+makrofag:
+  termin: "makrofag"
+  ang: "macrophage"
+  krotko: "Duża komórka tkanek, która pochłania bakterie, martwe komórki i resztki."
+
+komorka-dendrytyczna:
+  termin: "komórka dendrytyczna"
+  ang: "dendritic cell"
+  krotko: "Komórka odpornościowa, która pobiera fragmenty obcych białek i pokazuje je limfocytom T, uruchamiając odpowiedź odpornościową."
+
+limfocyt-t:
+  termin: "limfocyt T"
+  ang: "T cell"
+  krotko: "Limfocyt dojrzewający w grasicy, rozpoznający antygeny receptorem limfocytu T (TCR). Limfocyty CD4 koordynują odpowiedź odpornościową, limfocyty CD8 zabijają zakażone komórki."
+
+limfocyt-b:
+  termin: "limfocyt B"
+  ang: "B cell"
+  krotko: "Limfocyt, który wytwarza przeciwciała. Po pobudzeniu przekształca się w komórkę plazmatyczną wydzielającą ich duże ilości."
+
+komorka-nk:
+  termin: "komórka NK"
+  ang: "natural killer cell"
+  krotko: "Limfocyt, który zabija komórki zakażone i nowotworowe bez wcześniejszego kontaktu z antygenem. Ma ziarnistości z perforyną i granzymami."
+
+barkod:
+  termin: "barkod"
+  ang: "barcode"
+  krotko: "Krótka sekwencja DNA doczepiona do cząsteczek albo wbudowana w genom, która oznacza ich pochodzenie: komórkę, próbkę, przeciwciało albo klon."
+  zobacz: [barkod-komorkowy]
+
+dublet:
+  termin: "dublet"
+  ang: "doublet"
+  krotko: "Dwie komórki złapane razem pod jednym barkodem komórkowym, np. w jednej kropli. W danych wyglądają jak jedna komórka z mieszanką profili obu typów."
+  zobacz: [barkod-komorkowy]

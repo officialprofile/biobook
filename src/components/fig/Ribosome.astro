@@ -1,0 +1,100 @@
+---
+// A ribosome translating mRNA: two subunits built of rRNA and proteins, two
+// tRNAs whose anticodons pair with codons, and the growing protein chain.
+import { ellipse, spline, rng, roundRect, type Pt } from '../../lib/sketch';
+import { Pen, leader } from '../../lib/rnafig';
+import { ntText } from '../../lib/palette';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Rybosom w trakcie translacji' } = Astro.props;
+const H = 330;
+const p = new Pen('ribo');
+const cx = 330;
+const mY = 236; // mRNA line
+
+// subunits: lumpy blobs
+const lump = (x: number, y: number, rx: number, ry: number, seed: string) => {
+  const r = rng(seed);
+  return spline(Array.from({ length: 10 }, (_, i) => {
+    const a = (i / 10) * Math.PI * 2;
+    const k = 0.9 + r() * 0.16;
+    return [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k] as Pt;
+  }), true, 10);
+};
+p.shape(lump(cx, mY + 44, 118, 32, 'small'), 'var(--rose)', 2, 0.6);
+p.shape(lump(cx, mY - 86, 140, 74, 'large'), 'var(--clay)', 2, 0.6);
+
+// mRNA with codons
+const seq = 'AUGGCUUUCGGCAAAGAGUUACCGGAU';
+const nt = 13;
+const x0 = cx - 6 * 3 * nt; // codon 6 (A site) starts at the centre
+p.line([[40, mY], [x0 - 18, mY]], 'var(--terra)', 3, 0.3, 2);
+p.line([[x0 + seq.length * nt + 18, mY], [640, mY]], 'var(--terra)', 3, 0.3, 2);
+p.fill(roundRect(x0 - 3, mY - 9, seq.length * nt + 6, 18, 4), 'var(--accent-soft)', 0.55, 0.3, [0, 0]);
+// P site holds codon 5 (GAG) with a chain of six amino acids, A site codon 6
+const codonX = (k: number) => x0 + k * 3 * nt;
+const sites = [5, 6];
+const tFill = ['var(--teal)', 'var(--sage)'];
+const anti: Record<string, string> = { A: 'U', U: 'A', G: 'C', C: 'G' };
+const tLetters: { x: number; t: string }[] = [];
+sites.forEach((k, j) => {
+  const xc = codonX(k) + 1.5 * nt;
+  const yb = mY - 30;
+  // tRNA as a simplified cloverleaf: anticodon arm, body with two side loops, acceptor stem
+  p.shape([[xc - 20, yb], [xc + 20, yb], [xc + 14, yb - 26], [xc - 14, yb - 26], [xc - 20, yb]], tFill[j], 1.5, 0.3);
+  p.shape(ellipse(xc - 22, yb - 40, 11, 9, { n: 16 }), tFill[j], 1.4, 0.3);
+  p.shape(ellipse(xc + 22, yb - 40, 11, 9, { n: 16 }), tFill[j], 1.4, 0.3);
+  p.shape([[xc - 9, yb - 26], [xc + 9, yb - 26], [xc + 9, yb - 66], [xc - 9, yb - 66], [xc - 9, yb - 26]], tFill[j], 1.5, 0.3);
+  const codon = seq.slice(k * 3, k * 3 + 3);
+  [...codon].forEach((c, i) => tLetters.push({ x: codonX(k) + i * nt + nt / 2, t: anti[c] }));
+});
+// bracket under the P-site codon
+p.line([[codonX(5) + 2, mY + 10], [codonX(5) + 2, mY + 14], [codonX(6) - 2, mY + 14], [codonX(6) - 2, mY + 10]], 'var(--ink-2)', 1.3, 0.1, 0);
+// growing chain from the P-site tRNA out through the large subunit
+const pX = codonX(5) + 1.5 * nt;
+const chain: Pt[] = [[pX, mY - 92], [pX - 18, mY - 112], [pX - 30, mY - 136], [pX - 52, mY - 152], [pX - 70, mY - 172], [pX - 96, mY - 184], [pX - 118, mY - 204]].map(([x, y]) => [x, y - 10]).reverse() as Pt[];
+const beads = ['var(--mustard)', 'var(--sky)', 'var(--sage)', 'var(--lav)', 'var(--mustard)', 'var(--denim)', 'var(--sand)'];
+p.line(spline(chain, false, 8), 'var(--ink-2)', 1.4, 0.2, 1);
+chain.slice(0, 6).forEach(([x, y], i) => p.shape(ellipse(x, y, 7.5, 7.5, { n: 14 }), beads[i], 1.3, 0.2));
+// incoming amino acid on the A-site tRNA
+const aX = codonX(6) + 1.5 * nt;
+p.shape(ellipse(aX, mY - 104, 7.5, 7.5, { n: 14 }), 'var(--rose)', 1.3, 0.2);
+
+// labels with leaders
+const notes: { t: string; s: string; at: Pt; to: Pt; end?: boolean }[] = [
+  { t: 'duża podjednostka (60S)', s: 'rRNA 28S, 5,8S i 5S, ok. 47 białek', at: [672, 40], to: [432, 96], end: true },
+  { t: 'mała podjednostka (40S)', s: 'rRNA 18S, ok. 33 białka', at: [672, 296], to: [430, 272], end: true },
+  { t: 'antykodon', s: 'paruje z kodonem w mRNA', at: [672, 206], to: [codonX(6) + 2.6 * nt, mY - 20], end: true },
+  { t: 'tRNA', s: 'niesie jeden aminokwas', at: [672, 150], to: [aX + 30, mY - 62], end: true },
+  { t: 'łańcuch białka', s: 'M-A-F-G-K-E', at: [8, 34], to: [pX - 124, mY - 206] },
+  { t: 'mRNA', s: 'czytane od 5′ do 3′', at: [8, 290], to: [100, mY + 4] },
+];
+const lab = notes.map((n) => {
+  const w = Math.max(n.t.length * 7.3, n.s.length * 5.9) + 6;
+  const start: Pt = [n.end ? n.at[0] - w : n.at[0] + w, n.at[1] + (n.s ? 6 : -4)];
+  const pen = new Pen(`rl-${n.t}`);
+  pen.line(leader(start, n.to), 'var(--ink-3)', 1.2, 0.4, 1.5);
+  return { ...n, shapes: pen.shapes };
+});
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <g class="mono" font-size="12" font-weight="600" text-anchor="middle">
+    {[...seq].map((c, i) => <text x={x0 + i * nt + nt / 2} y={mY + 4.5} fill={ntText[c]}>{c}</text>)}
+    {tLetters.map((l) => <text x={l.x} y={mY - 15} fill={ntText[l.t]}>{l.t}</text>)}
+  </g>
+  <text class="hand" x={codonX(5) + 1.5 * nt} y={mY + 32} text-anchor="middle" font-size="17">kodon</text>
+  <text class="lbl-s" x={x0 - 8} y={mY - 8} text-anchor="end">5′</text>
+  <text class="lbl-s" x={x0 + seq.length * nt + 8} y={mY - 8}>3′</text>
+  {lab.map((n) => (
+    <g>
+      {n.shapes.map((s) => <path d={s.d} fill={s.fill} />)}
+      <text class="lbl-b" x={n.at[0]} y={n.at[1]} text-anchor={n.end ? 'end' : 'start'}>{n.t}</text>
+      {n.s && <text class="lbl-s" x={n.at[0]} y={n.at[1] + 15} text-anchor={n.end ? 'end' : 'start'}>{n.s}</text>}
+    </g>
+  ))}
+</svg>

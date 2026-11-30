@@ -1,0 +1,115 @@
+---
+// RNA velocity in two panels. Left: a gene makes unspliced RNA (with introns),
+// splicing turns it into mature mRNA, which is degraded. Right: simulated cells
+// of one gene in the unspliced-spliced plane. Switching the gene on puts cells
+// above the steady-state line, switching it off puts them below.
+import { ink, blob, roundRect, rng, arrowHead, type Pt } from '../../lib/sketch';
+import { gaussR } from '../../lib/komorki';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Prędkość RNA: RNA niewycięte i wycięte' } = Astro.props;
+const H = 312;
+type S = { d: string; fill: string; op?: number };
+const sh: S[] = [];
+const line = (pts: Pt[], seed: string, size = 1.8, fill = 'var(--ink)') => sh.push({ d: ink(pts, { size, seed, amp: 0.4, taper: 2 }), fill });
+const arrow = (pts: Pt[], seed: string, fill = 'var(--ink-2)') => {
+  line(pts, seed, 1.6, fill);
+  arrowHead(pts, 8).forEach((h, k) => line(h, `${seed}h${k}`, 1.5, fill));
+};
+const box = (x: number, y: number, w: number, h: number, fill: string, seed: string) => {
+  sh.push({ d: blob(roundRect(x, y, w, h, 3), { seed: `${seed}f`, amp: 0.4, shift: [1, 1] }), fill });
+  sh.push({ d: ink(roundRect(x, y, w, h, 3), { size: 1.4, closed: true, seed: `${seed}i`, amp: 0.3, taper: 1 }), fill: 'var(--ink)' });
+};
+
+// ----- left: the three steps -----
+const lx = 20;
+const rows = [60, 150, 236];
+// unspliced RNA: exon - intron - exon - intron - exon
+const ex = [[0, 34], [74, 34], [148, 34]];
+ex.forEach(([o, w], k) => box(lx + o, rows[0] - 9, w, 18, 'var(--sky)', `vp-u${k}`));
+line([[lx + 34, rows[0]], [lx + 74, rows[0]]], 'vp-i1', 1.6, 'var(--ink-2)');
+line([[lx + 108, rows[0]], [lx + 148, rows[0]]], 'vp-i2', 1.6, 'var(--ink-2)');
+// spliced mRNA: exons joined
+[0, 1, 2].forEach((k) => box(lx + 40 + k * 34, rows[1] - 9, 34, 18, 'var(--sky)', `vp-s${k}`));
+// degraded: scattered pieces
+[[60, -4], [92, 6], [118, -6], [146, 4]].forEach(([o, dy], k) => box(lx + o, rows[2] - 6 + dy, 14 + (k % 2) * 6, 12, 'var(--sky)', `vp-d${k}`));
+arrow([[lx + 91, rows[0] + 16], [lx + 91, rows[1] - 16]], 'vp-a1');
+arrow([[lx + 91, rows[1] + 16], [lx + 91, rows[2] - 18]], 'vp-a2');
+arrow([[lx + 91, 4], [lx + 91, rows[0] - 16]], 'vp-a0');
+
+// ----- right: phase portrait of simulated cells -----
+const px0 = 330;
+const px1 = width - 24;
+const py0 = 30;
+const py1 = 252;
+const alpha = 1;
+const beta = 2;
+const gamma = 0.5;
+const tsw = 5;
+const sMax = 2.2;
+const uMax = 0.6;
+const X = (s: number) => px0 + ((px1 - px0) * s) / sMax;
+const Y = (u: number) => py1 - ((py1 - py0) * u) / uMax;
+const induce = (t: number) => {
+  const u = (alpha / beta) * (1 - Math.exp(-beta * t));
+  const s = (alpha / gamma) * (1 - Math.exp(-gamma * t)) + (alpha / (gamma - beta)) * (Math.exp(-gamma * t) - Math.exp(-beta * t));
+  return [u, s];
+};
+const [u0, s0] = induce(tsw);
+const repress = (t: number) => {
+  const u = u0 * Math.exp(-beta * t);
+  const s = s0 * Math.exp(-gamma * t) + ((beta * u0) / (gamma - beta)) * (Math.exp(-beta * t) - Math.exp(-gamma * t));
+  return [u, s];
+};
+const r = rng('vp-cells');
+const g = gaussR(r);
+const up: Pt[] = [];
+const down: Pt[] = [];
+for (let k = 0; k < 90; k++) {
+  const [u, s] = induce(r() * tsw * 0.75);
+  up.push([X(s + g() * 0.05), Y(u + g() * 0.02)]);
+  const [u2, s2] = repress(r() * 3.2);
+  down.push([X(s2 + g() * 0.05), Y(u2 + g() * 0.02)]);
+}
+const steady: Pt[] = [[X(0), Y(0)], [X(sMax), Y((gamma / beta) * sMax)]];
+const pathUp: Pt[] = Array.from({ length: 30 }, (_, k) => induce((k / 29) * tsw)).map(([u, s]) => [X(s), Y(u)] as Pt);
+const pathDown: Pt[] = Array.from({ length: 30 }, (_, k) => repress((k / 29) * 6)).map(([u, s]) => [X(s), Y(u)] as Pt);
+const f1 = (v: number) => Math.round(v * 10) / 10;
+const dash = (pts: Pt[], seed: string) => {
+  const out: string[] = [];
+  const a = pts[0];
+  const b = pts[1];
+  for (let k = 0; k < 24; k += 2) {
+    const t0 = k / 24;
+    const t1 = (k + 1) / 24;
+    out.push(ink([[a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0], [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1]], { size: 1.4, seed: `${seed}${k}`, amp: 0.1, taper: 1 }));
+  }
+  return out;
+};
+const mid = (pts: Pt[], f: number): Pt[] => pts.slice(Math.floor(pts.length * f) - 3, Math.floor(pts.length * f) + 1);
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {sh.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  <text class="lbl-s" x={lx + 110} y={12}>transkrypcja</text>
+  <text class="lbl-s" x={lx + 190} y={rows[0] + 4}>niewycięte</text>
+  <text class="lbl-s" x={lx + 190} y={rows[0] + 18}>(z intronami)</text>
+  <text class="lbl-s" x={lx + 110} y={(rows[0] + rows[1]) / 2 + 4}>splicing</text>
+  <text class="lbl-s" x={lx + 190} y={rows[1] + 4}>wycięte (mRNA)</text>
+  <text class="lbl-s" x={lx + 110} y={(rows[1] + rows[2]) / 2 + 4}>rozpad</text>
+
+  <line x1={px0} x2={px1} y1={py1} y2={py1} stroke="var(--rule)" />
+  <line x1={px0} x2={px0} y1={py0} y2={py1} stroke="var(--rule)" />
+  {dash(steady, 'vp-ss').map((d) => <path d={d} fill="var(--ink-3)" />)}
+  <g fill="var(--terra)" opacity="0.75">{up.map((p) => <circle cx={f1(p[0])} cy={f1(p[1])} r="2.6" />)}</g>
+  <g fill="var(--denim)" opacity="0.75">{down.map((p) => <circle cx={f1(p[0])} cy={f1(p[1])} r="2.6" />)}</g>
+  {[mid(pathUp, 0.35), mid(pathDown, 0.3)].map((pts, i) => arrowHead(pts, 14, 0.5).map((h, k) => <path d={ink(h, { size: 2, seed: `vp-ah${i}${k}`, amp: 0.1, taper: 1 })} fill="var(--ink)" />))}
+  <text class="hand" x={X(0.6)} y={Y(0.37)} fill="var(--accent)">gen włączany</text>
+  <text class="hand" x={X(1.48)} y={Y(0.17)} text-anchor="end">gen wyłączany</text>
+  <text class="lbl-s" x={X(2.05)} y={Y((gamma / beta) * 2.05) - 10} text-anchor="end">równowaga</text>
+  <text class="lbl-s" x={(px0 + px1) / 2} y={py1 + 36} text-anchor="middle">RNA wycięte (cząsteczki w komórce)</text>
+  <text class="lbl-s" x={px0 - 12} y={(py0 + py1) / 2} text-anchor="middle" transform={`rotate(-90 ${px0 - 12} ${(py0 + py1) / 2})`}>RNA niewycięte</text>
+</svg>

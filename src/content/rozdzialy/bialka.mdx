@@ -1,0 +1,119 @@
+---
+lead: "Większość genów mierzonych w RNA-seq koduje białka, a to białka wykonują w komórce prawie całą pracę. Ilość RNA genu mówi tylko w przybliżeniu, ile jest jego białka."
+---
+import TranslationSketch from '../../components/fig/TranslationSketch.astro';
+import MembraneProteins from '../../components/fig/MembraneProteins.astro';
+import LigandReceptor from '../../components/fig/LigandReceptor.astro';
+
+<T id="limfocyt-b">Limfocyty B</T> w <T id="cytometria-przeplywowa">cytometrii przepływowej</T> rozpoznaje się po białkach CD19 i CD20 na powierzchni komórki, a w danych RNA po genach <i>MS4A1</i> i <i>CD79A</i>. CD20 to białko, które powstaje z genu <i>MS4A1</i>; obie nazwy opisują tę samą rzecz na dwóch etapach. Żeby czytać jedne i drugie dane, trzeba wiedzieć, jak z RNA powstaje białko, gdzie białko potem trafia i dlaczego jego ilość nie zawsze idzie w parze z ilością RNA.
+
+## Od mRNA do łańcucha aminokwasów
+
+<T id="bialko">Białko</T> to łańcuch <T id="aminokwas">aminokwasów</T> połączonych jeden za drugim. Białka człowieka budują 20 rodzajów aminokwasów, a kolejność aminokwasów w łańcuchu zapisuje sekwencja <T id="gen">genu</T>. Komórka najpierw przepisuje gen na <T id="mrna">mRNA</T> (<T id="transkrypcja">transkrypcja</T>, <Ch slug="gen-transkrypcja-splicing">rozdział</Ch>), a potem buduje białko według sekwencji mRNA. Ten drugi etap to <T id="translacja">translacja</T>.
+
+Translację wykonuje <T id="rybosom">rybosom</T>, maszyna z <T id="rrna">rybosomowego RNA</T> i kilkudziesięciu białek, złożona z dwóch podjednostek. Rybosom przesuwa się po mRNA od końca <T id="kierunek-nici">5′ do 3′</T> i czyta je po trzy nukleotydy. Każda trójka, <T id="kodon">kodon</T>, oznacza jeden aminokwas albo koniec białka. Aminokwasy przynoszą do rybosomu cząsteczki <T id="trna">tRNA</T>. Każda cząsteczka tRNA niesie jeden aminokwas i ma trzy nukleotydy, <T id="antykodon">antykodon</T>, które parują z jednym kodonem. Rybosom dołącza przyniesiony aminokwas do rosnącego łańcucha i przesuwa się o kodon dalej.
+
+<Figure caption="Translacja. Rybosom czyta mRNA kodon po kodonie; tRNA z pasującym antykodonem przynosi kolejny aminokwas, a łańcuch wychodzi z rybosomu i zwija się.">
+  <TranslationSketch />
+</Figure>
+
+Kodonów jest 64. Trzy z nich (UAA, UAG, UGA) kończą białko, a pozostałe 61 koduje 20 aminokwasów, więc większość aminokwasów ma kilka kodonów. Translacja zaczyna się zwykle od kodonu AUG, który oznacza metioninę. Rybosom dokłada kilka aminokwasów na sekundę: w zarodkowych komórkach macierzystych myszy średnio 5,6 kodonu na sekundę (Ingolia i in. 2011). Białko z 500 aminokwasów powstaje więc w półtorej minuty, a po jednej cząsteczce mRNA jedzie jednocześnie wiele rybosomów.
+
+## Kształt decyduje o działaniu
+
+Gotowy łańcuch nie zostaje prostą nitką. Aminokwasy różnią się ładunkiem i tym, czy lubią wodę, więc łańcuch układa się w stały kształt przestrzenny, wyznaczony przez sekwencję. To <T id="zwijanie-bialka">zwijanie białka</T>. Odcinki łańcucha tworzą spirale i płaskie wstęgi, a te składają się w zwarte bloki, domeny, z których każda często ma własną funkcję. Kształt decyduje o tym, co białko robi: wgłębienie na powierzchni <T id="enzym">enzymu</T> mieści cząsteczkę, którą enzym przetwarza, a powierzchnia <T id="czynnik-transkrypcyjny">czynnika transkrypcyjnego</T> pasuje do jego <T id="motyw">motywu</T> w DNA. Od 2021 roku program AlphaFold przewiduje kształt wielu białek z samej sekwencji z dokładnością bliską pomiarom doświadczalnym (Jumper i in. 2021).
+
+Po zbudowaniu komórka dalej zmienia białka. Dołącza do nich reszty fosforanowe, cukry albo inne grupy chemiczne. Takie <T id="modyfikacja-potranslacyjna">modyfikacje potranslacyjne</T> włączają i wyłączają enzymy, kierują białka w określone miejsca komórki i znaczą je do rozkładu. W danych RNA żadnej z nich nie widać.
+
+## Gdzie białka pracują
+
+Miejsce pracy białka zapisane jest w jego sekwencji.
+
+- **Cytoplazma.** W <T id="cytoplazma">cytoplazmie</T>, wnętrzu komórki poza jądrem, pracuje większość enzymów przemiany materii, np. GAPDH, enzym rozkładu glukozy.
+- **Jądro.** Do <T id="jadro-komorkowe">jądra</T> trafiają białka z krótkim odcinkiem-adresem, który przeprowadza je przez <T id="por-jadrowy">pory jądrowe</T>: <T id="histon">histony</T>, <T id="polimeraza-rna">polimerazy RNA</T>, czynniki transkrypcyjne. Lambert i współpracownicy (2018) naliczyli w genomie człowieka ponad 1600 czynników transkrypcyjnych.
+- **Błona.** <T id="bialko-blonowe">Białka błonowe</T> są zanurzone w <T id="blona-komorkowa">błonie komórkowej</T>, a część z nich przechodzi przez nią na wylot i wystaje na zewnątrz. To receptory, kanały i przenośniki cząsteczek oraz białka, którymi komórka przylega do innych komórek.
+- **Na zewnątrz.** <T id="bialko-wydzielane">Białka wydzielane</T> komórka wypuszcza do otoczenia: hormony, przeciwciała, enzymy trawienne.
+
+Białka wydzielane i większość białek błonowych mają na początku łańcucha <T id="peptyd-sygnalowy">peptyd sygnałowy</T> albo pierwszy odcinek przechodzący przez błonę, który działa tak samo. Gdy tylko taki odcinek wyjdzie z rybosomu, kieruje cały rybosom do błon <T id="retikulum-endoplazmatyczne">retikulum endoplazmatycznego</T>, a białko już w trakcie budowy przechodzi do wnętrza tych błon albo w nich zostaje. Stamtąd wędruje na powierzchnię komórki lub na zewnątrz. Human Protein Atlas przewiduje, że genom człowieka koduje 5570 białek związanych z błonami i 3171 białek wydzielanych (Uhlén i in. 2015).
+
+## Białka na powierzchni i nazwy CD
+
+Zestaw białek na powierzchni komórki to jej dowód tożsamości. Po nich rozróżnia się typy komórek odpornościowych w cytometrii i w badaniach klinicznych. Białka powierzchniowe <T id="leukocyt">leukocytów</T>, krwinek białych, a także części innych komórek mają wspólną numerację: <T id="nomenklatura-cd">antygeny CD</T> (ang. *cluster of differentiation*). Numery nadają międzynarodowe warsztaty, na których porównuje się przeciwciała rozpoznające te same białka. Numer CD ma już ponad 400 cząsteczek, od CD1 do CD371 (Engel i in. 2015; Clark i in. 2016). Gen ma często inny symbol niż białko:
+
+| Białko | Gen | Gdzie występuje |
+|---|---|---|
+| CD3 | <i>CD3D</i>, <i>CD3E</i>, <i>CD3G</i> | <T id="limfocyt-t">limfocyty T</T> |
+| CD4 | <i>CD4</i> | limfocyty T pomocnicze, słabiej <T id="monocyt">monocyty</T> |
+| CD8 | <i>CD8A</i>, <i>CD8B</i> | limfocyty T cytotoksyczne |
+| CD14 | <i>CD14</i> | monocyty klasyczne |
+| CD16 | <i>FCGR3A</i> | <T id="komorka-nk">komórki NK</T>, monocyty nieklasyczne |
+| CD19 | <i>CD19</i> | limfocyty B |
+| CD20 | <i>MS4A1</i> | limfocyty B |
+| CD34 | <i>CD34</i> | komórki macierzyste i progenitorowe krwi |
+| CD45 | <i>PTPRC</i> | wszystkie leukocyty |
+| CD56 | <i>NCAM1</i> | komórki NK, też neurony |
+
+## Przeciwciała
+
+<T id="przeciwcialo">Przeciwciało</T> to białko w kształcie litery Y, zbudowane z czterech łańcuchów: dwóch długich (ciężkich) i dwóch krótkich (lekkich). Najczęstsza klasa przeciwciał we krwi, immunoglobuliny G (IgG), waży około 150 kDa (kilodaltonów); cztery łańcuchy mają razem około 1300 aminokwasów. Końce obu ramion Y są identyczne i to one wiążą cel. Cząsteczka, którą przeciwciało rozpoznaje, to <T id="antygen">antygen</T>, a dokładnie jego mały fragment, <T id="epitop">epitop</T>. W organizmie przeciwciała wytwarzają limfocyty B i oznaczają nimi bakterie i wirusy do zniszczenia.
+
+W laboratorium przeciwciało służy jako wybiórczy wskaźnik: przyłącza się do jednego białka i można je potem wykryć. Przeciwciało monoklonalne pochodzi od jednego <T id="klon">klonu</T> komórek i rozpoznaje jeden epitop. Do przeciwciała dołącza się znacznik, a znacznik decyduje o metodzie.
+
+<Figure caption="Błona komórkowa limfocytu B z białkami powierzchniowymi. Przeciwciało z fluorochromem świeci w cytometrze; przeciwciało z barkodem DNA zostaje policzone przez sekwenator.">
+  <MembraneProteins />
+</Figure>
+
+- **Cytometria przepływowa.** Przeciwciała mają przyczepiony <T id="fluorochrom">fluorochrom</T>, barwnik świecący w określonym kolorze. W cytometrii przepływowej komórki przepływają pojedynczo przez wiązkę lasera, a detektory mierzą świecenie każdej z nich, osobno dla każdego koloru.
+- **Skrawki tkanki.** <T id="immunobarwienie">Immunobarwienie</T> skrawka (immunohistochemia, immunofluorescencja) pokazuje, w których komórkach i w której ich części leży białko.
+- **CITE-seq.** W <T id="cite-seq">CITE-seq</T> przeciwciała niosą zamiast barwnika krótki odcinek DNA z <T id="barkod">barkodem</T>, innym dla każdego przeciwciała. Barkod trafia do <T id="biblioteka">biblioteki</T> razem z RNA tej samej komórki, więc z jednej komórki dostaje się i ekspresję genów, i ilość wybranych białek powierzchniowych (Stoeckius i in. 2017; <Ch slug="dodatkowe-warstwy">rozdział</Ch>).
+
+## Ligandy i receptory
+
+Komórki porozumiewają się cząsteczkami. Komórka wysyłająca sygnał wydziela <T id="ligand">ligand</T>, np. hormon albo <T id="cytokina">cytokinę</T>, czyli małe białko sygnałowe komórek odpornościowych. Komórka odbierająca ma na powierzchni <T id="receptor">receptor</T>, białko błonowe, które ten ligand wiąże. Przyłączenie ligandu zmienia kształt części receptora wewnątrz komórki. Ta część włącza enzymy, które dołączają reszty fosforanowe do kolejnych białek, a ostatnie białko w łańcuchu wchodzi do jądra i włącza geny. Cały łańcuch to <T id="szlak-sygnalowy">szlak sygnałowy</T>.
+
+<Figure caption="Sygnał od ligandu do genu. Ligand z jednej komórki wiąże receptor drugiej; szlak sygnałowy przenosi sygnał do jądra, gdzie czynnik transkrypcyjny włącza geny.">
+  <LigandReceptor />
+</Figure>
+
+Przykład to <T id="interferon">interferon</T>. Komórka zakażona wirusem wydziela go do otoczenia. Interferon wiąże receptory sąsiednich komórek, a kinazy JAK, enzymy związane z receptorem, dołączają reszty fosforanowe do czynników transkrypcyjnych STAT. Te przechodzą do jądra i włączają setki genów odpowiedzi przeciwwirusowej (Schoggins i Rice 2011). W danych <T id="scrna-seq">scRNA-seq</T> widać to jako wspólny program genów, który pojawia się w wielu typach komórek naraz (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>).
+
+W danych z pojedynczych komórek można szukać par ligand–receptor: jeżeli typ A ma RNA genu ligandu, a typ B RNA genu receptora, to A może wysyłać sygnał do B. Takie pary zbierają bazy, np. CellPhoneDB, która uwzględnia też receptory zbudowane z kilku różnych białek (Efremova i in. 2020). Wynik to lista możliwych rozmów między typami komórek. Czy się odbyły, z samego RNA nie wiadomo: RNA to nie białko, a w zawiesinie komórek nie wiadomo, które komórki leżały obok siebie w tkance (Armingol i in. 2021).
+
+## RNA a białko
+
+Ilość białka zależy od ilości mRNA, ale też od tego, jak szybko rybosomy je czytają i jak długo białko żyje. Schwanhäusser i współpracownicy (2011) zmierzyli ilość i czas życia mRNA i białek dla ponad 5000 genów w hodowanych fibroblastach myszy (linia NIH/3T3). Między genami ilość mRNA wyjaśniała około 40 % zmienności ilości białka (R² = 0,41 w skali logarytmicznej). Mediana czasu życia białka wyniosła 46 godzin, a mRNA 9 godzin, i czasy życia białka i mRNA tego samego genu nie były ze sobą powiązane.
+
+Liu, Beyer i Aebersold (2016) zebrali podobne pomiary. Zgodność jest lepsza w komórkach w stanie ustalonym i gorsza w czasie zmian: po włączeniu genu białko przybywa z opóźnieniem względem mRNA, a po wyłączeniu długo żyjące białko zostaje w komórce, choć mRNA już zniknęło. Gen o wysokiej ekspresji RNA ma więc zwykle dużo białka, ale konkretnego poziomu białka z RNA nie odczytasz.
+
+## Jak to wygląda w danych
+
+- W danych RNA szukasz symbolu genu (<i>MS4A1</i>), a w opisach cytometrii i w literaturze klinicznej nazwy białka (CD20). Tłumaczenie podaje tabela wyżej, baza HGNC (oficjalne symbole genów człowieka, z nazwami CD jako synonimami) i baza białek UniProt.
+- Geny wielu białek powierzchniowych, po których rozpoznaje się komórki w cytometrii, mają niską ekspresję RNA i w scRNA-seq wykrywa się je tylko w części komórek. Przykłady z prawdziwego zbioru opisuje <Ch slug="markery-i-geny-podstawowe">rozdział</Ch>.
+- CITE-seq daje drugą <T id="macierz-zliczen">macierz zliczeń</T>: kolumny to komórki, wiersze to przeciwciała. Dzięki niej typy komórek opisane w cytometrii białkami (np. limfocyty T CD4) da się wskazać w tych samych komórkach, w których zmierzono RNA.
+- <T id="proteom">Proteom</T>, czyli wszystkie białka komórki, mierzy się <T id="spektrometria-mas">spektrometrią mas</T>: białka tnie się na krótkie peptydy i rozpoznaje je po masie. Pomiar obejmuje zwykle całe próbki tkanki.
+
+## Na co uważać
+
+- **Zero w RNA nie znaczy braku białka.** Białko mogło powstać wcześniej i żyć dłużej niż jego mRNA.
+- **Jedna nazwa CD, kilka genów.** CD16 to produkt <i>FCGR3A</i> na komórkach NK i monocytach i <i>FCGR3B</i> na neutrofilach; CD3 i CD8 składają się z kilku łańcuchów kodowanych przez osobne geny.
+- **Pary ligand–receptor to hipotezy.** Potwierdza je pomiar białek, położenie komórek w tkance (<Ch slug="transkryptomika-przestrzenna">rozdział</Ch>) albo doświadczenie.
+
+## Źródła
+
+<div class="sources">
+
+1. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdziały 3, 6, 12, 15 i 24.
+2. Ingolia N. T., Lareau L. F., Weissman J. S. Ribosome profiling of mouse embryonic stem cells reveals the complexity and dynamics of mammalian proteomes. *Cell* 147, 789–802 (2011). [doi:10.1016/j.cell.2011.10.002](https://doi.org/10.1016/j.cell.2011.10.002)
+3. Jumper J. i in. Highly accurate protein structure prediction with AlphaFold. *Nature* 596, 583–589 (2021). [doi:10.1038/s41586-021-03819-2](https://doi.org/10.1038/s41586-021-03819-2)
+4. Lambert S. A. i in. The human transcription factors. *Cell* 172, 650–665 (2018). [doi:10.1016/j.cell.2018.01.029](https://doi.org/10.1016/j.cell.2018.01.029)
+5. Uhlén M. i in. Tissue-based map of the human proteome. *Science* 347, 1260419 (2015). [doi:10.1126/science.1260419](https://doi.org/10.1126/science.1260419)
+6. Engel P. i in. CD nomenclature 2015: Human Leukocyte Differentiation Antigen Workshops as a driving force in immunology. *Journal of Immunology* 195, 4555–4563 (2015). [doi:10.4049/jimmunol.1502033](https://doi.org/10.4049/jimmunol.1502033)
+7. Clark G. i in. Nomenclature of CD molecules from the Tenth Human Leucocyte Differentiation Antigen Workshop. *Clinical & Translational Immunology* 5, e57 (2016). [doi:10.1038/cti.2015.38](https://doi.org/10.1038/cti.2015.38)
+8. Stoeckius M. i in. Simultaneous epitope and transcriptome measurement in single cells. *Nature Methods* 14, 865–868 (2017). [doi:10.1038/nmeth.4380](https://doi.org/10.1038/nmeth.4380)
+9. Schoggins J. W., Rice C. M. Interferon-stimulated genes and their antiviral effector functions. *Current Opinion in Virology* 1, 519–525 (2011). [doi:10.1016/j.coviro.2011.10.008](https://doi.org/10.1016/j.coviro.2011.10.008)
+10. Efremova M., Vento-Tormo M., Teichmann S. A., Vento-Tormo R. CellPhoneDB: inferring cell–cell communication from combined expression of multi-subunit ligand–receptor complexes. *Nature Protocols* 15, 1484–1506 (2020). [doi:10.1038/s41596-020-0292-x](https://doi.org/10.1038/s41596-020-0292-x)
+11. Armingol E., Officer A., Harismendy O., Lewis N. E. Deciphering cell–cell interactions and communication from gene expression. *Nature Reviews Genetics* 22, 71–88 (2021). [doi:10.1038/s41576-020-00292-x](https://doi.org/10.1038/s41576-020-00292-x)
+12. Schwanhäusser B. i in. Global quantification of mammalian gene expression control. *Nature* 473, 337–342 (2011). [doi:10.1038/nature10098](https://doi.org/10.1038/nature10098)
+13. Liu Y., Beyer A., Aebersold R. On the dependency of cellular protein levels on mRNA abundance. *Cell* 165, 535–550 (2016). [doi:10.1016/j.cell.2016.03.014](https://doi.org/10.1016/j.cell.2016.03.014)
+
+</div>

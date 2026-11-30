@@ -1,0 +1,106 @@
+---
+// Translation: a ribosome (two subunits) on an mRNA, two tRNAs in it paired
+// codon to anticodon, a third tRNA on its way, the growing chain of amino
+// acids leaving the ribosome, and a folded protein for comparison.
+import { ink, blob, ellipse, roundRect, spline, arrowHead, type Pt } from '../../lib/sketch';
+import { ntText } from '../../lib/palette';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Translacja na rybosomie' } = Astro.props;
+const H = 334;
+type S = { d: string; fill: string; op?: number };
+const sh: S[] = [];
+const path = (pts: Pt[], seed: string, size = 1.8, fill = 'var(--ink)') => sh.push({ d: ink(pts, { size, seed, amp: 0.5, taper: 2 }), fill });
+const closed = (pts: Pt[], fill: string, seed: string, size = 1.8) => {
+  sh.push({ d: blob(pts, { seed: `${seed}f`, amp: 0.8 }), fill });
+  sh.push({ d: ink(pts, { size, closed: true, seed: `${seed}i`, amp: 0.5 }), fill: 'var(--ink)' });
+};
+
+const codons = ['AUG', 'GCU', 'UCC', 'AAG', 'UGG', 'CAC', 'GAA', 'UUC', 'GGA'];
+const LS = 14;
+const cStart = (k: number) => 58 + k * 62;
+const letterX = (k: number, j: number) => cStart(k) + j * LS + LS / 2;
+const yM = 262; // mRNA letters baseline
+const P = 4; // codon in the P site
+const A = 5; // codon in the A site
+const pX = letterX(P, 1);
+const aX = letterX(A, 1);
+const ribX = (pX + aX) / 2;
+// ribosome: small subunit under the mRNA, large above
+closed(ellipse(ribX, yM + 8, 118, 30, { n: 50 }), 'var(--rose)', 'tr-small', 2);
+closed(spline([[ribX - 132, yM - 26], [ribX - 120, yM - 110], [ribX - 30, yM - 150], [ribX + 70, yM - 140], [ribX + 132, yM - 90], [ribX + 128, yM - 26], [ribX - 132, yM - 26]], false, 12), 'var(--clay)', 'tr-large', 2);
+// mRNA backbone
+path([[24, yM + 8], [width - 24, yM + 8]], 'tr-mrna', 2.4, 'var(--ink-2)');
+// tRNAs: body, anticodon letters, amino acid on top
+const pair: Record<string, string> = { A: 'U', U: 'A', G: 'C', C: 'G' };
+const anti = (c: string) => c.split('').map((x) => pair[x]);
+const trna = (cx: number, yTop: number, ac: string[], seed: string) => {
+  closed(roundRect(cx - 19, yTop, 38, 66, 9), 'var(--sage)', seed, 1.6);
+  path([[cx, yTop - 12], [cx, yTop]], `${seed}s`, 1.8);
+  return ac.map((l, j) => ({ l, x: cx + (j - 1) * LS, y: yTop + 84 }));
+};
+const yT = yM - 112;
+const acP = trna(pX, yT, anti(codons[P]), 'tr-tp');
+const acA = trna(aX, yT, anti(codons[A]), 'tr-ta');
+const inX = width - 92;
+const inTop = 64;
+const acIn = trna(inX, inTop, anti(codons[A + 1]), 'tr-tin');
+// amino acid beads: chain on the P-site tRNA, one on the A-site tRNA, one on the incoming tRNA
+const chain: { aa: string; p: Pt }[] = [
+  { aa: 'W', p: [pX, yT - 24] },
+  { aa: 'K', p: [pX - 22, yT - 46] },
+  { aa: 'S', p: [pX - 50, yT - 62] },
+  { aa: 'A', p: [pX - 82, yT - 70] },
+  { aa: 'M', p: [pX - 114, yT - 68] },
+];
+const beads = [...chain, { aa: 'H', p: [aX, yT - 24] as Pt }, { aa: 'E', p: [inX, inTop - 24] as Pt }];
+path(chain.map((c) => c.p), 'tr-chain', 2.2, 'var(--ink-2)');
+beads.forEach((b, i) => closed(ellipse(b.p[0], b.p[1], 11, 11, { n: 22 }), 'var(--mustard)', `tr-b${i}`, 1.4));
+// incoming arrow
+const inArrow: Pt[] = [[inX - 32, inTop + 46], [inX - 80, inTop + 70], [aX + 44, yT + 8]];
+path(inArrow, 'tr-in', 1.5, 'var(--ink-2)');
+arrowHead(inArrow, 8).forEach((h, k) => path(h, `tr-inh${k}`, 1.4, 'var(--ink-2)'));
+// direction of movement
+const dir: Pt[] = [[ribX + 150, yM + 44], [ribX + 230, yM + 44]];
+path(dir, 'tr-dir', 1.5, 'var(--ink-2)');
+arrowHead(dir, 8).forEach((h, k) => path(h, `tr-dirh${k}`, 1.4, 'var(--ink-2)'));
+// folded protein: a compact coil drawn as one stroke
+const fold: Pt[] = [];
+for (let k = 0; k <= 160; k++) {
+  const t = k / 160;
+  const a = t * Math.PI * 9;
+  const rr = 16 + 10 * Math.sin(t * Math.PI * 3);
+  fold.push([84 + Math.cos(a) * rr + t * 18, 92 + Math.sin(a) * rr * 0.75 - t * 10]);
+}
+sh.push({ d: blob(ellipse(92, 88, 40, 32, { n: 40 }), { seed: 'tr-fb', amp: 2 }), fill: 'var(--mustard)', op: 0.45 });
+path(fold, 'tr-fold', 2, 'var(--ink-2)');
+// brackets: codon under A site
+const KC = 7; // codon labelled outside the ribosome
+const br: Pt[] = [[cStart(KC) - 2, yM + 14], [cStart(KC) - 2, yM + 20], [cStart(KC) + 3 * LS + 2, yM + 20], [cStart(KC) + 3 * LS + 2, yM + 14]];
+path(br, 'tr-br', 1.2, 'var(--ink-3)');
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {sh.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  <g class="mono" font-size="14" font-weight="600" text-anchor="middle">
+    {codons.map((c, k) => c.split('').map((l, j) => <text x={letterX(k, j)} y={yM} fill={ntText[l]}>{l}</text>))}
+    {[...acP, ...acA, ...acIn].map((a) => <text x={a.x} y={a.y} fill={ntText[a.l]}>{a.l}</text>)}
+  </g>
+  <g class="lbl-b" font-size="11" text-anchor="middle">
+    {beads.map((b) => <text x={b.p[0]} y={b.p[1] + 4}>{b.aa}</text>)}
+  </g>
+  <text class="lbl-s" x="24" y={yM + 4} text-anchor="start">5′</text>
+  <text class="lbl-s" x={width - 24} y={yM + 4} text-anchor="end">3′</text>
+  <text class="lbl-s" x={cStart(KC) + 21} y={yM + 34} text-anchor="middle">kodon</text>
+  <text class="lbl-s" x={width - 24} y={yM + 30} text-anchor="end">mRNA</text>
+  <text class="lbl-s" x={ribX + 150} y={yM + 62}>rybosom przesuwa się w stronę 3′</text>
+  <text class="hand" x={ribX - 138} y={yM - 34} text-anchor="end">rybosom</text>
+  <text class="lbl-s" x={inX + 28} y={inTop + 88}>antykodon</text>
+  <text class="lbl-s" x={inX + 18} y={inTop - 20}>aminokwas</text>
+  <text class="lbl-s" x={inX + 28} y={inTop + 40}>tRNA</text>
+  <text class="lbl-s" x={pX - 82} y={yT - 94} text-anchor="middle">rosnący łańcuch</text>
+  <text class="hand" x="92" y="146" text-anchor="middle">zwinięte białko</text>
+</svg>

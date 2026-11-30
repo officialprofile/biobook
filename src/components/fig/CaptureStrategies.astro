@@ -1,0 +1,93 @@
+---
+// Which kinds of RNA each library strategy keeps. Full mark: present in the
+// data; half: partly (some molecules, or swamped by others); empty: absent.
+import { ellipse, roundRect, spline, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Co zostaje w bibliotece przy różnych sposobach wyboru RNA' } = Astro.props;
+const p = new Pen('cap');
+const cols = ['selekcja poli(A)', 'deplecja rRNA', 'całkowite RNA', 'sondy na geny'];
+const sub = ['oligo-dT', 'sondy usuwają rRNA', 'bez wyboru', 'panel genów'];
+// 2 = widać, 1 = częściowo, 0 = nie
+const rows: [string, number[]][] = [
+  ['mRNA z ogonem poli(A)', [2, 2, 1, 1]],
+  ['mRNA histonów', [0, 2, 1, 1]],
+  ['lncRNA', [1, 2, 1, 1]],
+  ['pre-mRNA (introny)', [1, 2, 2, 0]],
+  ['RNA mitochondrialne (MT-)', [2, 2, 2, 1]],
+  ['circRNA', [0, 2, 1, 0]],
+  ['rRNA', [0, 0, 2, 0]],
+  ['tRNA, miRNA i inne małe RNA', [0, 1, 1, 0]],
+  ['mRNA bakterii', [0, 1, 1, 0]],
+];
+const LBL = 196;
+const cw = (width - LBL) / cols.length;
+const colX = (j: number) => LBL + cw * (j + 0.5);
+const top = 112;
+const rowH = 30;
+
+// column glyphs
+const gy = 22;
+{
+  // poly(A) selection: bead with oligo-dT holding an RNA by its tail
+  const x = colX(0);
+  p.shape(ellipse(x - 26, gy + 8, 11, 11, { n: 18 }), 'var(--slate)', 1.4, 0.3);
+  p.line([[x - 15, gy + 8], [x + 2, gy + 8]], 'var(--mustard)', 3, 0.1, 0.5);
+  p.line([[x + 2, gy + 4], [x + 34, gy + 2]], 'var(--terra)', 2.2, 0.3, 1);
+}
+{
+  // depletion: rRNA loop with probes, pulled out
+  const x = colX(1);
+  p.line(ellipse(x - 6, gy + 8, 16, 9, { n: 22 }), 'var(--plum)', 2.4, 0.3, 1);
+  p.line([[x - 18, gy - 2], [x + 4, gy - 2]], 'var(--ink-2)', 2.4, 0.1, 0.5);
+  p.arrow([[x + 14, gy + 4], [x + 34, gy - 6]] as Pt[], 'var(--ink-2)', 1.3, 6);
+}
+{
+  // total: a mix of strands
+  const x = colX(2);
+  p.line(ellipse(x - 14, gy + 8, 12, 8, { n: 18 }), 'var(--plum)', 2.2, 0.3, 1);
+  p.line(spline([[x + 2, gy + 14], [x + 10, gy + 2], [x + 18, gy + 14], [x + 26, gy + 4]], false, 8), 'var(--terra)', 2.2, 0.3, 1);
+  p.line([[x - 6, gy - 2], [x + 6, gy - 2], [x + 6, gy - 8]], 'var(--teal)', 2.2, 0.2, 0.5);
+}
+{
+  // probes: two short probes side by side on an RNA
+  const x = colX(3);
+  p.line([[x - 30, gy + 12], [x + 30, gy + 12]], 'var(--terra)', 2.2, 0.3, 1);
+  p.line([[x - 14, gy + 4], [x - 1, gy + 4]], 'var(--denim)', 4, 0.1, 0.5);
+  p.line([[x + 1, gy + 4], [x + 14, gy + 4]], 'var(--teal)', 4, 0.1, 0.5);
+}
+
+// marks
+rows.forEach(([, v], i) => {
+  const y = top + i * rowH;
+  if (i % 2 === 0) p.fill(roundRect(4, y - 14, width - 8, 28, 4), 'var(--paper-deep)', 0.7, 0.4, [0, 0]);
+  v.forEach((m, j) => {
+    const x = colX(j);
+    const c = ellipse(x, y, 8, 8, { n: 18 });
+    if (m === 2) p.fill(c, 'var(--denim)', undefined, 0.3, [0.8, 0.8]);
+    if (m === 1) p.fill([...ellipse(x, y, 8, 8, { from: Math.PI / 2, sweep: Math.PI, n: 12 }), [x, y + 8]], 'var(--denim)', undefined, 0.2, [0.6, 0.6]);
+    p.outline(c, 'var(--ink-2)', 1.4, 0.2);
+  });
+});
+const H = top + rows.length * rowH + 30;
+const lgY = H - 14;
+const legend: [number, string, number][] = [[2, 'widać', LBL + 10], [1, 'częściowo albo zagłuszone', LBL + 100], [0, 'nie widać', LBL + 300]];
+legend.forEach(([m, , x]) => {
+  const c = ellipse(x, lgY - 4, 6.5, 6.5, { n: 14 });
+  if (m === 2) p.fill(c, 'var(--denim)', undefined, 0.3, [0.6, 0.6]);
+  if (m === 1) p.fill([...ellipse(x, lgY - 4, 6.5, 6.5, { from: Math.PI / 2, sweep: Math.PI, n: 10 }), [x, lgY + 2.5]], 'var(--denim)', undefined, 0.2, [0.5, 0.5]);
+  p.outline(c, 'var(--ink-2)', 1.2, 0.2);
+});
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {cols.map((c, j) => <text class="lbl-b" x={colX(j)} y="68" text-anchor="middle">{c}</text>)}
+  {sub.map((c, j) => <text class="lbl-s" x={colX(j)} y="84" text-anchor="middle">{c}</text>)}
+  {rows.map(([n], i) => <text class="lbl" x="12" y={top + i * rowH + 4}>{n}</text>)}
+  {legend.map(([, t, x]) => <text class="lbl-s" x={x + 12} y={lgY}>{t}</text>)}
+</svg>

@@ -1,0 +1,112 @@
+# Hasła rozdziału „Geny markerowe i geny podstawowe”.
+
+gen-markerowy:
+  termin: "gen markerowy (marker)"
+  ang: "marker gene"
+  krotko: "Gen, którego ekspresja odróżnia jedną grupę komórek od pozostałych, np. MS4A1 dla limfocytów B. Dobry marker jest jednocześnie czuły i swoisty."
+  zobacz: [czulosc, swoistosc]
+
+marker-negatywny:
+  termin: "marker negatywny"
+  ang: "negative marker"
+  krotko: "Gen, którego brak ekspresji wyróżnia grupę komórek, np. brak CD3D u komórek NK przy obecności NKG7."
+
+czulosc:
+  termin: "czułość markera"
+  ang: "sensitivity, detection rate"
+  krotko: "Odsetek komórek danego typu, w których marker wykryto. Marker o czułości 20 % pomija cztery na pięć komórek."
+
+swoistosc:
+  termin: "swoistość markera"
+  ang: "specificity"
+  krotko: "Odsetek komórek innych typów, w których markera nie wykryto. Niska swoistość oznacza, że gen świeci także poza swoją grupą."
+
+gen-podstawowy:
+  termin: "gen podstawowy (metabolizmu podstawowego)"
+  ang: "housekeeping gene"
+  krotko: "Gen potrzebny każdej komórce do życia, wyrażany we wszystkich tkankach, np. GAPDH albo ACTB. Jego ekspresja nie jest jednak wszędzie taka sama."
+
+rt-qpcr:
+  termin: "RT-qPCR"
+  ang: "reverse transcription quantitative PCR"
+  krotko: "Pomiar ilości RNA wybranego genu: RNA przepisuje się na cDNA, a w PCR mierzy się, po ilu cyklach produkt przekracza próg. Wynik odnosi się do genu referencyjnego."
+
+ekspresja-roznicowa:
+  termin: "ekspresja różnicowa"
+  ang: "differential expression"
+  krotko: "Różnica ekspresji genu między dwiema grupami komórek lub próbek, oceniana testem statystycznym."
+
+test-wilcoxona:
+  termin: "test Wilcoxona (Manna–Whitneya)"
+  ang: "Wilcoxon rank-sum test"
+  krotko: "Test nieparametryczny porównujący dwie grupy przez rangi wartości. Domyślny test markerów w Seurat; w scanpy wybiera się go opcją method=\"wilcoxon\"."
+
+auc:
+  termin: "AUC"
+  ang: "area under the ROC curve"
+  krotko: "Pole pod krzywą ROC. Dla markera: prawdopodobieństwo, że losowa komórka z grupy ma wyższą ekspresję niż losowa komórka spoza niej. 0,5 to brak różnicy, 1 to rozdział idealny."
+
+pseudobulk:
+  termin: "pseudobulk"
+  ang: "pseudobulk"
+  krotko: "Suma zliczeń wszystkich komórek jednego typu z jednej próbki, analizowana jak klasyczne RNA-seq. Jednostką porównania jest wtedy próbka (osoba)."
+
+dropout:
+  termin: "dropout (gubienie)"
+  ang: "dropout"
+  krotko: "Zero w macierzy zliczeń dla genu, który komórka wyraża, bo żadna z jego nielicznych cząsteczek nie została złapana. Dotyczy zwłaszcza genów o niskiej ekspresji."
+
+adnotacja-komorek:
+  termin: "adnotacja typów komórek"
+  ang: "cell type annotation"
+  krotko: "Nadanie klastrom albo pojedynczym komórkom nazw typów, na podstawie markerów albo przez porównanie z opisanym wcześniej zbiorem referencyjnym."
+
+rna-otoczenia:
+  termin: "RNA otoczenia"
+  ang: "ambient RNA"
+  krotko: "RNA z rozerwanych komórek, które pływa w zawiesinie i trafia do kropli razem z innymi komórkami. Dokłada każdej komórce trochę cudzych transkryptów."
+
+pbmc:
+  termin: "PBMC"
+  ang: "peripheral blood mononuclear cells"
+  krotko: "Jednojądrzaste komórki krwi obwodowej: limfocyty, monocyty i komórki dendrytyczne, oddzielone od erytrocytów i większości granulocytów przez wirowanie w gradiencie gęstości."
+
+hemoglobina:
+  termin: "hemoglobina"
+  ang: "haemoglobin"
+  krotko: "Białko erytrocytów, które wiąże tlen. U dorosłego składa się z łańcuchów kodowanych przez geny HBA1/HBA2 i HBB."
+
+interferon:
+  termin: "interferon"
+  ang: "interferon"
+  krotko: "Cytokina wydzielana po wykryciu wirusa. W komórkach, do których dotrze, włącza setki genów pobudzanych przez interferon (ISG, ang. interferon-stimulated genes), np. ISG15 i IFI6."
+
+niedotlenienie:
+  termin: "niedotlenienie (hipoksja)"
+  ang: "hypoxia"
+  krotko: "Stan zbyt małej ilości tlenu w tkance, częsty we wnętrzu guzów. Komórki włączają wtedy m.in. geny VEGFA i SLC2A1."
+
+geny-wczesnej-odpowiedzi:
+  termin: "geny wczesnej odpowiedzi"
+  ang: "immediate early genes"
+  krotko: "Geny, np. FOS, JUN i EGR1, które komórka włącza w ciągu minut po bodźcu albo stresie, zanim zdąży zbudować nowe białka."
+
+bialka-szoku-cieplnego:
+  termin: "białka szoku cieplnego"
+  ang: "heat shock proteins"
+  krotko: "Białka (np. HSPA1A), które pomagają innym białkom utrzymać kształt. Komórka wytwarza ich więcej w podwyższonej temperaturze i w stresie."
+
+dysocjacja:
+  termin: "dysocjacja tkanki"
+  ang: "tissue dissociation"
+  krotko: "Rozbicie tkanki na zawiesinę pojedynczych komórek enzymami i mechanicznie, przed pomiarem pojedynczych komórek."
+
+lncrna-jadrowe:
+  termin: "jądrowe lncRNA"
+  ang: "nuclear long non-coding RNA"
+  krotko: "Długie RNA, które nie koduje białka i zostaje w jądrze komórki, np. MALAT1 i NEAT1. W danych z pojedynczych jąder ich udział jest wyższy niż w danych z całych komórek."
+
+hla:
+  termin: "HLA (MHC)"
+  ang: "human leukocyte antigen, major histocompatibility complex"
+  krotko: "Białka na powierzchni komórek, które pokazują limfocytom T krótkie fragmenty białek. Klasę I ma prawie każda komórka z jądrem, klasę II głównie limfocyty B, monocyty i komórki dendrytyczne."

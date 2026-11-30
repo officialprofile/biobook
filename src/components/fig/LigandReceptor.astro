@@ -1,0 +1,85 @@
+---
+// Signalling from one cell to another: the sending cell releases a ligand,
+// the ligand binds a receptor on the receiving cell, a chain of proteins
+// passes phosphate groups along, and a transcription factor switches on a
+// gene in the nucleus.
+import { ink, blob, ellipse, spline, rng, arrowHead, type Pt } from '../../lib/sketch';
+import { proteinBlob } from '../../lib/shapes';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Ligand, receptor i szlak sygnałowy' } = Astro.props;
+const H = 330;
+type S = { d: string; fill: string; op?: number };
+const sh: S[] = [];
+const path = (pts: Pt[], seed: string, size = 1.8, fill = 'var(--ink)') => sh.push({ d: ink(pts, { size, seed, amp: 0.5, taper: 2 }), fill });
+const closed = (pts: Pt[], fill: string, seed: string, size = 2) => {
+  sh.push({ d: blob(pts, { seed: `${seed}f`, amp: 1 }), fill });
+  sh.push({ d: ink(pts, { size, closed: true, seed: `${seed}i`, amp: 0.7 }), fill: 'var(--ink)' });
+};
+const arrow = (pts: Pt[], seed: string, fill = 'var(--ink-2)') => {
+  path(pts, seed, 1.5, fill);
+  arrowHead(pts, 8).forEach((h, k) => path(h, `${seed}h${k}`, 1.4, fill));
+};
+
+// sending cell on the left, cut by the figure edge
+closed(spline([[-40, 30], [70, 40], [118, 150], [80, 270], [-40, 300]], false, 14), 'var(--oat)', 'lr-send', 2.2);
+// receiving cell
+const rc = spline([[262, 40], [520, 22], [660, 110], [650, 262], [460, 312], [270, 290], [236, 170]], true, 14);
+closed(rc, 'var(--oat)', 'lr-recv', 2.2);
+// nucleus
+const nx = 530;
+const ny = 190;
+closed(ellipse(nx, ny, 92, 68, { n: 60 }), 'var(--lav)', 'lr-nuc', 1.8);
+// ligands leaving the sending cell and one bound to the receptor
+const r = rng('lr-lig');
+const ligs: Pt[] = [[140, 120], [168, 168], [150, 214], [196, 130]];
+ligs.forEach((p, i) => closed(ellipse(p[0] + r() * 4, p[1] + r() * 4, 7, 7, { n: 16 }), 'var(--terra)', `lr-l${i}`, 1.2));
+// receptor crossing the membrane at the left edge of the receiving cell
+const rx = 246;
+const ry = 160;
+closed([[rx - 30, ry - 18], [rx - 10, ry - 22], [rx - 10, ry + 22], [rx - 30, ry + 18], [rx - 30, ry - 18]], 'var(--sage)', 'lr-rec-out', 1.4);
+closed([[rx - 10, ry - 6], [rx + 22, ry - 6], [rx + 22, ry + 6], [rx - 10, ry + 6], [rx - 10, ry - 6]], 'var(--sage)', 'lr-rec-tm', 1.3);
+closed([[rx + 22, ry - 16], [rx + 44, ry - 14], [rx + 44, ry + 14], [rx + 22, ry + 16], [rx + 22, ry - 16]], 'var(--sage)', 'lr-rec-in', 1.4);
+closed(ellipse(rx - 38, ry, 7, 7, { n: 16 }), 'var(--terra)', 'lr-lb', 1.2);
+arrow([[200, 140], [214, 150], [rx - 48, ry - 4]], 'lr-a0', 'var(--ink-3)');
+// signalling chain: kinases with phosphates, then a TF into the nucleus
+const k1: Pt = [rx + 82, ry - 40];
+const k2: Pt = [rx + 128, ry + 30];
+const tfOut: Pt = [rx + 190, ry - 50];
+const tfIn: Pt = [nx - 18, ny + 14];
+for (const [p, seed, fill] of [[k1, 'lr-k1', 'var(--sky)'], [k2, 'lr-k2', 'var(--sky)'], [tfOut, 'lr-tf1', 'var(--mustard)'], [tfIn, 'lr-tf2', 'var(--mustard)']] as [Pt, string, string][]) {
+  sh.push(...proteinBlob(p[0], p[1], 15, seed, fill));
+}
+const phos = [[k1[0] + 14, k1[1] - 14], [k2[0] + 14, k2[1] - 14], [tfOut[0] + 14, tfOut[1] - 14], [tfIn[0] + 14, tfIn[1] - 14]] as Pt[];
+arrow([[rx + 48, ry - 8], [rx + 58, ry - 24], [k1[0] - 18, k1[1] + 4]], 'lr-a1');
+arrow([[k1[0] + 4, k1[1] + 18], [k1[0] + 18, k1[1] + 40], [k2[0] - 16, k2[1] - 6]], 'lr-a2');
+arrow([[k2[0] + 18, k2[1] - 10], [k2[0] + 40, k2[1] - 40], [tfOut[0] - 8, tfOut[1] + 18]], 'lr-a3');
+arrow([[tfOut[0] + 18, tfOut[1] + 6], [tfOut[0] + 50, tfOut[1] + 20], [tfIn[0] - 14, tfIn[1] - 16]], 'lr-a4');
+// DNA in the nucleus with the gene switched on, mRNA leaving
+const dna: Pt[] = Array.from({ length: 30 }, (_, k) => [nx - 70 + k * 4.8, ny + 34 + Math.sin(k / 2.2) * 3]);
+path(dna, 'lr-dna', 2.6, 'var(--denim)');
+path([[nx - 6, ny + 44], [nx + 46, ny + 44]], 'lr-gene', 5, 'var(--accent-soft)');
+const mrna: Pt[] = Array.from({ length: 22 }, (_, k) => [nx + 22 + k * 3.4, ny + 6 - k * 2.4 + Math.sin(k / 1.6) * 3]);
+path(mrna, 'lr-mrna', 2, 'var(--accent)');
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {sh.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  {phos.map((p) => (
+    <g>
+      <circle cx={p[0]} cy={p[1]} r="7" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="1.1" />
+      <text class="lbl-b" x={p[0]} y={p[1] + 3.5} font-size="9" text-anchor="middle">P</text>
+    </g>
+  ))}
+  <text class="lbl-s" x="12" y="24">komórka wysyłająca</text>
+  <text class="lbl-s" x="148" y="246" text-anchor="middle">ligand</text>
+  <text class="lbl-s" x={rx - 4} y={ry + 42} text-anchor="middle">receptor</text>
+  <text class="lbl-s" x={k2[0] + 6} y={k2[1] + 36} text-anchor="middle">szlak sygnałowy</text>
+  <text class="lbl-s" x={nx + 4} y={ny - 46} text-anchor="middle">jądro</text>
+  <text class="lbl-s" x={nx} y={ny + 88} text-anchor="middle">czynnik transkrypcyjny włącza gen</text>
+  <text class="lbl-s" x={nx + 98} y={ny - 30} text-anchor="middle">mRNA</text>
+  <text class="lbl-s" x="420" y="70" text-anchor="middle">komórka odbierająca</text>
+</svg>

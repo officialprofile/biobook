@@ -1,0 +1,138 @@
+---
+lead: "Gen to odcinek DNA, który komórka przepisuje na RNA. Zanim z tej kopii powstanie gotowe mRNA, komórka wycina z niej introny, dodaje czapeczkę na początku i ogon poli(A) na końcu, a z jednego genu umie złożyć kilka różnych cząsteczek. Każdy z tych kroków widać w odczytach."
+---
+import GeneModel from '../../components/fig/GeneModel.astro';
+import Splicing from '../../components/fig/Splicing.astro';
+import ReadsOnGene from '../../components/fig/ReadsOnGene.astro';
+import IsoformReads from '../../components/widget/IsoformReads.astro';
+
+Po <T id="mapowanie">mapowaniu</T> danych RNA część <T id="odczyt">odczytów</T> leży na genomie w jednym kawałku, a część jest rozcięta na dwa kawałki odległe o setki albo tysiące par zasad. Część trafia do środka <T id="gen">genu</T>, w odcinki, których w gotowym mRNA nie ma. Plik z opisem genów podaje dla jednego genu kilkanaście wersji transkryptu z identyfikatorami w rodzaju `ENST00000335295.4`. Najłatwiej zrozumieć te obrazy na jednym konkretnym, małym genie.
+
+## Budowa genu
+
+Weźmy gen <i>HBB</i>. Koduje on łańcuch beta <T id="hemoglobina">hemoglobiny</T>, białka, które w czerwonych krwinkach przenosi tlen. Leży na chromosomie 11 i jest mały, więc da się go narysować w skali.
+
+<Figure caption="Gen HBB (transkrypt HBB-201) w skali, w kierunku transkrypcji. Grube prostokąty to sekwencja kodująca, cienkie to UTR, linia ze strzałkami to introny.">
+  <GeneModel />
+</Figure>
+
+Przed genem leży <T id="promotor">promotor</T>, odcinek DNA, do którego przyłączają się białka uruchamiające przepisywanie. Kopia zaczyna się w <T id="tss">miejscu startu transkrypcji</T> (TSS), na rysunku oznaczonym zagiętą strzałką. Dalej idą na przemian <T id="ekson">egzony</T> i <T id="intron">introny</T>. Egzony zostają w gotowym mRNA, introny komórka wycina. <i>HBB</i> ma trzy egzony (142, 223 i 263 nukleotydy) i dwa introny (130 i 850 nukleotydów).
+
+Nie cały egzon koduje białko. Pierwsze 50 nukleotydów mRNA <i>HBB</i>, aż do <T id="kodon">kodonu</T> start `ATG`, to <T id="utr">5′ UTR</T>, odcinek niekodujący. Od `ATG` do kodonu stop `TAA` biegnie <T id="cds">sekwencja kodująca</T> (CDS): 444 nukleotydy, czyli 147 <T id="aminokwas">aminokwasów</T> i kodon stop. Za kodonem stop jest 3′ UTR, w <i>HBB</i> 134 nukleotydy. W nim leży <T id="sygnal-poliadenylacji">sygnał poliadenylacji</T> `AATAAA`, który wyznacza koniec cząsteczki.
+
+<i>HBB</i> jest wyjątkowo zwarty. Typowy gen człowieka kodujący białko ma w medianie 26 tysięcy par zasad, a jego mRNA około 2,9 tysiąca nukleotydów. Ma 9 egzonów o medianie 131 nukleotydów i introny o medianie 1747 nukleotydów; najdłuższy znany intron, w genie <i>ROBO2</i>, ma 1,16 miliona par zasad. W adnotacji GENCODE 50 egzony głównych transkryptów genów (po jednym na gen, zestaw <T id="mane-select">MANE Select</T>) zajmują razem 2,3 % genomu, a ich introny 34,6 %. Odczyt z losowego miejsca genomu częściej trafi więc w intron niż w egzon.
+
+## Transkrypcja
+
+<T id="transkrypcja">Transkrypcję</T> genów kodujących białka prowadzi enzym <T id="polimeraza-rna">polimeraza RNA II</T> (Pol II). Rozplata DNA w TSS i dokłada nukleotydy RNA komplementarne do jednej nici, <T id="nic-matrycowa">nici matrycowej</T>. Powstające RNA ma więc sekwencję drugiej nici, <T id="nic-sensowna">nici sensownej</T>, z uracylem (U) zamiast tyminy. Pol II przesuwa się z prędkością około 1–6 tysięcy nukleotydów na minutę. Gen o medianowej długości przepisuje w kilka do kilkudziesięciu minut, gen długości miliona par zasad w kilka do kilkunastu godzin.
+
+Geny leżą na obu niciach DNA. <T id="genom-referencyjny">Genom referencyjny</T> zapisuje tylko jedną nić każdego chromosomu, <T id="nic-plus-minus">nić plus</T>. Gen na nici plus przepisywany jest w stronę rosnących współrzędnych. Gen na nici minus, taki jak <i>HBB</i>, w stronę malejących: jego TSS ma największą współrzędną, a sekwencja mRNA to <T id="odwrotne-dopelnienie">odwrotne dopełnienie</T> fragmentu genomu.
+
+## Od pre-mRNA do mRNA
+
+Pierwsza kopia genu to <T id="pre-mrna">pre-mRNA</T>, z egzonami i intronami. W jądrze komórka zmienia ją w trzech krokach, w dużej części jeszcze w trakcie transkrypcji.
+
+1. **Czapeczka.** Gdy RNA ma około 25 nukleotydów, enzymy dołączają do jego końca 5′ zmienioną guaninę, <T id="czapeczka">czapeczkę 5′</T>. Chroni koniec przed rozkładem i pozwala rybosomowi znaleźć mRNA.
+2. **Splicing.** <T id="splicing">Splicing</T> wycina introny i łączy sąsiednie egzony. Robi to <T id="spliceosom">spliceosom</T>, kompleks pięciu małych RNA jądrowych (<T id="snrna">snRNA</T>) i ponad stu białek. Rozpoznaje on granice intronu, czyli <T id="miejsce-splicingowe">miejsca splicingowe</T>. 99,24 % intronów ssaków zaczyna się od `GT` i kończy na `AG` (licząc na nici genu); kolejne 0,69 % to pary `GC`–`AG`. Wycięty intron ma kształt lassa i szybko się rozpada.
+3. **Ogon poli(A).** 10–30 nukleotydów za sygnałem `AAUAAA` białka tną RNA, a do nowego końca 3′ dokładają ciąg adenin, <T id="ogon-polia">ogon poli(A)</T>. To <T id="poliadenylacja">poliadenylacja</T>. W <i>HBB</i> sygnał leży 21 nukleotydów przed końcem transkryptu. Ogona nie ma w genomie, komórka dokłada go bez matrycy. W ludzkich komórkach HeLa i mysich fibroblastach NIH 3T3 mediana jego długości wynosi 50–100 nukleotydów.
+
+Gotowe <T id="mrna">mRNA</T> wychodzi do cytoplazmy, gdzie <T id="rybosom">rybosomy</T> tłumaczą je na <T id="bialko">białko</T>.
+
+<Figure caption="Od pre-mRNA do mRNA. Ta sama cząsteczka może zostać złożona na dwa sposoby; izoforma B nie ma egzonu 3.">
+  <Splicing />
+</Figure>
+
+## Jeden gen, wiele izoform
+
+Komórka nie zawsze łączy egzony tak samo. Pominięty egzon, inny koniec egzonu i zostawiony intron to <T id="splicing-alternatywny">splicing alternatywny</T>. Według pomiarów z 2008 roku dotyczy około 95 % genów z więcej niż jednym egzonem. Inny TSS i inne miejsce poliadenylacji to osobne mechanizmy, które też dają różne wersje cząsteczki. Każda wersja cząsteczki to <T id="izoforma">izoforma</T>, w adnotacji opisana jako osobny <T id="transkrypt">transkrypt</T>.
+
+Nawet mały <i>HBB</i> ma w adnotacji GENCODE 50 dziewiętnaście transkryptów. Cztery z nich wyglądają tak:
+
+<Figure caption="Cztery z 19 transkryptów HBB w GENCODE 50, we współrzędnych genomu. Introny skrócone do stałej przerwy; strzałki pokazują kierunek transkrypcji.">
+  <GeneModel mode="isoforms" />
+</Figure>
+
+- **HBB-201** to główny transkrypt genu. Ma znacznik MANE Select: ten sam transkrypt wybrały obie główne bazy adnotacji, Ensembl i RefSeq (baza NCBI), i to według niego opisuje się <T id="wariant">warianty</T> w genie.
+- **HBB-202** ma inny początek: dwa dodatkowe egzony leżą przed TSS głównego transkryptu. Koduje ten sam początek białka, ale jest niekompletny: kończy się w drugim egzonie i ma znaczniki `mRNA_end_NF` i `cds_end_NF` (koniec nieznany).
+- **HBB-203** to krótki fragment, który zaczyna się 24 nukleotydy wewnątrz pierwszego intronu, a drugi intron ma wycięty. Ten kawałek niewyciętego intronu wystarcza do typu `retained_intron`, czyli transkryptu z <T id="zatrzymany-intron">zatrzymanym intronem</T>.
+- **HBB-205** ma pierwszy egzon krótszy o 16 nukleotydów, bo komórka użyła innego miejsca splicingowego. 16 nie dzieli się przez 3, więc przesuwa się <T id="ramka-odczytu">ramka odczytu</T> i kodon stop pojawia się za wcześnie. Taki transkrypt rozkłada mechanizm <T id="nmd">NMD</T>, stąd typ `nonsense_mediated_decay`.
+
+## Adnotacja: plik GTF i identyfikatory
+
+Położenie genów, transkryptów i egzonów podaje <T id="adnotacja">adnotacja</T>, zwykle w formacie <T id="gtf">GTF</T>. To plik tekstowy z dziewięcioma kolumnami rozdzielonymi tabulatorem: chromosom, źródło, typ wiersza, początek, koniec (liczone od 1, koniec należy do odcinka), wynik, nić, faza (0, 1 lub 2: ile zasad dzieli początek odcinka od pierwszego pełnego kodonu; tylko w wierszach `CDS`, `start_codon` i `stop_codon`) i atrybuty. Fragment GTF z GENCODE 50 dla <i>HBB</i>, z atrybutami skróconymi do najważniejszych:
+
+```
+chr11  HAVANA  gene        5225464  5229395  .  -  .  gene_id "ENSG00000244734.6"; gene_type "protein_coding"; gene_name "HBB"; hgnc_id "HGNC:4827";
+chr11  HAVANA  transcript  5225464  5227071  .  -  .  gene_id "ENSG00000244734.6"; transcript_id "ENST00000335295.4"; transcript_type "protein_coding"; transcript_name "HBB-201"; tag "MANE_Select";
+chr11  HAVANA  exon        5226930  5227071  .  -  .  transcript_id "ENST00000335295.4"; exon_number 1; exon_id "ENSE00001829867.2";
+chr11  HAVANA  exon        5226577  5226799  .  -  .  transcript_id "ENST00000335295.4"; exon_number 2; exon_id "ENSE00001057381.1";
+chr11  HAVANA  exon        5225464  5225726  .  -  .  transcript_id "ENST00000335295.4"; exon_number 3; exon_id "ENSE00001600613.2";
+```
+
+Egzon 1 ma tu największe współrzędne, bo gen leży na nici minus. `HAVANA` w drugiej kolumnie to zespół, który opisał gen ręcznie. Prawdziwy plik ma też wiersze `CDS`, `UTR`, `start_codon` i `stop_codon`.
+
+Każdy element ma <T id="identyfikator-ensembl">identyfikator Ensembl</T>: `ENSG` dla genu, `ENST` dla transkryptu, `ENSE` dla egzonu, `ENSP` dla białka. Liczba po kropce to wersja; rośnie, gdy zmienia się opis elementu. Ten sam gen ma też <T id="symbol-genu">symbol</T> nadany przez komitet HGNC, tu <i>HBB</i> i numer `HGNC:4827`. Symbole są wygodne, ale się zmieniają, a identyfikatory Ensembl bez wersji zmieniają się rzadko.
+
+Atrybut `gene_type` podaje <T id="biotyp">biotyp</T> genu. Plik GTF GENCODE 50 dla chromosomów głównych i `chrM` opisuje 78 733 geny:
+
+| gene_type | Liczba genów | Co to jest |
+|---|---|---|
+| `lncRNA` | 34 866 | długie RNA niekodujące białka (<T id="lncrna">lncRNA</T>) |
+| `protein_coding` | 20 107 | geny kodujące białka |
+| pseudogeny (14 typów) | 15 199 | niedziałające kopie genów, np. `processed_pseudogene` |
+| `misc_RNA`, `snRNA`, `miRNA`, `snoRNA` i inne | 7 111 | RNA niekodujące, w większości krótkie, oraz rRNA i tRNA mitochondriów; opisane w <Ch slug="rodzaje-rna">rozdziale</Ch> o rodzajach RNA |
+| `TEC` i pozostałe | 1 450 | geny do potwierdzenia (TEC), geny przeciwciał i receptorów limfocytów T, 19 artefaktów |
+
+Na tych 78 733 genach adnotacja opisuje 644 292 transkrypty, średnio ponad osiem na gen. Strona ze statystykami GENCODE grupuje te same geny inaczej: podaje 19 442 geny kodujące białka, bo pomija 665 genów typu „readthrough” (transkryptów przechodzących przez dwa sąsiednie geny), geny TEC dolicza do lncRNA, a pseudogeny rRNA do krótkich RNA.
+
+## Jak to wygląda w danych
+
+Odczyt RNA trafia w jedno z kilku miejsc względem genu:
+
+- **Egzon.** Odczyt z dojrzałego mRNA leżący w całości w jednym egzonie.
+- **Złącze egzonów.** Odczyt przechodzi przez <T id="zlacze-splicingowe">złącze splicingowe</T>, więc na genomie leży w dwóch kawałkach rozdzielonych intronem. Program mapujący STAR zapisuje go w pliku BAM z operacją `N` w polu <T id="cigar">CIGAR</T>, na przykład `60M850N40M`, a wszystkie znalezione złącza zbiera w pliku `SJ.out.tab`.
+- **Intron.** Odczyt z pre-mRNA, z <T id="dna-genomowe">DNA genomowego</T> albo z transkryptu z zatrzymanym intronem.
+- **Poza genami.** Odczyt w <T id="obszar-miedzygenowy">obszarze międzygenowym</T>: z genu nieobecnego w adnotacji, z DNA genomowego albo z szumu.
+
+<Figure caption="Schemat odczytów na jednym genie w dwóch rodzajach bibliotek.">
+  <ReadsOnGene />
+</Figure>
+
+Wiele metod dla pojedynczych komórek, w tym 10x Chromium 3′, chwyta mRNA primerem <T id="oligo-dt">oligo-dT</T> za ogon poli(A) i odczytuje tylko kilkaset nukleotydów przy końcu 3′. To zamierzone <T id="obciazenie-3">obciążenie 3′</T>: każda cząsteczka daje odczyty z tego samego końca, więc dobrze się je liczy, ale mało widać ze splicingu. Oligo-dT przyłącza się też do odcinków bogatych w adeniny wewnątrz RNA. Ten <T id="priming-wewnetrzny">priming wewnętrzny</T> daje odczyty ze środka genów i z intronów pre-mRNA. W danych z trzech metod pojedynczych komórek (SMART-seq2, inDrop i 10x Chromium) analizowanych w 2018 roku 15–25 % odczytów zawierało sekwencje intronów, w większości z takich miejsc. 10x Genomics podaje dla nowszych bibliotek 20–40 %. Na proporcji odczytów z intronów i z egzonów opiera się <T id="predkosc-rna">prędkość RNA</T>, szacunek, czy ekspresja genu w komórce rośnie, czy maleje.
+
+Krótki odczyt rzadko wystarcza, żeby wskazać izoformę. Odczyt z egzonu wspólnego dla kilku izoform pasuje do każdej z nich. Rozstrzygają odczyty przez złącza występujące tylko w części izoform i odczyty z egzonów, których część izoform nie ma. Długie odczyty z sekwenatorów Nanopore i PacBio obejmują często całą cząsteczkę mRNA, więc pokazują izoformę wprost. W przykładzie poniżej gen ma trzy izoformy: A (egzony 1-2-3-4), B (bez egzonu 3) i C (bez egzonu 2), a odczyty to stały, ręcznie ułożony zestaw. Jeden krótki odczyt leży w intronie i nie pasuje do żadnej izoformy. Wybierz izoformę i długość odczytów.
+
+<IsoformReads />
+
+Programy liczące ekspresję na poziomie genów, na przykład `featureCounts` albo Cell Ranger, sumują odczyty ze wszystkich izoform genu. Programy liczące izoformy, takie jak Salmon, kallisto i IsoQuant, rozdzielają niejednoznaczne odczyty między izoformy statystycznie.
+
+## Na co uważać
+
+- Używaj tej samej wersji genomu i adnotacji przy mapowaniu i przy liczeniu. Identyfikatory z wersją (`ENSG00000244734.6`) nie połączą się z identyfikatorami bez wersji ani z inną wersją; obcięcie końcówki `.6` rozwiązuje problem tylko wtedy, gdy obie adnotacje opisują ten sam zestaw genów.
+- Łącz tabele po identyfikatorach Ensembl, nie po symbolach. Symbole się zmieniają, a w adnotacji zdarzają się dwa geny o tym samym symbolu.
+- Biblioteka, która zachowuje informację o nici, pozwala odróżnić odczyty genu od odczytów genu leżącego na przeciwnej nici w tym samym miejscu. Sprawdź, jak była przygotowana, zanim ustawisz parametr nici w programie liczącym.
+- Biotyp `protein_coding` opisuje gen, a `transcript_type` każdy transkrypt osobno. Gen kodujący białko ma często transkrypty typu `retained_intron` albo `nonsense_mediated_decay`.
+- Odczyty z intronów w bibliotece z całych komórek nie zawsze pochodzą z pre-mRNA. Równomierne pokrycie intronów i obszarów międzygenowych na obu niciach wskazuje na DNA genomowe w próbce.
+
+## Źródła
+
+<div class="sources">
+
+1. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdział 6.
+2. Piovesan A. i in. Human protein-coding genes and gene feature statistics in 2019. *BMC Research Notes* 12, 315 (2019). [doi:10.1186/s13104-019-4343-8](https://doi.org/10.1186/s13104-019-4343-8)
+3. Jonkers I., Lis J. T. Getting up to speed with transcription elongation by RNA polymerase II. *Nature Reviews Molecular Cell Biology* 16, 167–177 (2015). [doi:10.1038/nrm3953](https://doi.org/10.1038/nrm3953)
+4. Burset M., Seledtsov I. A., Solovyev V. V. Analysis of canonical and non-canonical splice sites in mammalian genomes. *Nucleic Acids Research* 28, 4364–4375 (2000). [doi:10.1093/nar/28.21.4364](https://doi.org/10.1093/nar/28.21.4364)
+5. Proudfoot N. J. Ending the message: poly(A) signals then and now. *Genes & Development* 25, 1770–1782 (2011). [doi:10.1101/gad.17268411](https://doi.org/10.1101/gad.17268411)
+6. Chang H. i in. TAIL-seq: genome-wide determination of poly(A) tail length and 3′ end modifications. *Molecular Cell* 53, 1044–1052 (2014). [doi:10.1016/j.molcel.2014.02.007](https://doi.org/10.1016/j.molcel.2014.02.007)
+7. Pan Q. i in. Deep surveying of alternative splicing complexity in the human transcriptome by high-throughput sequencing. *Nature Genetics* 40, 1413–1415 (2008). [doi:10.1038/ng.259](https://doi.org/10.1038/ng.259)
+8. Mudge J. M. i in. GENCODE 2025: reference gene annotation for human and mouse. *Nucleic Acids Research* 53, D966–D975 (2025). [doi:10.1093/nar/gkae1078](https://doi.org/10.1093/nar/gkae1078)
+9. GENCODE, wydanie 50 (Ensembl 116): plik `gencode.v50.annotation.gtf.gz` i statystyki wydania. [gencodegenes.org](https://www.gencodegenes.org/human/stats.html)
+10. Dyer S. C. i in. Ensembl 2025. *Nucleic Acids Research* 53, D948–D957 (2025). [doi:10.1093/nar/gkae1071](https://doi.org/10.1093/nar/gkae1071)
+11. Seal R. L. i in. Genenames.org: the HGNC resources in 2023. *Nucleic Acids Research* 51, D1003–D1009 (2023). [doi:10.1093/nar/gkac888](https://doi.org/10.1093/nar/gkac888)
+12. Morales J. i in. A joint NCBI and EMBL-EBI transcript set for clinical genomics and research. *Nature* 604, 310–315 (2022). [doi:10.1038/s41586-022-04558-8](https://doi.org/10.1038/s41586-022-04558-8)
+13. Dobin A. i in. STAR: ultrafast universal RNA-seq aligner. *Bioinformatics* 29, 15–21 (2013). [doi:10.1093/bioinformatics/bts635](https://doi.org/10.1093/bioinformatics/bts635)
+14. Zheng G. X. Y. i in. Massively parallel digital transcriptional profiling of single cells. *Nature Communications* 8, 14049 (2017). [doi:10.1038/ncomms14049](https://doi.org/10.1038/ncomms14049)
+15. La Manno G. i in. RNA velocity of single cells. *Nature* 560, 494–498 (2018). [doi:10.1038/s41586-018-0414-6](https://doi.org/10.1038/s41586-018-0414-6)
+16. Glinos D. A. i in. Transcriptome variation in human tissues revealed by long-read sequencing. *Nature* 608, 353–359 (2022). [doi:10.1038/s41586-022-05035-y](https://doi.org/10.1038/s41586-022-05035-y)
+
+</div>

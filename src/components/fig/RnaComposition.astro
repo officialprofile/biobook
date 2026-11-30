@@ -1,0 +1,89 @@
+---
+// RNA in a typical mammalian cell, after Palazzo & Lee 2015 (Table 1):
+// top, share of RNA mass (range midpoints scaled to 100 %, labels give the
+// published ranges); bottom, molecules per cell on a log scale (ranges).
+import { roundRect } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Skład RNA komórki ssaka' } = Astro.props;
+const p = new Pen('comp');
+
+// mass, % of total RNA (min, max)
+const mass = [
+  { n: 'rRNA', lo: 80, hi: 90, fill: 'var(--plum)' },
+  { n: 'tRNA', lo: 10, hi: 15, fill: 'var(--teal)' },
+  { n: 'mRNA', lo: 3, hi: 7, fill: 'var(--terra)' },
+  { n: 'reszta', lo: 0.2, hi: 1.2, fill: 'var(--slate)' },
+];
+const mid = mass.map((m) => (m.lo + m.hi) / 2);
+const tot = mid.reduce((a, b) => a + b, 0);
+const bx0 = 8;
+const bx1 = width - 8;
+const by = 30;
+let x = bx0;
+const segs = mass.map((m, i) => {
+  const w = ((bx1 - bx0) * mid[i]) / tot;
+  const s = { ...m, x0: x, x1: x + w };
+  x += w;
+  return s;
+});
+segs.forEach((s) => p.fill(roundRect(s.x0, by, Math.max(2, s.x1 - s.x0), 26, 2), s.fill, undefined, 0.4, [0, 0]));
+p.outline(roundRect(bx0, by, bx1 - bx0, 26, 3), 'var(--ink)', 1.6, 0.4);
+segs.slice(0, -1).forEach((s) => p.line([[s.x1, by], [s.x1, by + 26]], 'var(--ink)', 1.2, 0.1, 0));
+const cen = segs.map((s) => (s.x0 + s.x1) / 2);
+const massLbl = [
+  { x: cen[0], t: 'rRNA 80–90 %', anchor: 'middle', y: by + 18, inside: true },
+  { x: cen[1] - 8, t: 'tRNA 10–15 %', anchor: 'end', y: by + 46, inside: false },
+  { x: cen[2] - 8, t: 'mRNA 3–7 %', anchor: 'end', y: by + 64, inside: false },
+  { x: cen[3] - 8, t: 'pozostałe RNA razem poniżej 1,5 %', anchor: 'end', y: by + 82, inside: false },
+];
+massLbl.slice(1).forEach((l, i) => p.line([[cen[i + 1], by + 28], [cen[i + 1], l.y - 2]], 'var(--ink-3)', 1, 0.1, 0));
+
+// molecules per cell (log10 scale)
+const rows = [
+  { n: 'tRNA', lo: 3e7, hi: 1e8, fill: 'var(--teal)' },
+  { n: 'rRNA (rybosomy)', lo: 3e6, hi: 1e7, fill: 'var(--plum)' },
+  { n: 'mRNA', lo: 3e5, hi: 1e6, fill: 'var(--terra)' },
+  { n: 'snRNA', lo: 1e5, hi: 5e5, fill: 'var(--slate)' },
+  { n: 'snoRNA', lo: 2e5, hi: 3e5, fill: 'var(--slate)' },
+  { n: 'miRNA', lo: 1e5, hi: 3e5, fill: 'var(--slate)' },
+  { n: 'lncRNA (bez XIST)', lo: 3e3, hi: 5e4, fill: 'var(--slate)' },
+  { n: 'circRNA', lo: 3e3, hi: 2e4, fill: 'var(--slate)' },
+  { n: 'pre-mRNA', lo: 1e3, hi: 1e4, fill: 'var(--mustard)' },
+  { n: 'XIST', lo: 1e2, hi: 2e3, fill: 'var(--slate)' },
+];
+const top = 150;
+const rowH = 21;
+const ax0 = 150;
+const ax1 = width - 30;
+const L0 = 2;
+const L1 = 8;
+const X = (v: number) => ax0 + ((Math.log10(v) - L0) / (L1 - L0)) * (ax1 - ax0);
+const axisY = top + rows.length * rowH + 4;
+const ticks = [
+  [1e2, '100'], [1e3, '1000'], [1e4, '10 tys.'], [1e5, '100 tys.'], [1e6, '1 mln'], [1e7, '10 mln'], [1e8, '100 mln'],
+] as [number, string][];
+const grid = ticks.map(([v]) => X(v));
+rows.forEach((r, i) => {
+  const y = top + i * rowH;
+  p.fill(roundRect(X(r.lo), y - 6, Math.max(6, X(r.hi) - X(r.lo)), 12, 4), r.fill, undefined, 0.3, [0, 0]);
+  p.outline(roundRect(X(r.lo), y - 6, Math.max(6, X(r.hi) - X(r.lo)), 12, 4), 'var(--ink-2)', 1.1, 0.3);
+});
+p.line([[ax0, axisY], [ax1, axisY]], 'var(--ink-3)', 1.2, 0.1, 0);
+const H = axisY + 40;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {grid.map((gx) => <line x1={gx} x2={gx} y1={top - 14} y2={axisY} stroke="var(--rule)" stroke-width="1" />)}
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <text class="lbl-b" x={bx0} y="18">udział w masie RNA</text>
+  {massLbl.map((l) => <text class={l.inside ? 'lbl-b' : 'lbl-s'} x={l.x} y={l.y} text-anchor={l.anchor}>{l.t}</text>)}
+  <text class="lbl-b" x={bx0} y={top - 22}>liczba cząsteczek w komórce</text>
+  {rows.map((r, i) => <text class="lbl-s" x={ax0 - 10} y={top + i * rowH + 4} text-anchor="end">{r.n}</text>)}
+  {ticks.map(([v, t]) => <text class="lbl-s" x={X(v)} y={axisY + 16} text-anchor="middle">{t}</text>)}
+  <text class="lbl-s" x={(ax0 + ax1) / 2} y={axisY + 32} text-anchor="middle">skala logarytmiczna</text>
+</svg>

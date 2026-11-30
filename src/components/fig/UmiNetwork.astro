@@ -1,0 +1,80 @@
+---
+// UMI deduplication for reads of one gene in one cell, in the style of the
+// UMI-tools "directional" method: a UMI one letter away from a UMI with at
+// least 2n-1 reads (n = its own count) is treated as a sequencing or PCR error
+// of that UMI. Counts are made up for the example.
+import { Pen, type Pt } from '../../lib/biblio';
+import { ellipse, spline } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Łączenie UMI w cząsteczki' } = Astro.props;
+interface Node {
+  id: string;
+  umi: string;
+  n: number;
+  x: number;
+  y: number;
+}
+const nodes: Node[] = [
+  { id: 'a', umi: 'ACGTTA', n: 12, x: 110, y: 74 },
+  { id: 'b', umi: 'ACGTTC', n: 1, x: 44, y: 146 },
+  { id: 'c', umi: 'ACGCTA', n: 2, x: 190, y: 150 },
+  { id: 'd', umi: 'GGATCA', n: 5, x: 330, y: 80 },
+  { id: 'e', umi: 'GGATCT', n: 4, x: 440, y: 80 },
+  { id: 'f', umi: 'TTCAGG', n: 3, x: 590, y: 80 },
+];
+const r = (n: number) => 9 + 4.2 * Math.sqrt(n);
+const by = Object.fromEntries(nodes.map((d) => [d.id, d]));
+const p = new Pen('umi');
+// molecules = groups; shaded patch behind each
+const groups = [['a', 'b', 'c'], ['d'], ['e'], ['f']];
+groups.forEach((g) => {
+  const ns = g.map((id) => by[id]);
+  if (ns.length === 1) {
+    const d = ns[0];
+    p.fill(ellipse(d.x, d.y, r(d.n) + 14, r(d.n) + 14, { n: 30 }), 'var(--sage)', { amp: 1.2, op: 0.45 });
+  } else {
+    const pts: Pt[] = [[30, 40], [130, 30], [220, 100], [222, 184], [120, 184], [14, 184], [14, 110]];
+    p.fill(spline(pts, true, 8), 'var(--sage)', { amp: 1.2, op: 0.45 });
+  }
+});
+// edges: one letter apart
+const edge = (a: Node, b: Node, merge: boolean) => {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const l = Math.hypot(dx, dy);
+  const s: Pt = [a.x + (dx / l) * (r(a.n) + 3), a.y + (dy / l) * (r(a.n) + 3)];
+  const e: Pt = [b.x - (dx / l) * (r(b.n) + 4), b.y - (dy / l) * (r(b.n) + 4)];
+  if (merge) p.arrow([s, e], 'var(--ink-2)', 1.6, 7);
+  else {
+    const segs: Pt[][] = [];
+    for (let t = 0; t < 1; t += 0.16) segs.push([[s[0] + (e[0] - s[0]) * t, s[1] + (e[1] - s[1]) * t], [s[0] + (e[0] - s[0]) * (t + 0.08), s[1] + (e[1] - s[1]) * (t + 0.08)]]);
+    p.strokes(segs, 'var(--ink-3)', 1.6);
+  }
+};
+edge(by.a, by.b, true);
+edge(by.a, by.c, true);
+edge(by.d, by.e, false);
+nodes.forEach((d) => {
+  const c = ellipse(d.x, d.y, r(d.n), r(d.n), { n: 28 });
+  p.fill(c, 'var(--c-umi)', { amp: 0.5 });
+  p.outline(c, 1.6);
+});
+const H = 220;
+const shapes = p.out;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {nodes.map((d) => (
+    <g>
+      <text class="lbl-b" x={d.x} y={d.y + 4.5} text-anchor="middle">{d.n}</text>
+      <text class="mono" x={d.x} y={d.y + r(d.n) + 15} text-anchor="middle" font-size="11" fill="var(--ink)">{d.umi}</text>
+    </g>
+  ))}
+  <text class="hand" x={(by.d.x + by.e.x) / 2} y={by.d.y - 34} text-anchor="middle">5 &lt; 2·4 − 1</text>
+  <text class="lbl-b" x={width - 14} y={H - 10} text-anchor="end">6 różnych UMI → 4 cząsteczki</text>
+</svg>

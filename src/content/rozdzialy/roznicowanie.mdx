@@ -1,0 +1,142 @@
+---
+lead: "Prawie wszystkie komórki ciała mają ten sam genom, a neutrofil, neuron i komórka wątroby włączają zupełnie inne geny. Droga od komórki macierzystej do dojrzałej komórki zostawia w danych z pojedynczych komórek ciągłe pasma, z których da się odczytać kolejność zmian."
+---
+import WaddingtonLandscape from '../../components/fig/WaddingtonLandscape.astro';
+import HematopoiesisTree from '../../components/fig/HematopoiesisTree.astro';
+import TrajectorySim from '../../components/fig/TrajectorySim.astro';
+import VelocityPhase from '../../components/fig/VelocityPhase.astro';
+
+Na mapie <T id="umap">UMAP</T> komórek <T id="szpik-kostny">szpiku kostnego</T> komórki układają się w długie pasma. Pasma zaczynają się w jednym miejscu, w skupisku komórek macierzystych, i rozchodzą się w kilku kierunkach. Każde z nich to droga do jednego typu dojrzałych komórek krwi, a komórki leżące wzdłuż pasma to kolejne etapy tej drogi, uchwycone w jednym pomiarze. Ten proces to <T id="roznicowanie">różnicowanie komórek</T>: komórka mniej wyspecjalizowana włącza <T id="gen">geny</T> jednego typu komórek, wyłącza pozostałe i staje się komórką tego typu.
+
+W tkankach, które cały czas się odnawiają, różnicowanie trwa przez całe życie. Sender i Milo (2021) policzyli, że ciało dorosłego człowieka wymienia około 330 miliardów komórek na dobę, a prawie 90 % z nich to komórki krwi. Każdego dnia szpik musi więc wytworzyć setki miliardów nowych komórek, w odpowiednich proporcjach.
+
+## Od zygoty do komórki wyspecjalizowanej
+
+Człowiek zaczyna się od jednej komórki, <T id="zygota">zygoty</T>. Jej potomkowie różnicują się w ponad 200 klasycznie wyróżnianych typów komórek (Alberts i in. 2022). Prawie wszystkie mają ten sam <T id="genom">genom</T>; różnią się tym, które geny są włączone. Komórka wątroby wytwarza RNA albuminy, głównego białka osocza krwi, a komórka beta trzustki RNA insuliny, choć obie mają w DNA geny jednego i drugiego białka. Wyjątków jest niewiele: limfocyty B przestawiają i wycinają odcinki DNA w genach <T id="przeciwcialo">przeciwciał</T> (Hozumi i Tonegawa 1976), limfocyty T robią to samo w genach swojego receptora, a dojrzały erytrocyt człowieka w ogóle nie ma jądra. Ilość RNA wytwarzanego z genu to jego <T id="ekspresja">ekspresja</T>, i to ją mierzy RNA-seq, czyli sekwencjonowanie RNA.
+
+Komórki różnią się tym, ile typów komórek mogą jeszcze dać. Tę zdolność opisuje się kilkoma stopniami:
+
+- <T id="totipotencja">Totipotencja</T>: zygota i komórki z pierwszych podziałów zarodka mogą dać cały organizm razem z łożyskiem.
+- <T id="pluripotencja">Pluripotencja</T>: komórki wczesnego zarodka, kilka dni po zapłodnieniu, mogą dać każdy typ komórek ciała, ale już nie łożysko. Takie komórki da się hodować w laboratorium jako zarodkowe komórki macierzyste.
+- <T id="multipotencja">Multipotencja</T>: komórki macierzyste tkanek dorosłych dają kilka typów komórek jednej tkanki. <T id="hsc">Krwiotwórcza komórka macierzysta</T> (HSC) daje wszystkie komórki krwi.
+- <T id="progenitor">Komórki progenitorowe</T> leżą na drodze od komórki macierzystej do dojrzałej. Dzielą się szybko, mogą dać już tylko jeden lub kilka typów i po pewnej liczbie podziałów kończą swoją drogę.
+- <T id="terminalnie-zroznicowana">Komórki terminalnie zróżnicowane</T>, np. neutrofil, <T id="erytrocyt">erytrocyt</T> albo neuron, są na końcu drogi i zwykle już się nie dzielą.
+
+<T id="komorka-macierzysta">Komórka macierzysta</T> ma dwie cechy naraz: daje komórki, które się różnicują, i odtwarza samą siebie. Ta druga cecha to <T id="samoodnawianie">samoodnawianie</T>. Przy podziale co najmniej jedna komórka potomna pozostaje komórką macierzystą, więc ich zapas się nie wyczerpuje, choć tkanka przez dziesięciolecia dostaje nowe komórki.
+
+Wybór drogi dzieje się stopniowo. Komórka, która może już dać tylko komórki jednej <T id="linia-rozwojowa">linii rozwojowej</T>, czyli jednej gałęzi drzewa typów, jest w tę linię zaangażowana. To <T id="zaangazowanie-linii">zaangażowanie w linię</T>. Zwykle nie da się go cofnąć bez ingerencji z zewnątrz.
+
+## Krajobraz Waddingtona
+
+W 1957 roku Conrad Waddington opisał różnicowanie obrazem, którego używa się do dziś: komórka to kulka tocząca się w dół zbocza. Zbocze rozgałęzia się na doliny. W każdym rozwidleniu kulka wpada do jednej z dolin, a na dole każda dolina odpowiada jednemu typowi komórek. Grzbiety między dolinami to bariery: kulka, która raz wpadła do doliny, sama się z niej nie wydostanie.
+
+<Figure caption="Krajobraz Waddingtona. Kulka (komórka macierzysta) toczy się w dół. W pierwszym rozwidleniu wybiera między linią mieloidalną a limfoidalną, w drugim między dwoma typami komórek.">
+  <WaddingtonLandscape />
+</Figure>
+
+<T id="krajobraz-waddingtona">Krajobraz Waddingtona</T> ma też ścisłe znaczenie. Geny regulują się nawzajem, a całą sieć takich zależności można opisać jako układ dynamiczny, w którym poziomy białek regulatorowych zmieniają się w czasie. Doliny to stany stabilne tego układu: po małym zaburzeniu komórka do nich wraca. Rozwidlenie to miejsce, w którym jeden stan stabilny rozpada się na dwa (Ferrell 2012). W języku układów dynamicznych doliny to atraktory, a rozwidlenia to bifurkacje.
+
+## Co trzyma komórkę w dolinie
+
+Typ komórki utrzymują dwa mechanizmy: białka sterujące genami i stan <T id="chromatyna">chromatyny</T>, czyli DNA razem z białkami, na które jest nawinięte.
+
+Pierwszy mechanizm to <T id="czynnik-transkrypcyjny">czynniki transkrypcyjne</T>, białka, które przyłączają się do DNA i włączają lub wyłączają pobliskie geny. Niektóre z nich włączają cały program jednego typu komórek. Takie <T id="nadrzedny-czynnik">nadrzędne czynniki transkrypcyjne</T> działają nawet w obcej komórce. Davis, Weintraub i Lassar (1987) wprowadzili do <T id="fibroblast">fibroblastów</T> myszy, komórek tkanki łącznej, jeden gen, <i>MyoD</i> (u człowieka <i>MYOD1</i>), i fibroblasty zaczęły przypominać komórki mięśni. Inne przykłady to <i>GATA1</i>, który włącza geny erytrocytów i megakariocytów, oraz <i>SPI1</i> (białko PU.1), który włącza geny monocytów, makrofagów i granulocytów.
+
+Czynniki nadrzędne często hamują się nawzajem. GATA1 wyłącza geny zależne od PU.1, a PU.1 wyłącza geny zależne od GATA1 (Graf i Enver 2009). Dwa czynniki, które hamują się wzajemnie i same podtrzymują swoją ekspresję, tworzą przełącznik o dwóch stanach stabilnych. Komórka, w której wygrał GATA1, idzie w stronę erytrocytów, a komórka, w której wygrał PU.1, w stronę monocytów lub granulocytów. Tak modeluje się rozwidlenie z krajobrazu Waddingtona.
+
+Drugi mechanizm to <T id="pamiec-epigenetyczna">pamięć epigenetyczna</T>. Geny innych linii zostają z czasem zamknięte w <T id="heterochromatyna">heterochromatynie</T>, oznaczone <T id="modyfikacja-histonu">znacznikami na histonach</T> i <T id="metylacja-dna">metylacją DNA</T> (<Ch slug="chromatyna-i-nukleosomy">rozdział</Ch>). Przy każdym podziale komórka odtwarza te znaczniki na świeżo skopiowanym DNA, więc komórki potomne dziedziczą stan genów. Dlatego każdy typ komórek ma własny zestaw otwartych odcinków chromatyny, a scATAC-seq, odmiana <T id="atac-seq">ATAC-seq</T> mierząca te odcinki w pojedynczych komórkach, też rozróżnia typy komórek (<Ch slug="scatac-seq">rozdział</Ch>).
+
+## Hematopoeza: drzewo i ciągłe pasma
+
+<T id="hematopoeza">Hematopoeza</T>, wytwarzanie komórek krwi, to najlepiej poznany przykład różnicowania u dorosłego człowieka. Zachodzi w szpiku kostnym. Klasyczny schemat ma kształt drzewa.
+
+<Figure caption="Uproszczone drzewo hematopoezy. Kursywą zapisano nadrzędne czynniki transkrypcyjne kolejnych rozgałęzień. Skróty: HSC, krwiotwórcza komórka macierzysta; MPP, progenitor multipotencjalny; CMP i CLP, wspólne progenitory linii mieloidalnej i limfoidalnej; MEP, progenitor erytrocytów i megakariocytów; GMP, progenitor granulocytów i monocytów. Limfocyty T kończą dojrzewanie w grasicy." wide>
+  <HematopoiesisTree />
+</Figure>
+
+Na szczycie drzewa leży HSC. Jej potomkowie rozdzielają się na dwie główne gałęzie. Linia mieloidalna daje erytrocyty, <T id="megakariocyt">megakariocyty</T> (z nich odrywają się <T id="plytka-krwi">płytki krwi</T>), <T id="granulocyt">granulocyty</T> z najliczniejszym wśród nich <T id="neutrofil">neutrofilem</T> oraz <T id="monocyt">monocyty</T>, które w tkankach stają się <T id="makrofag">makrofagami</T>. Linia limfoidalna daje <T id="limfocyt-t">limfocyty T</T>, <T id="limfocyt-b">limfocyty B</T> i <T id="komorka-nk">komórki NK</T>. Każdemu rozgałęzieniu towarzyszy włączenie innych czynników transkrypcyjnych (Orkin i Zon 2008).
+
+Drzewo to uproszczenie. Velten i współpracownicy (2017) zmierzyli ekspresję w pojedynczych komórkach macierzystych i progenitorowych szpiku człowieka i nie znaleźli wyraźnych, osobnych stopni pośrednich. Komórki macierzyste stopniowo nabierały skłonności w stronę jednej linii, a komórki z jedną już linią wyłaniały się wprost z ciągłej chmury komórek niezróżnicowanych. W danych hematopoeza wygląda więc jak pasma rozchodzące się z jednej chmury.
+
+Dojrzewanie neutrofila pokazuje, jak ekspresja zmienia się wzdłuż jednej gałęzi. Pod mikroskopem przechodzi on przez kolejne stadia: mieloblast, promielocyt, mielocyt, metamielocyt, komórkę o jądrze pałeczkowatym i dojrzały neutrofil z jądrem podzielonym na płaty. Neutrofil wytwarza białka swoich ziarnistości, czyli pęcherzyków z enzymami i białkami bakteriobójczymi, w ściśle określonej kolejności (Borregaard 2010). Promielocyt wytwarza mieloperoksydazę (<i>MPO</i>) i elastazę (<i>ELANE</i>). Mielocyt i metamielocyt przestają je wytwarzać i przechodzą na laktoferynę (<i>LTF</i>), katelicydynę (<i>CAMP</i>) i lipokalinę 2 (<i>LCN2</i>). Najpóźniej pojawia się żelatynaza B (<i>MMP9</i>). W danych RNA ta kolejność wygląda jak fala: geny kolejno się włączają i gasną wzdłuż pasma komórek.
+
+## Cofanie i przeskakiwanie
+
+Doliny Waddingtona nie są nieprzekraczalne. Takahashi i Yamanaka (2006) wprowadzili do fibroblastów myszy cztery geny czynników transkrypcyjnych: <i>Oct3/4</i>, <i>Sox2</i>, <i>c-Myc</i> i <i>Klf4</i>. Część komórek wróciła do stanu pluripotencji: przypominała zarodkowe komórki macierzyste i po wstrzyknięciu myszom dawała tkanki pochodzące ze wszystkich trzech listków zarodkowych, czyli warstw komórek zarodka, z których powstają wszystkie narządy. Rok później ten sam zestaw zadziałał w fibroblastach człowieka. Taki zabieg to <T id="reprogramowanie">reprogramowanie</T>, a powstałe komórki to <T id="ipsc">komórki iPS</T>.
+
+Czynniki transkrypcyjne potrafią też przenieść komórkę wprost z jednej doliny do drugiej. Doświadczenie z <i>MyoD</i> było takim przeskokiem. Xie i współpracownicy (2004) zamienili limfocyty B myszy w komórki podobne do makrofagów, włączając w nich czynnik C/EBPα. Bezpośrednia zamiana jednego typu zróżnicowanych komórek w inny to <T id="transdyferencjacja">transdyferencjacja</T>.
+
+W tkankach komórki też zmieniają tożsamość, choć rzadziej i w ograniczonym zakresie, na przykład po uszkodzeniu tkanki albo w nowotworze, którego komórki tracą cechy tkanki wyjściowej. Tę zdolność nazywa się <T id="plastycznosc">plastycznością komórek</T>.
+
+## Typ czy stan
+
+<T id="typ-komorki">Typ komórki</T> to trwała tożsamość: limfocyt T nie stanie się sam z siebie monocytem, a jego tożsamość podtrzymują czynniki transkrypcyjne i chromatyna. <T id="stan-komorki">Stan komórki</T> to program, który komórka włącza na jakiś czas i potem wyłącza: podział, odpowiedź na <T id="interferon">interferon</T>, niedotlenienie, stres (Trapnell 2015). Limfocyt B w trakcie podziału jest tym samym typem w innym stanie.
+
+Granica nie zawsze jest ostra. W praktyce pytanie brzmi, czy grupa komórek różni się od reszty programem, który pojawia się w wielu typach (wtedy to stan), czy zestawem genów właściwym tylko jej. Geny typowych programów stanów opisuje <Ch slug="markery-i-geny-podstawowe">rozdział</Ch>.
+
+## Jak to wygląda w danych
+
+<T id="scrna-seq">scRNA-seq</T> mierzy każdą komórkę raz, w chwili jej zniszczenia. Różnicowanie widać, bo w próbce są jednocześnie komórki na wszystkich etapach drogi. Algorytm, który porządkuje komórki według podobieństwa ekspresji, odtwarza z nich <T id="trajektoria">trajektorię</T>: ciągłą ścieżkę stanów od komórek niezróżnicowanych do dojrzałych.
+
+<Figure caption="Dane symulowane. Komórki różnicujące się w dwóch kierunkach na mapie w stylu UMAP, pokolorowane pseudoczasem od wybranego korzenia, i ekspresja czterech genów wzdłuż gałęzi prowadzącej do neutrofili.">
+  <TrajectorySim />
+</Figure>
+
+<T id="pseudoczas">Pseudoczas</T> to położenie komórki wzdłuż trajektorii, liczone od komórki, którą analityk wskazał jako początek (korzeń). Metody liczą go różnie: Monocle łączy komórki w drzewo rozpinające (Trapnell i in. 2014), a pseudoczas dyfuzyjny mierzy odległość w grafie sąsiedztwa komórek przez błądzenie losowe (Haghverdi i in. 2016). Saelens i współpracownicy (2019) porównali 45 takich metod na 110 prawdziwych i 229 symulowanych zbiorach danych; żadna nie wygrała na wszystkich, a wybór zależał głównie od kształtu trajektorii i wielkości danych.
+
+Pseudoczas porządkuje komórki, ale nie podaje czasu. Komórka w połowie pseudoczasu jest w połowie drogi pod względem ekspresji; ile czasu zajęło jej dojście tam, pseudoczas nie mówi. Liczba komórek na odcinku trajektorii zależy od tego, jak długo komórki na nim przebywają, więc krótki etap jest rzadko obsadzony. Długość odcinka w pseudoczasie mierzy zmianę ekspresji, więc krótki etap z dużą zmianą ekspresji wygląda na długi.
+
+<T id="predkosc-rna">Prędkość RNA</T> próbuje odczytać kierunek ruchu z jednego pomiaru (La Manno i in. 2018). RNA genu powstaje najpierw z <T id="intron">intronami</T>, odcinkami, które komórka zaraz potem wycina. Dopiero po wycięciu, w procesie <T id="splicing">splicingu</T>, RNA staje się dojrzałym <T id="mrna">mRNA</T> (<Ch slug="gen-transkrypcja-splicing">rozdział</Ch>). W danych z 10x Genomics i innych metod 15–25 % <T id="odczyt">odczytów</T> zawiera sekwencję intronu. Większość z nich to skutek <T id="priming-wewnetrzny">primingu wewnętrznego</T>. <T id="primer">Primer</T> <T id="oligo-dt">oligo-dT</T> ma przyłączać się do <T id="ogon-polia">ogona poli(A)</T> na końcu RNA, ale przyłącza się też do odcinków bogatych w adeniny wewnątrz intronów. Program velocyto liczy osobno cząsteczki z intronem (niewycięte) i bez intronu (wycięte) i porównuje ich proporcję; scVelo korzysta z tych samych zliczeń.
+
+<Figure caption="Prędkość RNA. Gen, który komórka właśnie włączyła, ma więcej RNA z intronami, niż wynikałoby ze stanu równowagi; gen wyłączany ma go mniej. Dane symulowane: jeden gen, stałe tempo transkrypcji, splicingu i rozpadu.">
+  <VelocityPhase />
+</Figure>
+
+Gdy komórka włącza gen, najpierw przybywa RNA niewyciętego, a dojrzałe mRNA dopiero go dogania. Komórka leży wtedy nad prostą równowagi na wykresie niewycięte–wycięte. Gdy gen gaśnie, nowego RNA już nie przybywa, a dojrzałe mRNA jeszcze zostaje, więc komórka leży pod prostą. Z położenia względem prostej dla setek genów da się oszacować, w którą stronę zmienia się cały profil ekspresji komórki w ciągu najbliższych godzin. scVelo dopasowuje do każdego genu pełny model włączania i wyłączania (Bergen i in. 2020).
+
+Trajektoria i prędkość RNA wnioskują o pochodzeniu z podobieństwa ekspresji. Prawdziwe pokrewieństwo pokazuje <T id="sledzenie-linii">śledzenie linii</T>: znacznik w DNA, który komórka przekazuje wszystkim potomkom. Weinreb i współpracownicy (2020) wprowadzili do progenitorów krwi myszy losowe <T id="barkod">barkody</T>, krótkie sekwencje DNA odczytywane razem z RNA. Komórki z tym samym barkodem pochodziły od jednej komórki, więc dało się sprawdzić, w co różnicuje się rodzeństwo. Do komórek w organizmie człowieka nie wprowadza się barkodów, ale naturalnym znacznikiem są <T id="mutacja">mutacje</T> w <T id="mtdna">DNA mitochondrialnym</T>, które dziedziczą komórki potomne (Ludwig i in. 2019; <Ch slug="dna-mitochondrialne">rozdział</Ch>).
+
+Wzdłuż trajektorii zmieniają się markery. Geny komórek macierzystych, takie jak <i>CD34</i>, gasną na początku drogi. Geny przejściowe, jak <i>MPO</i>, a później <i>LTF</i> w linii neutrofili, rosną i spadają. Geny dojrzałych komórek, jak <i>MMP9</i>, włączają się na końcu. Ten sam gen bywa więc dobrym markerem jednego odcinka pasma i złym markerem całego typu komórek.
+
+## Na co uważać
+
+- **Pseudoczas nie jest czasem.** Mówi o kolejności stanów ekspresji. Nie mówi, ile godzin trwał który etap ani w jakim wieku jest komórka.
+- **Korzeń wybiera analityk.** Prawie każda metoda potrzebuje komórki początkowej. Źle wskazany korzeń odwraca kierunek trajektorii. Wybieraj go według znanych markerów (np. wysokie <i>CD34</i> w szpiku), według prędkości RNA albo według próbek z kolejnych punktów czasowych.
+- **Metoda zawsze coś znajdzie.** Algorytm trajektorii poprowadzi ścieżkę także przez typy komórek, które nie przechodzą jeden w drugi, na przykład przez limfocyty i monocyty krwi. Czy przejście istnieje, rozstrzyga wiedza o tych komórkach albo śledzenie linii.
+- **Cykl komórkowy i stres udają różnicowanie.** Komórki w różnych fazach <T id="cykl-komorkowy">cyklu komórkowego</T> tworzą pętle i odgałęzienia, które metoda odczyta jako drogę różnicowania. Stres podczas przygotowania próbki włącza te same geny w części komórek różnych typów (van den Brink i in. 2017), co też może wyglądać jak przejście. Policz punktację faz cyklu (średnią ekspresję genów danej fazy minus średnią losowych genów o podobnej ekspresji), np. funkcją `score_genes_cell_cycle` w scanpy z listami genów faz S i G2/M z pracy Tirosha i in. (2016), i sprawdź, czy nie ona układa komórki wzdłuż trajektorii.
+- **Odległości na UMAP są zniekształcone.** UMAP zachowuje część najbliższych sąsiadów każdej komórki, ale zniekształca odległości między grupami (Chari i Pachter 2023). Most między dwoma <T id="klaster">klastrami</T> albo przerwa między nimi to za mało, żeby twierdzić, że przejście istnieje albo nie istnieje.
+- **Dublety wyglądają jak stany pośrednie.** Kropla z dwiema komórkami różnych typów daje profil będący mieszanką obu. Takie <T id="dublet">dublety</T> stanowią zwykle kilka procent komórek i potrafią utworzyć fałszywy most między typami (Wolock i in. 2019).
+- **Prędkość RNA ma założenia.** Model zakłada stałe tempo splicingu i rozpadu RNA, a strzałki na UMAP są rzutem uśrednionym po sąsiadach. Geny z małą liczbą odczytów z intronów dają przypadkowe kierunki (Bergen i in. 2021).
+
+## Źródła
+
+<div class="sources">
+
+1. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdziały 7, 21 i 22.
+2. Sender R., Milo R. The distribution of cellular turnover in the human body. *Nature Medicine* 27, 45–48 (2021). [doi:10.1038/s41591-020-01182-9](https://doi.org/10.1038/s41591-020-01182-9)
+3. Ferrell J. E. Bistability, bifurcations, and Waddington's epigenetic landscape. *Current Biology* 22, R458–R466 (2012). [doi:10.1016/j.cub.2012.03.045](https://doi.org/10.1016/j.cub.2012.03.045)
+4. Davis R. L., Weintraub H., Lassar A. B. Expression of a single transfected cDNA converts fibroblasts to myoblasts. *Cell* 51, 987–1000 (1987). [doi:10.1016/0092-8674(87)90585-X](https://doi.org/10.1016/0092-8674(87)90585-X)
+5. Graf T., Enver T. Forcing cells to change lineages. *Nature* 462, 587–594 (2009). [doi:10.1038/nature08533](https://doi.org/10.1038/nature08533)
+6. Orkin S. H., Zon L. I. Hematopoiesis: an evolving paradigm for stem cell biology. *Cell* 132, 631–644 (2008). [doi:10.1016/j.cell.2008.01.025](https://doi.org/10.1016/j.cell.2008.01.025)
+7. Velten L. i in. Human haematopoietic stem cell lineage commitment is a continuous process. *Nature Cell Biology* 19, 271–281 (2017). [doi:10.1038/ncb3493](https://doi.org/10.1038/ncb3493)
+8. Laurenti E., Göttgens B. From haematopoietic stem cells to complex differentiation landscapes. *Nature* 553, 418–426 (2018). [doi:10.1038/nature25022](https://doi.org/10.1038/nature25022)
+9. Borregaard N. Neutrophils, from marrow to microbes. *Immunity* 33, 657–670 (2010). [doi:10.1016/j.immuni.2010.11.011](https://doi.org/10.1016/j.immuni.2010.11.011)
+10. Takahashi K., Yamanaka S. Induction of pluripotent stem cells from mouse embryonic and adult fibroblast cultures by defined factors. *Cell* 126, 663–676 (2006). [doi:10.1016/j.cell.2006.07.024](https://doi.org/10.1016/j.cell.2006.07.024)
+11. Takahashi K. i in. Induction of pluripotent stem cells from adult human fibroblasts by defined factors. *Cell* 131, 861–872 (2007). [doi:10.1016/j.cell.2007.11.019](https://doi.org/10.1016/j.cell.2007.11.019)
+12. Xie H., Ye M., Feng R., Graf T. Stepwise reprogramming of B cells into macrophages. *Cell* 117, 663–676 (2004). [doi:10.1016/S0092-8674(04)00419-2](https://doi.org/10.1016/S0092-8674(04)00419-2)
+13. Trapnell C. Defining cell types and states with single-cell genomics. *Genome Research* 25, 1491–1498 (2015). [doi:10.1101/gr.190595.115](https://doi.org/10.1101/gr.190595.115)
+14. Trapnell C. i in. The dynamics and regulators of cell fate decisions are revealed by pseudotemporal ordering of single cells. *Nature Biotechnology* 32, 381–386 (2014). [doi:10.1038/nbt.2859](https://doi.org/10.1038/nbt.2859)
+15. Haghverdi L. i in. Diffusion pseudotime robustly reconstructs lineage branching. *Nature Methods* 13, 845–848 (2016). [doi:10.1038/nmeth.3971](https://doi.org/10.1038/nmeth.3971)
+16. Saelens W. i in. A comparison of single-cell trajectory inference methods. *Nature Biotechnology* 37, 547–554 (2019). [doi:10.1038/s41587-019-0071-9](https://doi.org/10.1038/s41587-019-0071-9)
+17. La Manno G. i in. RNA velocity of single cells. *Nature* 560, 494–498 (2018). [doi:10.1038/s41586-018-0414-6](https://doi.org/10.1038/s41586-018-0414-6)
+18. Bergen V. i in. Generalizing RNA velocity to transient cell states through dynamical modeling. *Nature Biotechnology* 38, 1408–1414 (2020). [doi:10.1038/s41587-020-0591-3](https://doi.org/10.1038/s41587-020-0591-3)
+19. Bergen V., Soldatov R. A., Kharchenko P. V., Theis F. J. RNA velocity: current challenges and future perspectives. *Molecular Systems Biology* 17, e10282 (2021). [doi:10.15252/msb.202110282](https://doi.org/10.15252/msb.202110282)
+20. Weinreb C. i in. Lineage tracing on transcriptional landscapes links state to fate during differentiation. *Science* 367, eaaw3381 (2020). [doi:10.1126/science.aaw3381](https://doi.org/10.1126/science.aaw3381)
+21. Ludwig L. S. i in. Lineage tracing in humans enabled by mitochondrial mutations and single-cell genomics. *Cell* 176, 1325–1339 (2019). [doi:10.1016/j.cell.2019.01.022](https://doi.org/10.1016/j.cell.2019.01.022)
+22. Tirosh I. i in. Dissecting the multicellular ecosystem of metastatic melanoma by single-cell RNA-seq. *Science* 352, 189–196 (2016). [doi:10.1126/science.aad0501](https://doi.org/10.1126/science.aad0501)
+23. Chari T., Pachter L. The specious art of single-cell genomics. *PLOS Computational Biology* 19, e1011288 (2023). [doi:10.1371/journal.pcbi.1011288](https://doi.org/10.1371/journal.pcbi.1011288)
+24. Hozumi N., Tonegawa S. Evidence for somatic rearrangement of immunoglobulin genes coding for variable and constant regions. *PNAS* 73, 3628–3632 (1976). [doi:10.1073/pnas.73.10.3628](https://doi.org/10.1073/pnas.73.10.3628)
+25. Wolock S. L., Lopez R., Klein A. M. Scrublet: computational identification of cell doublets in single-cell transcriptomic data. *Cell Systems* 8, 281–291 (2019). [doi:10.1016/j.cels.2018.11.005](https://doi.org/10.1016/j.cels.2018.11.005)
+26. van den Brink S. C. i in. Single-cell sequencing reveals dissociation-induced gene expression in tissue subpopulations. *Nature Methods* 14, 935–936 (2017). [doi:10.1038/nmeth.4437](https://doi.org/10.1038/nmeth.4437)
+
+</div>

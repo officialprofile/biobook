@@ -1,0 +1,85 @@
+# ---------- rozdział: PCR i duplikaty ----------
+
+dntp:
+  termin: "dNTP"
+  ang: "deoxynucleoside triphosphates"
+  krotko: "Wolne nukleotydy DNA (dATP, dCTP, dGTP, dTTP), z których polimeraza buduje nową nić."
+
+denaturacja:
+  termin: "denaturacja DNA"
+  ang: "denaturation, melting"
+  krotko: "Rozdzielenie dwóch nici DNA przez podgrzanie; w PCR do około 95 °C."
+
+hybrydyzacja:
+  termin: "hybrydyzacja"
+  ang: "annealing, hybridization"
+  krotko: "Przyłączenie się nici do drugiej, komplementarnej nici, np. primera do matrycy w PCR."
+
+temperatura-topnienia:
+  termin: "temperatura topnienia (Tm)"
+  ang: "melting temperature"
+  krotko: "Temperatura, w której połowa cząsteczek dwuniciowych o danej sekwencji jest rozdzielona. Rośnie z długością odcinka i zawartością GC."
+
+wydajnosc-pcr:
+  termin: "wydajność PCR"
+  ang: "amplification efficiency"
+  krotko: "Odsetek cząsteczek skopiowanych w jednym cyklu. Przy 100 % ich liczba podwaja się, przy 90 % rośnie 1,9 raza na cykl."
+
+zlozonosc-biblioteki:
+  termin: "złożoność biblioteki"
+  ang: "library complexity"
+  krotko: "Liczba różnych cząsteczek w bibliotece. Wyznacza, ile nowej informacji może dać dalsze sekwencjonowanie."
+  zobacz: [duplikat-pcr, saturacja]
+
+komora-przeplywowa:
+  termin: "komora przepływowa"
+  ang: "flow cell"
+  krotko: "Szklana płytka z kanałami, na której powierzchni cząsteczki biblioteki są powielane i sekwencjonowane."
+
+klaster-sekwencjonowania:
+  termin: "klaster (na komorze przepływowej)"
+  ang: "cluster"
+  krotko: "Skupisko identycznych kopii jednej cząsteczki biblioteki, powielonej w jednym miejscu komory przepływowej. Sekwenator czyta je razem jako jeden odczyt."
+
+duplikat-optyczny:
+  termin: "duplikat optyczny"
+  ang: "optical duplicate"
+  krotko: "Dwa odczyty jednej cząsteczki z sąsiednich miejsc komory przepływowej: jeden klaster wzięty za dwa albo kopia, która zajęła sąsiednie miejsce."
+  zobacz: [duplikat-pcr]
+
+umi:
+  termin: "UMI"
+  ang: "unique molecular identifier"
+  krotko: "Losowa sekwencja kilku–kilkunastu nukleotydów doklejana do każdej cząsteczki przed PCR. Kopie jednej cząsteczki mają ten sam UMI, więc liczy się je jako jedną."
+
+deduplikacja:
+  termin: "deduplikacja"
+  ang: "deduplication"
+  krotko: "Połączenie odczytów uznanych za kopie jednej cząsteczki w jeden, po pozycji w genomie albo po UMI."
+
+saturacja:
+  termin: "saturacja sekwencjonowania"
+  ang: "sequencing saturation"
+  krotko: "Odsetek odczytów pochodzących z cząsteczek już wcześniej odczytanych: 1 − (unikalne cząsteczki / odczyty)."
+  zobacz: [zlozonosc-biblioteki]
+
+glebokosc-sekwencjonowania:
+  termin: "głębokość sekwencjonowania"
+  ang: "sequencing depth"
+  krotko: "Liczba odczytów na próbkę albo na komórkę."
+
+chimera-pcr:
+  termin: "chimera PCR"
+  ang: "PCR chimera"
+  krotko: "Cząsteczka sklejona w PCR z kawałków dwóch różnych matryc: niedokończona kopia jednej matrycy przyłącza się do drugiej i polimeraza wydłuża ją dalej."
+
+barkod-komorkowy:
+  termin: "barkod komórkowy"
+  ang: "cell barcode"
+  krotko: "Sekwencja wspólna dla wszystkich cząsteczek z jednej komórki, dodana, zanim zmiesza się je z cząsteczkami innych komórek."
+
+zamiana-barkodow:
+  termin: "zamiana barkodów"
+  ang: "barcode swapping"
+  krotko: "Przypisanie cząsteczki do złej komórki lub próbki, bo jej barkod pochodzi z innej cząsteczki, np. przez chimerę PCR albo przeskakiwanie indeksów."
+  zobacz: [chimera-pcr]

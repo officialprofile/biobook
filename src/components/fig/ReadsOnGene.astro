@@ -1,0 +1,96 @@
+---
+// Reads on one gene, schematic. Top: reads from a library that covers whole
+// transcripts (exonic, through a splice junction, intronic, intergenic).
+// Bottom: a 3′ oligo-dT library, with reads piled at the gene end and a few
+// from an A-rich stretch inside an intron (internal priming).
+import { roundRect, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Odczyty na genie' } = Astro.props;
+const p = new Pen('rog');
+type Iv = [number, number];
+const exons: Iv[] = [[80, 140], [228, 276], [366, 412], [506, 624]];
+const cdsEnd = 572; // last exon: coding part, then 3′ UTR
+const COL = { ex: 'var(--denim)', sj: 'var(--accent)', in: 'var(--mustard)', ig: 'var(--slate)' };
+type Kind = keyof typeof COL;
+type Read = { b: Iv[]; k: Kind };
+
+function gene(y: number) {
+  for (let i = 0; i < exons.length - 1; i++) {
+    const x0 = exons[i][1];
+    const x1 = exons[i + 1][0];
+    p.line([[x0, y], [x1, y]], 'var(--ink-2)', 1.4, 0.2, 0.5);
+    for (let k = 1; k <= 2; k++) {
+      const x = x0 + ((x1 - x0) * k) / 3;
+      p.line([[x - 3, y - 4], [x + 2, y], [x - 3, y + 4]], 'var(--ink-2)', 1.1, 0.1, 0.5);
+    }
+  }
+  exons.forEach(([a, b], i) => {
+    if (i === exons.length - 1) {
+      p.shape(roundRect(a, y - 11, cdsEnd - a, 22, 2.5), 'var(--sky)', 1.5, 0.3);
+      p.shape(roundRect(cdsEnd, y - 6, b - cdsEnd, 12, 2.5), 'var(--sand)', 1.5, 0.3);
+    } else p.shape(roundRect(a, y - 11, b - a, 22, 2.5), 'var(--sky)', 1.5, 0.3);
+  });
+  p.arrow([[80, y - 14], [80, y - 28], [100, y - 28]] as Pt[], 'var(--ink)', 1.5, 6);
+}
+// stack reads in rows going down from y0
+function reads(rs: Read[], y0: number) {
+  const rows: number[] = [];
+  rs.sort((u, v) => u.b[0][0] - v.b[0][0]).forEach((r) => {
+    const s = r.b[0][0];
+    const e = r.b[r.b.length - 1][1];
+    let row = rows.findIndex((end) => end + 8 < s);
+    if (row < 0) row = rows.length;
+    rows[row] = e;
+    const y = y0 + row * 10;
+    if (r.b.length > 1) for (let i = 0; i < r.b.length - 1; i++) p.line([[r.b[i][1], y], [r.b[i + 1][0], y]], 'var(--ink-3)', 0.9, 0.1, 0);
+    r.b.forEach(([a, b]) => p.line([[a, y], [b, y]], COL[r.k], 5, 0.1, 0.5));
+  });
+  return rows.length;
+}
+
+// panel A: whole transcripts
+const gA = 64;
+const A: Read[] = [
+  { b: [[86, 128]], k: 'ex' }, { b: [[96, 140]], k: 'ex' }, { b: [[120, 140], [228, 248]], k: 'sj' },
+  { b: [[232, 272]], k: 'ex' }, { b: [[256, 276], [366, 386]], k: 'sj' }, { b: [[370, 410]], k: 'ex' },
+  { b: [[392, 412], [506, 528]], k: 'sj' }, { b: [[510, 552]], k: 'ex' }, { b: [[540, 584]], k: 'ex' },
+  { b: [[574, 616]], k: 'ex' }, { b: [[160, 200]], k: 'in' }, { b: [[440, 482]], k: 'in' },
+  { b: [[20, 60]], k: 'ig' }, { b: [[640, 676]], k: 'ig' }, { b: [[300, 340]], k: 'in' }, { b: [[124, 140], [228, 254]], k: 'sj' },
+  { b: [[590, 624]], k: 'ex' }, { b: [[236, 276]], k: 'ex' },
+];
+gene(gA);
+const nA = reads(A, gA + 24);
+
+// panel B: 3′ end library
+const gB = gA + 24 + nA * 10 + 70;
+const B: Read[] = [
+  ...[560, 572, 578, 584, 588, 592, 596].map((s) => ({ b: [[s, s + 34] as Iv], k: 'ex' as Kind })),
+  { b: [[566, 600]], k: 'ex' }, { b: [[574, 608]], k: 'ex' }, { b: [[582, 616]], k: 'ex' }, { b: [[588, 622]], k: 'ex' },
+  { b: [[430, 464]], k: 'in' }, { b: [[436, 470]], k: 'in' },
+];
+gene(gB);
+const nB = reads(B, gB + 24);
+const aRich = 468;
+p.line([[aRich, gB + 8], [aRich + 10, gB + 8]], 'var(--mustard)', 3, 0.1, 0);
+const H = gB + 24 + nB * 10 + 52;
+const lgY = H - 14;
+const lg = new Pen('rog-lg');
+const legend: [Kind, string, number][] = [['ex', 'egzon', 0], ['sj', 'przez złącze', 108], ['in', 'intron', 246], ['ig', 'poza genem', 342]];
+legend.forEach(([k, , x]) => lg.line([[x + 4, lgY - 4], [x + 24, lgY - 4]], COL[k], 5, 0.1, 0.5));
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {lg.shapes.map((s) => <path d={s.d} fill={s.fill} />)}
+  <text class="lbl-b" x="0" y="16">całe transkrypty</text>
+  <text class="lbl-s" x="0" y="31">np. RNA-seq z losowymi primerami, Smart-seq2</text>
+  <text class="lbl-b" x="0" y={gB - 48}>koniec 3′ (oligo-dT)</text>
+  <text class="lbl-s" x="0" y={gB - 33}>np. 10x Chromium 3′</text>
+  <text class="hand" x={aRich - 8} y={gB - 22} text-anchor="middle" font-size="17">AAAAAAAA w intronie</text>
+  {legend.map(([, t, x]) => <text class="lbl-s" x={x + 30} y={lgY}>{t}</text>)}
+</svg>

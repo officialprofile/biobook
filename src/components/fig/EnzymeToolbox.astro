@@ -1,0 +1,162 @@
+---
+// The enzymes used to build sequencing libraries, one per row: what goes in
+// and what comes out. DNA blue, RNA plum, newly made strand terracotta.
+import { Pen, roundRect } from '../../lib/biblio';
+import { proteinBlob, cutMark } from '../../lib/shapes';
+import { blob, ellipse, rng } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Enzymy używane do budowy bibliotek' } = Astro.props;
+const top = 40;
+const rowH = 52;
+const rows = [
+  ['polimeraza DNA', 'dobudowuje nić do primera'],
+  ['odwrotna transkryptaza', 'przepisuje RNA na cDNA'],
+  ['transpozaza Tn5', 'tnie i dokleja adaptery'],
+  ['ligaza DNA', 'łączy końce'],
+  ['enzym restrykcyjny', 'tnie w GAATTC (EcoRI)'],
+  ['DNaza I', 'tnie DNA w dowolnym miejscu'],
+  ['RNaza', 'tnie RNA'],
+  ['proteinaza K', 'trawi białka'],
+  ['UDG', 'wycina uracyl'],
+  ['Cas9 z sgRNA', 'tnie tam, gdzie wskaże RNA'],
+];
+const H = top + rows.length * rowH + 4;
+const yc = (i: number) => top + rowH / 2 + i * rowH;
+const I0 = 190;
+const I1 = 372;
+const O0 = 448;
+const O1 = 672;
+const DNA = 'var(--denim)';
+const RNA = 'var(--plum)';
+const NEW = 'var(--terra)';
+const p = new Pen('enz');
+const texts: { x: number; y: number; t: string; cls: string; size?: number }[] = [];
+
+rows.forEach((_, i) => {
+  const y = yc(i);
+  p.arrow([[I1 + 16, y], [O0 - 18, y]], 'var(--ink-2)', 1.7, 8);
+  if (i === 0) {
+    p.ds(I0, I0 + 44, y, NEW, DNA);
+    p.ss(I0 + 44, I1, y + 3.5, DNA);
+    p.ds(O0, O1, y, NEW, DNA);
+  } else if (i === 1) {
+    p.ss(I0, I1 - 44, y - 3.5, RNA, 1.2);
+    p.ds(I1 - 44, I1, y, RNA, NEW);
+    p.ds(O0, O1, y, RNA, NEW);
+  } else if (i === 2) {
+    p.ds(I0, I1, y);
+    for (const x of [I0 + 62, I1 - 58]) p.out.push(...cutMark(x, y - 4, `enz-cut${x}`));
+    const frags: [number, number][] = [[O0, O0 + 64], [O0 + 80, O0 + 144], [O0 + 160, O1]];
+    frags.forEach(([a, b], k) => {
+      p.ds(a + 9, b - 9, y);
+      p.box(a, y - 6, 9, 12, k % 2 ? 'var(--c-ad2)' : 'var(--c-ad1)', 2, 1.1);
+      p.box(b - 9, y - 6, 9, 12, k % 2 ? 'var(--c-ad1)' : 'var(--c-ad2)', 2, 1.1);
+    });
+  } else if (i === 3) {
+    p.ds(I0, I0 + 104, y);
+    p.box(I0 + 120, y - 6, 50, 12, 'var(--c-ad1)', 2, 1.1);
+    p.ds(O0, O0 + 150, y);
+    p.box(O0 + 150, y - 6, 50, 12, 'var(--c-ad1)', 2, 1.1);
+    p.fill(ellipse(O0 + 150, y, 3.4, 3.4, { n: 12 }), 'var(--mustard)', { amp: 0.2, shift: [0, 0] });
+  } else if (i === 4) {
+    const s = (I0 + I1) / 2;
+    p.fill(roundRect(s - 22, y - 7, 44, 14, 3), 'var(--mustard)', { amp: 0.3, op: 0.8 });
+    p.ds(I0, I1, y);
+    texts.push({ x: s, y: y - 11, t: 'GAATTC', cls: 'mono', size: 10 });
+    // EcoRI cuts G^AATTC on both strands: 4-nt 5' overhangs
+    const c = O0 + 96;
+    p.ds(O0, c, y);
+    p.ss(c - 6, c + 16, y + 3.5, DNA);
+    p.ds(c + 46, O1, y);
+    p.ss(c + 30, c + 52, y - 3.5, DNA);
+  } else if (i === 5) {
+    p.ds(I0, I1, y);
+    const r = rng('enz-dnase');
+    let x = O0;
+    let k = 0;
+    while (x < O1 - 16) {
+      const len = 14 + r() * 14;
+      p.ds(x, Math.min(O1, x + len), y + (k % 2 ? 5 : -5));
+      x += len + 9 + r() * 6;
+      k++;
+    }
+  } else if (i === 6) {
+    p.ss(I0, I1, y, RNA, 1.4);
+    const r = rng('enz-rnase');
+    let x = O0;
+    let k = 0;
+    while (x < O1 - 14) {
+      const len = 12 + r() * 12;
+      p.ss(x, Math.min(O1, x + len), y + (k % 2 ? 4 : -4), RNA, 0.7);
+      x += len + 9 + r() * 6;
+      k++;
+    }
+  } else if (i === 7) {
+    p.ds(I0, I1, y);
+    for (const [k, x] of [I0 + 36, I0 + 92, I0 + 150].entries()) p.out.push(...proteinBlob(x, y - 1, 10, `enz-pk${k}`));
+    p.ds(O0, O1 - 40, y);
+    const r = rng('enz-crumb');
+    for (let k = 0; k < 7; k++) {
+      const cx = O1 - 30 + r() * 26;
+      const cy = y - 12 + r() * 24;
+      p.fill(ellipse(cx, cy, 2.2 + r() * 1.5, 1.8 + r(), { n: 10 }), 'var(--sage)', { amp: 0.2, shift: [0, 0] });
+    }
+  } else if (i === 8) {
+    const u = (I0 + I1) / 2;
+    p.ds(I0, I1, y);
+    p.fill(ellipse(u, y - 4, 7, 7, { n: 16 }), 'var(--mustard)', { amp: 0.2, shift: [0, 0] });
+    texts.push({ x: u, y: y - 0.5, t: 'U', cls: 'lbl-b', size: 10 });
+    const g = (O0 + O1) / 2;
+    p.ss(O0, g - 7, y - 3.5, DNA);
+    p.ss(g + 7, O1, y - 3.5, DNA);
+    p.ss(O0, O1, y + 3.5, DNA);
+    p.outline(ellipse(g, y - 4, 4, 4, { n: 14 }), 1.1, 'var(--ink-3)');
+  } else if (i === 9) {
+    p.ds(I0, I1, y);
+    const g0 = I0 + 46;
+    p.ss(g0, g0 + 62, y - 11, RNA, 0, 2);
+    texts.push({ x: g0 + 82, y: y - 9, t: 'NGG', cls: 'mono', size: 9 });
+    const c = O0 + 100;
+    p.ds(O0, c, y);
+    p.ds(c + 14, O1, y);
+  }
+});
+
+// legend
+const legend: [string, string][] = [
+  [DNA, 'DNA'],
+  [RNA, 'RNA'],
+  [NEW, 'nowo zbudowana nić'],
+  ['var(--c-ad1)', 'adapter'],
+];
+let lx = I0;
+const leg = legend.map(([fill, t]) => {
+  const item = { x: lx, fill, t, d: blob(roundRect(lx, 10, 18, 10, 3), { seed: `enz-lg${t}`, amp: 0.3, shift: [0, 0] }) };
+  lx += 34 + t.length * 6.4;
+  return item;
+});
+const rules = rows.slice(1).map((_, i) => top + (i + 1) * rowH);
+const shapes = p.out;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {leg.map((l) => (
+    <g>
+      <path d={l.d} fill={l.fill} />
+      <text class="lbl-s" x={l.x + 24} y="19">{l.t}</text>
+    </g>
+  ))}
+  {rules.map((y) => <line x1="6" x2={width - 6} y1={y} y2={y} stroke="var(--rule)" stroke-width="1" stroke-dasharray="3 4" />)}
+  {shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {rows.map((r, i) => (
+    <g>
+      <text class="lbl-b" x="6" y={yc(i) - 3}>{r[0]}</text>
+      <text class="lbl-s" x="6" y={yc(i) + 13}>{r[1]}</text>
+    </g>
+  ))}
+  {texts.map((t) => <text class={t.cls} x={t.x} y={t.y} text-anchor="middle" font-size={t.size} fill="var(--ink)">{t.t}</text>)}
+</svg>

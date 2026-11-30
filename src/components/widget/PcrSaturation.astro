@@ -1,0 +1,120 @@
+---
+// Saturation curve: unique molecules observed vs reads, for a library of M
+// molecules sampled at random. With uneven PCR copy numbers (gamma with a given
+// CV) the expected number of molecules seen at least once is
+// M * (1 - (1 + R*CV^2/M)^(-1/CV^2)); CV = 0 gives the Poisson M * (1 - exp(-R/M)).
+interface Props {
+  id?: string;
+}
+const { id = 'pcr-sat' } = Astro.props;
+---
+<div class="widget pcrsat" data-widget="pcrsat" id={id}>
+  <svg viewBox="0 0 680 296" role="img" aria-label="Unikalne cząsteczki w zależności od liczby odczytów"></svg>
+  <div class="controls">
+    <label>cząsteczki w bibliotece <input type="range" name="mol" min="4" max="8" step="0.1" value="6" /><output></output></label>
+    <label>odczyty <input type="range" name="reads" min="4" max="9" step="0.1" value="6.7" /><output></output></label>
+    <label>nierówność kopii po PCR (CV) <input type="range" name="cv" min="0" max="1.5" step="0.1" value="0.5" /><output></output></label>
+  </div>
+</div>
+
+<style>
+  .pcrsat svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .pcrsat output {
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  import { onVisible, fmt, niceStep } from '../../lib/widget';
+  import { ink, type Pt } from '../../lib/sketch';
+
+  const X0 = 64;
+  const X1 = 640;
+  const TOP = 96;
+  const BOT = 250;
+  const RMIN = 4;
+  const RMAX = 9;
+
+  const big = (n: number) =>
+    n >= 1e9 ? `${fmt(n / 1e9, n < 1e10 ? 1 : 0)} mld` : n >= 1e6 ? `${fmt(n / 1e6, n < 1e7 ? 1 : 0)} mln` : n >= 1e3 ? `${fmt(n / 1e3, n < 1e4 ? 1 : 0)} tys.` : fmt(n);
+
+  // expected molecules seen at least once
+  function unique(m: number, r: number, cv: number) {
+    if (cv < 1e-6) return m * -Math.expm1(-r / m);
+    const k = 1 / (cv * cv);
+    return m * -Math.expm1(-k * Math.log1p(r / (m * k)));
+  }
+
+  function draw(svg: SVGSVGElement, m: number, r: number, cv: number) {
+    const X = (lr: number) => X0 + ((X1 - X0) * (lr - RMIN)) / (RMAX - RMIN);
+    const step = niceStep(m * 1.05, 4);
+    const ymax = Math.max(step * Math.ceil((m * 1.05) / step), step);
+    const Y = (u: number) => BOT - ((BOT - TOP) * u) / ymax;
+    const parts: string[] = [];
+    for (let v = 0; v <= ymax + 1e-9; v += step) {
+      parts.push(`<line x1="${X0}" x2="${X1}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" stroke-width="1"/>`);
+      parts.push(`<text class="lbl-s" x="${X0 - 8}" y="${Y(v) + 4}" text-anchor="end">${v === 0 ? '0' : big(v)}</text>`);
+    }
+    for (let e = RMIN; e <= RMAX; e++) {
+      parts.push(`<line x1="${X(e)}" x2="${X(e)}" y1="${BOT}" y2="${BOT + 5}" stroke="var(--ink-3)"/>`);
+      parts.push(`<text class="lbl-s" x="${X(e)}" y="${BOT + 18}" text-anchor="middle">${big(10 ** e)}</text>`);
+    }
+    parts.push(`<text class="lbl-s" x="${(X0 + X1) / 2}" y="${BOT + 38}" text-anchor="middle">odczyty (skala logarytmiczna)</text>`);
+    parts.push(`<text class="lbl-s" x="${X0 - 8}" y="${TOP - 14}" text-anchor="start">unikalne cząsteczki</text>`);
+    // all molecules in the library
+    parts.push(`<line x1="${X0}" x2="${X1}" y1="${Y(m)}" y2="${Y(m)}" stroke="var(--ink-2)" stroke-width="1.2" stroke-dasharray="2 4"/>`);
+    parts.push(`<text class="lbl-s" x="${X0 + 6}" y="${Y(m) - 6}">wszystkie cząsteczki biblioteki</text>`);
+    const curve = (c: number): Pt[] => {
+      const pts: Pt[] = [];
+      for (let lr = RMIN; lr <= RMAX + 1e-9; lr += 0.025) pts.push([X(lr), Y(unique(m, 10 ** lr, c))]);
+      return pts;
+    };
+    if (cv > 0) {
+      const ref = curve(0).map((p) => p.join(',')).join(' ');
+      parts.push(`<polyline points="${ref}" fill="none" stroke="var(--ink-3)" stroke-width="1.8" stroke-dasharray="5 4"/>`);
+    }
+    parts.push(`<path d="${ink(curve(cv), { size: 2.8, seed: 'ps-c', amp: 0.3, taper: 2, vary: 0.2 })}" fill="var(--accent)"/>`);
+    const lr = Math.log10(r);
+    const u = unique(m, r, cv);
+    parts.push(`<line x1="${X(lr)}" x2="${X(lr)}" y1="${TOP - 4}" y2="${BOT}" stroke="var(--ink-2)" stroke-width="1"/>`);
+    parts.push(`<circle cx="${X(lr)}" cy="${Y(u)}" r="5" fill="var(--accent)" stroke="var(--paper)" stroke-width="1.5"/>`);
+    // readout
+    const dup = 1 - u / r;
+    parts.push(`<text class="lbl" x="${X0}" y="18">unikalne cząsteczki: <tspan font-weight="600">${big(u)}</tspan> (${fmt((100 * u) / m)} % biblioteki)</text>`);
+    parts.push(`<text class="lbl" x="${X0}" y="38">duplikaty = saturacja: <tspan font-weight="600">${fmt(100 * dup)} %</tspan></text>`);
+    parts.push(`<text class="lbl" x="${X0}" y="58">odczytów na cząsteczkę: <tspan font-weight="600">${fmt(r / u, 1)}</tspan></text>`);
+    // legend
+    const lx = 470;
+    parts.push(`<line x1="${lx}" x2="${lx + 24}" y1="16" y2="16" stroke="var(--accent)" stroke-width="3"/>`);
+    parts.push(`<text class="lbl-s" x="${lx + 30}" y="20">nierówne kopie (CV ${fmt(cv, 1)})</text>`);
+    if (cv > 0) {
+      parts.push(`<line x1="${lx}" x2="${lx + 24}" y1="36" y2="36" stroke="var(--ink-3)" stroke-width="1.8" stroke-dasharray="5 4"/>`);
+      parts.push(`<text class="lbl-s" x="${lx + 30}" y="40">równe kopie</text>`);
+    }
+    svg.innerHTML = parts.join('');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-widget="pcrsat"]').forEach((el) => {
+    onVisible(el, () => {
+      const svg = el.querySelector('svg') as SVGSVGElement;
+      const mol = el.querySelector('input[name="mol"]') as HTMLInputElement;
+      const reads = el.querySelector('input[name="reads"]') as HTMLInputElement;
+      const cv = el.querySelector('input[name="cv"]') as HTMLInputElement;
+      const run = () => {
+        const m = 10 ** +mol.value;
+        const r = 10 ** +reads.value;
+        (mol.nextElementSibling as HTMLOutputElement).value = big(m);
+        (reads.nextElementSibling as HTMLOutputElement).value = big(r);
+        (cv.nextElementSibling as HTMLOutputElement).value = fmt(+cv.value, 1);
+        draw(svg, m, r, +cv.value);
+      };
+      [mol, reads, cv].forEach((i) => i.addEventListener('input', run));
+      run();
+    });
+  });
+</script>

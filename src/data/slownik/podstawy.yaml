@@ -217,7 +217,7 @@ akrocentryczny:
 rdna:
   termin: "rDNA"
   ang: "ribosomal DNA"
-  krotko: "Geny rybosomowego RNA, powtórzone setki razy na krótkich ramionach chromosomów akrocentrycznych. W GRCh38 są tylko pojedyncze kopie na nieumiejscowionych odcinkach."
+  krotko: "Geny rybosomowego RNA, powtórzone setki razy na krótkich ramionach chromosomów akrocentrycznych. GRCh38 zawiera tylko kilka kopii: na chromosomie 21 (około 8,2–8,4 Mb) i na nieumiejscowionych odcinkach."
 
 mtdna:
   termin: "DNA mitochondrialne (mtDNA)"
@@ -316,7 +316,7 @@ atac-seq:
 tn5:
   termin: "transpozaza Tn5"
   ang: "Tn5 transposase"
-  krotko: "Enzym bakteryjny, który jednocześnie przecina DNA i dokleja do końców adaptery. W laboratorium używa się go w ATAC-seq, CUT&Tag i w zestawach do bibliotek."
+  krotko: "Enzym bakteryjny, który jednocześnie przecina DNA i dokleja do końców adaptery. Używa się go w ATAC-seq, w zestawach do przygotowania bibliotek i w metodach mierzących znaczniki na histonach."
 
 tagmentacja:
   termin: "tagmentacja"
@@ -414,7 +414,7 @@ ogon-polia:
 oligo-dt:
   termin: "oligo-dT"
   ang: "oligo(dT) primer"
-  krotko: "Krótki odcinek DNA złożony z samych tymin. Przyłącza się do ogona poli(A) i służy jako starter odwrotnej transkrypcji."
+  krotko: "Krótki odcinek DNA złożony z samych tymin. Przyłącza się do ogona poli(A) i służy jako primer odwrotnej transkrypcji."
 
 sonda:
   termin: "sonda"
@@ -524,7 +524,7 @@ mrna:
 rrna:
   termin: "rRNA"
   ang: "ribosomal RNA"
-  krotko: "RNA budujące rybosomy, maszyny produkujące białka. Stanowi około 80 % całego RNA komórki."
+  krotko: "RNA budujące rybosomy, maszyny produkujące białka. Stanowi 80–90 % masy RNA komórki."
 
 cdna:
   termin: "cDNA"
@@ -549,4 +549,4 @@ kariotyp:
 przeciwcialo:
   termin: "przeciwciało"
   ang: "antibody"
-  krotko: "Białko, które bardzo wybiórczo przyłącza się do jednej cząsteczki docelowej, np. do histonu z konkretnym znacznikiem. W laboratorium służy do wyłapywania lub zaznaczania tej cząsteczki."
+  krotko: "Białko w kształcie litery Y, wytwarzane przez limfocyty B, które bardzo wybiórczo wiąże jedną cząsteczkę docelową (antygen). W laboratorium służy do wykrywania lub wyłapywania tej cząsteczki, np. białka na powierzchni komórki albo histonu z konkretnym znacznikiem."

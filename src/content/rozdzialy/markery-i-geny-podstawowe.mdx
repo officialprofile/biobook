@@ -1,0 +1,186 @@
+---
+lead: "Klaster komórek dostaje nazwę typu dzięki genom markerowym. Te same dane pokazują, że gen białka, po którym typ rozpoznaje się w cytometrii, bywa w RNA prawie niewidoczny, a geny uważane za stałe w każdej komórce różnią się między typami komórek."
+---
+import MarkerDotPlot from '../../components/fig/MarkerDotPlot.astro';
+import MarkerSensSpec from '../../components/fig/MarkerSensSpec.astro';
+import MarkerExplorer from '../../components/widget/MarkerExplorer.astro';
+
+W publicznym zbiorze 10x Genomics „PBMC 3k” (2700 komórek krwi jednej zdrowej osoby) gen <i>MS4A1</i> ma co najmniej jedną cząsteczkę RNA w 86 % <T id="limfocyt-b">limfocytów B</T> i w 5 % pozostałych komórek. Gen <i>CD19</i>, którego białko jest klasycznym znacznikiem limfocytów B w <T id="cytometria-przeplywowa">cytometrii przepływowej</T>, wykryto tylko w 22 % limfocytów B. Gen <i>NCAM1</i>, który koduje białko CD56, po którym rozpoznaje się <T id="komorka-nk">komórki NK</T>, wykryto w 6 % z nich. Wszystkie liczby w tym rozdziale bez innego źródła pochodzą z tego zbioru (opis obliczeń na końcu rozdziału).
+
+<T id="gen-markerowy">Gen markerowy</T> to gen, którego <T id="ekspresja">ekspresja</T> odróżnia jedną grupę komórek od pozostałych. W analizie <T id="scrna-seq">scRNA-seq</T> komórki najpierw dzieli się na <T id="klaster">klastry</T> według podobieństwa całych profili ekspresji, a potem każdemu klastrowi nadaje się nazwę typu na podstawie jego markerów. To <T id="adnotacja-komorek">adnotacja typów komórek</T>. Błąd na tym etapie przenosi się na wszystkie dalsze wnioski.
+
+## Czułość i swoistość
+
+Dobry marker spełnia dwa warunki. Musi być obecny w większości komórek swojego typu: to <T id="czulosc">czułość</T>, odsetek komórek typu, w których gen wykryto. Musi też być nieobecny w innych komórkach: to <T id="swoistosc">swoistość</T>, odsetek komórek innych typów, w których genu nie wykryto. Oba pojęcia znaczą to samo co w testach diagnostycznych, a „test” jest tu prosty: komórka ma co najmniej jedną cząsteczkę RNA genu albo nie ma żadnej.
+
+<Figure caption="Trzy geny kandydujące na marker limfocytów B w zbiorze PBMC 3k. Wypełnione kółko oznacza komórkę z co najmniej jedną cząsteczką genu; każdy blok ma 40 kółek, proporcjonalnie do odsetka komórek.">
+  <MarkerSensSpec />
+</Figure>
+
+<i>MS4A1</i> ma wysoką czułość i wysoką swoistość. <i>CD19</i> jest bardzo swoisty, ale pomija prawie cztery na pięć limfocytów B. <i>HLA-DRA</i> ma każdy limfocyt B, ale ma go też połowa pozostałych komórek, bo białka <T id="hla">HLA</T> klasy II ma każda komórka, która pokazuje limfocytom T fragmenty <T id="antygen">antygenów</T>: limfocyty B, <T id="monocyt">monocyty</T> i <T id="komorka-dendrytyczna">komórki dendrytyczne</T>. <i>HLA-DRA</i> odróżnia więc limfocyty B od limfocytów T, ale nie od monocytów.
+
+Swoistość zależy od tego, z czym się porównuje. Marker wybrany spośród komórek krwi może się okazać nieswoisty w tkance, w której są inne typy komórek.
+
+Pojedynczy gen rzadko wystarcza. W praktyce typ opisuje się kombinacją markerów pozytywnych, czyli genów obecnych, i <T id="marker-negatywny">markerów negatywnych</T>, czyli genów, których brak. Komórki NK i limfocyty T CD8 mają wspólne geny ziarnistości cytotoksycznych (<i>NKG7</i>, <i>GZMA</i>), więc różni je dopiero brak genów kompleksu CD3, części receptora limfocytów T, w komórkach NK. W PBMC 3k <i>NKG7</i> ma 94 % limfocytów T CD8 i 100 % komórek NK. Lepszym markerem negatywnym jest tu <i>CD3D</i> (88 % limfocytów T CD8, 11 % komórek NK) niż <i>CD3E</i>, którego RNA ma też 40 % komórek NK.
+
+## Markery komórek krwi
+
+Z próbki krwi łatwo oddzielić <T id="pbmc">PBMC</T>, komórki jednojądrzaste: limfocyty, monocyty i komórki dendrytyczne. Wirowanie w gradiencie gęstości usuwa większość <T id="erytrocyt">erytrocytów</T> i <T id="neutrofil">neutrofili</T>, ale zostawia część <T id="plytka-krwi">płytek krwi</T>.
+
+| Typ komórek | Markery w RNA | Białka używane w cytometrii |
+|---|---|---|
+| limfocyty T | <i>CD3E</i>, <i>CD3D</i>; CD4: <i>IL7R</i>, <i>CCR7</i>; CD8: <i>CD8A</i>, <i>CD8B</i> | CD3, CD4, CD8 |
+| komórki NK | <i>NKG7</i>, <i>GNLY</i>, <i>KLRD1</i>, brak <i>CD3D</i> | CD56, CD16, brak CD3 |
+| limfocyty B | <i>MS4A1</i>, <i>CD79A</i>, <i>CD79B</i> | CD19, CD20 |
+| monocyty CD14 | <i>CD14</i>, <i>LYZ</i>, <i>S100A8</i>, <i>S100A9</i> | CD14 |
+| monocyty CD16 | <i>FCGR3A</i>, <i>MS4A7</i> | CD16 |
+| komórki dendrytyczne | <i>FCER1A</i>, <i>CLEC10A</i> | CD1c, CD11c |
+| płytki krwi | <i>PPBP</i>, <i>PF4</i> | CD41, CD61 |
+| erytrocyty | <i>HBB</i>, <i>HBA1</i>, <i>HBA2</i> | CD235a |
+
+<Figure caption="Markery z tabeli i siedem klasycznych genów podstawowych w zbiorze PBMC 3k. Wielkość kropki to odsetek komórek z co najmniej jedną cząsteczką genu, kolor to średnia ekspresja, skalowana osobno dla każdego genu. W nawiasach liczba komórek." wide>
+  <MarkerDotPlot />
+</Figure>
+
+W kolumnie markera czułość widać w wierszu jego typu, a swoistość w pozostałych wierszach. Dobre markery tworzą na nim przekątną dużych kropek w najmocniejszym kolorze. Kilka szczegółów z wykresu:
+
+- <i>FCGR3A</i> (CD16) mają zarówno monocyty CD16 (99 %), jak i komórki NK (82 %). Odróżnia je dopiero kombinacja z <i>MS4A7</i> albo z <i>NKG7</i>.
+- <i>LYZ</i> wykryto w 50 % limfocytów T CD4, choć limfocyty nie wytwarzają lizozymu, enzymu rozkładającego ścianę bakterii. <i>LYZ</i> ma 41–51 % limfocytów T, komórek NK i limfocytów B, bez różnic między tymi typami. Najprostsze wyjaśnienie to <T id="rna-otoczenia">RNA otoczenia</T>, opisane niżej; program DecontX usuwa takie fałszywe sygnały markerów właśnie w danych PBMC (Yang i in. 2020).
+- Komórek dendrytycznych jest 36, a płytek krwi 13. Klaster z kilkudziesięciu komórek powstaje tylko przy wysokiej rozdzielczości klastrowania (parametr `resolution`); jeszcze rzadsze komórki trzeba szukać po markerach wewnątrz większych klastrów.
+- Erytrocytów w tym zbiorze nie ma: w całych danych jest jedna cząsteczka <i>HBB</i>. W innych próbkach krwi i szpiku geny <T id="hemoglobina">hemoglobiny</T> często pojawiają się we wszystkich komórkach.
+
+W tkankach stałych markery są inne. Komórki nabłonka mają <i>EPCAM</i> i keratyny, białka ich szkieletu: nabłonki jednowarstwowe <i>KRT8</i> i <i>KRT18</i>, wielowarstwowe, np. naskórek, <i>KRT5</i> i <i>KRT14</i>. Śródbłonek, czyli komórki wyściełające naczynia krwionośne, ma <i>VWF</i> i <i>PECAM1</i> (to drugie białko mają też płytki krwi, monocyty i neutrofile), <T id="fibroblast">fibroblasty</T> <i>COL1A1</i> i <i>DCN</i>, komórki wątroby (hepatocyty) <i>ALB</i>, a pręciki siatkówki <i>RHO</i>; takie listy zbierają bazy opisane niżej. Prawie każdy <T id="leukocyt">leukocyt</T>, w dowolnej tkance, ma <i>PTPRC</i> (białko CD45); mniej mają go m.in. komórki plazmatyczne, potomkowie limfocytów B wydzielający przeciwciała. Komórki nowotworu zwykle nie mają własnego markera: wyglądają jak komórki tkanki, z której powstały, a od zdrowych odróżniają je <T id="zmiana-liczby-kopii">zmiany liczby kopii</T> odcinków chromosomów (<Ch slug="liczba-kopii">rozdział</Ch>).
+
+## Nazwy genów a nazwy białek
+
+Immunologia i cytometria nazywają białka powierzchniowe numerami CD (<Ch slug="bialka">rozdział</Ch>). Geny mają własne symbole, często inne. W danych RNA szukaj symbolu genu:
+
+| Białko | Gen | Białko | Gen |
+|---|---|---|---|
+| CD3 | <i>CD3D</i>, <i>CD3E</i>, <i>CD3G</i> | CD20 | <i>MS4A1</i> |
+| CD8 | <i>CD8A</i>, <i>CD8B</i> | CD45 | <i>PTPRC</i> |
+| CD11b | <i>ITGAM</i> | CD56 | <i>NCAM1</i> |
+| CD11c | <i>ITGAX</i> | CD127 | <i>IL7R</i> |
+| CD16 | <i>FCGR3A</i>, <i>FCGR3B</i> | CD235a | <i>GYPA</i> |
+
+Nazwa CD nie zawsze wskazuje jeden gen. CD16 na komórkach NK i monocytach to produkt <i>FCGR3A</i>, a na neutrofilach <i>FCGR3B</i>; typowe przeciwciała anty-CD16 wiążą oba białka. CD45RA i CD45RO, które odróżniają limfocyty T naiwne od pamięci, to dwie <T id="izoforma">izoformy</T> jednego genu, <i>PTPRC</i>, różniące się zestawem <T id="ekson">egzonów</T>. Metoda, która czyta tylko koniec <T id="kierunek-nici">3′</T> RNA, jak typowe 10x, ich nie odróżni.
+
+Białko i RNA tego samego genu nie idą w parze. <i>CD4</i> wykryto w 11 % limfocytów T CD4 i w 25 % monocytów CD14, choć w cytometrii limfocyty T CD4 mają tego białka dużo więcej niż monocyty. <i>PTPRC</i>, którego białko pokrywa prawie każdy leukocyt, wykryto w 36–67 % komórek, zależnie od typu. Takie geny dają słabe markery RNA. Jeżeli typ trzeba zdefiniować białkami, jak w cytometrii, trzeba zmierzyć białka, np. metodą <T id="cite-seq">CITE-seq</T>, która zlicza przeciwciała związane z powierzchnią tej samej komórki.
+
+Wybierz gen, żeby zobaczyć, w jakiej części komórek każdego typu go wykryto:
+
+<MarkerExplorer />
+
+## Jak znajduje się markery
+
+Markery klastra znajduje się, porównując jego komórki ze wszystkimi pozostałymi, gen po genie. To analiza <T id="ekspresja-roznicowa">ekspresji różnicowej</T>. Seurat domyślnie używa <T id="test-wilcoxona">testu Wilcoxona</T>, który porównuje rangi wartości w dwóch grupach i nie zakłada rozkładu normalnego; scanpy domyślnie używa testu t, a test Wilcoxona wybiera się opcją `method="wilcoxon"`. Pullin i McCarthy (2024) porównali 59 metod wyboru markerów na 14 prawdziwych i ponad 170 symulowanych zbiorach. Najlepiej wypadły metody najprostsze: test Wilcoxona, test t Studenta i regresja logistyczna.
+
+Do porządkowania markerów lepiej niż wartość p służy wielkość efektu. <T id="auc">AUC</T> to prawdopodobieństwo, że losowa komórka z klastra ma wyższą ekspresję niż losowa komórka spoza niego; statystyka U tego testu to AUC przemnożone przez liczebności obu grup. W PBMC 3k <i>CD79A</i> ma dla limfocytów B AUC 0,97, <i>MS4A1</i> 0,92, a <i>CD19</i> 0,61. Do tego warto patrzeć na odsetek komórek z genem w klastrze i poza nim.
+
+Wartości p z takiego porównania są zaniżone. Klastry wyznaczono na tych samych danych, które potem testuje się między klastrami, więc geny różniące klastry wyjdą istotne z definicji (Zhang i in. 2019). Taki test dobrze nadaje się do porządkowania genów, ale jego wartości p nie są dowodem, że dwa klastry to różne typy komórek.
+
+Inaczej jest przy porównaniu warunków, na przykład tego samego typu komórek u chorych i zdrowych. Jednostką doświadczalną jest wtedy osoba. Test, który traktuje tysiące komórek jednej osoby jako niezależne obserwacje, znajduje setki genów różnicujących nawet tam, gdzie różnicy biologicznej nie ma (Squair i in. 2021). Rozwiązaniem jest <T id="pseudobulk">pseudobulk</T>: zsumowanie zliczeń wszystkich komórek danego typu z jednej próbki i analiza takich sum metodami dla klasycznego RNA-seq (edgeR, DESeq2, limma).
+
+### Zera w macierzy
+
+Mediana zliczonych cząsteczek RNA w komórce PBMC 3k wynosi 2214, a mediana wykrytych genów 820. Komórka ma ich znacznie więcej, ale do <T id="biblioteka">biblioteki</T> trafia tylko część cząsteczek. Gen o niskiej ekspresji ma w komórce kilka cząsteczek i często żadna nie zostanie złapana. W <T id="macierz-zliczen">macierzy zliczeń</T> pojawia się wtedy zero, choć komórka gen wyraża. To <T id="dropout">dropout</T>. Brak genu w pojedynczej komórce niewiele więc mówi; mówi coś dopiero brak genu w całej grupie komórek, w której inne geny o podobnej ekspresji są wykrywane. Z tego samego powodu najlepszymi markerami w scRNA-seq są geny o wysokiej ekspresji, a czynniki transkrypcyjne, choć wyznaczają typ komórki, bywają słabymi markerami.
+
+## Bazy markerów i adnotacja z referencji
+
+Listy markerów zbierają bazy danych. PanglaoDB zawiera ponad 6000 przypisań gen–typ komórki, opracowanych przez społeczność, i przetworzone dane z ponad 1000 eksperymentów (Franzén i in. 2019). CellMarker 2.0 ma 26 915 markerów dla 2578 typów komórek z 656 tkanek człowieka i myszy, zebranych ręcznie z literatury (Hu i in. 2023). Bazy łączą markery białkowe i RNA, różne gatunki i różne tkanki, więc listę z bazy trzeba sprawdzić we własnych danych, na wykresie kropkowym.
+
+Drugie podejście to adnotacja z referencji: model uczy się typów komórek na dużym, opisanym wcześniej zbiorze i przypisuje je nowym komórkom. CellTypist trenuje modele regresji logistycznej (Domínguez Conde i in. 2022). Jego modele komórek odpornościowych, z 98 typami w wersji szczegółowej i 32 w ogólnej, wytrenowano na danych z 20 tkanek z 18 badań (katalog modeli CellTypist). Model zwraca dla każdej komórki najbardziej prawdopodobny typ spośród typów, które zna, a opcjonalne głosowanie większościowe nadaje jedną etykietę całemu klastrowi. Komórka typu, którego w referencji nie było, na przykład komórka nowotworu albo komórka z innej tkanki, dostanie etykietę najbliższego znanego typu. Wynik adnotacji z referencji trzeba więc zawsze potwierdzić markerami.
+
+## Typ czy program stanu
+
+Część genów, które wyróżniają klaster, opisuje <T id="stan-komorki">stan</T> komórki (<Ch slug="roznicowanie">rozdział</Ch>). Te same programy pojawiają się w wielu typach i potrafią utworzyć własne klastry, złożone z komórek różnych typów.
+
+- **Podział komórki.** <i>MKI67</i>, <i>TOP2A</i> i geny histonów rosną w komórkach w fazach S, G2 i M <T id="cykl-komorkowy">cyklu komórkowego</T>. Tirosh i współpracownicy (2016) podali listy genów faz S i G2/M, których używa się do punktacji faz cyklu. Punktacja to średnia ekspresja genów z listy minus średnia losowych genów o podobnej ekspresji, liczona osobno dla każdej komórki. W krwi dzieli się niewiele komórek: <i>MKI67</i> wykryto w PBMC 3k w 0–3 % komórek każdego typu. W szpiku i w guzach dzielących się komórek jest zwykle więcej.
+- **Odpowiedź na interferon.** Po zakażeniu wirusem komórki wydzielają <T id="interferon">interferon</T>, który w komórkach odbiorców włącza setki genów przeciwwirusowych (Schoggins i Rice 2011), np. <i>ISG15</i>, <i>IFI6</i>, <i>IFIT1</i>, <i>MX1</i>.
+- **Niedotlenienie.** We wnętrzu guzów brakuje tlenu. <T id="niedotlenienie">Niedotlenienie</T> stabilizuje czynniki transkrypcyjne HIF, które włączają m.in. <i>VEGFA</i> i <i>SLC2A1</i> (Semenza 2012).
+- **Stres przygotowania próbki.** Jego geny opisuje sekcja „Geny, które przeszkadzają”.
+
+## Geny podstawowe
+
+<T id="gen-podstawowy">Geny podstawowe</T> (ang. *housekeeping genes*) to geny potrzebne każdej komórce do życia, wyrażane we wszystkich tkankach. Klasyczne przykłady to:
+
+- <i>ACTB</i>, β-aktyna, białko szkieletu komórki,
+- <i>GAPDH</i>, <T id="enzym">enzym</T> glikolizy, czyli rozkładu glukozy,
+- <i>B2M</i>, β2-mikroglobulina, część białek HLA klasy I, które ma prawie każda komórka z jądrem,
+- <i>PPIA</i>, cyklofilina A, białko pomagające innym białkom przyjąć właściwy kształt,
+- <i>RPLP0</i>, białko <T id="rybosom">rybosomu</T>,
+- <i>TBP</i>, białko wiążące DNA w promotorach, potrzebne do <T id="transkrypcja">transkrypcji</T>,
+- <i>HPRT1</i>, enzym odzyskujący zasady purynowe z rozłożonego DNA i RNA.
+
+Geny podstawowe służą za punkt odniesienia w <T id="rt-qpcr">RT-qPCR</T>, pomiarze ilości RNA pojedynczych genów. Ilość RNA badanego genu podaje się względem genu referencyjnego, zakładając, że ten ma w porównywanych próbkach tę samą ekspresję. Vandesompele i współpracownicy (2002) sprawdzili dziesięć popularnych genów referencyjnych w różnych tkankach człowieka. Przy normalizacji do jednego genu w co czwartym porównaniu błąd przekraczał 3,0 raza, w co dziesiątym 6,4 raza, a sporadycznie 20 razy. Zalecili średnią geometryczną kilku stabilnych genów.
+
+Eisenberg i Levanon (2013) wybrali z danych RNA-seq 16 tkanek człowieka 3804 geny wyrażane we wszystkich tkankach na podobnym poziomie. Na tej liście nie ma <i>ACTB</i>, <i>GAPDH</i>, <i>B2M</i>, <i>PPIA</i>, <i>RPLP0</i>, <i>TBP</i> ani <i>HPRT1</i>: są wyrażane wszędzie, ale nie spełniły kryterium równego poziomu. Za szczególnie stałe autorzy uznali m.in. <i>C1orf43</i>, <i>CHMP2A</i>, <i>EMC7</i>, <i>GPI</i>, <i>PSMB2</i>, <i>PSMB4</i>, <i>RAB7A</i>, <i>REEP5</i>, <i>SNRPD3</i>, <i>VCP</i> i <i>VPS29</i>.
+
+W PBMC 3k widać to samo w jednej próbce krwi. <i>GAPDH</i> wykryto w 58 % limfocytów B i w 99 % monocytów CD16. <i>B2M</i> jest w każdej komórce, ale ma wyższą ekspresję w komórkach NK niż w monocytach: AUC dla komórek NK wynosi 0,92, a dla monocytów CD14 0,21. AUC poniżej 0,5 oznacza, że gen jest w tej grupie niższy niż poza nią. <i>TBP</i> i <i>HPRT1</i>, popularne w RT-qPCR, wykryto odpowiednio w 3–6 % i 7–19 % komórek: mają tak niską ekspresję, że w pojedynczych komórkach są prawie niewidoczne.
+
+Danych scRNA-seq nie normalizuje się do genów podstawowych. Zliczenia każdej komórki dzieli się przez ich sumę, mnoży przez stałą (np. 10 000) i logarytmuje.
+
+## Geny, które przeszkadzają
+
+Kilka grup genów pojawia się na listach markerów i wśród genów najbardziej zmiennych między komórkami, od których zależą dalsze kroki analizy, choć nie mówi nic o typie komórki.
+
+- **Geny mitochondrialne (MT-).** <T id="mtdna">DNA mitochondrialne</T> ma 37 genów: 13 koduje białka, 2 rRNA i 22 tRNA. Wszystkie mają w danych nazwy z przedrostkiem MT-. Komórka z przerwaną błoną traci RNA z cytoplazmy, a zatrzymuje RNA w <T id="mitochondrium">mitochondriach</T>, więc wysoki <T id="odsetek-mitochondrialny">odsetek mitochondrialny</T> oznacza zwykle uszkodzoną komórkę (Ilicic i in. 2016). Typowy próg to 5 %, ale Osorio i Cai (2021) pokazali, że dla 13 z 44 tkanek człowieka źle oddziela on komórki zdrowe od uszkodzonych. W PBMC 3k mediana po odrzuceniu komórek powyżej 5 % wynosi 2,0 %.
+- **Geny białek rybosomu (RPL, RPS).** Kodują białka rybosomu i należą do genów o najwyższej ekspresji. W PBMC 3k mediana ich udziału w zliczeniach wynosi 41 % w limfocytach T CD4 i 19 % w komórkach NK i monocytach CD16. Ich udział zależy więc od typu komórki, a w obrębie typu także od jej wielkości i aktywności.
+- **<i>MALAT1</i> i <i>NEAT1</i>.** To <T id="lncrna-jadrowe">jądrowe lncRNA</T>, długie RNA, które nie kodują białka i zostają w jądrze (Hutchinson i in. 2007). <i>MALAT1</i> wykryto w PBMC 3k we wszystkich komórkach z jądrem. Ich udział zależy od tego, ile RNA jądra trafiło do pomiaru, więc w <T id="snrna-seq">snRNA-seq</T>, z samych jąder, jest wyższy niż w danych z całych komórek.
+- **Geny hemoglobiny.** <i>HBB</i>, <i>HBA1</i> i <i>HBA2</i> pochodzą z erytrocytów i ich prekursorów. W próbkach krwi, szpiku i tkanek z krwawieniem trafiają do wszystkich komórek jako RNA otoczenia.
+- **Geny stresu przygotowania próbki.** Rozbicie tkanki na pojedyncze komórki enzymami w 37 °C, czyli <T id="dysocjacja">dysocjacja</T>, włącza w części komórek <T id="geny-wczesnej-odpowiedzi">geny wczesnej odpowiedzi</T> (<i>FOS</i>, <i>FOSB</i>, <i>JUN</i>, <i>JUNB</i>, <i>EGR1</i>, <i>ATF3</i>) i geny <T id="bialka-szoku-cieplnego">białek szoku cieplnego</T> (<i>HSPA1A</i>, <i>HSPA1B</i>). Van den Brink i współpracownicy (2017) znaleźli przez to w komórkach macierzystych mięśnia osobną podgrupę, która była artefaktem przygotowania. Trawienie na lodzie tej odpowiedzi unika (Denisenko i in. 2020). Krew nie wymaga dysocjacji, ale jej przechowywanie w temperaturze pokojowej zmienia ekspresję komórek po ponad 2 godzinach, a zmiana rośnie z czasem (Massoni-Badosa i in. 2020).
+- **Geny płci.** <i>XIST</i> pojawia się w komórkach kobiet, geny chromosomu Y (<i>RPS4Y1</i>, <i>DDX3Y</i>) w komórkach mężczyzn (<Ch slug="genom-i-chromosomy">rozdział</Ch>). W PBMC 3k nie ma ani jednej cząsteczki <i>XIST</i>, a <i>RPS4Y1</i> wykryto w 73–97 % komórek z jądrem, więc dawcą był mężczyzna. Gdy próbki od kilku osób połączono w jednej analizie, te geny potrafią podzielić klaster według dawcy.
+- **RNA otoczenia.** Komórki rozerwane w zawiesinie uwalniają RNA. W metodach kroplowych, takich jak 10x, każda komórka trafia do osobnej wodnej kropli z odczynnikami, zawieszonej w oleju, a razem z nią trafia tam trochę tego RNA. Każda komórka dostaje przez to trochę transkryptów najliczniejszych typów, zwłaszcza genów o najwyższej ekspresji, takich jak <i>LYZ</i> z monocytów czy hemoglobina. RNA otoczenia obniża swoistość markerów. SoupX szacuje jego profil z kropli bez komórki (Young i Behjati 2020), CellBender modeluje je razem z kroplami bez komórek w jednym modelu probabilistycznym (Fleming i in. 2023), a DecontX szacuje udział cudzego RNA w każdej komórce (Yang i in. 2020).
+
+## Jak to wygląda w danych
+
+- Marker o czułości 20 % nie dowodzi, że 80 % komórek nie ma białka tego genu. Ocenia się go na poziomie klastra.
+- Dla ustalonego typu sprawdź jednocześnie kilka markerów pozytywnych i negatywnych na wykresie kropkowym, zamiast pojedynczego genu na mapie <T id="umap">UMAP</T>.
+- Lista najlepszych markerów klastra, zdominowana przez geny MT-, RPL/RPS, <i>MALAT1</i>, <i>FOS</i>/<i>JUN</i> albo hemoglobinę, opisuje jakość lub przygotowanie próbki.
+- Klaster, którego jedyne wyróżniające geny to <i>MKI67</i> i <i>TOP2A</i> albo geny interferonu, składa się zwykle z komórek kilku typów w tym samym stanie.
+
+## Na co uważać
+
+- **Markery z cytometrii nie przenoszą się wprost.** CD4, CD19, CD56 i CD45 to dobre markery białkowe i słabe markery RNA.
+- **Wartości p z porównań klastrów nie dowodzą istnienia typów.** Do porównań między grupami osób używaj pseudobulku.
+- **Adnotacja z referencji zna tylko swoje typy.** Komórki spoza referencji dostaną etykietę najbliższego typu. Potwierdzaj wynik markerami.
+- **Gen podstawowy nie jest stały.** Przed użyciem genu jako odniesienia sprawdź jego ekspresję w porównywanych typach komórek albo próbkach.
+- **Przed adnotacją oceń jakość.** Odsetek mitochondrialny, udział RNA otoczenia i punktacja stresu mówią, które klastry są artefaktem.
+
+<details>
+<summary>Skąd liczby z PBMC 3k</summary>
+
+Zbiór 10x Genomics „3k PBMCs from a Healthy Donor” (Cell Ranger 1.1.0, licencja CC BY 4.0). Odrzucono komórki z mniej niż 200 lub więcej niż 2500 wykrytymi genami i z co najmniej 5 % zliczeń z genów MT-; zostało 2638 z 2700 komórek. Klastry wyznaczono w scanpy tak jak w jego samouczku dla tego zbioru (normalizacja do 10 000 zliczeń, logarytm, geny najbardziej zmienne, PCA, graf sąsiedztwa, algorytm Leiden), a każdemu klastrowi przypisano typ według średniej punktacji markerów z tabeli. Odsetek komórek z genem to odsetek komórek z co najmniej jedną cząsteczką; AUC liczono z wartości po normalizacji. Granice klastrów zależą od wersji bibliotek; liczby pochodzą z scanpy 1.9.6, leidenalg 0.10.1 i python-igraph 0.10.6 (nowsze wersje inaczej dzielą dwie grupy monocytów). Skrypt: `scripts/data/pbmc3k_markers.py`.
+
+</details>
+
+## Źródła
+
+<div class="sources">
+
+1. 10x Genomics. 3k PBMCs from a Healthy Donor (Cell Ranger 1.1.0). Licencja CC BY 4.0. [cf.10xgenomics.com](https://cf.10xgenomics.com/samples/cell/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz)
+2. Wolf F. A., Angerer P., Theis F. J. SCANPY: large-scale single-cell gene expression data analysis. *Genome Biology* 19, 15 (2018). [doi:10.1186/s13059-017-1382-0](https://doi.org/10.1186/s13059-017-1382-0)
+3. Pullin J. M., McCarthy D. J. A comparison of marker gene selection methods for single-cell RNA sequencing data. *Genome Biology* 25, 56 (2024). [doi:10.1186/s13059-024-03183-0](https://doi.org/10.1186/s13059-024-03183-0)
+4. Zhang J. M., Kamath G. M., Tse D. N. Valid post-clustering differential analysis for single-cell RNA-Seq. *Cell Systems* 9, 383–392 (2019). [doi:10.1016/j.cels.2019.07.012](https://doi.org/10.1016/j.cels.2019.07.012)
+5. Squair J. W. i in. Confronting false discoveries in single-cell differential expression. *Nature Communications* 12, 5692 (2021). [doi:10.1038/s41467-021-25960-2](https://doi.org/10.1038/s41467-021-25960-2)
+6. Franzén O., Gan L.-M., Björkegren J. L. M. PanglaoDB: a web server for exploration of mouse and human single-cell RNA sequencing data. *Database* 2019, baz046 (2019). [doi:10.1093/database/baz046](https://doi.org/10.1093/database/baz046)
+7. Hu C. i in. CellMarker 2.0: an updated database of manually curated cell markers in human/mouse and web tools based on scRNA-seq data. *Nucleic Acids Research* 51, D870–D876 (2023). [doi:10.1093/nar/gkac947](https://doi.org/10.1093/nar/gkac947)
+8. Domínguez Conde C. i in. Cross-tissue immune cell analysis reveals tissue-specific features in humans. *Science* 376, eabl5197 (2022). [doi:10.1126/science.abl5197](https://doi.org/10.1126/science.abl5197)
+9. Tirosh I. i in. Dissecting the multicellular ecosystem of metastatic melanoma by single-cell RNA-seq. *Science* 352, 189–196 (2016). [doi:10.1126/science.aad0501](https://doi.org/10.1126/science.aad0501)
+10. Schoggins J. W., Rice C. M. Interferon-stimulated genes and their antiviral effector functions. *Current Opinion in Virology* 1, 519–525 (2011). [doi:10.1016/j.coviro.2011.10.008](https://doi.org/10.1016/j.coviro.2011.10.008)
+11. Semenza G. L. Hypoxia-inducible factors in physiology and medicine. *Cell* 148, 399–408 (2012). [doi:10.1016/j.cell.2012.01.021](https://doi.org/10.1016/j.cell.2012.01.021)
+12. Vandesompele J. i in. Accurate normalization of real-time quantitative RT-PCR data by geometric averaging of multiple internal control genes. *Genome Biology* 3, research0034 (2002). [doi:10.1186/gb-2002-3-7-research0034](https://doi.org/10.1186/gb-2002-3-7-research0034)
+13. Eisenberg E., Levanon E. Y. Human housekeeping genes, revisited. *Trends in Genetics* 29, 569–574 (2013). [doi:10.1016/j.tig.2013.05.010](https://doi.org/10.1016/j.tig.2013.05.010). Lista genów: [tau.ac.il/~elieis/HKG](https://www.tau.ac.il/~elieis/HKG/)
+14. Ilicic T. i in. Classification of low quality cells from single-cell RNA-seq data. *Genome Biology* 17, 29 (2016). [doi:10.1186/s13059-016-0888-1](https://doi.org/10.1186/s13059-016-0888-1)
+15. Osorio D., Cai J. J. Systematic determination of the mitochondrial proportion in human and mice tissues for single-cell RNA-sequencing data quality control. *Bioinformatics* 37, 963–967 (2021). [doi:10.1093/bioinformatics/btaa751](https://doi.org/10.1093/bioinformatics/btaa751)
+16. Hutchinson J. N. i in. A screen for nuclear transcripts identifies two linked noncoding RNAs associated with SC35 splicing domains. *BMC Genomics* 8, 39 (2007). [doi:10.1186/1471-2164-8-39](https://doi.org/10.1186/1471-2164-8-39)
+17. van den Brink S. C. i in. Single-cell sequencing reveals dissociation-induced gene expression in tissue subpopulations. *Nature Methods* 14, 935–936 (2017). [doi:10.1038/nmeth.4437](https://doi.org/10.1038/nmeth.4437)
+18. Denisenko E. i in. Systematic assessment of tissue dissociation and storage biases in single-cell and single-nucleus RNA-seq workflows. *Genome Biology* 21, 130 (2020). [doi:10.1186/s13059-020-02048-6](https://doi.org/10.1186/s13059-020-02048-6)
+19. Massoni-Badosa R. i in. Sampling time-dependent artifacts in single-cell genomics studies. *Genome Biology* 21, 112 (2020). [doi:10.1186/s13059-020-02032-0](https://doi.org/10.1186/s13059-020-02032-0)
+20. Young M. D., Behjati S. SoupX removes ambient RNA contamination from droplet-based single-cell RNA sequencing data. *GigaScience* 9, giaa151 (2020). [doi:10.1093/gigascience/giaa151](https://doi.org/10.1093/gigascience/giaa151)
+21. Fleming S. J. i in. Unsupervised removal of systematic background noise from droplet-based single-cell experiments using CellBender. *Nature Methods* 20, 1323–1335 (2023). [doi:10.1038/s41592-023-01943-7](https://doi.org/10.1038/s41592-023-01943-7)
+22. Stoeckius M. i in. Simultaneous epitope and transcriptome measurement in single cells. *Nature Methods* 14, 865–868 (2017). [doi:10.1038/nmeth.4380](https://doi.org/10.1038/nmeth.4380)
+23. Yang S. i in. Decontamination of ambient RNA in single-cell RNA-seq with DecontX. *Genome Biology* 21, 57 (2020). [doi:10.1186/s13059-020-1950-6](https://doi.org/10.1186/s13059-020-1950-6)
+24. CellTypist. Katalog modeli (opis modeli Immune_All_Low i Immune_All_High). [celltypist.cog.sanger.ac.uk/models/models.json](https://celltypist.cog.sanger.ac.uk/models/models.json)
+
+</div>

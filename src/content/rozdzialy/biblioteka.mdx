@@ -1,0 +1,138 @@
+---
+lead: "Każda cząsteczka biblioteki ma ten sam układ: badany fragment w środku, a wokół niego znane sekwencje, po które sięga sekwenator. Z tego układu wynika, co zawiera każdy plik FASTQ i skąd w odczytach biorą się adaptery, ciągi G i cząsteczki bez treści."
+---
+import Construct from '../../components/fig/Construct.astro';
+import InsertReadthrough from '../../components/widget/InsertReadthrough.astro';
+
+Sekwenator Illuminy czyta każdą cząsteczkę w czterech odczytach: `R1`, `R2`, `I1` i `I2`. Program BCL Convert zapisuje domyślnie tylko `R1` i `R2`; pliki `I1` i `I2` powstają na życzenie (ustawienie `CreateFastqForIndexReads`), a potrzebują ich metody, które trzymają w odczytach indeksów barkody komórek. W bibliotece genomowej `R1` i `R2` zawierają badane DNA, a `I1` i `I2` po osiem albo dziesięć liter, które wskazują próbkę. W bibliotece z pojedynczych komórek 10x Genomics `R1` ma 28 liter: 16 to barkod komórki, 12 to UMI cząsteczki, a zasad z badanego RNA nie ma w nim wcale. W SHARE-seq `I1` ma 99 liter, a numer komórki leży w nim na trzech odcinkach rozdzielonych stałymi sekwencjami. O tym, co jest w którym pliku, decyduje budowa cząsteczek <T id="biblioteka">biblioteki</T>, czyli zbioru fragmentów DNA przygotowanych do <T id="sekwencjonowanie">sekwencjonowania</T>.
+
+## Z czego składa się cząsteczka
+
+W środku cząsteczki leży <T id="insert">insert</T>, badany fragment DNA albo <T id="cdna">cDNA</T> przepisanego z RNA. Po obu jego stronach leżą <T id="adapter">adaptery</T>, znane sekwencje wspólne dla wszystkich cząsteczek biblioteki. Adapter Illuminy ma trzy części:
+
+- **P5 i P7.** Na samych końcach cząsteczki leżą sekwencje <T id="p5-p7">P5</T> (29 nukleotydów, nt; sekwencja `AATGATACGGCGACCACCGAGATCTACAC`) i P7 (24 nt). Pasują do krótkich <T id="oligonukleotyd">oligonukleotydów</T>, syntetycznych odcinków DNA, przyczepionych do powierzchni <T id="komora-przeplywowa">komory przepływowej</T>, szklanej płytki, na której zachodzi sekwencjonowanie. Cząsteczka bez nich nie przyczepi się do płytki.
+- **Miejsca primerów.** Sekwenator zaczyna każdy odczyt od <T id="primer">primera</T>, który przyłącza się do znanego odcinka adaptera, <T id="miejsce-primera">miejsca primera sekwencjonowania</T>, i czyta zasady tuż za nim. Dlatego <T id="odczyt">odczyt</T>, czyli sekwencja odczytana z jednej cząsteczki, zaczyna się od pierwszej zasady insertu.
+- **Indeksy.** Między P5 a miejscem primera Read 1 leży indeks i5, a między miejscem primera Read 2 a P7 indeks i7. To <T id="indeks-probki">indeksy próbki</T>, krótkie sekwencje inne dla każdej biblioteki. Dzięki nim można zmieszać dziesiątki bibliotek w jednej puli i rozdzielić odczyty po sekwencjonowaniu. Takie łączenie bibliotek to <T id="multipleksowanie">multipleksowanie</T>.
+
+<Figure caption="Cząsteczka biblioteki Illuminy z adapterami TruSeq i dwoma indeksami. Adaptery w skali, insert skrócony; strzałki pokazują, co czyta każdy odczyt.">
+  <Construct kind="illumina" />
+</Figure>
+
+Przy <T id="paired-end">sekwencjonowaniu z dwóch końców</T> (ang. *paired-end*) sekwenator czyta każdą cząsteczkę w czterech podejściach: najpierw Read 1 od strony P5 w głąb insertu, potem indeks i7 (<T id="odczyt-indeksu">odczyt indeksu</T> I1), indeks i5 (I2), a na końcu Read 2 od strony P7, z przeciwnej nici, w stronę R1. Para R1 i R2 wyznacza oba końce insertu.
+
+Indeks i5 jedne sekwenatory czytają w tej samej orientacji, w jakiej zapisano go w adapterze, inne jako jego <T id="odwrotne-dopelnienie">odwrotne dopełnienie</T>. MiSeq czyta go wprost, a NextSeq, NovaSeq 6000 z odczynnikami v1.5 i NovaSeq X jako odwrotne dopełnienie. Arkusz z indeksami próbek musi to uwzględniać, inaczej odczyty nie trafią do żadnej próbki. Na NextSeq 1000/2000 i NovaSeq X wpisuje się i5 wprost, a BCL Convert sam zamienia go na odwrotne dopełnienie na podstawie znacznika w pliku RunInfo.xml.
+
+## Jak powstaje: ligacja albo tagmentacja
+
+Adaptery dokleja się na dwa sposoby, opisane od strony enzymów w <Ch slug="enzymy">rozdziale</Ch>.
+
+W bibliotekach ligacyjnych DNA tnie się na fragmenty, wyrównuje im końce i dokłada na końcach 3′ jedną adeninę. To <T id="a-tailing">dodanie A</T>. <T id="ligaza">Ligaza</T> dokleja potem adaptery z wystającą tyminą. W zestawach z pełnymi adapterami, takimi jak TruSeq, adapter niesie już indeks oraz P5 i P7, a końcowy <T id="pcr">PCR</T>, powielanie wszystkich fragmentów jedną parą primerów, tylko zwiększa liczbę cząsteczek. W zestawach z krótkimi adapterami brakujące części, indeksy oraz P5 i P7, dokładają dopiero primery PCR.
+
+W bibliotekach tagmentacyjnych robi to <T id="tn5">transpozaza Tn5</T>: tnie DNA i od razu dokleja do obu końców krótkie adaptery. Każdy z nich kończy się 19-nukleotydową <T id="sekwencja-me">sekwencją ME</T> (`AGATGTGTATAAGAGACAG`), którą Tn5 rozpoznaje. Przed ME leży Ad1 albo Ad2, czyli miejsce primera Read 1 albo Read 2 w wersji Nextera. Indeksy, P5 i P7 dokłada znów PCR.
+
+## Barkody komórek i UMI
+
+W metodach jednokomórkowych cząsteczki z tysięcy komórek miesza się w jednej probówce, zanim trafią do PCR. Każda cząsteczka niesie więc dwie dodatkowe sekwencje. <T id="barkod-komorkowy">Barkod komórkowy</T> jest wspólny dla wszystkich cząsteczek z jednej komórki. <T id="umi">UMI</T> to losowy numer cząsteczki, wspólny dla wszystkich jej kopii z PCR (<Ch slug="pcr-i-duplikaty">rozdział</Ch>). Gdzie leżą, zależy od metody.
+
+### 10x Genomics 3′ v3
+
+Komórki trafiają do kropelek wody zawieszonych w oleju razem z <T id="kulka-zelowa">kulkami żelowymi</T>. Każda kulka niesie kopie jednego primera: miejsce primera Read 1, barkod komórki (16 nt), UMI (12 nt) i 30 tymin, czyli <T id="oligo-dt">oligo-dT</T>, który przyłącza się do <T id="ogon-polia">ogona poli(A)</T> <T id="mrna">mRNA</T>. W kropelce <T id="odwrotna-transkryptaza">odwrotna transkryptaza</T> przepisuje mRNA na cDNA, a <T id="tso">TSO</T>, oligonukleotyd dodawany do reakcji, daje znaną sekwencję na drugim końcu (<Ch slug="enzymy">rozdział</Ch>). Po rozbiciu kropelek cDNA ze wszystkich komórek powiela się razem, tnie enzymatycznie na fragmenty, dokleja adapter Read 2 i w PCR dodaje indeks i7 oraz P5 i P7.
+
+<Figure caption="Cząsteczka biblioteki 10x Genomics 3′ v3 przy pojedynczym indeksie.">
+  <Construct kind="10x" />
+</Figure>
+
+Zalecana konfiguracja odczytów to 28 + 8 + 91 cykli:
+
+- **R1, 28 nt:** barkod komórki (16 nt) i UMI (12 nt). Dłuższy R1 wchodzi w ciąg T.
+- **I1, 8 nt:** indeks próbki i7.
+- **R2, 91 nt:** cDNA, czytane od miejsca cięcia w stronę ogona poli(A), w tej samej orientacji co mRNA.
+
+Pełną cząsteczkę biblioteki daje tylko ten kawałek pociętego cDNA, który zachował barkod i UMI z kulki, czyli koniec 3′ <T id="transkrypt">transkryptu</T>, cząsteczki RNA przepisanej z genu. Dlatego odczyty skupiają się przy końcach 3′ genów (<T id="obciazenie-3">obciążenie 3′</T>).
+
+### SHARE-seq
+
+SHARE-seq mierzy w tych samych komórkach RNA i otwartą <T id="chromatyna">chromatynę</T>, czyli odsłonięte odcinki DNA w jądrze, i daje z nich dwie biblioteki, RNA i ATAC. Komórek nie zamyka się w kropelkach. Barkod dostają przez <T id="split-pool">split-pool</T>: utrwalone komórki rozdziela się do 96 dołków płytki, w każdym dołku inny barkod przyłącza się do cząsteczek i zostaje doklejony, a potem komórki łączy się i rozdziela znowu. Po trzech rundach komórkę opisuje kombinacja trzech barkodów po 8 nt, jedna z 96³ ≈ 885 tys. możliwych.
+
+W bibliotece RNA primer odwrotnej transkrypcji niesie oligo-dT, UMI (10 nt) i adapter zakończony ME, do którego przyłączają się barkody. Zebrane cDNA przechodzi potem <T id="przelaczanie-matrycy">przełączanie matrycy</T> i PCR, a Tn5 tnie je, dokładając drugi adapter w przypadkowym miejscu.
+
+<Figure caption="Cząsteczka biblioteki RNA SHARE-seq. Barkod komórki to BC1, BC2 i BC3 rozdzielone łącznikami.">
+  <Construct kind="share-rna" />
+</Figure>
+
+- **R1:** cDNA od miejsca cięcia Tn5 w stronę ogona poli(A).
+- **R2:** najpierw UMI, potem ciąg T z primera, a dopiero za nim cDNA z drugiego końca tego samego fragmentu.
+- **I1, 99 nt:** 15 nt łącznika, BC1, 30 nt łącznika, BC2, 30 nt łącznika, BC3.
+- **I2, 8 nt:** indeks próbki i5.
+
+Biblioteka ATAC ma ten sam odcinek z barkodami, ale insertem jest DNA wycięte przez Tn5 z obu stron, bez UMI. R1 i R2 czytają wtedy dwa końce fragmentu, czyli dwa miejsca cięcia.
+
+<Figure caption="Cząsteczka biblioteki ATAC SHARE-seq.">
+  <Construct kind="share-atac" />
+</Figure>
+
+## Dimery adapterów i puste konstrukty
+
+Część cząsteczek w każdej bibliotece nie ma insertu. Długość takich dwuniciowych cząsteczek podaje się w <T id="para-zasad">parach zasad</T> (pz). Najczęstsze to <T id="dimer-adapterow">dimery adapterów</T>, adaptery sklejone ze sobą bez badanego DNA. W bibliotece z adapterami TruSeq z dwoma indeksami taki dimer ma 136 pz, tyle co oba adaptery razem, a na wykresie długości cząsteczek daje pik przy 120–170 pz. Krótkie cząsteczki tworzą <T id="klaster-sekwencjonowania">klastry</T> chętniej niż długie, więc dimery zabierają nieproporcjonalnie dużo odczytów. Illumina zaleca nie więcej niż 0,5 % dimerów na komorach z regularnym wzorem studzienek i 5 % na pozostałych. Usuwa się je oczyszczaniem na kulkach magnetycznych, które wiążą dłuższe DNA.
+
+<Figure caption="Dimer adapterów TruSeq. R1 czyta od razu adapter z drugiego końca, a za końcem cząsteczki sekwenator dwukolorowy zapisuje same G.">
+  <Construct kind="dimer" />
+</Figure>
+
+Podobny skutek dają <T id="pusty-konstrukt">puste konstrukty</T>: cząsteczki z kompletem adapterów i barkodów, w których insert ma kilka nukleotydów albo nie ma go wcale. W bibliotekach z TSO mogą to być sklejone kopie TSO i primera. Taka cząsteczka ma poprawny barkod komórki i UMI, więc przechodzi <T id="demultipleksowanie">demultipleksowanie</T>, czyli rozdzielanie odczytów według barkodów, ale jej odczyty nie mapują się na <T id="genom">genom</T>.
+
+Za końcem cząsteczki sekwenator nie ma czego czytać. Sekwenatory dwukolorowe Illuminy (NextSeq, NovaSeq), które rozpoznają cztery zasady po świeceniu w dwóch kolorach, zapisują brak światła jako G, więc odczyt dłuższy niż cała cząsteczka kończy się <T id="poli-g">ciągiem poli-G</T>. Klaster, który nie świeci od początku, daje odczyt z samych G.
+
+## Długość insertu i odczytanie adaptera
+
+Inserty w bibliotece mają różne długości. Gdy insert jest krótszy niż dwa odczyty, R1 i R2 się nakładają. Gdy jest krótszy niż jeden odczyt, sekwenator czyta dalej adapter z drugiego końca: dochodzi do <T id="odczyt-adaptera">odczytania adaptera</T>. Zdarza się to często w bibliotekach <T id="atac-seq">ATAC-seq</T>, gdzie wiele fragmentów ma mniej niż 100 par zasad (<Ch slug="chromatyna-i-nukleosomy">rozdział</Ch>), i w bibliotekach z tkanki <T id="ffpe">FFPE</T>. Wykres poniżej liczy odsetki insertów z rozkładu log-normalnego (parametry poglądowe; rozkład w ATAC-seq ma inny kształt), a koniec odczytu rysuje tak, jak zapisuje go sekwenator dwukolorowy.
+
+<InsertReadthrough />
+
+Fragment adaptera na końcu odczytu nie pasuje do genomu i psuje <T id="mapowanie">mapowanie</T>, czyli szukanie miejsca, z którego pochodzi odczyt. Przed mapowaniem robi się <T id="przycinanie-adapterow">przycinanie adapterów</T> programem cutadapt albo fastp. Szuka się początku adaptera na końcach 3′ odczytów: dla adapterów TruSeq `AGATCGGAAGAGCACACGTCTGAACTCCAGTCA` w R1 i `AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT` w R2, dla Nextera i Tn5 `CTGTCTCTTATACACATCT` w obu. Fastp przycina też ciągi poli-G. W parach, które się nakładają, fastp potrafi znaleźć miejsce przycięcia z samego nałożenia R1 i R2, bez znajomości adaptera.
+
+## Przeskakiwanie indeksów
+
+Na komorach przepływowych z regularnym wzorem studzienek (HiSeq 4000, HiSeq X, NovaSeq) cząsteczki powiela się metodą ExAmp: pulę bibliotek miesza się z odczynnikami do powielania tuż przed wpuszczeniem na komorę. Wolne primery i adaptery z puli mogą wtedy przyłączyć się do cząsteczki innej próbki, a polimeraza przepisuje na nią cudzy indeks. Odczyt trafia wtedy do złej próbki. To <T id="przeskakiwanie-indeksow">przeskakiwanie indeksów</T> (ang. *index hopping*). Illumina podaje typowo 0,1–2 % takich odczytów, Costello i współpracownicy zmierzyli 0,2–6 % w zależności od rodzaju biblioteki, a Griffiths i współpracownicy około 2,5 % w danych jednokomórkowych z HiSeq 4000. Już na starszych sekwenatorach Kircher i współpracownicy znaleźli około 0,3 % odczytów z błędnie przypisanym indeksem.
+
+Zabezpieczeniem są <T id="udi">unikalne podwójne indeksy</T>: każda próbka ma inny i7 i inny i5, których nie używa żadna inna. Odczyt z przeskoczonym indeksem ma wtedy kombinację, której nie ma w arkuszu, i trafia do odczytów nieprzypisanych.
+
+## Jak to wygląda w danych
+
+- **Adapter na końcach odczytów.** Wykres zawartości adapterów w FastQC rośnie w stronę końców odczytów, gdy część insertów jest krótsza niż odczyt.
+- **Ciągi poli-G.** Ciąg G na końcu R2 albo cały odczyt z samych G pochodzi z krótkich cząsteczek, dimerów albo pustych klastrów.
+- **Nieprzypisane odczyty.** Plik `Undetermined` zawiera odczyty z indeksem spoza arkusza: przeskoczone indeksy, błędy sekwenatora albo próbki pominięte w arkuszu.
+- **Brak ciągu T albo kopia TSO w R2.** W bibliotece RNA SHARE-seq R2 po UMI powinien mieć ciąg T. Odczyt bez niego nie pochodzi z primera oligo-dT. W 10x Genomics R2 zaczynający się od TSO (`AAGCAGTGGTATCAACGCAGAGTACAT`) pochodzi z fragmentu, który objął początek cDNA.
+
+## Na co uważać
+
+- Zanim zaczniesz analizę, rozpisz strukturę odczytów: który plik, które pozycje, jaka sekwencja. Format <T id="seqspec">seqspec</T> zapisuje taką strukturę w pliku, który czytają narzędzia.
+- Sprawdź, w jakiej orientacji sekwenator czyta i5, zanim uznasz, że indeksy w arkuszu są złe.
+- Przytnij adaptery przed mapowaniem, zwłaszcza w ATAC-seq, w bibliotekach z FFPE i przy długich odczytach.
+- Używaj unikalnych podwójnych indeksów, gdy próbki dzielą komorę przepływową, a dane trafiają do analizy rzadkich wariantów albo pojedynczych komórek.
+- Duży pik przy 120–170 pz na wykresie długości cząsteczek to dimery adapterów. Lepiej je usunąć przed sekwencjonowaniem niż odfiltrować potem.
+
+## Źródła
+
+<div class="sources">
+
+1. Head S. R. i in. Library construction for next-generation sequencing: overviews and challenges. *BioTechniques* 56, 61–77 (2014). [doi:10.2144/000114133](https://doi.org/10.2144/000114133)
+2. Illumina. Sequences to use for adapter trimming. Baza wiedzy Illumina, artykuł 000001314. [knowledge.illumina.com](https://knowledge.illumina.com/library-preparation/general/library-preparation-general-reference_material-list/000001314)
+3. Illumina. Indexed Sequencing Overview Guide (15057455): Dual-indexed sequencing. [support-docs.illumina.com](https://support-docs.illumina.com/SHARE/IndexedSeq/Content/SHARE/IndexedSequencing/DualIndexSeq.htm)
+4. Illumina. Adapter dimers: causes, effects, and how to remove them. Baza wiedzy Illumina, artykuł 000001911. [knowledge.illumina.com](https://knowledge.illumina.com/library-preparation/general-library-prep/library-preparation-general-library-prep-reference_material-list/000001911)
+5. Illumina. Effects of index misassignment on multiplexing and downstream analysis. White paper 770-2017-004. [illumina.com](https://www.illumina.com/content/dam/illumina-marketing/documents/products/whitepapers/index-hopping-white-paper-770-2017-004.pdf)
+6. Adey A. i in. Rapid, low-input, low-bias construction of shotgun fragment libraries by high-density in vitro transposition. *Genome Biology* 11, R119 (2010). [doi:10.1186/gb-2010-11-12-r119](https://doi.org/10.1186/gb-2010-11-12-r119)
+7. Zheng G. X. Y. i in. Massively parallel digital transcriptional profiling of single cells. *Nature Communications* 8, 14049 (2017). [doi:10.1038/ncomms14049](https://doi.org/10.1038/ncomms14049)
+8. 10x Genomics. Chromium Next GEM Single Cell 3′ Reagent Kits v3.1, User Guide CG000204 Rev D. [cdn.10xgenomics.com](https://cdn.10xgenomics.com/image/upload/v1660261285/support-documents/CG000204_ChromiumNextGEMSingleCell3_v3.1_Rev_D.pdf)
+9. Ma S. i in. Chromatin potential identified by shared single-cell profiling of RNA and chromatin. *Cell* 183, 1103–1116 (2020). [doi:10.1016/j.cell.2020.09.056](https://doi.org/10.1016/j.cell.2020.09.056)
+10. Chen X. scg_lib_structs: struktury bibliotek metod jednokomórkowych (10x Chromium 3′ v3, SHARE-seq). [teichlab.github.io/scg_lib_structs](https://teichlab.github.io/scg_lib_structs/)
+11. Martin M. Cutadapt removes adapter sequences from high-throughput sequencing reads. *EMBnet.journal* 17, 10–12 (2011). [doi:10.14806/ej.17.1.200](https://doi.org/10.14806/ej.17.1.200)
+12. Chen S. i in. fastp: an ultra-fast all-in-one FASTQ preprocessor. *Bioinformatics* 34, i884–i890 (2018). [doi:10.1093/bioinformatics/bty560](https://doi.org/10.1093/bioinformatics/bty560)
+13. Kircher M., Sawyer S., Meyer M. Double indexing overcomes inaccuracies in multiplex sequencing on the Illumina platform. *Nucleic Acids Research* 40, e3 (2012). [doi:10.1093/nar/gkr771](https://doi.org/10.1093/nar/gkr771)
+14. Costello M. i in. Characterization and remediation of sample index swaps by non-redundant dual indexing on massively parallel sequencing platforms. *BMC Genomics* 19, 332 (2018). [doi:10.1186/s12864-018-4703-0](https://doi.org/10.1186/s12864-018-4703-0)
+15. Griffiths J. A. i in. Detection and removal of barcode swapping in single-cell RNA-seq data. *Nature Communications* 9, 2667 (2018). [doi:10.1038/s41467-018-05083-x](https://doi.org/10.1038/s41467-018-05083-x)
+16. Booeshaghi A. S., Chen X., Pachter L. A machine-readable specification for genomics assays. *Bioinformatics* 40, btae168 (2024). [doi:10.1093/bioinformatics/btae168](https://doi.org/10.1093/bioinformatics/btae168)
+17. Illumina. BCL Convert Software Guide: sample sheet settings (`CreateFastqForIndexReads`). [support-docs.illumina.com](https://support-docs.illumina.com/SW/BCL_Convert/Content/SW/BCLConvert/SampleSheets_swBCL.htm)
+18. Illumina. Index orientation for BCL Convert and sample sheets. Baza wiedzy Illumina, artykuł 000001800. [knowledge.illumina.com](https://knowledge.illumina.com/software/general/software-general-reference_material-list/000001800)
+
+</div>

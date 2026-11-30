@@ -1,0 +1,139 @@
+---
+// A patch of B-cell membrane: lipid bilayer with three surface proteins
+// (CD45, CD20 crossing the membrane four times, CD19). One antibody carries a
+// fluorophore (flow cytometry), another a DNA barcode (CITE-seq).
+import { ink, blob, ellipse, spline, rng, type Pt } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Białka powierzchniowe i przeciwciała' } = Astro.props;
+const H = 384;
+type S = { d: string; fill: string; op?: number };
+const sh: S[] = [];
+const path = (to: S[], pts: Pt[], seed: string, size = 1.8, fill = 'var(--ink)') => to.push({ d: ink(pts, { size, seed, amp: 0.4, taper: 2 }), fill });
+const closed = (to: S[], pts: Pt[], fill: string, seed: string, size = 1.6) => {
+  to.push({ d: blob(pts, { seed: `${seed}f`, amp: 0.7 }), fill });
+  to.push({ d: ink(pts, { size, closed: true, seed: `${seed}i`, amp: 0.4 }), fill: 'var(--ink)' });
+};
+
+// ----- lipid bilayer -----
+const yOut = 214; // outer heads
+const yIn = 262; // inner heads
+const wave = (x: number) => Math.sin(x / 70) * 3;
+const gaps: [number, number][] = [[98, 142], [262, 382], [508, 548]]; // where proteins cross
+const free = (x: number) => !gaps.some(([a, b]) => x > a && x < b);
+const heads: Pt[] = [];
+const tails: [number, number, number, number][] = [];
+const jit = rng('mb-tails');
+for (let x = 52; x < width - 8; x += 13) {
+  if (!free(x)) continue;
+  const w = wave(x);
+  heads.push([x, yOut + w], [x, yIn + w]);
+  for (const [y0, dir] of [[yOut + w, 1], [yIn + w, -1]]) {
+    for (const dx of [-2, 2]) tails.push([x + dx, y0 + dir * 6, x + dx * 1.4 + (jit() - 0.5), y0 + dir * 21]);
+  }
+}
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+// ----- proteins -----
+const yMid = (yOut + yIn) / 2;
+// CD45: single pass, large extracellular part
+const c45 = 120;
+closed(sh, [[c45 - 9, yIn + 22], [c45 - 9, yOut - 4], [c45 + 9, yOut - 4], [c45 + 9, yIn + 22], [c45 - 9, yIn + 22]], 'var(--plum)', 'mb-45tm', 1.4);
+closed(sh, spline([[c45 - 30, yOut - 14], [c45 - 36, yOut - 70], [c45 - 10, yOut - 112], [c45 + 26, yOut - 96], [c45 + 32, yOut - 40], [c45 + 20, yOut - 8]], true, 10), 'var(--plum)', 'mb-45ex', 1.6);
+// CD20: four passes with two small loops outside
+const c20 = 322;
+const tm = [c20 - 48, c20 - 16, c20 + 16, c20 + 48];
+const loop: Pt[] = [
+  [tm[0], yIn + 18],
+  [tm[0], yOut - 6],
+  [tm[0] + 4, yOut - 26],
+  [tm[1] - 4, yOut - 26],
+  [tm[1], yOut - 6],
+  [tm[1], yIn + 6],
+  [(tm[1] + tm[2]) / 2, yIn + 22],
+  [tm[2], yIn + 6],
+  [tm[2], yOut - 6],
+  [tm[2] + 2, yOut - 44],
+  [(tm[2] + tm[3]) / 2, yOut - 58],
+  [tm[3] - 2, yOut - 44],
+  [tm[3], yOut - 6],
+  [tm[3], yIn + 18],
+];
+sh.push({ d: ink(spline(loop, false, 8), { size: 9, seed: 'mb-20', amp: 0.4, taper: 3, vary: 0.2 }), fill: 'var(--teal)' });
+path(sh, spline(loop, false, 8), 'mb-20i', 1.2, 'var(--ink)');
+// CD19: single pass with two rounded domains
+const c19 = 528;
+closed(sh, [[c19 - 8, yIn + 26], [c19 - 8, yOut - 4], [c19 + 8, yOut - 4], [c19 + 8, yIn + 26], [c19 - 8, yIn + 26]], 'var(--sky)', 'mb-19tm', 1.4);
+closed(sh, ellipse(c19, yOut - 30, 24, 22, { n: 30 }), 'var(--sky)', 'mb-19d1', 1.5);
+closed(sh, ellipse(c19 + 4, yOut - 72, 22, 20, { n: 30 }), 'var(--sky)', 'mb-19d2', 1.5);
+
+// ----- antibodies (arms down, binding the protein below) -----
+function antibody(cx: number, tipY: number, seed: string) {
+  const fork: Pt = [cx, tipY - 40];
+  const stem: Pt = [cx, tipY - 92];
+  const armL: Pt = [cx - 30, tipY];
+  const armR: Pt = [cx + 30, tipY];
+  const heavy = (arm: Pt, s: string) => sh.push({ d: ink([stem, [stem[0] + (arm[0] - cx) * 0.12, fork[1] - 6], [fork[0] + (arm[0] - cx) * 0.3, fork[1] + 6], arm], { size: 8, seed: s, amp: 0.4, taper: 2, vary: 0.15 }), fill: 'var(--denim)' });
+  heavy(armL, `${seed}hl`);
+  heavy(armR, `${seed}hr`);
+  const light = (arm: Pt, s: string) => {
+    const dx = arm[0] - cx;
+    sh.push({ d: ink([[fork[0] + dx * 0.55 + Math.sign(dx) * 9, fork[1] - 2], [arm[0] + Math.sign(dx) * 10, arm[1] - 4]], { size: 7, seed: s, amp: 0.3, taper: 2, vary: 0.15 }), fill: 'var(--sky)' });
+  };
+  light(armL, `${seed}ll`);
+  light(armR, `${seed}lr`);
+  return stem;
+}
+const ab1 = antibody((tm[2] + tm[3]) / 2, yOut - 62, 'mb-a1');
+const ab2 = antibody(c19 + 4, yOut - 96, 'mb-a2');
+// fluorophore: a star with short rays
+const star: Pt[] = Array.from({ length: 11 }, (_, i) => {
+  const a = -Math.PI / 2 + (i * Math.PI) / 5;
+  const r = i % 2 ? 6 : 14;
+  return [ab1[0] + Math.cos(a) * r, ab1[1] - 16 + Math.sin(a) * r];
+});
+closed(sh, star, 'var(--mustard)', 'mb-star', 1.4);
+for (let k = 0; k < 6; k++) {
+  const a = (k / 6) * Math.PI * 2 + 0.3;
+  path(sh, [[ab1[0] + Math.cos(a) * 20, ab1[1] - 16 + Math.sin(a) * 20], [ab1[0] + Math.cos(a) * 28, ab1[1] - 16 + Math.sin(a) * 28]], `mb-ray${k}`, 1.3, 'var(--mustard)');
+}
+// DNA barcode: a short strand with coloured segments
+const bcPts: Pt[] = Array.from({ length: 40 }, (_, k) => [ab2[0] + 8 + k * 2.6, ab2[1] - 6 - Math.sin(k / 3) * 4 - k * 0.6]);
+const seg = (a: number, b: number, fill: string, s: string) => sh.push({ d: ink(bcPts.slice(a, b), { size: 6, seed: s, amp: 0.2, taper: 1, vary: 0.1 }), fill });
+seg(0, 12, 'var(--c-linker)', 'mb-bc1');
+seg(11, 26, 'var(--c-bc)', 'mb-bc2');
+seg(25, 40, 'var(--c-polyt)', 'mb-bc3');
+const lead = (pts: Pt[], seed: string) => path(sh, pts, seed, 1.2, 'var(--ink-2)');
+lead([[c45 + 52, 62], [c45 + 34, 76], [c45 + 16, yOut - 92]], 'mb-l45');
+lead([[(tm[2] + tm[3]) / 2 - 70, yOut - 50], [(tm[2] + tm[3]) / 2 - 40, yOut - 54], [(tm[2] + tm[3]) / 2 - 14, yOut - 58]], 'mb-lep');
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <g transform="translate(0 44)">
+  <g stroke="var(--ink-3)" stroke-width="1.1" stroke-linecap="round">
+    {tails.map((t) => <line x1={r1(t[0])} y1={r1(t[1])} x2={r1(t[2])} y2={r1(t[3])} />)}
+  </g>
+  <g fill="var(--oat)" stroke="var(--ink-2)" stroke-width="1.1">
+    {heads.map((p) => <circle cx={r1(p[0])} cy={r1(p[1])} r="5" />)}
+  </g>
+  {sh.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  <text class="lbl-b" x={c45} y={yIn + 42} text-anchor="middle">CD45</text>
+  <text class="lbl-s" x={c45} y={yIn + 56} text-anchor="middle" font-style="italic">PTPRC</text>
+  <text class="lbl-b" x={c20} y={yIn + 42} text-anchor="middle">CD20</text>
+  <text class="lbl-s" x={c20} y={yIn + 56} text-anchor="middle" font-style="italic">MS4A1</text>
+  <text class="lbl-b" x={c19} y={yIn + 42} text-anchor="middle">CD19</text>
+  <text class="lbl-s" x={c19} y={yIn + 56} text-anchor="middle" font-style="italic">CD19</text>
+  <text class="lbl-s" x={width - 12} y={yOut - 26} text-anchor="end">na zewnątrz komórki</text>
+  <text class="lbl-s" x={width - 12} y={yIn + 28} text-anchor="end">cytoplazma</text>
+  <text class="lbl-s" x="6" y={yMid + 4}>błona</text>
+  <text class="hand" x={c45 + 56} y={60}>białko błonowe</text>
+  <text class="hand" x={(tm[2] + tm[3]) / 2 - 74} y={yOut - 44} text-anchor="end">epitop</text>
+  <text class="lbl-s" x={ab1[0] - 34} y={ab1[1] - 32} text-anchor="end">fluorochrom</text>
+  <text class="lbl-s" x={ab1[0] - 34} y={ab1[1] - 18} text-anchor="end">(cytometria)</text>
+  <text class="lbl-s" x={ab2[0] - 12} y={ab2[1] - 4} text-anchor="end">barkod DNA (CITE-seq)</text>
+  <text class="hand" x={ab2[0] - 44} y={ab2[1] + 34} text-anchor="end">przeciwciało</text>
+  </g>
+</svg>

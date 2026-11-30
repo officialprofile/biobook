@@ -1,0 +1,106 @@
+---
+// Simulated PCR growth: ideal doubling, 90 % efficiency, and a reaction whose
+// efficiency falls as product accumulates (plateau). Left: log scale, where
+// exponential growth is a straight line; right: the same reaction on a linear scale.
+import { Pen, type Pt } from '../../lib/biblio';
+import { blob, roundRect, resample } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Wzrost liczby cząsteczek w kolejnych cyklach PCR' } = Astro.props;
+const N0 = 1e3;
+const K = 1e12; // illustrative ceiling
+const E0 = 0.9;
+const C = 40;
+const ideal = Array.from({ length: C + 1 }, (_, n) => N0 * 2 ** n);
+const e90 = Array.from({ length: C + 1 }, (_, n) => N0 * 1.9 ** n);
+const real = [N0];
+for (let n = 0; n < C; n++) {
+  const x = real[n];
+  real.push(x * (1 + E0 * (1 - x / K)));
+}
+const top = 52;
+const bot = 214;
+const L = { x0: 64, x1: 318 };
+const R = { x0: 408, x1: 664 };
+const lo = 3;
+const hi = 13;
+const xL = (n: number) => L.x0 + ((L.x1 - L.x0) * n) / C;
+const xR = (n: number) => R.x0 + ((R.x1 - R.x0) * n) / C;
+const yLog = (v: number) => bot - ((bot - top) * (Math.log10(v) - lo)) / (hi - lo);
+const yLin = (v: number) => bot - ((bot - top) * v) / (K * 1.05);
+const clip = (arr: number[]) => arr.map((v, n) => [xL(n), yLog(v)] as Pt).filter((p) => p[1] >= top - 2);
+
+const p = new Pen('pg');
+// dashed ink: short strokes along the line
+function dashed(pts: Pt[], fill: string) {
+  const r = resample(pts, 2);
+  const segs: Pt[][] = [];
+  for (let i = 0; i + 4 < r.length; i += 6) segs.push(r.slice(i, i + 4));
+  p.strokes(segs, fill, 2);
+}
+dashed(clip(ideal), 'var(--ink-3)');
+p.line(clip(e90), 'var(--denim)', 2.4, { amp: 0.3, taper: 2 });
+p.line(clip(real), 'var(--accent)', 2.6, { amp: 0.3, taper: 2 });
+p.line(real.map((v, n) => [xR(n), yLin(v)] as Pt), 'var(--accent)', 2.6, { amp: 0.3, taper: 2 });
+// axes
+for (const [a, b] of [[L.x0, L.x1], [R.x0, R.x1]]) p.line([[a, top - 6], [a, bot], [b + 4, bot]], 'var(--ink-2)', 1.4, { amp: 0.2, taper: 0.5 });
+
+const logTicks = [3, 5, 7, 9, 11, 13];
+const linTicks = [0, 0.25, 0.5, 0.75, 1];
+const cycTicks = [0, 10, 20, 30, 40];
+const sup: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+const pow = (k: number) => '10' + String(k).split('').map((c) => sup[c]).join('');
+const legend: [string, string, boolean][] = [
+  ['var(--ink-3)', '2ⁿ (wydajność 100 %)', true],
+  ['var(--denim)', 'wydajność 90 %', false],
+  ['var(--accent)', 'reakcja z plateau', false],
+];
+const legX = [L.x0, L.x0 + 168, L.x0 + 300];
+const legInk = legend.map(([fill, , dash], i) => ({
+  d: dash ? '' : blob(roundRect(legX[i], 10, 22, 5, 2), { seed: `pg-l${i}`, amp: 0.2, shift: [0, 0] }),
+  fill,
+  dash,
+}));
+const shapes = p.out;
+const H = 262;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {logTicks.map((k) => (
+    <g>
+      <line x1={L.x0} x2={L.x1} y1={yLog(10 ** k)} y2={yLog(10 ** k)} stroke="var(--rule)" stroke-width="1" />
+      <text class="lbl-s" x={L.x0 - 8} y={yLog(10 ** k) + 4} text-anchor="end">{pow(k)}</text>
+    </g>
+  ))}
+  {linTicks.map((f) => (
+    <g>
+      <line x1={R.x0} x2={R.x1} y1={yLin(f * K)} y2={yLin(f * K)} stroke="var(--rule)" stroke-width="1" />
+      <text class="lbl-s" x={R.x0 - 8} y={yLin(f * K) + 4} text-anchor="end">{Math.round(f * 100)} %</text>
+    </g>
+  ))}
+  {shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {cycTicks.map((n) => (
+    <g>
+      <text class="lbl-s" x={xL(n)} y={bot + 16} text-anchor="middle">{n}</text>
+      <text class="lbl-s" x={xR(n)} y={bot + 16} text-anchor="middle">{n}</text>
+    </g>
+  ))}
+  <text class="lbl-s" x={(L.x0 + L.x1) / 2} y={bot + 34} text-anchor="middle">cykl</text>
+  <text class="lbl-s" x={(R.x0 + R.x1) / 2} y={bot + 34} text-anchor="middle">cykl</text>
+  <text class="lbl-b" x={L.x0} y={top - 14}>cząsteczki, skala logarytmiczna</text>
+  <text class="lbl-b" x={R.x0} y={top - 14}>produkt, % plateau</text>
+  {legend.map(([fill, t, dash], i) => (
+    <g>
+      {dash ? (
+        <line x1={legX[i]} x2={legX[i] + 22} y1="12.5" y2="12.5" stroke={fill} stroke-width="2.2" stroke-dasharray="4 3" />
+      ) : (
+        <path d={legInk[i].d} fill={fill} />
+      )}
+      <text class="lbl-s" x={legX[i] + 28} y="16">{t}</text>
+    </g>
+  ))}
+  <text class="hand" x={xR(30)} y={yLin(K) - 8} text-anchor="middle">plateau</text>
+</svg>

@@ -1,0 +1,98 @@
+---
+// Pick a gene and see in what fraction of cells of each blood cell type it has
+// at least one count (public 10x PBMC 3k, src/data/pbmc3k_markers.json).
+import data from '../../data/pbmc3k_markers.json';
+
+interface Props {
+  id?: string;
+  gene?: string;
+}
+const { id = 'markerx', gene = 'MS4A1' } = Astro.props;
+const groupNames: Record<string, string> = { markery: 'markery', podstawowe: 'geny podstawowe', 'zakłócające': 'geny, które przeszkadzają' };
+---
+<div class="widget markerx" data-widget="markerx" id={id}>
+  <svg class="bars" viewBox="0 0 680 316" role="img" aria-label="Odsetek komórek z wybranym genem w każdym typie komórek"></svg>
+  <div class="controls">
+    <label>gen
+      <select name="gene">
+        {Object.entries(data.groups).map(([k, gs]) => (
+          <optgroup label={groupNames[k] ?? k}>
+            {gs.map((g) => <option value={g} selected={g === gene}>{g}</option>)}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+    <button type="button" name="prev" aria-label="poprzedni gen">←</button>
+    <button type="button" name="next" aria-label="następny gen">→</button>
+  </div>
+</div>
+
+<style>
+  .markerx .bars {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .markerx select {
+    font: inherit;
+    font-style: italic;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.15rem 0.4rem;
+  }
+</style>
+
+<script>
+  import { onVisible, fmt } from '../../lib/widget';
+  import { ink, blob, roundRect } from '../../lib/sketch';
+  import { typeNames } from '../../lib/komorki';
+  import data from '../../data/pbmc3k_markers.json';
+
+  const G = data.genes as Record<string, { frac: number[]; mean: number[] }>;
+
+  function draw(svg: SVGSVGElement, gene: string) {
+    const left = 220;
+    const right = 610;
+    const top = 30;
+    const rowH = 30;
+    const frac = G[gene].frac;
+    const parts: string[] = [];
+    const X = (v: number) => left + (right - left) * v;
+    for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+      parts.push(`<line x1="${X(v)}" x2="${X(v)}" y1="${top - 6}" y2="${top + rowH * frac.length}" stroke="var(--rule)" stroke-width="1"/>`);
+      parts.push(`<text class="lbl-s" x="${X(v)}" y="${top + rowH * frac.length + 18}" text-anchor="middle">${fmt(v * 100)} %</text>`);
+    }
+    frac.forEach((f, i) => {
+      const y = top + i * rowH + 6;
+      const name = typeNames[data.types[i]] ?? data.types[i];
+      parts.push(`<text class="lbl" x="${left - 12}" y="${y + 14}" text-anchor="end">${name} (${fmt(data.n[i])})</text>`);
+      if (f > 0) {
+        const w = Math.max(3, X(f) - left);
+        const box = roundRect(left, y, w, rowH - 12, 4);
+        parts.push(`<path d="${blob(box, { seed: `mx${i}`, amp: 0.4, shift: [1.5, 1.5] })}" fill="var(--accent-soft)"/>`);
+        parts.push(`<path d="${ink(box, { size: 1.3, closed: true, seed: `mxl${i}`, amp: 0.3, taper: 1 })}" fill="var(--ink-2)"/>`);
+      }
+      parts.push(`<text class="lbl" x="${X(f) + 8}" y="${y + 14}">${fmt(f * 100, f > 0 && f < 0.1 ? 1 : 0)} %</text>`);
+    });
+    parts.push(`<text class="lbl-s" x="${(left + right) / 2}" y="${top + rowH * frac.length + 38}" text-anchor="middle">odsetek komórek z co najmniej jedną cząsteczką <tspan font-style="italic">${gene}</tspan></text>`);
+    svg.innerHTML = parts.join('');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-widget="markerx"]').forEach((el) => {
+    onVisible(el, () => {
+      const svg = el.querySelector('.bars') as SVGSVGElement;
+      const sel = el.querySelector('select') as HTMLSelectElement;
+      const run = () => draw(svg, sel.value);
+      const move = (d: number) => {
+        sel.selectedIndex = (sel.selectedIndex + d + sel.options.length) % sel.options.length;
+        run();
+      };
+      sel.addEventListener('change', run);
+      (el.querySelector('button[name="prev"]') as HTMLButtonElement).addEventListener('click', () => move(-1));
+      (el.querySelector('button[name="next"]') as HTMLButtonElement).addEventListener('click', () => move(1));
+      run();
+    });
+  });
+</script>

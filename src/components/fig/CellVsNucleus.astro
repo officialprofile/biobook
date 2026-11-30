@@ -1,0 +1,118 @@
+---
+// Whole cell versus isolated nucleus: what each contains and, below, where
+// reads from each land on a three-exon gene (schematic, not data).
+import { ellipse, spline, rng, roundRect, type Pt } from '../../lib/sketch';
+import { Pen, wavy } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Cała komórka i samo jądro' } = Astro.props;
+const H = 420;
+const p = new Pen('cvn');
+
+function nucleus(cx: number, cy: number, rx: number, ry: number, seed: string) {
+  p.fill(ellipse(cx, cy, rx, ry, { n: 40 }), 'var(--lav)', undefined, 0.6);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.3;
+    p.line(ellipse(cx, cy, rx, ry, { from: a, sweep: (Math.PI * 2) / 8 - 0.16, n: 10 }), 'var(--ink)', 1.8, 0.3, 1);
+  }
+  p.shape(ellipse(cx - rx * 0.3, cy - ry * 0.2, rx * 0.26, ry * 0.26, { n: 20 }), 'var(--plum)', 1.3, 0.5);
+  const r = rng(seed);
+  for (let i = 0; i < 3; i++) {
+    const x = cx - rx * 0.1 + r() * rx * 0.4;
+    const y = cy - ry * 0.4 + i * ry * 0.38;
+    p.line(spline([[x, y], [x + 6, y - 3], [x + 9, y - 10], [x + 13, y - 3], [x + 20, y], [x + 26, y - 2]], false, 8), 'var(--mustard)', 2.2, 0.2, 1.5);
+  }
+  for (let i = 0; i < 3; i++) p.fill(ellipse(cx - rx * 0.5 + i * rx * 0.45, cy + ry * 0.55, 4.5, 3.5, { n: 10 }), 'var(--teal)', undefined, 0.4);
+}
+function mito(x: number, y: number, rot: number) {
+  p.shape(ellipse(x, y, 22, 9.5, { rot, n: 26 }), 'var(--clay)', 1.5, 0.4);
+  const c = Math.cos(rot);
+  const s = Math.sin(rot);
+  p.line(Array.from({ length: 7 }, (_, k) => [x + (-15 + k * 5) * c - (k % 2 ? 4 : -4) * s, y + (-15 + k * 5) * s + (k % 2 ? 4 : -4) * c] as Pt), 'var(--ink-2)', 1, 0.1, 1);
+}
+function mrna(a: Pt, b: Pt) {
+  p.line(wavy(a, b, 2.2, 2), 'var(--terra)', 2, 0.2, 1);
+  for (let k = 1; k <= 2; k++) {
+    const t = k / 3;
+    p.fill(ellipse(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 4, 3.6, 2.8, { n: 8 }), 'var(--ink-2)', undefined, 0.1, [0, 0]);
+  }
+}
+
+// left: whole cell
+const L = 170;
+const R = 510;
+const cy = 108;
+{
+  const r = rng('cvn-body');
+  const body = spline(Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2;
+    const k = 0.94 + r() * 0.1;
+    return [L + Math.cos(a) * 128 * k, cy + Math.sin(a) * 84 * k] as Pt;
+  }), true, 10);
+  p.fill(body, 'var(--oat)', undefined, 1);
+  p.outline(body, 'var(--ink)', 2.3, 0.8);
+  nucleus(L + 14, cy - 2, 50, 40, 'cvn-n1');
+  mito(L - 82, cy - 30, -0.4);
+  mito(L - 70, cy + 42, 0.5);
+  mito(L + 94, cy + 34, -0.6);
+  mrna([L - 104, cy + 6], [L - 58, cy + 2]);
+  mrna([L + 76, cy - 44], [L + 112, cy - 22]);
+  mrna([L - 34, cy + 58], [L + 10, cy + 66]);
+  mrna([L - 40, cy - 66], [L - 2, cy - 56]);
+}
+// right: isolated nucleus
+{
+  nucleus(R, cy, 62, 50, 'cvn-n2');
+}
+p.arrow([[318, cy - 4], [350, cy - 12], [382, cy - 4]], 'var(--ink-2)', 1.8, 9);
+
+// gene with reads under each panel
+const G = 300; // gene baseline
+const exons: [number, number][] = [[0, 44], [106, 146], [206, 250]];
+type Read = [number, number][];
+const cellReads: Read[] = [[[4, 36]], [[22, 44], [106, 116]], [[112, 142]], [[124, 146], [206, 218]], [[210, 242]], [[220, 250]], [[64, 86]], [[6, 30]], [[214, 246]]];
+const nucReads: Read[] = [[[8, 38]], [[50, 74]], [[150, 178]], [[166, 196]], [[212, 244]], [[70, 98]], [[122, 146], [206, 212]], [[20, 44], [106, 110]], [[160, 186]]];
+const isIntronic = (r: Read) => r.length === 1 && !exons.some(([a, b]) => r[0][0] >= a && r[0][1] <= b);
+function gene(x0: number, reads: Read[]) {
+  const X = (v: number) => x0 + v;
+  p.line([[X(44), G], [X(106), G]], 'var(--ink-2)', 1.4, 0.2, 0.5);
+  p.line([[X(146), G], [X(206), G]], 'var(--ink-2)', 1.4, 0.2, 0.5);
+  exons.forEach(([a, b]) => p.shape(roundRect(X(a), G - 8, b - a, 16, 3), 'var(--sky)', 1.5, 0.3));
+  // stack reads in rows above the gene
+  const rows: number[] = [];
+  reads.forEach((rd) => {
+    const s = rd[0][0];
+    const e = rd[rd.length - 1][1];
+    let row = rows.findIndex((end) => end + 6 < s);
+    if (row < 0) row = rows.length;
+    rows[row] = e;
+    const y = G - 24 - row * 11;
+    const col = isIntronic(rd) ? 'var(--mustard)' : 'var(--terra)';
+    if (rd.length === 2) p.line([[X(rd[0][1]), y], [X(rd[1][0]), y]], 'var(--ink-3)', 0.9, 0.1, 0);
+    rd.forEach(([a, b]) => p.line([[X(a), y], [X(b), y]], col, 5, 0.1, 0.5));
+  });
+}
+gene(L - 125, cellReads);
+gene(R - 125, nucReads);
+// legend
+const lg = new Pen('cvn-lg');
+lg.line([[176, H - 14], [200, H - 14]], 'var(--terra)', 5, 0.1, 0.5);
+lg.line([[400, H - 14], [424, H - 14]], 'var(--mustard)', 5, 0.1, 0.5);
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {lg.shapes.map((s) => <path d={s.d} fill={s.fill} />)}
+  <text class="hand" x="350" y={cy - 26} text-anchor="middle">izolacja jąder</text>
+  <text class="lbl-b" x={L} y="18" text-anchor="middle">cała komórka</text>
+  <text class="lbl-b" x={R} y="18" text-anchor="middle">samo jądro</text>
+  <text class="lbl-s" x={L} y={G + 30} text-anchor="middle">mRNA z cytoplazmy, geny MT-</text>
+  <text class="lbl-s" x={R} y={G + 30} text-anchor="middle">pre-mRNA, MALAT1, NEAT1, mało MT-</text>
+  <text class="lbl-s" x={L} y={G + 46} text-anchor="middle">odczyty głównie z egzonów</text>
+  <text class="lbl-s" x={R} y={G + 46} text-anchor="middle">dużo odczytów z intronów</text>
+  <text class="lbl-s" x="206" y={H - 10}>odczyt z egzonów lub przez złącze</text>
+  <text class="lbl-s" x="430" y={H - 10}>odczyt z intronu</text>
+</svg>

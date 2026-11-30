@@ -1,0 +1,100 @@
+# ---------- rozdział: Biblioteka do sekwencjonowania ----------
+
+p5-p7:
+  termin: "P5 i P7"
+  ang: "P5/P7 adapter sequences"
+  krotko: "Sekwencje na samych końcach cząsteczki biblioteki Illuminy. Pasują do oligonukleotydów na komorze przepływowej, które przytrzymują cząsteczkę."
+
+miejsce-primera:
+  termin: "miejsce primera sekwencjonowania"
+  ang: "sequencing primer binding site"
+  krotko: "Odcinek adaptera, do którego przyłącza się primer rozpoczynający dany odczyt: Read 1, Read 2 albo odczyt indeksu."
+
+indeks-probki:
+  termin: "indeks próbki (i5, i7)"
+  ang: "sample index"
+  krotko: "Krótka sekwencja w adapterze, zwykle 8–10 nt, inna dla każdej próbki. Pozwala zsekwencjonować wiele bibliotek razem i rozdzielić potem odczyty."
+  zobacz: [multipleksowanie]
+
+multipleksowanie:
+  termin: "multipleksowanie"
+  ang: "multiplexing"
+  krotko: "Sekwencjonowanie wielu bibliotek w jednej puli, rozróżnianych po indeksach próbek."
+
+odczyt-indeksu:
+  termin: "odczyt indeksu (I1, I2)"
+  ang: "index read"
+  krotko: "Osobny, krótki odczyt, który czyta indeks próbki (albo inny barkod). Trafia do osobnego pliku FASTQ albo do nagłówka odczytu."
+
+paired-end:
+  termin: "sekwencjonowanie z dwóch końców"
+  ang: "paired-end sequencing"
+  krotko: "Odczytanie każdej cząsteczki od obu końców: R1 od strony P5, R2 od strony P7. Para odczytów wyznacza oba końce insertu."
+
+a-tailing:
+  termin: "dodanie A (A-tailing)"
+  ang: "A-tailing"
+  krotko: "Dołożenie jednej adeniny na końcach 3′ fragmentów DNA przed ligacją. Wystająca tymina adaptera paruje z tą adeniną; końce dwóch fragmentów do siebie nie pasują."
+
+sekwencja-me:
+  termin: "sekwencja ME"
+  ang: "mosaic end"
+  krotko: "Koniec transpozonu Tn5, 19 nt (AGATGTGTATAAGAGACAG). Tn5 dokleja go do każdego cięcia razem z resztą adaptera."
+
+kulka-zelowa:
+  termin: "kulka żelowa"
+  ang: "gel bead"
+  krotko: "Mikroskopijna kulka pokryta wieloma kopiami primera z tym samym barkodem komórkowym. W metodach 10x Genomics kulka i komórka trafiają razem do kropli wody zawieszonej w oleju."
+
+split-pool:
+  termin: "split-pool"
+  ang: "split-pool barcoding"
+  krotko: "Barkodowanie w kilku rundach: komórki rozdziela się do dołków płytki, w każdym dołku dostają inny barkod, potem łączy się je i znów rozdziela. Komórkę rozpoznaje kombinacja barkodów."
+
+dimer-adapterow:
+  termin: "dimer adapterów"
+  ang: "adapter dimer"
+  krotko: "Cząsteczka złożona z samych adapterów, bez insertu. W bibliotekach Illuminy daje pik około 120–170 pz i tworzy klastry chętniej niż właściwe cząsteczki."
+
+pusty-konstrukt:
+  termin: "pusty konstrukt"
+  ang: "empty construct"
+  krotko: "Cząsteczka biblioteki z kompletem adapterów i barkodów, ale bez insertu albo z insertem zbyt krótkim, żeby go zmapować."
+
+odczyt-adaptera:
+  termin: "odczytanie adaptera"
+  ang: "adapter read-through"
+  krotko: "Gdy insert jest krótszy niż odczyt, sekwenator kończy insert i czyta dalej adapter z drugiego końca. Taki kawałek trzeba przyciąć przed mapowaniem."
+  zobacz: [przycinanie-adapterow]
+
+przycinanie-adapterow:
+  termin: "przycinanie adapterów"
+  ang: "adapter trimming"
+  krotko: "Usunięcie sekwencji adaptera (i ciągów poli-G) z końców odczytów, np. programem cutadapt albo fastp."
+
+poli-g:
+  termin: "ciąg poli-G"
+  ang: "poly-G tail"
+  krotko: "Ciąg samych G na końcu odczytu z sekwenatora dwukolorowego (np. NovaSeq, NextSeq). Cykl bez światła oznacza tam G, więc tak wygląda odczyt po końcu cząsteczki."
+
+przeskakiwanie-indeksow:
+  termin: "przeskakiwanie indeksów"
+  ang: "index hopping"
+  krotko: "Przypisanie odczytu do złej próbki, bo jego cząsteczka dostała na komorze przepływowej cudzy indeks od wolnych primerów. Dotyczy głównie komór z wzorem studzienek."
+
+udi:
+  termin: "unikalne podwójne indeksy (UDI)"
+  ang: "unique dual indexes"
+  krotko: "Para indeksów i5 i i7, w której żaden z nich nie powtarza się w innej próbce tej samej puli. Odczyt z przeskoczonym indeksem ma kombinację spoza arkusza i trafia do nieprzypisanych."
+  zobacz: [przeskakiwanie-indeksow, indeks-probki]
+
+demultipleksowanie:
+  termin: "demultipleksowanie"
+  ang: "demultiplexing"
+  krotko: "Rozdzielenie odczytów z jednej puli według indeksów próbek albo barkodów komórek."
+  zobacz: [multipleksowanie]
+
+seqspec:
+  termin: "seqspec"
+  ang: "seqspec"
+  krotko: "Format pliku (YAML) opisujący strukturę odczytów metody: które pliki, które pozycje i jakie sekwencje zawierają barkody, UMI i insert."

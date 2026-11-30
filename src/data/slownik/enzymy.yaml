@@ -1,0 +1,120 @@
+# ---------- rozdział: Enzymy, które robią biblioteki ----------
+
+oligonukleotyd:
+  termin: "oligonukleotyd"
+  ang: "oligonucleotide, oligo"
+  krotko: "Krótki, syntetyczny odcinek DNA lub RNA o zadanej sekwencji, zwykle 10–100 nukleotydów. Primery, adaptery i sondy to oligonukleotydy."
+
+aktywnosc-korekcyjna:
+  termin: "aktywność korekcyjna"
+  ang: "proofreading, 3′→5′ exonuclease activity"
+  krotko: "Zdolność polimerazy do wycięcia świeżo wstawionego, źle sparowanego nukleotydu i wstawienia go jeszcze raz. Polimerazy z tą aktywnością mylą się około 10 do 300 razy rzadziej niż Taq."
+  zobacz: [polimeraza, polimeraza-taq]
+
+polimeraza-taq:
+  termin: "polimeraza Taq"
+  ang: "Taq polymerase"
+  krotko: "Polimeraza DNA bakterii Thermus aquaticus z gorących źródeł. Wytrzymuje wielokrotne grzanie do 95 °C, ale nie ma aktywności korekcyjnej."
+  zobacz: [aktywnosc-korekcyjna, pcr]
+
+przelaczanie-matrycy:
+  termin: "przełączanie matrycy"
+  ang: "template switching"
+  krotko: "Przeskok odwrotnej transkryptazy z końca RNA na dodany oligonukleotyd (TSO), który kopiuje dalej. Daje cDNA ze znaną sekwencją na obu końcach."
+  zobacz: [tso, odwrotna-transkryptaza]
+
+tso:
+  termin: "TSO"
+  ang: "template-switching oligo"
+  krotko: "Oligonukleotyd zakończony trzema G w wersji RNA (rGrGrG). Paruje z dodanymi przez odwrotną transkryptazę C na końcu cDNA i staje się dla niej nową matrycą."
+  zobacz: [przelaczanie-matrycy]
+
+transpozon:
+  termin: "transpozon"
+  ang: "transposon"
+  krotko: "Odcinek DNA, który potrafi przenieść się w inne miejsce genomu. Przenosi go enzym transpozaza, zapisany w samym transpozonie."
+  zobacz: [tn5]
+
+ligaza:
+  termin: "ligaza DNA"
+  ang: "DNA ligase"
+  krotko: "Enzym, który łączy dwa odcinki DNA w jedną nić: spina koniec 3′ jednego z końcem 5′ niosącym fosforan drugiego."
+
+enzym-restrykcyjny:
+  termin: "enzym restrykcyjny"
+  ang: "restriction enzyme"
+  krotko: "Bakteryjny enzym tnący DNA w krótkiej, ściśle określonej sekwencji, np. EcoRI w GAATTC."
+  zobacz: [lepki-koniec]
+
+lepki-koniec:
+  termin: "lepki koniec"
+  ang: "sticky end"
+  krotko: "Kilka niesparowanych nukleotydów wystających z końca DNA po cięciu enzymem restrykcyjnym. Paruje z pasującym końcem innej cząsteczki."
+
+nukleaza:
+  termin: "nukleaza"
+  ang: "nuclease"
+  krotko: "Enzym, który tnie kwasy nukleinowe. DNazy tną DNA, RNazy tną RNA."
+
+dnaza:
+  termin: "DNaza I"
+  ang: "DNase I"
+  krotko: "Nukleaza tnąca DNA w niemal dowolnym miejscu. Usuwa DNA z preparatów RNA; w metodzie DNase-seq wskazuje otwartą chromatynę."
+  zobacz: [nukleaza]
+
+rnaza:
+  termin: "RNaza"
+  ang: "ribonuclease, RNase"
+  krotko: "Nukleaza tnąca RNA. RNazy są w każdej komórce i na skórze, a RNaza A działa bez żadnych dodatków, więc RNA trzeba przed nimi chronić."
+  zobacz: [inhibitor-rnaz, nukleaza]
+
+inhibitor-rnaz:
+  termin: "inhibitor RNaz"
+  ang: "RNase inhibitor"
+  krotko: "Białko, które ciasno wiąże RNazy i je blokuje. Dodaje się je do reakcji z RNA, np. do odwrotnej transkrypcji."
+
+rnaza-h:
+  termin: "RNaza H"
+  ang: "RNase H"
+  krotko: "Nukleaza tnąca RNA tylko w parze z DNA. Służy m.in. do usuwania rRNA: sondy DNA przyłączają się do rRNA, a RNaza H tnie rRNA w miejscach sond."
+
+proteinaza-k:
+  termin: "proteinaza K"
+  ang: "proteinase K"
+  krotko: "Enzym trawiący białka, aktywny także w obecności detergentów. Uwalnia DNA i RNA z komórek i tkanek, również utrwalonych."
+
+udg:
+  termin: "UDG (glikozylaza uracylowo-DNA)"
+  ang: "uracil-DNA glycosylase"
+  krotko: "Enzym, który wycina uracyl z DNA. Zostaje miejsce bez zasady, którego polimeraza nie przepisze i w którym nić łatwo pęka po podgrzaniu."
+
+cas9:
+  termin: "Cas9"
+  ang: "CRISPR-associated protein 9"
+  krotko: "Bakteryjny enzym, który przecina obie nici DNA w miejscu wskazanym przez krótkie RNA (sgRNA). Podstawa edycji genomu metodą CRISPR."
+  zobacz: [sgrna, pam]
+
+sgrna:
+  termin: "sgRNA"
+  ang: "single guide RNA"
+  krotko: "RNA prowadzące Cas9. Jego 20 nukleotydów paruje z docelowym DNA i wskazuje, gdzie ciąć."
+
+pam:
+  termin: "PAM"
+  ang: "protospacer adjacent motif"
+  krotko: "Krótka sekwencja tuż za miejscem docelowym, bez której Cas9 nie tnie. Dla najczęściej używanego Cas9 to NGG."
+
+indel:
+  termin: "indel"
+  ang: "insertion/deletion"
+  krotko: "Wstawienie albo utrata kilku nukleotydów w DNA."
+
+knockout:
+  termin: "knockout"
+  ang: "gene knockout"
+  krotko: "Trwałe wyłączenie genu, np. przez indel, który przesuwa ramkę odczytu i psuje białko."
+
+ekran-crispr:
+  termin: "ekran CRISPR"
+  ang: "CRISPR screen"
+  krotko: "Doświadczenie, w którym każda komórka dostaje jedno sgRNA z biblioteki tysięcy sgRNA i traci jeden gen. Zliczenie sgRNA przed i po selekcji pokazuje, które wyłączenia pomagają, a które szkodzą."

@@ -1,0 +1,143 @@
+# Hasła rozdziału 5: Gen, transkrypcja, splicing.
+
+polimeraza-rna:
+  termin: "polimeraza RNA"
+  ang: "RNA polymerase"
+  krotko: "Enzym, który buduje RNA na wzór nici DNA. Geny kodujące białka i większość lncRNA przepisuje polimeraza RNA II (Pol II), geny rRNA polimeraza I, a tRNA i 5S rRNA polimeraza III."
+
+pre-mrna:
+  termin: "pre-mRNA"
+  ang: "precursor mRNA"
+  krotko: "Świeżo przepisane RNA genu, zanim komórka wytnie z niego introny. Zawiera egzony i introny, leży w jądrze."
+  zobacz: [splicing, intron]
+
+ekson:
+  termin: "egzon"
+  ang: "exon"
+  krotko: "Odcinek genu, który zostaje w dojrzałym mRNA. Egzony mogą zawierać sekwencję kodującą białko, UTR albo jedno i drugie."
+  zobacz: [intron]
+
+intron:
+  termin: "intron"
+  ang: "intron"
+  krotko: "Odcinek genu przepisany na pre-mRNA i wycięty przy splicingu, więc nieobecny w dojrzałym mRNA. Intron człowieka ma w medianie około 1,7 tys. nukleotydów."
+  zobacz: [ekson, splicing]
+
+utr:
+  termin: "UTR"
+  ang: "untranslated region"
+  krotko: "Odcinek mRNA przed kodonem start (5′ UTR) albo za kodonem stop (3′ UTR), który nie koduje białka. 3′ UTR bywa długi i zawiera sygnał poliadenylacji."
+
+cds:
+  termin: "sekwencja kodująca (CDS)"
+  ang: "coding sequence"
+  krotko: "Część mRNA od kodonu start do kodonu stop, którą rybosom tłumaczy na białko. W pliku GTF ma osobne wiersze typu CDS."
+
+czapeczka:
+  termin: "czapeczka 5′"
+  ang: "5′ cap"
+  krotko: "Zmieniona guanina (7-metyloguanozyna) przyłączona do pierwszego nukleotydu RNA z Pol II nietypowym wiązaniem 5′–5′. Chroni koniec 5′ przed rozkładem i pomaga rybosomowi znaleźć mRNA."
+
+splicing:
+  termin: "splicing (składanie RNA)"
+  ang: "splicing"
+  krotko: "Wycinanie intronów z pre-mRNA i łączenie egzonów w ciągłe mRNA. U człowieka zachodzi w jądrze, zwykle już w trakcie transkrypcji."
+  zobacz: [spliceosom, splicing-alternatywny]
+
+spliceosom:
+  termin: "spliceosom"
+  ang: "spliceosome"
+  krotko: "Kompleks pięciu małych RNA jądrowych (snRNA U1, U2, U4, U5, U6) i ponad stu białek, który rozpoznaje granice intronu, wycina go i łączy egzony."
+
+miejsce-splicingowe:
+  termin: "miejsce splicingowe"
+  ang: "splice site"
+  krotko: "Granica egzonu i intronu. Intron prawie zawsze zaczyna się od GT (miejsce donorowe) i kończy na AG (miejsce akceptorowe), licząc na nici genu."
+
+poliadenylacja:
+  termin: "poliadenylacja"
+  ang: "polyadenylation"
+  krotko: "Przecięcie pre-mRNA za sygnałem poliadenylacji i dołączenie do nowego końca 3′ ogona z adenin, którego nie ma w genomie."
+  zobacz: [sygnal-poliadenylacji, ogon-polia]
+
+sygnal-poliadenylacji:
+  termin: "sygnał poliadenylacji"
+  ang: "polyadenylation signal, PAS"
+  krotko: "Krótka sekwencja AAUAAA (lub podobna) w 3′ UTR, 10–30 nukleotydów przed miejscem, w którym komórka tnie RNA i dokłada ogon poli(A)."
+
+splicing-alternatywny:
+  termin: "splicing alternatywny"
+  ang: "alternative splicing"
+  krotko: "Składanie pre-mRNA jednego genu na kilka sposobów, np. z pominięciem jednego egzonu. Daje różne izoformy z tego samego genu."
+  zobacz: [izoforma]
+
+izoforma:
+  termin: "izoforma"
+  ang: "isoform, transcript isoform"
+  krotko: "Jedna z wersji transkryptu tego samego genu, różniąca się zestawem egzonów, miejscem startu albo końcem 3′. W adnotacji każda ma własny identyfikator ENST."
+
+nic-plus-minus:
+  termin: "nić plus i nić minus"
+  ang: "plus (forward) and minus (reverse) strand"
+  krotko: "Nić zapisana w genomie referencyjnym to nić plus. Gen na nici minus jest przepisywany w stronę malejących współrzędnych, a jego sekwencja to odwrotne dopełnienie genomu."
+  zobacz: [genom-referencyjny, odwrotne-dopelnienie]
+
+gtf:
+  termin: "GTF"
+  ang: "Gene Transfer Format"
+  krotko: "Tekstowy plik adnotacji: jeden wiersz na gen, transkrypt, egzon albo CDS, z chromosomem, początkiem, końcem (liczonymi od 1), nicią i atrybutami w ostatniej kolumnie."
+
+identyfikator-ensembl:
+  termin: "identyfikator Ensembl"
+  ang: "Ensembl stable ID"
+  krotko: "Stały identyfikator elementu adnotacji, np. ENSG00000244734 dla genu, ENST dla transkryptu, ENSE dla egzonu, ENSP dla białka. Liczba po kropce to wersja."
+
+symbol-genu:
+  termin: "symbol genu"
+  ang: "gene symbol"
+  krotko: "Krótka nazwa genu, np. HBB albo MALAT1, nadawana u człowieka przez komitet HGNC. Symbole czasem się zmieniają, identyfikatory Ensembl bez wersji znacznie rzadziej."
+
+biotyp:
+  termin: "biotyp"
+  ang: "biotype, gene_type, transcript_type"
+  krotko: "Rodzaj genu lub transkryptu w adnotacji, np. protein_coding, lncRNA, miRNA, processed_pseudogene. W GTF zapisany w polu gene_type i transcript_type."
+
+mane-select:
+  termin: "MANE Select"
+  ang: "Matched Annotation from NCBI and EMBL-EBI"
+  krotko: "Jeden wybrany transkrypt na gen kodujący białko, identyczny w adnotacjach Ensembl/GENCODE i RefSeq. Używany jako domyślny przy opisie zmian w sekwencji genu (wariantów)."
+
+nmd:
+  termin: "NMD"
+  ang: "nonsense-mediated decay"
+  krotko: "Mechanizm, który rozkłada mRNA z kodonem stop za wcześnie, przed ostatnim złączem egzonów. Transkrypty z takim kodonem mają w adnotacji biotyp nonsense_mediated_decay."
+
+zatrzymany-intron:
+  termin: "zatrzymany intron"
+  ang: "retained intron"
+  krotko: "Intron, którego komórka nie wycięła. Transkrypt z takim intronem ma w GENCODE biotyp retained_intron i zwykle nie koduje pełnego białka."
+
+obszar-miedzygenowy:
+  termin: "obszar międzygenowy"
+  ang: "intergenic region"
+  krotko: "Odcinek genomu poza wszystkimi genami z adnotacji. Odczyty RNA z takich miejsc pochodzą z genów nieopisanych, z DNA genomowego albo z szumu."
+
+zlacze-splicingowe:
+  termin: "złącze splicingowe"
+  ang: "splice junction"
+  krotko: "Miejsce w mRNA, w którym koniec jednego egzonu styka się z początkiem następnego. Odczyt przez złącze mapuje się na genom w dwóch kawałkach rozdzielonych intronem."
+
+cigar:
+  termin: "CIGAR"
+  ang: "CIGAR string"
+  krotko: "Zapis w pliku SAM/BAM opisujący, jak odczyt leży na genomie, np. 60M850N40M: 60 zasad dopasowanych, 850 pominiętych (intron), 40 dopasowanych."
+
+obciazenie-3:
+  termin: "obciążenie 3′"
+  ang: "3′ bias"
+  krotko: "Przewaga odczytów przy końcu 3′ transkryptów. Wynika z wychwytu za ogon poli(A) albo z rozpadu RNA; w metodach typu 10x 3′ jest zamierzona."
+
+priming-wewnetrzny:
+  termin: "priming wewnętrzny"
+  ang: "internal priming"
+  krotko: "Przyłączenie primera oligo-dT do odcinka bogatego w adeniny wewnątrz RNA (np. w intronie) zamiast do ogona poli(A). Daje odczyty z intronów i z wnętrza genów."

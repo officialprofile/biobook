@@ -1,0 +1,96 @@
+---
+// One PCR cycle: the temperature profile on top, what happens to the DNA at
+// each step below. Strands separate at 94-98 °C, primers anneal ~5 °C below Tm,
+// the polymerase extends them at 72 °C; the next cycle starts again.
+import { Pen, type Pt } from '../../lib/biblio';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Jeden cykl PCR' } = Astro.props;
+const top = 26;
+const bot = 136;
+const tY = (t: number) => bot - ((bot - top) * (t - 40)) / 60; // 40-100 °C
+const X0 = 64;
+// [x start, x end, temperature]
+const steps: [number, number, number][] = [
+  [X0, 196, 95],
+  [214, 350, 60],
+  [362, 500, 72],
+];
+const next: [number, number, number][] = [
+  [514, 600, 95],
+  [616, 668, 60],
+];
+const p = new Pen('pcr');
+const prof: Pt[] = [[X0 - 14, tY(45)]];
+for (const [a, b, t] of steps) prof.push([a, tY(t)], [b, tY(t)]);
+prof.push([next[0][0], tY(95)]);
+p.line(prof, 'var(--accent)', 2.2, { amp: 0.4, taper: 2, vary: 0.1 });
+const nextProf: Pt[] = [[next[0][0], tY(95)], [next[0][1], tY(95)], [next[1][0], tY(60)], [next[1][1], tY(60)]];
+p.line(nextProf, 'var(--accent-soft)', 2.2, { amp: 0.4, taper: 3, vary: 0.1 });
+
+// DNA cartoons under each step
+const DNA = 'var(--denim)';
+const NEW = 'var(--terra)';
+const cy = 236;
+{
+  const [a, b] = steps[0];
+  const l = a + 14;
+  const r = b - 14;
+  const bow = (y: number, d: number): Pt[] => Array.from({ length: 13 }, (_, i) => [l + ((r - l) * i) / 12, y + d * Math.sin((Math.PI * i) / 12)] as Pt);
+  p.line(bow(cy - 14, -6), DNA, 2.3, { amp: 0.4, taper: 1 });
+  p.line(bow(cy + 14, 6), DNA, 2.3, { amp: 0.4, taper: 1 });
+}
+{
+  const [a, b] = steps[1];
+  const l = a + 14;
+  const r = b - 14;
+  p.ss(l, r, cy - 14, DNA);
+  p.ss(r - 30, r, cy - 7, NEW);
+  p.ss(l, r, cy + 14, DNA);
+  p.ss(l, l + 30, cy + 7, NEW);
+}
+{
+  const [a, b] = steps[2];
+  const l = a + 14;
+  const r = b - 14;
+  p.ds(l, r, cy - 10.5, DNA, NEW);
+  p.ds(l, r, cy + 10.5, NEW, DNA);
+  p.arrow([[r - 30, cy - 7], [l + 2, cy - 7]], NEW, 1.3, 6);
+  p.arrow([[l + 30, cy + 7], [r - 2, cy + 7]], NEW, 1.3, 6);
+}
+const yTicks = [50, 75, 100];
+const temps = [
+  ['94–98 °C', steps[0]],
+  ['ok. 5 °C poniżej Tm', steps[1]],
+  ['72 °C', steps[2]],
+] as const;
+const names = [
+  ['1. denaturacja', 'nici się rozdzielają'],
+  ['2. hybrydyzacja', 'primery przyłączają się'],
+  ['3. wydłużanie', 'polimeraza dobudowuje nici'],
+];
+const H = 296;
+const shapes = p.out;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {yTicks.map((t) => (
+    <g>
+      <line x1={X0 - 14} x2={width - 8} y1={tY(t)} y2={tY(t)} stroke="var(--rule)" stroke-width="1" />
+      <text class="lbl-s" x={X0 - 20} y={tY(t) + 4} text-anchor="end">{t} °C</text>
+    </g>
+  ))}
+  {shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {temps.map(([t, s]) => <text class="lbl" x={(s[0] + s[1]) / 2} y={tY(s[2]) - 9} text-anchor="middle">{t}</text>)}
+  {names.map((n, i) => (
+    <g>
+      <text class="lbl-b" x={(steps[i][0] + steps[i][1]) / 2} y={bot + 30} text-anchor="middle">{n[0]}</text>
+      <text class="lbl-s" x={(steps[i][0] + steps[i][1]) / 2} y={bot + 46} text-anchor="middle">{n[1]}</text>
+    </g>
+  ))}
+  <text class="hand" x={(next[0][0] + next[1][1]) / 2} y={bot + 36} text-anchor="middle">następny cykl</text>
+  <text class="lbl-s" x={(steps[2][0] + steps[2][1]) / 2} y={H - 4} text-anchor="middle">z jednej cząsteczki dwie</text>
+</svg>

@@ -1,0 +1,163 @@
+---
+// Cross-section of an animal cell, roughly to scale (cell ~20 µm, nucleus
+// ~8 µm), with the places where each kind of RNA is made or lives: pre-mRNA
+// and nuclear lncRNA in the nucleus, rRNA in the nucleolus, mature mRNA on
+// ribosomes in the cytoplasm, mitochondrial RNA inside mitochondria.
+import { ellipse, spline, rng, type Pt } from '../../lib/sketch';
+import { Pen, wavy, leader } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Przekrój komórki zwierzęcej' } = Astro.props;
+const H = 400;
+const p = new Pen('cell');
+const cx = 340;
+const cy = 200;
+const R = { x: 182, y: 152 };
+
+// cell body: a lumpy ellipse
+const rand = rng('cell-body');
+const body = spline(
+  Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2;
+    const k = 0.94 + rand() * 0.1;
+    return [cx + Math.cos(a) * R.x * k, cy + Math.sin(a) * R.y * k] as Pt;
+  }),
+  true,
+  10,
+);
+p.fill(body, 'var(--oat)', undefined, 1.2);
+p.outline(body, 'var(--ink)', 2.6, 0.9);
+
+// endoplasmic reticulum: two bands hugging the lower right of the nucleus
+const N = { x: 352, y: 180, rx: 78, ry: 60 };
+for (const [k, off] of [10, 30].entries()) {
+  const a0 = 0.15;
+  const sw = 2.2;
+  const outer = ellipse(N.x, N.y, N.rx + off + 9, N.ry + off + 9, { from: a0, sweep: sw, n: 40 });
+  const inner = ellipse(N.x, N.y, N.rx + off, N.ry + off, { from: a0, sweep: sw, n: 40 });
+  const band = [...outer, ...inner.reverse(), outer[0]];
+  p.fill(band, 'var(--sky)', 0.9, 0.5);
+  p.outline(band, 'var(--ink-2)', 1.4, 0.4);
+  const r = rng(`er-rib${k}`);
+  for (let i = 0; i < 16; i++) {
+    const t = a0 + 0.05 + (i / 16) * (sw - 0.1) + r() * 0.03;
+    const q: Pt = [N.x + Math.cos(t) * (N.rx + off + 13), N.y + Math.sin(t) * (N.ry + off + 13)];
+    p.fill(ellipse(q[0], q[1], 2, 2, { n: 8 }), 'var(--ink-2)', undefined, 0.1, [0, 0]);
+  }
+}
+
+// nucleus with a double envelope interrupted by pores
+p.fill(ellipse(N.x, N.y, N.rx, N.ry, { n: 60 }), 'var(--lav)', undefined, 0.8);
+const pores = 11;
+for (let i = 0; i < pores; i++) {
+  const a = (i / pores) * Math.PI * 2 + 0.2;
+  const sweep = (Math.PI * 2) / pores - 0.13;
+  for (const d of [0, 4]) p.line(ellipse(N.x, N.y, N.rx + d, N.ry + d, { from: a, sweep, n: 14 }), 'var(--ink)', d ? 1.6 : 2, 0.3, 1);
+}
+// chromatin threads
+const rc = rng('chromatin');
+for (let i = 0; i < 6; i++) {
+  const x = N.x - 50 + rc() * 100;
+  const y = N.y - 35 + rc() * 70;
+  p.line(spline([[x, y], [x + 10, y - 8], [x + 20, y + 4], [x + 28, y - 4]], false, 8), 'var(--ink-3)', 1, 0.6, 2);
+}
+// nucleolus
+const nucleolus: Pt = [N.x - 26, N.y - 12];
+p.shape(ellipse(nucleolus[0], nucleolus[1], 22, 17, { n: 30 }), 'var(--plum)', 1.6, 0.8);
+// pre-mRNA strands (with intron loops) and MALAT1 speckles in the nucleus
+for (const [x, y] of [[N.x + 14, N.y + 22], [N.x - 36, N.y + 30], [N.x + 26, N.y - 30]] as Pt[]) {
+  p.line(spline([[x, y], [x + 8, y - 4], [x + 12, y - 14], [x + 18, y - 4], [x + 26, y], [x + 36, y - 3]], false, 8), 'var(--mustard)', 2.6, 0.3, 2);
+}
+for (const [x, y] of [[N.x + 46, N.y + 4], [N.x + 4, N.y + 2], [N.x + 52, N.y - 22]] as Pt[]) {
+  p.fill(ellipse(x, y, 6, 4.5, { n: 12 }), 'var(--teal)', undefined, 0.6);
+}
+
+// mitochondria with cristae
+const mito: [number, number, number][] = [
+  [212, 126, -0.5],
+  [222, 288, 0.45],
+  [470, 112, 0.55],
+];
+mito.forEach(([x, y, rot], i) => {
+  p.shape(ellipse(x, y, 30, 13, { rot, n: 32 }), 'var(--clay)', 1.8, 0.5);
+  const c = Math.cos(rot);
+  const s = Math.sin(rot);
+  const zz: Pt[] = Array.from({ length: 9 }, (_, k) => {
+    const u = -22 + k * 5.5;
+    const v = k % 2 ? 6 : -6;
+    return [x + u * c - v * s, y + u * s + v * c];
+  });
+  p.line(zz, 'var(--ink-2)', 1.1, 0.2, 1);
+  p.outline(ellipse(x + 14 * c, y + 14 * s, 3.2, 3.2, { n: 10 }), 'var(--moss)', 1.4, 0.1);
+  if (i === 0) p.line(wavy([x - 16 * c, y - 16 * s], [x - 2 * c, y - 2 * s], 1.5, 1.5), 'var(--moss)', 1.6, 0.1, 1);
+});
+
+// mRNA with ribosomes in the cytoplasm
+const polysomes: [Pt, Pt][] = [
+  [[182, 228], [238, 246]],
+  [[268, 330], [328, 318]],
+  [[440, 300], [486, 266]],
+  [[300, 74], [356, 66]],
+];
+polysomes.forEach(([a, b]) => {
+  p.line(wavy(a, b, 2.5, 2.5), 'var(--terra)', 2.2, 0.2, 1);
+  for (let k = 1; k <= 3; k++) {
+    const t = k / 4;
+    const q: Pt = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 5];
+    p.fill(ellipse(q[0], q[1], 4.5, 3.5, { n: 10 }), 'var(--ink-2)', undefined, 0.2, [0, 0]);
+  }
+});
+// free ribosomes
+const rr = rng('free-rib');
+for (let i = 0; i < 26; i++) {
+  const a = rr() * Math.PI * 2;
+  const d = 0.55 + rr() * 0.38;
+  const q: Pt = [cx + Math.cos(a) * R.x * d, cy + Math.sin(a) * R.y * d];
+  const inNuc = ((q[0] - N.x) / (N.rx + 45)) ** 2 + ((q[1] - N.y) / (N.ry + 45)) ** 2 < 1;
+  if (!inNuc) p.fill(ellipse(q[0], q[1], 2.2, 2.2, { n: 8 }), 'var(--ink-3)', undefined, 0.1, [0, 0]);
+}
+
+// labels: [text, subtext, label anchor, target]
+const notes: { t: string; s: string; at: Pt; to: Pt; end?: boolean }[] = [
+  { t: 'błona komórkowa', s: '', at: [8, 44], to: [232, 76] },
+  { t: 'mitochondrium', s: 'własne DNA i RNA (geny MT-)', at: [8, 112], to: [184, 128] },
+  { t: 'jądro', s: 'pre-mRNA, MALAT1', at: [8, 166], to: [296, 204] },
+  { t: 'cytoplazma', s: 'dojrzałe mRNA na rybosomach', at: [8, 252], to: [196, 236] },
+  { t: 'wolne rybosomy', s: 'rRNA', at: [8, 330], to: [214, 330] },
+  
+  { t: 'jąderko', s: 'tu powstaje rRNA', at: [672, 120], to: [342, 162], end: true },
+  { t: 'otoczka jądrowa', s: 'podwójna błona z porami', at: [672, 222], to: [432, 166], end: true },
+  { t: 'retikulum', s: 'endoplazmatyczne z rybosomami', at: [672, 330], to: [418, 262], end: true },
+];
+const lab = notes.map((n) => {
+  // leader starts just past the longer of the two text lines
+  const w = Math.max(n.t.length * 7.3, n.s.length * 5.9) + 6;
+  const y = n.at[1] + (n.s ? 10 : -4);
+  const start: Pt = [n.end ? n.at[0] - w : n.at[0] + w, y];
+  const pen = new Pen(`cl-${n.t}`);
+  pen.line(leader(start, n.to), 'var(--ink-3)', 1.2, 0.4, 1.5);
+  return { ...n, shapes: pen.shapes };
+});
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {lab.map((n) => (
+    <g>
+      {n.shapes.map((s) => <path d={s.d} fill={s.fill} />)}
+      <text class="lbl-b" x={n.at[0]} y={n.at[1]} text-anchor={n.end ? 'end' : 'start'}>{n.t}</text>
+      {n.s && <text class="lbl-s" x={n.at[0]} y={n.at[1] + 15} text-anchor={n.end ? 'end' : 'start'}>{n.s}</text>}
+    </g>
+  ))}
+  <g>
+    {(() => {
+      const sp = new Pen('scalebar');
+      sp.line([[570, 386], [670, 386]], 'var(--ink)', 2.4, 0.2, 0.5);
+      return sp.shapes.map((s) => <path d={s.d} fill={s.fill} />);
+    })()}
+    <text class="lbl-s" x="620" y="376" text-anchor="middle">5 µm</text>
+  </g>
+</svg>

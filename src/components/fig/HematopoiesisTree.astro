@@ -1,0 +1,91 @@
+---
+// The classic haematopoietic tree: HSC at the top, progenitors in the middle,
+// mature blood cells at the bottom, master transcription factors written on
+// the branches where they act.
+import { ink, arrowHead, cubic, type Pt } from '../../lib/sketch';
+import { cellGlyph, type CellKind } from '../../lib/komorki';
+import type { Shape } from '../../lib/shapes';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 720, title = 'Drzewo hematopoezy' } = Astro.props;
+const H = 470;
+const s = width / 720;
+type Node = { id: string; kind: CellKind; x: number; y: number; r: number; label?: string; sub?: string };
+const yb = 382;
+const base: Node[] = [
+  { id: 'hsc', kind: 'stem', x: 360, y: 44, r: 22, label: 'HSC' },
+  { id: 'mpp', kind: 'progenitor', x: 360, y: 124, r: 18, label: 'MPP' },
+  { id: 'cmp', kind: 'progenitor', x: 205, y: 204, r: 17, label: 'CMP' },
+  { id: 'clp', kind: 'progenitor', x: 548, y: 204, r: 17, label: 'CLP' },
+  { id: 'mep', kind: 'progenitor', x: 112, y: 284, r: 15, label: 'MEP' },
+  { id: 'gmp', kind: 'progenitor', x: 300, y: 284, r: 15, label: 'GMP' },
+  { id: 'ery', kind: 'erythrocyte', x: 52, y: yb, r: 17, sub: 'erytrocyt' },
+  { id: 'mk', kind: 'megakaryocyte', x: 150, y: yb, r: 22, sub: 'megakariocyt' },
+  { id: 'neu', kind: 'neutrophil', x: 262, y: yb, r: 18, sub: 'neutrofil' },
+  { id: 'mono', kind: 'monocyte', x: 356, y: yb, r: 19, sub: 'monocyt' },
+  { id: 'b', kind: 'bcell', x: 458, y: yb, r: 15, sub: 'limfocyt B' },
+  { id: 't', kind: 'tcell', x: 556, y: yb, r: 15, sub: 'limfocyt T' },
+  { id: 'nk', kind: 'nk', x: 654, y: yb, r: 16, sub: 'komórka NK' },
+];
+const nodes: Node[] = base.map((n) => ({ ...n, x: n.x * s }));
+const by = Object.fromEntries(nodes.map((n) => [n.id, n]));
+const edges: [string, string, string?][] = [
+  ['hsc', 'mpp'],
+  ['mpp', 'cmp'],
+  ['mpp', 'clp'],
+  ['cmp', 'mep', 'GATA1'],
+  ['cmp', 'gmp', 'SPI1'],
+  ['mep', 'ery'],
+  ['mep', 'mk'],
+  ['gmp', 'neu', 'CEBPA'],
+  ['gmp', 'mono'],
+  ['clp', 'b', 'PAX5'],
+  ['clp', 't', 'GATA3'],
+  ['clp', 'nk'],
+];
+const shapes: Shape[] = [];
+const lines = edges.map(([a, b, tf], i) => {
+  const A = by[a];
+  const B = by[b];
+  const p0: Pt = [A.x, A.y + A.r + 4];
+  const p1: Pt = [B.x, B.y - B.r - 6];
+  const dy = p1[1] - p0[1];
+  const pts = cubic(p0, [p0[0], p0[1] + dy * 0.55], [p1[0], p1[1] - dy * 0.55], p1, 30);
+  const q = pts[Math.round(pts.length * 0.84)];
+  const left = B.x < A.x - 1;
+  return {
+    d: ink(pts, { size: 1.6, seed: `ht-e${i}`, amp: 0.6, taper: 3 }),
+    head: arrowHead(pts, 7).map((h, k) => ink(h, { size: 1.4, seed: `ht-h${i}${k}`, amp: 0.1, taper: 1 })),
+    tf,
+    tx: q[0] + (left ? -10 : 10),
+    ty: q[1] + 4,
+    anchor: left ? 'end' : 'start',
+  };
+});
+nodes.forEach((n) => shapes.push(...cellGlyph(n.kind, n.x, n.y, n.r, `ht-${n.id}`)));
+// platelets next to the megakaryocyte
+const pl = { x: by.mk.x + 40 * s, y: yb + 18 };
+shapes.push(...cellGlyph('platelets', pl.x, pl.y, 11, 'ht-pl'));
+const plArrow: Pt[] = [[by.mk.x + 22, yb + 6], [pl.x - 12, pl.y - 4]];
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {lines.map((l) => (
+    <g>
+      <path d={l.d} fill="var(--ink-2)" />
+      {l.head.map((d) => <path d={d} fill="var(--ink-2)" />)}
+    </g>
+  ))}
+  <path d={ink(plArrow, { size: 1.2, seed: 'ht-pa', amp: 0.2, taper: 2 })} fill="var(--ink-3)" />
+  {shapes.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  {lines.filter((l) => l.tf).map((l) => <text class="lbl" x={l.tx} y={l.ty} text-anchor={l.anchor} font-style="italic" fill="var(--accent)">{l.tf}</text>)}
+  {nodes.filter((n) => n.label).map((n) => <text class="lbl-b" x={n.x + n.r + 8} y={n.y + 5}>{n.label}</text>)}
+  {nodes.filter((n) => n.sub).map((n) => <text class="lbl-s" x={n.x} y={yb + 44} text-anchor="middle">{n.sub}</text>)}
+  <text class="lbl-s" x={pl.x + 6} y={yb + 60} text-anchor="middle">płytki</text>
+  <text class="hand" x={by.cmp.x - 30} y={by.cmp.y - 34} text-anchor="end">linia mieloidalna</text>
+  <text class="hand" x={by.clp.x + 30} y={by.clp.y - 34} text-anchor="start">linia limfoidalna</text>
+  <text class="hand" x={by.hsc.x + 40} y={by.hsc.y - 10} text-anchor="start">szpik kostny</text>
+</svg>

@@ -1,0 +1,58 @@
+---
+// Sensitivity and specificity of three candidate B-cell markers in the public
+// PBMC 3k dataset. Each block has 40 circles; filled circles show the share of
+// cells with at least one count of the gene, among B cells and among all
+// other cells. Numbers from src/data/pbmc3k_markers.json.
+import data from '../../data/pbmc3k_markers.json';
+import { rng } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  genes?: string[];
+  title?: string;
+}
+const { width = 680, genes = ['MS4A1', 'CD19', 'HLA-DRA'], title = 'Czułość i swoistość markerów limfocytów B' } = Astro.props;
+const G = data.genes as Record<string, { frac: number[] }>;
+const iB = data.types.indexOf('B');
+const nB = data.n[iB];
+const nRest = data.n.reduce((a, b) => a + b, 0) - nB;
+const COLS = 8;
+const ROWS = 5;
+const step = 19;
+const blockW = COLS * step;
+const xB = 116;
+const xR = xB + blockW + 44;
+const xT = xR + blockW + 34;
+const top = 58;
+const rowH = ROWS * step + 30;
+const rand = rng('ss-jitter');
+const rows = genes.map((g, k) => {
+  const f = G[g].frac;
+  const inB = f[iB];
+  const inRest = f.reduce((s, v, i) => (i === iB ? s : s + v * data.n[i]), 0) / nRest;
+  const y0 = top + k * rowH;
+  const cells = (x0: number, share: number) =>
+    Array.from({ length: COLS * ROWS }, (_, i) => {
+      const cx = x0 + (i % COLS) * step + step / 2;
+      const cy = y0 + Math.floor(i / COLS) * step + step / 2;
+      return { cx, cy, r: 6 + (rand() - 0.5) * 0.8, on: i < Math.round(share * COLS * ROWS) };
+    });
+  return { g, y0, inB, inRest, b: cells(xB, inB), r: cells(xR, inRest) };
+});
+const pct = (v: number) => `${(Math.round(v * 1000) / 10).toLocaleString('pl-PL')} %`;
+---
+<svg viewBox={`0 0 ${width} ${top + rowH * genes.length - 14}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <text class="lbl-b" x={xB + blockW / 2} y={top - 26} text-anchor="middle">limfocyty B</text>
+  <text class="lbl-s" x={xB + blockW / 2} y={top - 11} text-anchor="middle">{nB} komórek</text>
+  <text class="lbl-b" x={xR + blockW / 2} y={top - 26} text-anchor="middle">pozostałe komórki</text>
+  <text class="lbl-s" x={xR + blockW / 2} y={top - 11} text-anchor="middle">{nRest.toLocaleString('pl-PL')} komórek</text>
+  {rows.map((r) => (
+    <g>
+      <text class="lbl" x={xB - 16} y={r.y0 + (ROWS * step) / 2 + 5} text-anchor="end" font-style="italic">{r.g}</text>
+      {[...r.b, ...r.r].map((c) => <circle cx={c.cx} cy={c.cy} r={c.r.toFixed(1)} fill={c.on ? 'var(--accent)' : 'none'} stroke="var(--ink-3)" stroke-width="1.1" />)}
+      <text class="lbl" x={xT} y={r.y0 + 34}>czułość {pct(r.inB)}</text>
+      <text class="lbl" x={xT} y={r.y0 + 56}>swoistość {pct(1 - r.inRest)}</text>
+    </g>
+  ))}
+</svg>
