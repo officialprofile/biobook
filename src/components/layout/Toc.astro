@@ -7,7 +7,7 @@ interface Props {
 const { current } = Astro.props;
 const istnieje = new Set((await getCollection('rozdzialy')).map((e) => e.id));
 const base = import.meta.env.BASE_URL;
-const dodatkiGotowe = new Set(['slownik']);
+const dodatkiGotowe = new Set(['slownik', ...(await getCollection('dodatki')).map((e) => e.id)]);
 ---
 <div class="toc">
   {czesci.map((c) => (

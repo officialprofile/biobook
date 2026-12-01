@@ -17,7 +17,10 @@ npm run shots -- dna-i-sekwencja galeria   # screenshots into shots/ (desktop/ph
 ## Where things live
 
 - `src/data/spis.mjs` - the table of contents; a chapter page exists when
-  `src/content/rozdzialy/<slug>.mdx` exists. Numbers come from here, not from files.
+  `src/content/rozdzialy/<slug>.mdx` exists. Appendix content lives in
+  `src/content/dodatki/<slug>.mdx`; appendix A is the generated glossary page.
+  Numbers and appendix letters come from the table of contents, not from files.
+  `<Ch slug>` links to either kind of page; the slot supplies the Polish word form.
 - `src/data/slownik/*.yaml` - glossary split into files (shared terms in `podstawy.yaml`, chapter terms in `<slug>.yaml`), merged at build; an id defined twice fails the build; values in double quotes (`termin`, `ang`, `krotko` for the margin note,
   `dlugo` for the glossary page, `zobacz`).
 - `src/plugins/remark-notes.mjs` - first `<T id>` in a chapter gets a margin note;

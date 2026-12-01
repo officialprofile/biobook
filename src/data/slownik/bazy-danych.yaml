@@ -1,0 +1,22 @@
+# Hasła dodatku „Bazy danych”.
+
+numer-akcesyjny:
+  termin: "numer akcesyjny"
+  ang: "accession number"
+  krotko: "Identyfikator nadany rekordowi przez bazę danych, np. GSE96583 dla serii w GEO. Wskazuje rekord, ale sam nie musi określać wersji jego zawartości."
+  dlugo: "Numer akcesyjny pozwala odszukać sekwencję, próbkę, badanie albo pliki w bazie. Prefiks często wskazuje rodzaj rekordu. Przy odtwarzaniu analizy zapisuje się także wersję rekordu lub wydanie zbioru, datę pobrania i sumy kontrolne plików."
+  zobacz: [wersja-rekordu, metadane, suma-kontrolna]
+
+metadane:
+  termin: "metadane"
+  ang: "metadata"
+  krotko: "Opis danych: skąd pochodzi próbka, jaki miała warunek, jak ją zmierzono i przetworzono. Łączy pliki z projektem doświadczenia."
+  dlugo: "W analizie biologicznej metadane obejmują między innymi gatunek, tkankę, identyfikator dawcy, warunek doświadczalny, partię przygotowania, metodę pomiaru i wersje programów. Do poprawnego porównania grup trzeba znać powiązania między dawcami, próbkami, bibliotekami i plikami."
+  zobacz: [replikat-biologiczny, efekt-partii]
+
+suma-kontrolna:
+  termin: "suma kontrolna pliku"
+  ang: "file checksum"
+  krotko: "Krótki zapis obliczony z bajtów pliku, np. algorytmem MD5 lub SHA-256. Porównanie z wartością źródłową pomaga wykryć uszkodzenie albo niepełne pobranie."
+  dlugo: "Sumę kontrolną zapisuje się razem z nazwą algorytmu. Zmiana treści pliku zwykle zmienia jego sumę. Suma pliku skompresowanego dotyczy dokładnie tej skompresowanej postaci; po rozpakowaniu otrzymuje się inną wartość. Zgodna suma potwierdza zgodność bajtów z plikiem źródłowym, ale nie poprawność biologicznej interpretacji ani wyboru próbki."
+  zobacz: [metadane]

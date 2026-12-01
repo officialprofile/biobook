@@ -1,0 +1,25 @@
+# Hasła dodatku: Nazewnictwo.
+
+alias-genu:
+  termin: "alias genu"
+  ang: "gene alias"
+  krotko: "Dodatkowa nazwa genu spotykana w bazie lub literaturze. Bazy rozróżniają zatwierdzony symbol, wcześniejsze symbole i aliasy. Dopasowanie po aliasie wymaga sprawdzenia gatunku i możliwych niejednoznaczności."
+  zobacz: [symbol-genu, identyfikator-ensembl]
+
+refseq-id:
+  termin: "identyfikator RefSeq"
+  ang: "RefSeq accession"
+  krotko: "Identyfikator rekordu sekwencji w bazie NCBI RefSeq, np. NM_000518.5. Prefiks wskazuje rodzaj rekordu, a liczba po kropce wersję sekwencji. NM_ oznacza mRNA, NR_ niekodujące RNA, NP_ białko."
+  zobacz: [wersja-rekordu, transkrypt]
+
+wersja-rekordu:
+  termin: "wersja rekordu"
+  ang: "record version"
+  krotko: "Numer po kropce w identyfikatorze, np. .5 w NM_000518.5. W RefSeq rośnie po zmianie sekwencji; Ensembl stosuje reguły zależne od rodzaju elementu. Wersja rekordu i wydanie całej bazy to osobne informacje."
+  zobacz: [refseq-id, identyfikator-ensembl, adnotacja]
+
+hgvs:
+  termin: "HGVS"
+  ang: "HGVS variant nomenclature"
+  krotko: "Reguły zapisu zmian względem wskazanej sekwencji, np. NM_000518.5:c.20A>T. Pełny opis zawiera identyfikator referencji z wersją; prefiks g., c. lub p. określa odpowiednio zapis genomowy, względem transkryptu kodującego albo białkowy."
+  zobacz: [wariant, refseq-id, vcf]

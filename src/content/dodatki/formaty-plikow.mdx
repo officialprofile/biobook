@@ -1,0 +1,217 @@
+---
+lead: "Pliki z sekwencją, mapowaniem, zliczeniami i obrazami opisują różne etapy pomiaru. Tu sprawdzisz ich pola, układ współrzędnych i pliki towarzyszące, które trzeba zachować razem z danymi."
+---
+
+## Który plik otworzyć
+
+| Szukasz | Format | Co sprawdzić przed odczytem |
+| --- | --- | --- |
+| Sekwencji referencyjnej | FASTA | Identyfikatory sekwencji i wersję genomu |
+| Odczytów z jakością każdej litery | FASTQ | Kodowanie jakości i pary R1/R2 |
+| Położenia odczytów na genomie | SAM, BAM, CRAM | Referencję, flagi, sposób sortowania |
+| Przedziałów na genomie | BED | Początek liczony od zera |
+| Budowy genów i transkryptów | GTF, GFF3 | Wersję adnotacji i relacje między rekordami |
+| Wariantów i genotypów próbek | VCF | Referencję, definicje pól w nagłówku |
+| Macierzy zliczeń 10x | MEX/MTX, HDF5 | Kolejność cech i barkodów |
+| Macierzy wraz z opisem analizy | h5ad | Osie, warstwy, wykonane przekształcenia |
+| Obrazu mikroskopowego | TIFF, OME-TIFF | Kanały, osie, fizyczny rozmiar piksela |
+| Widm przypisanych do miejsc w tkance | imzML + ibd | Oba pliki i zgodność identyfikatora UUID |
+
+Rekordy w poniższych listingach są sztucznymi przykładami składni. Nazwy, sekwencje, współrzędne i zliczenia dobrano do przykładów; nie pochodzą z danych pomiarowych. W rekordach SAM, BED, GTF, GFF3 i VCF pola rozdzielają tabulatory. Spacje wewnątrz opisów pozostają spacjami.
+
+## FASTA i FASTQ
+
+<T id="fasta">FASTA</T> przechowuje nazwane sekwencje. Wiersz zaczynający się od `>` zawiera identyfikator i ewentualny opis; następne wiersze zawierają sekwencję aż do kolejnego `>` lub końca pliku. Tu cała sekwencja ma 12 liter:
+
+```text
+>chrDemo
+ACGTACGTACGT
+```
+
+Plik może zawierać <T id="genom-referencyjny">genom referencyjny</T>, zbiór <T id="transkrypt">transkryptów</T> albo sekwencje białek. Samo rozszerzenie `.fa` lub `.fasta` tego nie rozstrzyga. Identyfikator używany przez program często kończy się na pierwszej spacji. Powtórzone identyfikatory utrudniają jednoznaczne pobieranie sekwencji.
+
+<T id="fastq">FASTQ</T> dodaje do sekwencji <T id="odczyt">odczytu</T> jakość każdej litery. Typowy czterowierszowy rekord wygląda tak:
+
+```text
+@read01
+GTAC
++
+IIII
+```
+
+`@read01` podaje nazwę, `GTAC` sekwencję, `+` oddziela ją od jakości, a `IIII` opisuje cztery litery. Długości sekwencji i ciągu jakości muszą się zgadzać. W <T id="kodowanie-jakosci">kodowaniu Phred+33</T> znak `I` oznacza <T id="phred">Q40</T>. Starsze pliki mogą używać innego kodowania; szczegóły są w <Ch slug="jakosc-i-fastq">rozdziale</Ch>.
+
+W osobnych plikach <T id="paired-end">odczytów z dwóch końców</T> parę wyznaczają zgodne identyfikatory fragmentu i kolejność rekordów. Usunięcie rekordu tylko z R1 rozsuwa pary względem R2. Nie każdy R1 zawiera sekwencję przeznaczoną do <T id="mapowanie">mapowania</T>; w niektórych bibliotekach niesie <T id="barkod-komorkowy">barkod komórki</T> i <T id="umi">UMI</T>.
+
+## SAM, BAM i CRAM
+
+<T id="sam-bam">SAM i BAM</T> zapisują odczyty wraz z informacją o dopasowaniu do referencji. Mogą też przechowywać odczyty niezmapowane. SAM jest tekstowy, BAM binarny i skompresowany. Ten SAM dopasowuje wcześniejszy odczyt do liter od 3 do 6:
+
+```text
+@HD	VN:1.6	SO:unsorted
+@SQ	SN:chrDemo	LN:12
+read01	0	chrDemo	3	60	4M	*	0	0	GTAC	IIII
+```
+
+Nagłówek `@SQ` określa nazwę i długość sekwencji. Rekord ma 11 obowiązkowych pól:
+
+| Pole | Przykład | Znaczenie |
+| --- | --- | --- |
+| `QNAME` | `read01` | Nazwa odczytu |
+| `FLAG` | `0` | Zestaw bitów opisujących stan odczytu |
+| `RNAME`, `POS` | `chrDemo`, `3` | Referencja i pierwsza pozycja dopasowania, liczona od 1 |
+| `MAPQ` | `60` | Jakość mapowania |
+| `CIGAR` | `4M` | Operacje dopasowania |
+| `RNEXT`, `PNEXT`, `TLEN` | `*`, `0`, `0` | Referencja partnera, jego pozycja, długość fragmentu; tu brak danych o parze |
+| `SEQ`, `QUAL` | `GTAC`, `IIII` | Sekwencja i jakości liter |
+
+<T id="flaga-sam">FLAG</T> odczytuje się bitowo. <T id="jakosc-mapowania">MAPQ</T> dotyczy położenia odczytu; `QUAL` dotyczy liter. Wartość MAPQ `255` oznacza brak dostępnej oceny. <T id="cigar">CIGAR</T> `4M` obejmuje cztery pozycje dopasowania; `M` dopuszcza zarówno zgodność, jak i niezgodność liter. Za obowiązkowymi polami mogą stać <T id="tag-bam">tagi</T> w zapisie `TAG:TYP:WARTOŚĆ`. Operacje CIGAR i flagi rozwija <Ch slug="mapowanie-i-liczenie">rozdział</Ch>.
+
+<T id="cram">CRAM</T> jest innym formatem kompresji takich danych. Często koduje je względem sekwencji referencyjnej. Zachowaj dokładną referencję używaną przy zapisie i sposób jej pozyskania. Dostępne są też tryby osadzające referencję w pliku lub działające bez niej, więc zależność od zewnętrznego FASTA trzeba sprawdzić dla konkretnego pliku.
+
+## BED, GTF i GFF3
+
+<T id="bed">BED</T> opisuje przedziały. Wymaga trzech pierwszych pól: nazwy sekwencji, początku i końca. Początek należy do przedziału, koniec jest pierwszą pozycją poza nim. Ten rekord ma dodatkowo nazwę, wynik liczbowy i nić:
+
+```text
+chrDemo	2	6	locus_demo	0	+
+```
+
+Obejmuje cztery litery `GTAC` z przykładowego FASTA. Kolumny opcjonalne mają ustaloną kolejność: nie można wpisać nici bezpośrednio po końcu. Znak `-` w kolumnie nici nie odwraca kolejności początku i końca.
+
+<T id="gtf">GTF</T> i <T id="gff3">GFF3</T> przechowują <T id="adnotacja">adnotację</T> genomu. Oba mają dziewięć kolumn: sekwencję, źródło, typ elementu, początek, koniec, wynik, nić, fazę i atrybuty. Współrzędne liczą się od 1 i obejmują oba końce. Faza dotyczy rekordów <T id="cds">CDS</T>; w poniższych rekordach ma wartość `.`.
+
+Uproszczony rekord GTF przypisuje <T id="ekson">ekson</T> do genu i transkryptu:
+
+```text
+chrDemo	example	exon	3	6	.	+	.	gene_id "gene_demo"; transcript_id "tx_demo";
+```
+
+W GTF atrybuty mają składnię `klucz "wartość";`. GFF3 używa `klucz=wartość`, średników między parami oraz relacji `ID` i `Parent`:
+
+```text
+##gff-version 3
+##sequence-region chrDemo 1 12
+chrDemo	example	gene	3	6	.	+	.	ID=gene_demo
+chrDemo	example	mRNA	3	6	.	+	.	ID=tx_demo;Parent=gene_demo
+chrDemo	example	exon	3	6	.	+	.	Parent=tx_demo
+```
+
+To sztuczny model do pokazania powiązań rekordów. W GFF3 `Parent=tx_demo` wiąże ekson z transkryptem, a `Parent=gene_demo` wiąże transkrypt z genem. Zmiana rozszerzenia `.gtf` na `.gff3` nie konwertuje atrybutów. Przy łączeniu adnotacji z innym plikiem sprawdź wersję genomu i nazwy sekwencji; `chr1` i `1` mogą oznaczać tę samą sekwencję w różnych konwencjach, ale program potrzebuje zgodnego nazewnictwa. Identyfikatory opisuje <Ch slug="nazewnictwo">dodatek</Ch>.
+
+## Współrzędne: zero, jeden i prawy koniec
+
+| Zapis | Pierwsza pozycja | Prawy koniec przedziału | Przykład |
+| --- | --- | --- | --- |
+| BED | 0 | Wyłączony | `2 6`, długość `6 − 2` |
+| GTF, GFF3 | 1 | Włączony | `3 6`, długość `6 − 3 + 1` |
+| SAM, w tym wynik `samtools view` dla BAM/CRAM | 1 | Wynika z CIGAR | `POS=3`, `CIGAR=4M` |
+| BAM w zapisie binarnym | 0 | Wynika z CIGAR | Początek zapisany jako `2` |
+| VCF dla prostej zamiany jednej litery | 1 | Rekord określa allele | `POS=4` wskazuje czwartą literę |
+| Indeksy w tekstowym MTX | 1 | Nie opisują przedziału genomowego | `1 3` to wiersz 1, kolumna 3 |
+
+Przejście z przedziału GTF do BED odejmuje jeden od początku i zachowuje koniec. Dla SAM koniec oblicza się z operacji CIGAR zużywających referencję, takich jak `M`, `D` i `N`; długość sekwencji odczytu może być inna. Interfejs biblioteki programistycznej może mieć własną konwencję. Również zapytanie `tabix plik.bed.gz chrDemo:3-6` używa współrzędnych od 1 z oboma końcami włączonymi, choć przeszukuje BED liczony od zera.
+
+## VCF
+
+<T id="vcf">VCF</T> opisuje <T id="wariant">warianty</T> względem referencji, a opcjonalnie także próbki. W tym przykładzie VCF 4.3 czwarta litera referencji, `T`, ma alternatywę `C`:
+
+```text
+##fileformat=VCFv4.3
+##contig=<ID=chrDemo,length=12>
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	demo
+chrDemo	4	.	T	C	.	PASS	.	GT:AD	0/1:8,6
+```
+
+Pierwsze osiem kolumn to sekwencja, pozycja, identyfikator, <T id="allel">allel</T> referencyjny, alternatywny, jakość rekordu, status filtrów i dodatkowe informacje. `FORMAT` ustala kolejność danych próbki. <T id="genotyp">Genotyp</T> `0/1` zawiera allel referencyjny i pierwszy alternatywny; `AD=8,6` podaje przypisane im zliczenia odczytów. W definicji `AD` wartość `Number=R` oznacza po jednej liczbie na każdy allel, łącznie z referencyjnym.
+
+`0/0` oznacza genotyp referencyjny, `./.` brak określonego genotypu. Ukośnik `/` pozostawia kolejność alleli nieustaloną; separator `|` oznacza ustalone przypisanie do <T id="haplotyp">haplotypów</T>. `PASS` oznacza zaliczenie zastosowanych filtrów, a `.` brak informacji o ich zastosowaniu. Definicje `INFO` i `FORMAT` należy czytać z nagłówka.
+
+Przy <T id="indel">insercjach i delecjach</T> zapis może zawierać wspólną literę kotwiczącą. Nie traktuj wtedy `POS` jako samodzielnego opisu całego zmienionego przedziału. Porównanie wariantów wymaga uwzględnienia `REF`, `ALT` i <T id="normalizacja-wariantow">normalizacji zapisu</T> (<Ch slug="zmiennosc-genetyczna">rozdział</Ch>).
+
+## MTX i HDF5 z 10x Genomics
+
+Zestaw MEX z Cell Ranger zawiera trzy pliki:
+
+| Plik | Zawartość |
+| --- | --- |
+| `matrix.mtx.gz` | Macierz: cechy w wierszach, barkody w kolumnach |
+| `features.tsv.gz` | Identyfikator, nazwa i typ każdej cechy, w kolejności wierszy |
+| `barcodes.tsv.gz` | Barkody, w kolejności kolumn |
+
+Cecha może oznaczać gen lub inny mierzony sygnał. Dla ekspresji genów <T id="macierz-zliczen">macierz zliczeń</T> zawiera zliczenia UMI. Plik `filtered` obejmuje barkody uznane przez program za komórki; dalszą kontrolę jakości przeprowadza się w analizie.
+
+MTX w wariancie `coordinate` zapisuje <T id="macierz-rzadka">macierz rzadką</T> jako listę pozycji i wartości. Sztuczna macierz o dwóch wierszach i trzech kolumnach ma tu cztery niezerowe elementy:
+
+```text
+%%MatrixMarket matrix coordinate integer general
+2 3 4
+1 1 2
+1 3 1
+2 2 4
+2 3 3
+```
+
+Wiersz `2 3 4` podaje liczbę wierszy, kolumn i zapisanych elementów. Dalszy zapis `2 3 3` oznacza wartość 3 w drugim wierszu i trzeciej kolumnie. Indeksy zaczynają się od 1. Pominięte pozycje są zerami. Sam MTX nie przechowuje nazw: osobne posortowanie `features.tsv.gz` zmieni przypisanie wartości do genów.
+
+<T id="hdf5">HDF5</T> przechowuje tablice i metadane w jednym pliku binarnym. W macierzy 10x grupa `matrix` zawiera między innymi `shape`, `barcodes`, `features`, `data`, `indices` i `indptr`. Zapis CSC przechowuje kolejne kolumny w postaci skompresowanej; `indices` wskazuje wiersze, licząc od zera, a `indptr` wyznacza granice kolumn. Osie nadal mają kolejność cechy × barkody. Rozszerzenie `.h5` występuje także w innych formatach danych, więc przed wyborem czytnika trzeba rozpoznać strukturę grup.
+
+## h5ad i AnnData
+
+Plik `.h5ad` to zapis obiektu <T id="anndata">AnnData</T> w HDF5. Jego podstawowa macierz `X` ma obserwacje w wierszach i zmienne w kolumnach. W analizie pojedynczych komórek są to zwykle komórki × geny, odwrotnie niż w pliku macierzy 10x.
+
+| Element | Co opisuje |
+| --- | --- |
+| `X` | Główną macierz, o znaczeniu zależnym od etapu analizy |
+| `obs` | Metadane obserwacji, zgodne z wierszami `X` |
+| `var` | Metadane zmiennych, zgodne z kolumnami `X` |
+| `layers` | Dodatkowe macierze o tych samych wymiarach co `X` |
+| `obsm` | Wielowymiarowe opisy obserwacji, np. współrzędne mapy komórek |
+| `uns` | Pozostałe metadane, bez jednego ustalonego układu osi |
+
+Nazwa `layers["counts"]` jest konwencją. Sprawdź w opisie analizy, czy warstwa przechowuje pierwotne zliczenia. Podobnie `raw` zachowuje kopię `X` i `var` z chwili przypisania; mogły wtedy zawierać dane już przekształcone. Przed połączeniem dwóch obiektów porównaj identyfikatory genów, jednostki wartości i zastosowane przekształcenia. Zgodne wymiary macierzy nie zapewniają zgodności jej znaczenia.
+
+## TIFF, OME-TIFF i imzML
+
+TIFF może mieścić pojedynczy obraz albo wiele płaszczyzn. <T id="ome-tiff">OME-TIFF</T> dodaje metadane OME-XML opisujące między innymi osie przestrzenne, kanały i czas. Zestaw może obejmować kilka powiązanych plików. Przy otwieraniu sprawdź kolejność osi oraz liczbę kanałów, przekrojów Z i punktów czasowych. Kolejne płaszczyzny nie muszą odpowiadać kolejnym kanałom.
+
+Fizyczny rozmiar piksela i jego jednostka pozwalają przejść od pikseli do długości. Zachowaj te metadane przy konwersji. <T id="piramida-obrazu">Piramida obrazu</T> przechowuje dodatkowe poziomy rozdzielczości; samo rozszerzenie OME-TIFF nie gwarantuje ich obecności. Budowę obrazów i pomiarów opisuje <Ch slug="histologia">rozdział</Ch>.
+
+<T id="imzml">imzML</T> przechowuje dane obrazowania <T id="spektrometria-mas">spektrometrią mas</T> w dwóch częściach. `.imzML` zawiera opis pomiaru, pozycje oraz adresy danych, a `.ibd` wartości <T id="mz">m/z</T> i natężenia. Wspólny UUID pozwala sprawdzić zgodność pary. Kopiuj oba pliki razem; zmiana nazwy jednego może utrudnić automatyczne odnalezienie drugiego.
+
+W trybie `continuous` <T id="widmo-mas">widma</T> mają wspólną tablicę wartości m/z. W trybie `processed` każde widmo ma własną tablicę. Nazwa trybu nie określa, czy natężenia znormalizowano. Przed nakładaniem wyniku na obraz tkanki sprawdź współrzędne, rozmiar piksela i orientację obu pomiarów (<Ch slug="spektrometria-mas">rozdział</Ch>).
+
+## Indeksy i pliki towarzyszące
+
+Indeks pozwala pobrać fragment danych bez czytania całego pliku. Musi odpowiadać jego aktualnej zawartości.
+
+| Dane | Zwykły plik towarzyszący | Warunek |
+| --- | --- | --- |
+| FASTA | `.fai` | Zgodne nazwy, długości i układ wierszy sekwencji |
+| BAM | `.bai` lub `.csi` | Sortowanie po współrzędnych |
+| CRAM | `.crai` | Sortowanie po współrzędnych i dostęp do wymaganej referencji |
+| VCF/BED skompresowany blokowo | `.tbi` lub `.csi` | Sortowanie po pozycji i kompresja BGZF |
+
+<T id="bgzf">BGZF</T> dzieli skompresowane dane na bloki umożliwiające dostęp do wybranego miejsca. Zwykłe `gzip` i `bgzip` mogą nadać końcówkę `.gz`, ale do indeksowania przez tabix potrzebny jest BGZF. Po zmianie zawartości pliku odtwórz indeks. Indeks `.fai` służy do dostępu do FASTA; program mapujący może dodatkowo wymagać własnego <T id="indeks-genomu">indeksu genomu</T>.
+
+## Źródła
+
+<div class="sources">
+
+1. NCBI. [FASTA Format for Nucleotide Sequences](https://www.ncbi.nlm.nih.gov/genbank/fastaformat/) oraz [SRA File Format Guide](https://www.ncbi.nlm.nih.gov/sra/docs/submitformats/).
+2. SAM/BAM Format Specification Working Group. [Sequence Alignment/Map Format Specification, SAM 1.6](https://samtools.github.io/hts-specs/SAMv1.pdf).
+3. Global Alliance for Genomics and Health. [CRAM format specification, version 3](https://samtools.github.io/hts-specs/CRAMv3.pdf).
+4. UCSC Genome Browser. [Data File Formats: BED](https://genome.ucsc.edu/FAQ/FAQformat.html#format1).
+5. GENCODE. [GTF file format](https://www.gencodegenes.org/pages/data_format.html).
+6. Sequence Ontology. [GFF3 specification](https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md).
+7. Global Alliance for Genomics and Health. [Variant Call Format, version 4.3](https://samtools.github.io/hts-specs/VCFv4.3.pdf).
+8. NIST. [Matrix Market: Text File Formats](https://math.nist.gov/MatrixMarket/formats.html).
+9. 10x Genomics. [Feature Barcode Matrices, MEX](https://www.10xgenomics.com/support/software/cell-ranger/latest/analysis/cr-outputs-mex-matrices) oraz [HDF5](https://www.10xgenomics.com/support/software/cell-ranger/latest/analysis/cr-outputs-h5-matrices).
+10. AnnData. [On-disk format](https://anndata.readthedocs.io/en/latest/fileformat-prose.html) oraz [znaczenie właściwości raw](https://anndata.readthedocs.io/en/latest/generated/anndata.AnnData.raw.html).
+11. Open Microscopy Environment. [OME-TIFF specification](https://docs.openmicroscopy.org/ome-model/6.2.2/ome-tiff/specification.html) oraz [Units of measurement](https://docs.openmicroscopy.org/bio-formats/6.8.0/developers/units.html).
+12. [imzML Specification 1.1.0 RC1](https://www.ms-imaging.org/wp-content/uploads/2009/08/specifications_imzML1.1.0_RC1.pdf), sekcje 3.1–3.2. Dostępny jest też [walidator imzML](https://imzml.github.io/).
+13. HTSlib. Dokumentacja [samtools faidx](https://www.htslib.org/doc/samtools-faidx.html), [samtools index](https://www.htslib.org/doc/samtools-index.html) i [tabix](https://www.htslib.org/doc/tabix.html).
+
+</div>

@@ -1,0 +1,108 @@
+---
+lead: "Nanogramy, pary zasad, odczyty i piksele opisują różne rzeczy. Przy każdym przeliczeniu trzeba wskazać, co liczymy, w jakiej objętości lub na jakiej powierzchni i które założenia pozwalają przejść z jednej jednostki do drugiej."
+math: true
+---
+import LibraryMolarity from '../../components/widget/LibraryMolarity.astro';
+
+## Jednostki, które łatwo pomylić
+
+| Wielkość | Jednostki | Przeliczenie |
+| --- | --- | --- |
+| Długość w obrazie | nanometr, mikrometr, milimetr | 1000 nm = 1 µm; 1000 µm = 1 mm |
+| Masa DNA lub RNA | pikogram, nanogram, mikrogram | 1000 pg = 1 ng; 1000 ng = 1 µg |
+| Objętość | mikrolitr, mililitr, litr | 1000 µl = 1 ml; 1000 ml = 1 l |
+| Stężenie masowe | ng/µl, µg/ml | 1 ng/µl = 1 µg/ml |
+| Długość sekwencji | nt, pz, kb, Mb, Gb | 1 kb = 1000 zasad; 1 Mb = milion; 1 Gb = miliard |
+| Stężenie molowe | M, mM, µM, nM | 1 M = 1000 mM = milion µM = miliard nM |
+
+`nt` oznacza liczbę nukleotydów jednej nici, a `pz` lub angielskie `bp` liczbę <T id="para-zasad">par zasad</T> dwuniciowego DNA. Cząsteczka DNA długości 500 pz zawiera 1000 nukleotydów łącznie w obu niciach. Zapis `2 × 150 nt` opisuje długość dwóch odczytów; nie wyznacza długości całej cząsteczki w probówce.
+
+Genomowe `Gb` i komputerowe `GB` mają inne znaczenie. Pierwsze liczy zasady, drugie bajty. Plik FASTQ przechowuje także nagłówki i znaki jakości, a jego rozmiar po kompresji zależy od treści. Z rozmiaru pliku w GB nie da się wyznaczyć liczby odczytów stałym przelicznikiem. Budowę rekordów opisuje <Ch slug="formaty-plikow">dodatek</Ch>.
+
+## Od piksela do fragmentu tkanki
+
+Ludzki dojrzały <T id="erytrocyt">erytrocyt</T> ma średnicę około 7–8 µm. To przydatny punkt odniesienia na obrazie krwi, choć inne komórki mają inne rozmiary. [OpenStax, *Erythrocytes*](https://openstax.org/books/anatomy-and-physiology/pages/18-3-erythrocytes).
+
+Przyjmijmy przykładowy obraz o wymiarach 4000 × 3000 pikseli i kalibracji 0,5 µm na piksel w obu osiach. Jego szerokość wynosi 2000 µm, czyli 2 mm, wysokość 1500 µm, czyli 1,5 mm, a pole 3 mm². Erytrocyt o średnicy 8 µm zajmie w poprzek około 16 pikseli. To rachunek dla wymyślonego obrazu, bez danych z preparatu.
+
+Po dwukrotnym zmniejszeniu liczby pikseli w każdej osi obraz ma 2000 × 1500 pikseli, lecz nadal przedstawia to samo pole tkanki. Nowa kalibracja wynosi 1 µm na piksel. Pozostawienie starej wartości zmniejszyłoby obliczone długości dwukrotnie, a powierzchnie czterokrotnie. Rozmiar piksela określa krok próbkowania obrazu; sam nie określa, jak bliskie obiekty rozróżnia układ optyczny.
+
+Podobnie kwadrat pomiarowy o boku 8 µm ma pole 64 µm², a kwadrat o boku 2 µm pole 4 µm². Stosunek pól wynosi 16. Nie wynika z tego, że w każdym większym kwadracie będzie dokładnie 16 razy więcej RNA: tkanka ma granice komórek, puste przestrzenie i nierówną zawartość cząsteczek. Związek pola pomiaru z komórkami pokazuje <Ch slug="transkryptomika-przestrzenna">rozdział</Ch>.
+
+## Ile DNA i RNA przypada na komórkę
+
+Jeden <T id="haploidalny">haploidalny</T> zestaw ludzkiego genomu jądrowego ma długość rzędu 3 miliardów par zasad. Dokładna długość zależy od zestawu chromosomów i przyjętej sekwencji. [NHGRI, *DNA Sequencing Fact Sheet*](https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Fact-Sheet).
+
+Przybliżoną masę można policzyć z długości. Jeden <T id="mol">mol</T> zawiera dokładnie $6{,}02214076 \times 10^{23}$ wskazanych obiektów; tę liczbę określa stała Avogadra $N_A$. Dla dwuniciowego DNA przyjmiemy masę molową 660 g/mol na parę zasad. Jest to przybliżenie używane do przeliczania stężeń bibliotek, a nie dokładna masa każdej sekwencji. [BIPM, definicja SI](https://www.bipm.org/en/-/resolution-cgpm-26-1); [Illumina, przeliczanie stężenia biblioteki](https://support-docs.illumina.com/SW/ClarityLIMS/ClarityIPP/Content/SW/ClarityLIMS/Protocols/IPPMiniSeqv1_swCL.htm).
+
+$$
+m = \frac{3 \times 10^9 \times 660}{N_A}\ \mathrm{g} \approx 3{,}3\ \mathrm{pg}.
+$$
+
+Z tych założeń otrzymujemy orientacyjnie:
+
+| Materiał | Ilość jądrowego DNA |
+| --- | --- |
+| Jeden haploidalny zestaw, około 3 miliardów pz | 3,3 pg |
+| Komórka diploidalna przed kopiowaniem DNA | 6,6 pg |
+| Ta sama komórka po skopiowaniu DNA, przed podziałem | 13,2 pg |
+| Milion komórek diploidalnych przed kopiowaniem DNA | 6,6 µg |
+
+Tabela opisuje zawartość DNA przy podanych założeniach. Ilość odzyskana podczas izolacji będzie zależeć także od strat materiału. <T id="diploidalny">Diploidalna</T> komórka po skopiowaniu DNA nadal ma dwa zestawy chromosomów, lecz każdy chromosom składa się z dwóch chromatyd. Dojrzałe ludzkie erytrocyty nie mają jądra, a komórki o zmienionej liczbie kopii genomu mogą mieć więcej DNA. Etapy kopiowania pokazuje <Ch slug="cykl-komorkowy">rozdział</Ch>.
+
+Ilość RNA jest bardziej zmienna. Instrukcja Dynabeads mRNA DIRECT podaje 10–30 pg całkowitego RNA na komórkę ssaka oraz 1–5% mRNA jako wartości orientacyjne. Zależą one od typu i stanu komórki. Większość masy RNA stanowi <T id="rrna">rRNA</T>; biblioteka wzbogacona w <T id="mrna">mRNA</T> będzie miała inny skład. Masa całkowitego RNA nie daje więc bezpośrednio liczby cząsteczek mRNA ani liczby UMI w macierzy. [Thermo Fisher, instrukcja zestawu, s. 2](https://documents.thermofisher.com/TFS-Assets/LSG/manuals/dynabeads_mRNA_direct_man.pdf).
+
+## Od ng/µl do nM i liczby cząsteczek
+
+Przy tej samej masie DNA krótszych cząsteczek jest więcej. Do porównania ich liczby potrzebne jest <T id="stezenie-molowe">stężenie molowe</T>: liczba moli substancji w litrze roztworu. Dla dwuniciowej <T id="biblioteka">biblioteki</T> DNA o długości $L$ par zasad przeliczenie z przyjętą masą 660 g/mol na parę zasad ma postać:
+
+$$
+c_{\mathrm{nM}} = \frac{c_{\mathrm{ng/\mu l}}\times 10^6}{660 \times L_{\mathrm{pz}}}.
+$$
+
+Do $L$ wchodzi cała cząsteczka, czyli <T id="insert">insert</T> razem z <T id="adapter">adapterami</T>. Dla 2 ng/µl i długości 500 pz wynik wynosi około 6,06 nM. Przy tej samej masie i długości 1000 pz będzie to około 3,03 nM. Przeliczenie nie wymaga znajomości objętości; objętość jest potrzebna dopiero do policzenia cząsteczek w probówce:
+
+$$
+N = c_{\mathrm{nM}}\times V_{\mathrm{\mu l}}\times 10^{-15}\times N_A.
+$$
+
+W 1 µl roztworu 1 nM jest około 602 milionów cząsteczek. W 1 µl biblioteki z przykładu 2 ng/µl i 500 pz jest ich około 3,65 miliarda. Kalkulator stosuje oba wzory; wszystkie ustawienia są przykładami rachunkowymi.
+
+<LibraryMolarity />
+
+Jedna długość przybliża bibliotekę złożoną z podobnych cząsteczek. Dla mieszaniny długości wzór wymaga średniej, w której każda cząsteczka ma jednakową wagę. Średnia ważona masą DNA może dać inny wynik, szczególnie przy szerokim rozkładzie długości. Krótkie <T id="dimer-adapterow">dimery adapterów</T> mogą zwiększać liczbę cząsteczek, choć nie zawierają badanego DNA. Pomiar masy nie sprawdza poprawności adapterów ani zdolności cząsteczek do utworzenia <T id="klaster-sekwencjonowania">klastrów</T>. Liczba cząsteczek po <T id="pcr">PCR</T> obejmuje ich kopie i nie określa liczby różnych cząsteczek wejściowych. Te różnice opisują <Ch slug="biblioteka">rozdział</Ch> o bibliotece oraz <Ch slug="pcr-i-duplikaty">rozdział</Ch> o PCR i duplikatach.
+
+## Odczyty, pary i średnie pokrycie
+
+Przy <T id="paired-end">sekwencjonowaniu z dwóch końców</T> jeden fragment daje dwa <T id="odczyt">odczyty</T>, R1 i R2. Milion par oznacza milion rekordów w pliku R1 i milion w pliku R2. Liczba fragmentów wyjściowych może być mniejsza od liczby par, jeżeli część par pochodzi z kopii utworzonych w PCR.
+
+W najprostszym rachunku średnie <T id="pokrycie">pokrycie</T> genomu wynosi sumę długości odczytów podzieloną przez długość genomu. Dla $N$ par, dwóch odczytów długości $L$ i genomu długości $G$:
+
+$$
+C = \frac{N\times 2L}{G}.
+$$
+
+Przykładowe 300 milionów par po 2 × 150 nt daje 90 miliardów odczytanych zasad. Dla genomu o długości 3 miliardów pz oznacza to teoretyczne średnie pokrycie 30×. To obliczenie zakłada, że wszystkie zasady są użyteczne i można je przypisać do badanego genomu. Przycięte adaptery, odczyty odrzucone przy mapowaniu i usunięte duplikaty zmniejszają użyteczny wynik. Nakładające się końce pary odczytują część tego samego fragmentu dwukrotnie.
+
+Średnia 30× nie mówi, że każdą pozycję odczytano 30 razy. Jedne miejsca mają więcej odczytów, inne mniej lub wcale. Przy ocenie danych warto podać także odsetek badanego obszaru, który osiąga wybrany próg pokrycia, oraz zasady filtrowania. W badaniu wybranego panelu genów mianownikiem jest długość obszaru panelu, a do licznika wchodzą zasady przypisane do tego obszaru. Mechanizm mapowania opisuje <Ch slug="mapowanie-i-liczenie">rozdział</Ch>.
+
+## Odczyty na komórkę i UMI
+
+W danych jednokomórkowych raport może nazywać parę odczytów jednym „read”. Na przykład metryka `Mean reads per cell` w raporcie Cell Ranger 10.1 dzieli liczbę zsekwencjonowanych par przez liczbę barkodów uznanych za komórki. Przed porównaniem raportów trzeba sprawdzić definicję metryki i to, które odczyty obejmuje. [10x Genomics, *QC Report HTML*](https://www.10xgenomics.com/support/software/cell-ranger/10.1/analysis/cr-outputs-qc-report).
+
+W przykładzie z 100 milionami par i 5000 rozpoznanych komórek średnia wynosi 20 tysięcy par na komórkę. Część par może należeć do tła, a komórki mogą otrzymać nierówną liczbę odczytów. Sam iloraz nie opisuje tego rozkładu ani liczby par użytych do zliczeń w poszczególnych komórkach.
+
+<T id="umi">UMI</T> pozwala grupować odczyty pochodzące z tej samej cząsteczki. Pięć tysięcy zliczonych UMI w komórce oznacza pięć tysięcy grup uznanych przez program za odrębne cząsteczki, przy jego regułach przypisywania do genów i korekcji błędów. Liczba wszystkich cząsteczek RNA obecnych pierwotnie w komórce pozostaje nieznana. Dzielenie UMI przez liczbę odczytów nie mierzy sprawności wychwytu RNA. Przy porównywaniu zbiorów trzeba zachować osobno liczbę par, UMI, wykrytych genów i komórek; ich znaczenie rozwija <Ch slug="scrna-seq">rozdział</Ch>.
+
+## Źródła
+
+<div class="sources">
+
+1. OpenStax. *Anatomy and Physiology*, 18.3. [Erythrocytes](https://openstax.org/books/anatomy-and-physiology/pages/18-3-erythrocytes).
+2. NHGRI. [DNA Sequencing Fact Sheet](https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Fact-Sheet).
+3. BIPM. *Resolution 1 of the 26th CGPM (2018)*. [Definicja SI i stałej Avogadra](https://www.bipm.org/en/-/resolution-cgpm-26-1).
+4. Illumina. *Clarity LIMS, MiniSeq protocol*. [Przeliczanie stężenia masowego na molowe](https://support-docs.illumina.com/SW/ClarityLIMS/ClarityIPP/Content/SW/ClarityLIMS/Protocols/IPPMiniSeqv1_swCL.htm).
+5. Thermo Fisher Scientific. *Dynabeads mRNA DIRECT Kit*, Rev. 009 (2012), s. 2. [Orientacyjna zawartość RNA](https://documents.thermofisher.com/TFS-Assets/LSG/manuals/dynabeads_mRNA_direct_man.pdf).
+6. 10x Genomics. *Cell Ranger 10.1, QC Report HTML*. [Definicja odczytów na komórkę](https://www.10xgenomics.com/support/software/cell-ranger/10.1/analysis/cr-outputs-qc-report).
+
+</div>

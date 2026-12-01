@@ -3,25 +3,28 @@ import { getCollection, render } from 'astro:content';
 import Book from '../components/layout/Book.astro';
 import PrevNext from '../components/layout/PrevNext.astro';
 import { mdxComponents } from '../components/mdx';
-import { rozdzialy, rozdzialPoSlugu } from '../data/spis.mjs';
+import { strony, rozdzialPoSlugu, dodatekPoSlugu } from '../data/spis.mjs';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('rozdzialy');
+  const entries = [...await getCollection('rozdzialy'), ...await getCollection('dodatki')];
   return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
-const meta = rozdzialPoSlugu[entry.id];
-if (!meta) throw new Error(`Rozdział "${entry.id}" nie ma wpisu w src/data/spis.mjs`);
+const chapter = rozdzialPoSlugu[entry.id];
+const appendix = dodatekPoSlugu[entry.id];
+const meta = entry.collection === 'rozdzialy' ? chapter : appendix;
+if (!meta) throw new Error(`Strona "${entry.id}" nie ma wpisu w src/data/spis.mjs`);
+const kicker = entry.collection === 'rozdzialy' ? `Rozdział ${chapter.nr} · część ${chapter.czesc}` : `Dodatek ${appendix.lit}`;
 const { Content } = await render(entry);
-const istnieje = new Set((await getCollection('rozdzialy')).map((e) => e.id));
-const gotowe = rozdzialy.filter((r) => istnieje.has(r.slug));
+const istnieje = new Set(['slownik', ...[...await getCollection('rozdzialy'), ...await getCollection('dodatki')].map((e) => e.id)]);
+const gotowe = strony.filter((r) => istnieje.has(r.slug));
 const i = gotowe.findIndex((r) => r.slug === entry.id);
 ---
 <Book title={meta.tytul} description={entry.data.lead} current={entry.id} katex={entry.data.math}>
   <article class="chapter" data-pagefind-body>
     <header class="chapter-head">
-      <p class="kicker">Rozdział {meta.nr} · część {meta.czesc}</p>
+      <p class="kicker">{kicker}</p>
       <h1>{meta.tytul}</h1>
       <p class="lead">{entry.data.lead}</p>
     </header>

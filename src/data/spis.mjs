@@ -67,3 +67,10 @@ export const dodatki = [
 ];
 
 export const rozdzialPoSlugu = Object.fromEntries(rozdzialy.map((r) => [r.slug, r]));
+export const dodatekPoSlugu = Object.fromEntries(dodatki.map((d) => [d.slug, d]));
+
+// Reading order, shared by chapter/appendix navigation and glossary backlinks.
+export const strony = [
+  ...rozdzialy.map((r) => ({ slug: r.slug, tytul: r.tytul, etykieta: `Rozdział ${r.nr}` })),
+  ...dodatki.map((d) => ({ slug: d.slug, tytul: d.tytul, etykieta: `Dodatek ${d.lit}` })),
+];

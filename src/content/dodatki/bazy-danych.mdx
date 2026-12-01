@@ -1,0 +1,113 @@
+---
+lead: "Bazę wybiera się według pytania: sekwencja genu, funkcja białka, częstość wariantu i wynik doświadczenia to różne obiekty. Pobranemu plikowi muszą towarzyszyć identyfikator, wersja i opis próbek."
+---
+
+Wyszukanie `HBB` może zwrócić odcinek DNA, kilka <T id="transkrypt">transkryptów</T>, sekwencję białka albo listę <T id="wariant">wariantów</T>. Przed pobraniem wybierz gatunek i rodzaj danych. Potem zapisz <T id="numer-akcesyjny">numer akcesyjny</T>, czyli identyfikator rekordu nadany przez bazę. Nazwa pliku `wyniki.csv` nie wystarczy do odtworzenia wyszukiwania.
+
+## Gdzie zacząć
+
+| Pytanie | Baza | Co pobrać | Co sprawdzić |
+| --- | --- | --- | --- |
+| Gdzie leży gen i jakie ma transkrypty? | [Ensembl](https://www.ensembl.org/), [GENCODE](https://www.gencodegenes.org/) | <T id="adnotacja">Adnotację</T> w <T id="gtf">GTF</T> lub <T id="gff3">GFF3</T> i zgodną sekwencję genomu w <T id="fasta">FASTA</T> | Wersję genomu, wydanie adnotacji, nazwy chromosomów i zakres zestawu |
+| Potrzebuję referencyjnej sekwencji genu, RNA lub białka | [NCBI Gene](https://www.ncbi.nlm.nih.gov/gene/) i [RefSeq](https://www.ncbi.nlm.nih.gov/refseq/) | Rekord z adnotacją lub FASTA wybranej sekwencji | Rodzaj rekordu, jego wersję i status opracowania |
+| Co znajduje się w wybranym odcinku chromosomu? | [UCSC Genome Browser](https://genome.ucsc.edu/) | Wybraną tabelę albo przedziały <T id="bed">BED</T> przez Table Browser | Wersję genomu, pochodzenie ścieżki i układ współrzędnych |
+| Co wiadomo o białku? | [UniProt](https://www.uniprot.org/) | Sekwencję FASTA i opis funkcji, lokalizacji oraz dowodów | Gatunek, <T id="izoforma">izoformę</T>, status reviewed/unreviewed |
+| Jak często obserwowano wariant? | [gnomAD](https://gnomad.broadinstitute.org/) | Tabelę wariantów lub <T id="vcf">VCF</T> z częstościami i filtrami | Wydanie, genom, liczbę ocenionych alleli i jakość danych |
+| Jakie interpretacje wariantu zgłoszono? | [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/) | Rekord interpretacji z warunkiem chorobowym i dowodami | Autorów zgłoszeń, daty, rozbieżności i status przeglądu |
+| Chcę powtórzyć analizę doświadczenia | [GEO](https://www.ncbi.nlm.nih.gov/geo/), [SRA](https://www.ncbi.nlm.nih.gov/sra/), [ENA](https://www.ebi.ac.uk/ena/browser/home) | Opis próbek, macierze wynikowe albo <T id="fastq">FASTQ</T> | Czy dostępne są dane potrzebne do wybranego etapu analizy |
+| Szukam komórek określonej tkanki | [CELLxGENE Discover](https://cellxgene.cziscience.com/) | Zbiór <T id="anndata">AnnData</T> w `.h5ad` z opisem komórek | Dawców, metodę pomiaru, znaczenie macierzy i pochodzenie etykiet |
+
+Formaty i ich pierwsze kontrole opisuje <Ch slug="formaty-plikow">dodatek</Ch>. Portal może pokazywać dane pochodzące z innych baz. Widoczna w UCSC ścieżka RefSeq zachowuje pochodzenie RefSeq; sama nazwa przeglądarki nie określa adnotacji. W Table Browser wybierz kolejno genom, ścieżkę, tabelę, zakres i format eksportu. Zapisz te ustawienia razem z wynikiem ([dokumentacja UCSC](https://genome.ucsc.edu/docs/tutorials/tableBrowserTutorial.html)).
+
+## Od HBB do zgodnej adnotacji
+
+Ludzki gen <i>HBB</i>, kodujący podjednostkę β hemoglobiny, pozwala prześledzić przejście między bazami:
+
+| Obiekt | Identyfikator | Co opisuje rekord |
+| --- | --- | --- |
+| Gen w NCBI Gene | [3043](https://www.ncbi.nlm.nih.gov/gene/3043) | Gen, jego położenie, powiązane sekwencje i literatura |
+| Gen w Ensembl | [ENSG00000244734](https://www.ensembl.org/id/ENSG00000244734) | Model genu i przypisane transkrypty |
+| Białko w UniProt | [P68871](https://www.uniprot.org/uniprotkb/P68871/entry) | Sekwencja i opis podjednostki β |
+
+W Ensembl otwórz rekord genu i sprawdź gatunek oraz <T id="genom-referencyjny">genom referencyjny</T>. Do odczytania sekwencji konkretnego RNA przejdź do transkryptu; eksport sekwencji genomowej zachowuje introny. <T id="ensembl-id">Identyfikator Ensembl</T> wskazuje obiekt, a <T id="wersja-rekordu">wersja rekordu</T> pozwala odróżnić kolejne jego opisy. Zasady zapisu identyfikatorów są w <Ch slug="nazewnictwo">dodatku</Ch>.
+
+Do policzenia odczytów dla wszystkich genów pobierz cały zestaw referencyjny. Na stronie [GENCODE](https://www.gencodegenes.org/human/) wybierz wydanie, a w nim pasujące pliki genomu i adnotacji. Ensembl udostępnia analogiczne pliki przez [katalog pobierania](https://www.ensembl.org/info/data/ftp/index.html). Wersja genomu i numer wydania adnotacji to osobne informacje: ta sama sekwencja genomu może otrzymywać kolejne opisy genów.
+
+Sprawdź, czy nazwy sekwencji w GTF występują w FASTA, czy zakres zestawu jest zgodny i czy współrzędne mieszczą się w długościach sekwencji. Para opisana jako „człowiek” nie gwarantuje zgodności. GTF dla GRCh37 nie pasuje do FASTA GRCh38; zmiana `chr11` na `11` nie przelicza pozycji. Szczegóły doboru zestawu są w <Ch slug="referencja-i-deduplikacja">rozdziale o referencji</Ch>.
+
+RefSeq jest kolekcją sekwencji referencyjnych opracowywanych z użyciem analiz komputerowych i przeglądu ekspertów. Rekordy mają różny status; obecność modelu w bazie nie oznacza, że każdy jego element sprawdzono doświadczalnie ([opis RefSeq](https://www.ncbi.nlm.nih.gov/refseq/about/)). Podobnie w UniProt `reviewed` oznacza ręczne opracowanie wpisu. Konkretna funkcja może nadal wynikać z podobieństwa do innego białka. Sprawdź dowód przy tej funkcji oraz zapisz wersję sekwencji i wpisu, które UniProt śledzi osobno ([status wpisu](https://www.uniprot.org/help/entry_information_section), [historia](https://www.uniprot.org/help/entry_history)).
+
+## Badanie, próbka, biblioteka i odczyty
+
+W archiwach sekwencjonowania jedno badanie ma kilka poziomów opisu. Numery na tych poziomach nie są zamienne ([model danych ENA](https://ena-docs.readthedocs.io/en/latest/submit/general-guide/metadata.html)).
+
+| Poziom | Co identyfikuje | Przykładowe prefiksy |
+| --- | --- | --- |
+| Study / project | Projekt łączący próbki i dane | `PRJNA`, `PRJEB`, `SRP`, `ERP` |
+| Sample | Materiał biologiczny i jego opis | `SAMN`, `SAMEA`, `SRS`, `ERS` |
+| Experiment | <T id="biblioteka">Bibliotekę</T> i sposób jej sekwencjonowania | `SRX`, `ERX` |
+| Run | Zestaw plików odczytów z przypisanego eksperymentu | `SRR`, `ERR` |
+
+Jedna próbka może mieć kilka bibliotek i uruchomień sekwencjonowania. Kilka numerów `SRR` nie dowodzi istnienia kilku <T id="replikat-biologiczny">replikatów biologicznych</T>. Przy łączeniu próbek jedna biblioteka może zawierać materiał wielu dawców. Liczbę niezależnych obserwacji ustala się z opisu doświadczenia.
+
+W GEO prefiks `GSE` oznacza serię, a `GSM` rekord próbki. Ich powiązania z SRA lub ENA odczytuje się z odsyłaczy w rekordzie. <T id="metadane">Metadane</T> powinny umożliwiać połączenie pliku z dawcą, tkanką, warunkiem, biblioteką i partią przygotowania. Brak tych informacji może uniemożliwić poprawne porównanie grup nawet przy kompletnych odczytach.
+
+### Przykład: GSE96583
+
+Publiczny zbiór [GSE96583](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583), wykorzystany w <Ch slug="uklad-odpornosciowy">rozdziale o odporności</Ch>, zawiera pomiary pojedynczych komórek. Część `batch 2` obejmuje <T id="pbmc">PBMC</T> bez stymulacji oraz po działaniu <T id="interferon">interferonu</T> β. Zacznij od opisu serii i wybierz te dwa warunki, zamiast pobierać wszystkie pliki jako jedną grupę.
+
+1. Otwórz [GSM2560248](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM2560248), `batch 2 control`, i [GSM2560249](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM2560249), `batch 2 stim (IFN-beta)`. Porównaj charakterystykę materiału, protokół i opis przetwarzania.
+2. Do pracy od etapu <T id="macierz-zliczen">macierzy zliczeń</T> pobierz `GSM2560248_2.1.mtx.gz`, `GSM2560249_2.2.mtx.gz`, odpowiadające im pliki `barcodes.tsv.gz` i wspólny `GSE96583_batch2.genes.tsv.gz`. Zachowaj też tabelę autorów `GSE96583_batch2.total.tsne.df.tsv.gz`, zawierającą opis komórek.
+3. Sprawdź wymiary macierzy, kolejność genów i zgodność identyfikatorów komórek z metadanymi. Połączenie tabel po numerze wiersza wymaga wcześniejszego sprawdzenia kolejności; wspólny <T id="barkod-komorkowy">barkod</T> w dwóch bibliotekach nie oznacza tej samej komórki.
+4. Do ponownego <T id="mapowanie">mapowania</T> przejdź przez odsyłacz SRA. Rekord próbki stymulowanej wskazuje eksperyment `SRX2693026`. Dopiero lista jego runów prowadzi do konkretnych odczytów. W SRA Run Selector lub ENA zapisz tabelę powiązań i listę pobranych plików.
+
+Archiwum `GSE96583_RAW.tar` zawiera wymienione macierze i listy barkodów. Słowo `RAW` w nazwie archiwum GEO nie gwarantuje obecności FASTQ. Surowe odczyty tego badania są wskazane przez SRA, a pliki przetworzone przez sekcję dodatkowych plików GEO.
+
+Opis przetwarzania podaje genom `hg19` i wersje Cell Ranger, w tym `1.2` dla próbek `2.1` i `2.2`. Przepisz je do dokumentacji pobrania. Jeśli ponownie mapujesz odczyty na inną referencję, tworzysz nową analizę; otrzymana macierz może różnić się od opublikowanej. Nazwy komórek nadane przez autorów także są wynikiem analizy, który można ponownie ocenić.
+
+## Jak czytać bazy wariantów
+
+W gnomAD sprawdź <T id="czestosc-allelu">częstość allelu</T> razem z licznikiem `AC` i mianownikiem `AN`: liczbą wykrytych kopii allelu oraz liczbą ocenionych kopii w danym miejscu. Mianownik zmienia się między pozycjami. Zależy między innymi od zakresu sekwencjonowania i jakości danych; nie wylicza się go automatycznie z liczby osób w całej bazie. Sprawdź także filtry, grupy pochodzenia genetycznego i rodzaj danych: <T id="egzom">egzomy</T> lub całe genomy. Zespół gnomAD opisuje ograniczenia mianowników i różnice między tymi zbiorami w [dokumentacji wydania](https://gnomad.broadinstitute.org/news/2024-04-gnomad-v4-1).
+
+Brak wariantu w wynikach wyszukiwania nie oznacza częstości zero w populacji. Najpierw sprawdź wersję genomu, zapis wariantu i możliwość oceny tego miejsca. Sama rzadkość nie rozstrzyga o skutku biologicznym.
+
+ClinVar gromadzi interpretacje zgłoszone przez różne podmioty. Otwórz szczegóły zgłoszeń: jakiego schorzenia dotyczą, kiedy oceniono wariant i na jakich dowodach oparto klasyfikację. Gwiazdki opisują status przeglądu; nie są skalą szkodliwości wariantu. Sprzeczne interpretacje wymagają przeczytania poszczególnych zgłoszeń. Eksport etykiety bez tych informacji usuwa część znaczenia rekordu ([status przeglądu ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/docs/review_status/)).
+
+## Atlas komórek jako źródło danych
+
+W CELLxGENE Discover filtruj zbiory według gatunku, tkanki i metody pomiaru. Przed pobraniem otwórz opis kolekcji i publikację. Ustal, ilu dawców reprezentuje wybrany zbiór, z jakich warunków pochodzą komórki i czy kolekcja zawiera nakładające się podzbiory tego samego doświadczenia.
+
+Plik `.h5ad` łączy macierz z opisem komórek i genów. Sprawdź, czy `X`, `raw.X` lub dostępne `layers` zawierają zliczenia, wartości znormalizowane czy inne przekształcenie. Słowo `raw` przy macierzy nie oznacza odczytów FASTQ ani zachowania wszystkich pierwotnych komórek. Schemat CELLxGENE dopuszcza wcześniejsze odfiltrowanie komórek, wspólne dla macierzy zliczeń i przekształconej ([specyfikacja danych](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/7.0.0/schema.md)).
+
+<T id="adnotacja-komorek">Adnotacja komórek</T> jest interpretacją opartą na markerach i procedurze autorów. Do porównania grup zachowaj identyfikator dawcy oraz informacje o partii. Duża liczba komórek jednego dawcy nie zastępuje niezależnych dawców. Wybór markerów opisuje <Ch slug="markery-i-geny-podstawowe">rozdział</Ch>.
+
+## Co zapisać obok pobranego pliku
+
+Prowadź tabelę pobrań z jednym wierszem na plik. Powinna zawierać:
+
+- bazę, adres rekordu i identyfikatory badania, próbki lub sekwencji;
+- dokładny adres pliku, jego pierwotną nazwę i datę pobrania;
+- wydanie bazy, wersję genomu i adnotacji, jeśli dotyczą danych;
+- rozmiar i <T id="suma-kontrolna">sumę kontrolną</T> wraz z nazwą algorytmu;
+- opis zawartości: odczyty, zliczenia, wartości znormalizowane lub adnotacje;
+- źródłową publikację, warunki ponownego wykorzystania oraz zastosowane filtry wyboru.
+
+Porównaj sumę kontrolną pobranego pliku z wartością podaną przez serwer. ENA udostępnia wartości MD5 i opisuje ich użycie do sprawdzania kompletności transferu ([pobieranie plików](https://ena-docs.readthedocs.io/en/latest/retrieval/file-download.html)). Własna suma, zapisana po pobraniu, pozwala później wykryć zmianę lokalnego pliku; bez wartości źródłowej nie potwierdza poprawności pierwszego pobrania. Zgodna suma nie wykryje też pomyłki polegającej na wybraniu innej próbki.
+
+Do ćwiczeń wybierz zbiór z publicznie dostępnymi plikami, opisem grup i dawców oraz dokumentacją przetwarzania. Jeżeli rekonstrukcja warunków wymaga zgadywania, poszukaj lepiej opisanego zbioru. Zachowaj oryginalne pliki bez zmian, a zmianę nazw, filtrowanie i przeliczanie zapisz w skrypcie.
+
+## Źródła
+
+<div class="sources">
+
+1. Ensembl. [Pobieranie danych](https://www.ensembl.org/info/data/ftp/index.html); GENCODE. [Zbiory dla człowieka](https://www.gencodegenes.org/human/), [opis GTF](https://www.gencodegenes.org/pages/data_format.html).
+2. NCBI. [RefSeq: opis kolekcji](https://www.ncbi.nlm.nih.gov/refseq/about/), [HBB, Gene ID 3043](https://www.ncbi.nlm.nih.gov/gene/3043).
+3. UCSC Genome Browser. [Table Browser Tutorial](https://genome.ucsc.edu/docs/tutorials/tableBrowserTutorial.html).
+4. UniProt. [HBB, P68871](https://www.uniprot.org/uniprotkb/P68871/entry), [status wpisu](https://www.uniprot.org/help/entry_information_section), [wersje wpisu i sekwencji](https://www.uniprot.org/help/entry_history).
+5. ENA. [Model metadanych](https://ena-docs.readthedocs.io/en/latest/submit/general-guide/metadata.html), [pobieranie plików i sumy kontrolne](https://ena-docs.readthedocs.io/en/latest/retrieval/file-download.html).
+6. Kang H. M. i in. Multiplexed droplet single-cell RNA-sequencing using natural genetic variation. *Nature Biotechnology* 36, 89–94 (2018). [doi:10.1038/nbt.4042](https://doi.org/10.1038/nbt.4042). Dane: [GSE96583](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583), [GSM2560248](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM2560248), [GSM2560249](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM2560249).
+7. gnomAD Production Team. [gnomAD v4.1: mianowniki częstości i różnice między egzomami a genomami](https://gnomad.broadinstitute.org/news/2024-04-gnomad-v4-1).
+8. NCBI ClinVar. [Review status](https://www.ncbi.nlm.nih.gov/clinvar/docs/review_status/), [klasyfikacje zgłoszeń](https://www.ncbi.nlm.nih.gov/clinvar/docs/clinsig/).
+9. CZ CELLxGENE. [Schemat danych AnnData](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/7.0.0/schema.md).
+
+</div>

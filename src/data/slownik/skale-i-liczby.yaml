@@ -1,0 +1,11 @@
+mol:
+  termin: "mol"
+  ang: "mole"
+  krotko: "Jednostka liczności materii: dokładnie 6,02214076 × 10²³ wskazanych obiektów, np. cząsteczek DNA. Trzeba określić, jakie obiekty liczymy."
+  zobacz: [stezenie-molowe]
+
+stezenie-molowe:
+  termin: "stężenie molowe"
+  ang: "molar concentration"
+  krotko: "Liczba moli substancji w litrze roztworu. 1 nM oznacza 10⁻⁹ mola na litr. Dwie biblioteki o tej samej masie DNA i różnych długościach cząsteczek mają różne stężenia molowe."
+  zobacz: [mol, biblioteka]

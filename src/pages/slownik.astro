@@ -1,19 +1,20 @@
 ---
 import Book from '../components/layout/Book.astro';
+import PrevNext from '../components/layout/PrevNext.astro';
+import { getCollection } from 'astro:content';
 import { slownik } from '../lib/slownik';
-import { scanChapters } from '../lib/terms-scan.mjs';
-import { rozdzialPoSlugu } from '../data/spis.mjs';
+import { scanContent } from '../lib/terms-scan.mjs';
+import { strony } from '../data/spis.mjs';
 
 const base = import.meta.env.BASE_URL;
-const gdzie = new Map<string, { nr: number; slug: string; tytul: string }>();
-for (const [slug, ids] of scanChapters()) {
-  const r = rozdzialPoSlugu[slug];
-  if (!r) continue;
-  for (const id of ids) {
-    const prev = gdzie.get(id);
-    if (!prev || r.nr < prev.nr) gdzie.set(id, r);
-  }
+const gdzie = new Map<string, { etykieta: string; slug: string; tytul: string }>();
+const terms = scanContent();
+for (const page of strony) {
+  for (const id of terms.get(page.slug) ?? []) if (!gdzie.has(id)) gdzie.set(id, page);
 }
+const istnieje = new Set(['slownik', ...[...await getCollection('rozdzialy'), ...await getCollection('dodatki')].map((e) => e.id)]);
+const gotowe = strony.filter((p) => istnieje.has(p.slug));
+const index = gotowe.findIndex((p) => p.slug === 'slownik');
 const hasla = Object.entries(slownik).sort((a, b) => a[1].termin.localeCompare(b[1].termin, 'pl'));
 ---
 <Book title="Słownik" current="slownik" description="Pojęcia używane w podręczniku, wyjaśnione krótko i prosto.">
@@ -35,7 +36,7 @@ const hasla = Object.entries(slownik).sort((a, b) => a[1].termin.localeCompare(b
             {(gdzie.get(id) || h.zobacz?.length) && (
               <p class="meta">
                 {gdzie.get(id) && (
-                  <span>Wyjaśnione w rozdziale <a href={`${base}${gdzie.get(id)!.slug}/`}>{gdzie.get(id)!.nr}. {gdzie.get(id)!.tytul}</a>. </span>
+                  <span>Wyjaśnienie: <a href={`${base}${gdzie.get(id)!.slug}/`}>{gdzie.get(id)!.etykieta}. {gdzie.get(id)!.tytul}</a>. </span>
                 )}
                 {h.zobacz?.length && (
                   <span>
@@ -55,6 +56,7 @@ const hasla = Object.entries(slownik).sort((a, b) => a[1].termin.localeCompare(b
         </div>
       ))}
     </dl>
+    <PrevNext prev={gotowe[index - 1]} next={gotowe[index + 1]} />
   </article>
 </Book>
 <style>

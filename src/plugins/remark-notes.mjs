@@ -1,4 +1,4 @@
-// Remark plugin for chapter MDX files.
+// Remark plugin for chapter and appendix MDX files.
 //
 // 1. The first <T id="..."> of every glossary term in a chapter gets a margin
 //    note. Notes cannot live inside the paragraph (on a phone they must sit
@@ -6,9 +6,9 @@
 //    <div class="blk"> together with <aside class="notes"> holding a <Note id>.
 // 2. <Side>...</Side> is a free-form margin note; it is moved out of the
 //    paragraph into the same aside.
-// 3. <Figure> gets num="<chapter>.<k>" so figures are numbered per chapter.
+// 3. <Figure> gets num="<chapter or appendix>.<k>" (e.g. "2.1" or "B.1").
 import path from 'node:path';
-import { rozdzialPoSlugu } from '../data/spis.mjs';
+import { rozdzialPoSlugu, dodatekPoSlugu } from '../data/spis.mjs';
 
 const isJsx = (n) => n && (n.type === 'mdxJsxTextElement' || n.type === 'mdxJsxFlowElement');
 const attr = (n, name) => n.attributes?.find((a) => a.type === 'mdxJsxAttribute' && a.name === name)?.value;
@@ -22,7 +22,7 @@ const el = (name, attrs, children = []) => ({
 export default function remarkNotes() {
   return (tree, file) => {
     const slug = path.basename(file.history?.[0] ?? file.path ?? '', '.mdx');
-    const chapter = rozdzialPoSlugu[slug]?.nr ?? 0;
+    const chapter = rozdzialPoSlugu[slug]?.nr ?? dodatekPoSlugu[slug]?.lit ?? 0;
     const seen = new Set();
     let fig = 0;
 

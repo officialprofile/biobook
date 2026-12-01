@@ -127,4 +127,24 @@ liczy udział stałej domieszki DNA odczynników jako `c / (c + x)`, gdzie `x` j
 próbki. `BacteriumVsHuman`, `OperonMrna`, `TaxonClassify`, `ContaminationSources`
 i `ContaminationScreen` to schematy z przykładowymi sekwencjami i liczbami.
 
+Dodatki B–E: miniaturowe rekordy sekwencji, mapowań, przedziałów, wariantów i macierzy
+w „Formatach plików” są wymyślone, zgodnie ze specyfikacjami wskazanymi przy przykładach.
+Identyfikatory HBB i wariantu rs334 w „Bazach danych” oraz „Nazewnictwie” pochodzą
+z publicznych rekordów HGNC, Ensembl, RefSeq, UniProt i ClinVar, podlinkowanych w dodatkach.
+Przykład GEO/SRA/ENA odsyła do opisanego wyżej publicznego GSE96583 (Kang i in. 2018).
+Nie pobierano nowych zestawów wyników biologicznych.
+
+Dodatek D: `LibraryMolarity` i `src/lib/units.ts` liczą stężenie molowe dwuniciowego DNA
+oraz liczbę cząsteczek. Masa molowa 660 g/mol na parę zasad to przybliżenie z dokumentacji
+[Illumina Clarity LIMS](https://support-docs.illumina.com/SW/ClarityLIMS/ClarityIPP/Content/SW/ClarityLIMS/Protocols/IPPMiniSeqv1_swCL.htm),
+a stała Avogadra 6,02214076 × 10²³ mol⁻¹ jest dokładna według
+[definicji SI, BIPM 2018](https://www.bipm.org/en/-/resolution-cgpm-26-1).
+Stężenia, długości, objętości, liczby odczytów i komórek oraz wymiary obrazu w przykładach
+są założeniami rachunkowymi. Przybliżoną masę genomu policzono dla długości 3 miliardów pz
+(rząd wielkości ludzkiego genomu z [NHGRI](https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Fact-Sheet)).
+Średnica erytrocytu 7–8 µm pochodzi z
+[OpenStax, Anatomy and Physiology, 18.3](https://openstax.org/books/anatomy-and-physiology/pages/18-3-erythrocytes),
+a orientacyjne 10–30 pg RNA na komórkę ssaka i udział 1–5% mRNA z
+[instrukcji Dynabeads mRNA DIRECT, Rev. 009, s. 2](https://documents.thermofisher.com/TFS-Assets/LSG/manuals/dynabeads_mRNA_direct_man.pdf).
+
 Żadne liczby ani rysunki nie pochodzą z wyników laboratorium autora.

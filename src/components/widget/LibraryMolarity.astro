@@ -1,0 +1,45 @@
+---
+import { libraryMolarity, moleculesInVolume } from '../../lib/units';
+const initial = libraryMolarity(2, 500);
+const fmt = (n: number, digits = 2) => n.toLocaleString('pl-PL', { maximumFractionDigits: digits, minimumFractionDigits: digits });
+---
+<div class="widget molarity" data-widget="molarity">
+  <div class="controls">
+    <label>stężenie masowe <input type="range" name="mass" min="0.1" max="20" step="0.1" value="2" /><output>2,0 ng/µl</output></label>
+    <label>długość cząsteczki z adapterami <input type="range" name="length" min="100" max="2000" step="10" value="500" /><output>500 pz</output></label>
+    <label>objętość <input type="range" name="volume" min="1" max="50" step="1" value="1" /><output>1 µl</output></label>
+  </div>
+  <dl aria-live="polite" aria-atomic="true">
+    <div><dt>stężenie molowe</dt><dd><output data-result="molarity">{fmt(initial)}</output> nM</dd></div>
+    <div><dt>cząsteczki w objętości</dt><dd><output data-result="molecules">{fmt(moleculesInVolume(initial, 1) / 1e9, 3)}</output> mld</dd></div>
+  </dl>
+</div>
+
+<style>
+  .molarity dl { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 1rem 0 0; }
+  .molarity dt { font-family: var(--font-sans); font-size: 0.9rem; color: var(--ink-2); }
+  .molarity dd { margin: 0.2rem 0 0; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  .molarity output { white-space: nowrap; }
+</style>
+
+<script>
+  import { onVisible, fmt } from '../../lib/widget';
+  import { libraryMolarity, moleculesInVolume } from '../../lib/units';
+  document.querySelectorAll<HTMLElement>('[data-widget="molarity"]').forEach((el) => {
+    onVisible(el, () => {
+      const mass = el.querySelector<HTMLInputElement>('[name="mass"]')!;
+      const length = el.querySelector<HTMLInputElement>('[name="length"]')!;
+      const volume = el.querySelector<HTMLInputElement>('[name="volume"]')!;
+      const run = () => {
+        const molarity = libraryMolarity(+mass.value, +length.value);
+        (mass.nextElementSibling as HTMLOutputElement).value = `${fmt(+mass.value, 1)} ng/µl`;
+        (length.nextElementSibling as HTMLOutputElement).value = `${fmt(+length.value)} pz`;
+        (volume.nextElementSibling as HTMLOutputElement).value = `${fmt(+volume.value)} µl`;
+        el.querySelector<HTMLOutputElement>('[data-result="molarity"]')!.value = fmt(molarity, 2);
+        el.querySelector<HTMLOutputElement>('[data-result="molecules"]')!.value = fmt(moleculesInVolume(molarity, +volume.value) / 1e9, 3);
+      };
+      [mass, length, volume].forEach((input) => input.addEventListener('input', run));
+      run();
+    });
+  });
+</script>

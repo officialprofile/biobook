@@ -1,0 +1,111 @@
+---
+lead: "Symbol genu, identyfikator transkryptu i pozycja w genomie opisują różne rzeczy. Przed połączeniem tabel trzeba ustalić gatunek, wersję rekordu, referencję i sposób liczenia współrzędnych."
+---
+
+Zapis `HBB` wystarczy jako podpis na wykresie. Do odtworzenia zmiany sekwencji potrzebny jest dokładniejszy adres, np. `NM_000518.5:c.20A>T`. Samo `c.20A>T` pozostawia otwarte pytanie, w którym transkrypcie liczono pozycję 20. Również `chr11:5227002` wymaga wskazania wersji genomu. Dodatkowe znaki w tych nazwach przechowują informacje potrzebne do porównania wyników.
+
+## Co właściwie identyfikuje kolumna
+
+<T id="symbol-genu">Symbol genu</T>, np. <i>HBB</i>, jest krótką nazwą zatwierdzoną dla danego gatunku. <T id="gen">Gen</T> może mieć kilka <T id="transkrypt">transkryptów</T>, a transkrypty kodujące mogą dawać różne <T id="bialko">białka</T>. Tabela genów i tabela transkryptów mają więc inne jednostki obserwacji. Dopisanie symbolu genu do każdego transkryptu nie upoważnia do usunięcia powtarzających się wierszy.
+
+Po prefiksie <T id="identyfikator-ensembl">identyfikatora Ensembl</T> można rozpoznać rodzaj elementu. Dla człowieka `ENSG` oznacza gen, `ENST` transkrypt, `ENSP` białko, a `ENSE` <T id="ekson">egzon</T>. Mysi gen ma prefiks `ENSMUSG`. W bazie RefSeq <T id="refseq-id">identyfikator rekordu</T> wskazuje sekwencję genomową, RNA albo białko. Prefiks `NM_` oznacza <T id="mrna">mRNA</T>, `NR_` niekodujące RNA, a `NP_` białko; `XM_`, `XR_` i `XP_` oznaczają odpowiednie modele z przewidywania komputerowego (Ensembl; NCBI RefSeq).
+
+| Przykład | Co wskazuje | Czego sam zapis nie ustala |
+| --- | --- | --- |
+| `HBB` | Symbol ludzkiego genu | Wybrany transkrypt i wersja jego sekwencji |
+| `ENSG00000244734` | Gen HBB w Ensembl | Wydanie adnotacji i wersja modelu genu |
+| `NM_000518.5` | Wersja sekwencji mRNA HBB w RefSeq | Położenie na dowolnej wersji genomu |
+| `NP_000509.1` | Wersja sekwencji białka HBB | Zmiana w DNA, która doprowadziła do zmiany białka |
+| `NC_000011.10` | Wersja sekwencji chromosomu 11 w RefSeq, użyta w GRCh38 | Konkretny gen, transkrypt lub wariant |
+
+Przykłady pochodzą z publicznego rekordu NCBI Gene dla HBB. Własną tabelę zacznij od ustalenia, czy wiersz odpowiada genowi, transkryptowi, białku czy <T id="wariant">wariantowi</T>. Przy przejściu między tymi poziomami zapisz relację i regułę agregacji. Ten sam gen może wystąpić wielokrotnie, gdy łączysz go z transkryptami.
+
+## Symbol, alias i wersja
+
+<T id="alias-genu">Alias genu</T> jest dodatkową nazwą spotykaną w bazie lub literaturze. HGNC rozróżnia zatwierdzony symbol, wcześniejsze symbole i aliasy. W dokumentacji HGNC nazwa `ACS3` daje dwa dopasowania: jest wcześniejszym symbolem <i>TWIST1</i> i aliasem <i>ACSL3</i>. Zapisz, czy wejściowa nazwa pasowała do bieżącego symbolu, wcześniejszego symbolu czy aliasu; zachowaj także brak dopasowania i wszystkie wyniki niejednoznaczne. Do dalszego łączenia użyj ustalonego identyfikatora genu (HGNC, Multi-symbol checker).
+
+<T id="wersja-rekordu">Wersja rekordu</T> po kropce ma znaczenie zależne od bazy. W RefSeq zmiana sekwencji zwiększa numer wersji; sama poprawka opisu nie musi go zmieniać. W `NM_000518.5` liczba `5` oznacza wersję sekwencji tego rekordu. Numeracja transkryptu i jego białka jest niezależna. Aktualizacja <T id="utr">UTR</T> może zmienić wersję RNA, pozostawiając wersję białka bez zmian (NCBI RefSeq).
+
+Ensembl zwiększa wersję transkryptu m.in. po zmianie sekwencji, sposobu <T id="splicing">składania RNA</T> lub położenia. Wersja genu zmienia się, gdy zmienia się zestaw powiązanych transkryptów, a wersja białka po zmianie sekwencji białkowej. Wydanie całej <T id="adnotacja">adnotacji</T> i wersja pojedynczego elementu to osobne informacje (Ensembl).
+
+Jeśli narzędzie przyjmuje wyłącznie identyfikatory Ensembl bez wersji, utwórz pomocniczą kolumnę z takim zapisem. Zachowaj oryginał i sprawdź, czy kilka wejściowych wersji nie połączyło się w jeden klucz. Do opisu wariantu potrzebujesz pełnego identyfikatora sekwencji. Usunięcie `.5` z RefSeq może sprawić, że późniejsze pobranie zwróci inną sekwencję.
+
+W tekście ludzki gen zapisuje się zwykle wielkimi literami i kursywą, np. <i>GAPDH</i>, mysi wielką pierwszą literą i kursywą, np. <i>Gapdh</i>. Symbole ich białek zapisuje się bez kursywy, wielkimi literami: GAPDH. Zachowuj pisownię zatwierdzoną w HGNC lub MGI, także przy wyjątkach. W tabeli tekstowej kursywy nie ma, więc gatunek i rodzaj rekordu powinny mieć własne pola. Zmiana wszystkich nazw na wielkie litery usuwa informację o pisowni i nie wyznacza <T id="ortolog">ortologów</T>. Porównywanie gatunków opisuje <Ch slug="mysz-i-czlowiek">rozdział</Ch> o myszy i człowieku.
+
+## Genom, łatki i nazwy chromosomów
+
+GRCh37 i hg19 oraz GRCh38 i hg38 to pary nazw odnoszące się do odpowiadających sobie wydań ludzkiego <T id="genom-referencyjny">genomu referencyjnego</T>. Nazwy hg19 i hg38 stosuje UCSC. Ta zgodność nie gwarantuje identycznej zawartości dwóch pobranych plików. Zestawy mogą różnić się dodatkowymi <T id="contig">kontigami</T>, <T id="sekwencja-alt">sekwencjami alternatywnymi</T> i sposobem nazwania sekwencji. Do analizy zapisz dostawcę, pełną nazwę pliku oraz jego <T id="suma-kontrolna">sumę kontrolną</T>.
+
+Szczególnej uwagi wymaga <T id="mtdna">DNA mitochondrialne</T>. Historyczne `chrM` w hg19 odpowiadało `NC_001807.4`, innej sekwencji niż <T id="rcrs">rCRS</T> `NC_012920.1`. UCSC udostępnia też dla hg19 sekwencję rCRS pod nazwą `chrMT`. W hg38 nazwą `chrM` oznaczono rCRS. Zamiana `MT` na `chrM` bez sprawdzenia pliku może więc połączyć różne referencje mitochondrialne (UCSC, FAQ o genach).
+
+Końcówka `.p14` w `GRCh38.p14` oznacza wydanie <T id="latka-genomu">łatek</T>. GRC dodaje je jako osobne sekwencje, zachowując współrzędne głównych chromosomów. Łatki FIX opisują poprawki, a NOVEL dodatkowe alternatywne sekwencje. Numer łatki i wydanie adnotacji genów zapisuj osobno. Sam napis „GRCh38” nie pozwala ustalić, czy indeks mapowania zawierał te dodatkowe sekwencje (GRC).
+
+Nazwy `1`, `chr1` i <T id="numer-akcesyjny">numer akcesyjny</T> chromosomu można uzgodnić przez tabelę aliasów dla konkretnego zestawu. Przed zmianą porównaj numer akcesyjny z wersją, długość i, gdy jest dostępna, sumę kontrolną sekwencji. Zamiana nazw nie przelicza współrzędnych między GRCh37 a GRCh38. Do tego potrzebne jest mapowanie między genomami, np. <T id="liftover">liftOver</T>, oraz sprawdzenie miejsc bez jednoznacznego odpowiednika. Samą referencję omawia <Ch slug="referencja-i-deduplikacja">rozdział</Ch> o mapowaniu.
+
+## Nić i sposób liczenia pozycji
+
+<T id="nic-plus-minus">Nić plus</T> to orientacja zapisana w referencji. Dla genu na nici minus kolejność sekwencji genu biegnie w stronę malejących współrzędnych genomowych; jego sekwencję odczytuje się jako <T id="odwrotne-dopelnienie">odwrotne dopełnienie</T>. Dlatego zapis zmiany na chromosomie może zawierać inne litery niż zapis tej samej zmiany w transkrypcie.
+
+Osobną decyzją jest sposób liczenia współrzędnych. W UCSC przedział zapisany jako `chr1:101-200` obejmuje pozycje od 101 do 200 włącznie. Odpowiada mu zapis <T id="bed">BED</T> `chr1 100 200`, z początkiem liczonym od zera i wyłączonym końcem. To przykład wyłącznie numeracji, bez przypisanej funkcji biologicznej. Długość wynosi w obu przypadkach 100 zasad. Zasady BED, <T id="gtf">GTF</T> i <T id="vcf">VCF</T> zestawia <Ch slug="formaty-plikow">dodatek</Ch> o formatach. Dopisek `+` lub `-` w polu nici nie zmienia konwencji liczenia początku przedziału (UCSC, format BED).
+
+## Ten sam wariant w HGVS i VCF
+
+<T id="hgvs">HGVS</T> opisuje zmianę względem wskazanej sekwencji referencyjnej. Po numerze akcesyjnym z wersją stoi dwukropek, a następnie prefiks określający sposób opisu: `g.` dla genomu liniowego, `m.` dla genomu mitochondrialnego, `c.` dla numeracji względem transkryptu kodującego i `p.` dla białka. Sam symbol genu nie wskazuje tak dokładnie sekwencji referencyjnej (HGVS, zalecenia ogólne).
+
+W numeracji `c.` pozycja `c.1` jest literą A w ATG rozpoczynającym <T id="cds">sekwencję kodującą</T>. Nie ma pozycji `c.0`. Pozycje przed początkiem kodowania mają znak minus, np. `c.-1`; po kodonie stop gwiazdkę, np. `c.*1`. Dla pozycji w <T id="intron">intronie</T> podaje się odległość od granicy egzonu. Takiej liczby nie można bezpośrednio wkleić do kolumny `POS` pliku VCF (HGVS, numeracja).
+
+Publiczny przykład rs334 w HBB ma w ClinVar następujące opisy:
+
+| Poziom | Pełny zapis |
+| --- | --- |
+| Chromosom 11 w GRCh38 | `NC_000011.10:g.5227002T>A` |
+| Chromosom 11 w GRCh37 | `NC_000011.9:g.5248232T>A` |
+| Transkrypt kodujący | `NM_000518.5:c.20A>T` |
+| Białko | `NP_000509.1:p.Glu7Val` |
+
+HBB leży na nici minus, co można sprawdzić w NCBI Gene. Genomowe `T>A` odpowiada więc transkryptowemu `A>T`. Różne pozycje genomowe wynikają z różnych wersji chromosomu. W zapisie białkowym `Glu7Val` oznacza zastąpienie <T id="aminokwas">aminokwasu</T> glutaminianu waliną w pozycji 7 wskazanej sekwencji. Gdy skutek białkowy tylko przewidujemy na podstawie DNA, HGVS wymaga nawiasów: `NP_000509.1:p.(Glu7Val)`.
+
+Poniższy fragment VCF przedstawia ten wariant na GRCh38, przy nazwie chromosomu `11`. Pominięto <T id="metadane">metadane</T>; kropki oznaczają brak podanych wartości jakości, statusu filtracji i informacji dodatkowych. To przykład reprezentacji wariantu z publicznej bazy, bez danych próbki.
+
+```text
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+11	5227002	rs334	T	A	.	.	.
+```
+
+VCF podaje pozycję `POS` liczoną od 1 oraz sekwencje `REF` i `ALT` w orientacji referencji. HGVS i VCF mają też różne reguły przedstawiania powtarzających się sekwencji. HGVS stosuje zasadę przesunięcia opisu możliwie daleko w kierunku 3′ danej referencji, z określonymi wyjątkami. Typowa <T id="normalizacja-wariantow">normalizacja wariantów</T> VCF, np. przez `bcftools norm` z podaną referencją, wyrównuje małe <T id="indel">insercje i delecje</T> w lewo. Konwersja wymaga znajomości sekwencji i modelu transkryptu; porównywanie samych napisów nie wystarcza (HGVS; specyfikacja VCF; bcftools).
+
+## Co sprawdzić przed połączeniem tabel
+
+| Dwa oznaczenia | Co sprawdzić przed połączeniem |
+| --- | --- |
+| Symbol i alias | Gatunek, zatwierdzony symbol, źródło dopasowania oraz liczbę pasujących genów |
+| Identyfikator z wersją i bez wersji | Wydanie bazy, zachowany pełny identyfikator i kolizje po usunięciu wersji |
+| `ENSG…` i `ENST…` | Relację gen–transkrypt w wybranym wydaniu adnotacji; możliwe wiele transkryptów na gen |
+| `NM_…` i `NP_…` | Powiązanie RNA z białkiem w rekordzie; numery wersji mogą się różnić |
+| `GAPDH` i `Gapdh` | Gatunek i relację ortologii; wielkość liter nie jest tabelą konwersji |
+| `1` i `chr1` | Tożsamość sekwencji i wersję genomu, następnie tabelę aliasów |
+| `MT`, `chrM` i `chrMT` | Numer akcesyjny sekwencji mitochondrialnej, szczególnie przy hg19 |
+| Pozycja z hg19 i pozycja z hg38 | Przeliczenie współrzędnych, orientację i zgodność z sekwencją docelową |
+| Przedział BED i GTF | Początek liczony od 0 lub 1, włączenie końca, referencję i nić |
+| HGVS i rekord VCF | Numer akcesyjny z wersją, referencję, transkrypt, orientację i normalizację |
+
+Do wyniku mapowania dołącz tabelę z wejściową nazwą, wejściową wersją, docelowym identyfikatorem, gatunkiem, źródłem mapowania i jego wydaniem. Dodaj status: dopasowanie jednoznaczne, kilka dopasowań albo brak. Policz wiersze przed i po połączeniu, a dla każdego wielokrotnego dopasowania zachowaj wszystkie możliwe cele. Tak można później ustalić, które rekordy połączono i według jakiej reguły.
+
+## Źródła
+
+<div class="sources">
+
+1. HGNC. *Guidelines for human gene nomenclature* i *Multi-symbol checker help*. [Zasady nazw i symboli](https://www.genenames.org/about/guidelines/), [rodzaje dopasowań i przykład ACS3](https://www.genenames.org/help/multi-symbol-checker/).
+2. Mouse Genome Informatics. *Guidelines for Nomenclature of Genes, Genetic Markers, Alleles, and Mutations in Mouse and Rat*. [Geny i białka myszy](https://www.informatics.jax.org/mgihome/nomen/gene.shtml).
+3. Ensembl. *Stable IDs*. [Prefiksy i reguły wersjonowania](https://www.ensembl.org/info/genome/stable_ids/index.html).
+4. NCBI. *RefSeq Frequently Asked Questions*. [Rodzaje rekordów i wersje sekwencji](https://www.ncbi.nlm.nih.gov/books/NBK50679/).
+5. NCBI Gene. *HBB, Gene ID: 3043*. [Identyfikatory, referencje i orientacja genu](https://www.ncbi.nlm.nih.gov/gene/3043).
+6. UCSC Genome Browser. *FAQ: Genes and Gene Tracks*. [Różne referencje mitochondrialne w hg19 i hg38](https://www.genome.ucsc.edu/FAQ/FAQgenes.html), [wykaz sekwencji hg19](https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg19&chromInfoPage=).
+7. Genome Reference Consortium. *Genome patches*. [Łatki FIX i NOVEL](https://www.ncbi.nlm.nih.gov/grc/help/patches/).
+8. UCSC Genome Browser. *FAQ: Data File Formats*. [BED i aliasy chromosomów](https://genome.ucsc.edu/FAQ/FAQformat.html#format1).
+9. HGVS Nomenclature. [Zalecenia ogólne](https://hgvs-nomenclature.org/stable/recommendations/general/), [numeracja](https://hgvs-nomenclature.org/stable/background/numbering/). Den Dunnen J. T. i in. HGVS recommendations for the description of sequence variants: 2016 update. *Human Mutation* 37, 564–569 (2016). [doi:10.1002/humu.22981](https://doi.org/10.1002/humu.22981).
+10. NCBI ClinVar. *NM_000518.5(HBB):c.20A>T (p.Glu7Val)*, rekord RCV005357130.1. [Publiczny przykład rs334](https://www.ncbi.nlm.nih.gov/clinvar/RCV005357130.1/).
+11. SAMtools/HTS specifications. *The Variant Call Format Specification*, VCF 4.5. [Pola i reprezentacja wariantów](https://samtools.github.io/hts-specs/VCFv4.5.pdf).
+12. bcftools. *bcftools norm*. [Normalizacja względem referencji](https://samtools.github.io/bcftools/bcftools-man.html#norm).
+
+</div>

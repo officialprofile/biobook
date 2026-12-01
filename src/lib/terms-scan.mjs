@@ -1,5 +1,5 @@
 // Shared by the glossary page and scripts/check/terms.mjs: the glossary
-// (merged from src/data/slownik/*.yaml) and which terms each chapter uses.
+// (merged from src/data/slownik/*.yaml) and which terms each content page uses.
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
@@ -23,12 +23,17 @@ export function loadGlossaryFiles(root = process.cwd()) {
 
 export const loadGlossary = (root) => loadGlossaryFiles(root).entries;
 
-export function scanChapters(root = process.cwd()) {
-  const dir = path.join(root, 'src/content/rozdzialy');
+export function scanContent(root = process.cwd()) {
   const out = new Map();
-  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.mdx')).sort()) {
-    const txt = fs.readFileSync(path.join(dir, f), 'utf8');
-    out.set(f.replace(/\.mdx$/, ''), [...txt.matchAll(/<T\s+id="([^"]+)"/g)].map((m) => m[1]));
+  for (const collection of ['rozdzialy', 'dodatki']) {
+    const dir = path.join(root, 'src/content', collection);
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.mdx')).sort()) {
+      const slug = f.replace(/\.mdx$/, '');
+      if (out.has(slug)) throw new Error(`Powtórzony adres strony w kolekcjach treści: ${slug}`);
+      const txt = fs.readFileSync(path.join(dir, f), 'utf8');
+      out.set(slug, [...txt.matchAll(/<T\s+id="([^"]+)"/g)].map((m) => m[1]));
+    }
   }
   return out;
 }

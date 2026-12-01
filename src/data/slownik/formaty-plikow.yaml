@@ -1,0 +1,49 @@
+# ---------- dodatek: formaty plików ----------
+
+fasta:
+  termin: "FASTA"
+  ang: "FASTA format"
+  krotko: "Tekstowy format nazwanych sekwencji DNA, RNA lub białek. Nagłówek zaczyna się od >; dalsze wiersze zawierają sekwencję. Nie zapisuje jakości poszczególnych liter."
+  zobacz: [fastq, genom-referencyjny]
+
+cram:
+  termin: "CRAM"
+  ang: "CRAM format"
+  krotko: "Skompresowany format odczytów i ich dopasowań. Często zapisuje dane względem referencji, której dokładna sekwencja jest wtedy potrzebna do odczytu; istnieją też tryby z referencją osadzoną lub bez niej."
+  zobacz: [sam-bam, genom-referencyjny]
+
+bed:
+  termin: "BED"
+  ang: "Browser Extensible Data"
+  krotko: "Tekstowy format przedziałów genomowych. Wymaga nazwy sekwencji, początku i końca. Początek liczy się od zera i należy do przedziału, a koniec jest wyłączony."
+  zobacz: [gtf, gff3]
+
+gff3:
+  termin: "GFF3"
+  ang: "General Feature Format version 3"
+  krotko: "Dziewięciokolumnowy format adnotacji genomu. Współrzędne liczy od 1 z oboma końcami włączonymi; atrybuty ID i Parent pozwalają powiązać geny, transkrypty i ich części."
+  zobacz: [gtf, adnotacja]
+
+bgzf:
+  termin: "BGZF"
+  ang: "Blocked GNU Zip Format"
+  krotko: "Kompresja zgodna z gzip, dzieląca dane na niezależne bloki. Pozwala indeksować położenie danych i odczytywać wybrane fragmenty bez rozpakowania całego pliku."
+  zobacz: [sam-bam, vcf]
+
+macierz-rzadka:
+  termin: "macierz rzadka"
+  ang: "sparse matrix"
+  krotko: "Macierz, w której duża część wartości to zera. Zapis wartości niezerowych wraz z ich pozycjami pozwala oszczędzić pamięć; pominięta pozycja oznacza zero, a nie brak pomiaru."
+  zobacz: [macierz-zliczen]
+
+hdf5:
+  termin: "HDF5"
+  ang: "Hierarchical Data Format version 5"
+  krotko: "Binarny format przechowujący tablice i metadane w grupach. Korzystają z niego różne narzędzia, dlatego rozszerzenie .h5 nie określa samo w sobie układu ani znaczenia danych."
+  zobacz: [anndata]
+
+anndata:
+  termin: "AnnData"
+  ang: "annotated data matrix"
+  krotko: "Struktura łącząca macierz z opisem obserwacji i zmiennych. Obserwacje zajmują wiersze, zmienne kolumny; w analizie pojedynczych komórek są to zwykle komórki i geny. Plik .h5ad zapisuje ją w HDF5."
+  zobacz: [macierz-zliczen, hdf5]
