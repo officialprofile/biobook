@@ -1,0 +1,175 @@
+{
+ "ensembl": 116,
+ "assemblies": {
+  "human": "GRCh38.p14",
+  "mouse": "GRCm39"
+ },
+ "human": {
+  "genes": 20107,
+  "classes": {
+   "one2one": 16314,
+   "one2many": 925,
+   "many2many": 445,
+   "none": 2423
+  },
+  "none_families": {
+   "ZNF": 242,
+   "OR": 91,
+   "KRTAP": 47,
+   "H": 44,
+   "C": 27,
+   "USP": 27
+  }
+ },
+ "mouse": {
+  "genes": 21770,
+  "classes": {
+   "one2one": 16314,
+   "one2many": 1699,
+   "many2many": 600,
+   "none": 3157
+  },
+  "none_families": {
+   "Or": 623,
+   "Gm": 617,
+   "Vmn": 295,
+   "Zfp": 132,
+   "H": 65,
+   "Krtap": 38
+  },
+  "mup_genes": 22
+ },
+ "examples": {
+  "human": {
+   "GAPDH": {
+    "cls": "one2many",
+    "orthologs": [
+     "Gapdh",
+     "Gapdhrt",
+     "Gapdhrt2"
+    ]
+   },
+   "MKI67": {
+    "cls": "one2one",
+    "orthologs": [
+     "Mki67"
+    ]
+   },
+   "RHO": {
+    "cls": "one2one",
+    "orthologs": [
+     "Rho"
+    ]
+   },
+   "CXCL8": {
+    "cls": "none",
+    "orthologs": []
+   },
+   "CD1A": {
+    "cls": "none",
+    "orthologs": []
+   },
+   "NOTCH2NLA": {
+    "cls": "none",
+    "orthologs": []
+   },
+   "CYP2D6": {
+    "cls": "one2many",
+    "orthologs": [
+     "Cyp2d10",
+     "Cyp2d11",
+     "Cyp2d12",
+     "Cyp2d13",
+     "Cyp2d22",
+     "Cyp2d26",
+     "Cyp2d34",
+     "Cyp2d40",
+     "Cyp2d9"
+    ]
+   },
+   "FCGR3A": {
+    "cls": "one2many",
+    "orthologs": [
+     "Fcgr4"
+    ]
+   },
+   "FCGR3B": {
+    "cls": "one2many",
+    "orthologs": [
+     "Fcgr4"
+    ]
+   },
+   "HBB": {
+    "cls": "none",
+    "orthologs": []
+   },
+   "MYH2": {
+    "cls": "none",
+    "orthologs": []
+   },
+   "MYH4": {
+    "cls": "none",
+    "orthologs": []
+   },
+   "POLD3": {
+    "cls": "none",
+    "orthologs": []
+   },
+   "ATAD2": {
+    "cls": "none",
+    "orthologs": []
+   },
+   "CKS1B": {
+    "cls": "none",
+    "orthologs": []
+   }
+  },
+  "mouse": {
+   "Gapdh": {
+    "cls": "one2many",
+    "orthologs": [
+     "GAPDH"
+    ]
+   },
+   "Ly6g": {
+    "cls": "one2many",
+    "orthologs": [
+     "LY6S"
+    ]
+   },
+   "Klra1": {
+    "cls": "none",
+    "orthologs": []
+   },
+   "Mup1": {
+    "cls": "none",
+    "orthologs": []
+   },
+   "Hbb-bs": {
+    "cls": "none",
+    "orthologs": []
+   },
+   "Myh4": {
+    "cls": "none",
+    "orthologs": []
+   }
+  }
+ },
+ "tirosh": {
+  "genes": 97,
+  "classes": {
+   "one2one": 91,
+   "symbol_not_in_ensembl": 3,
+   "none": 3
+  },
+  "titlecase_matches": 91,
+  "missing": [
+   "MLF1IP",
+   "POLD3",
+   "ATAD2",
+   "CKS1B",
+   "FAM64A",
+   "HN1"
+  ]
+ }
+}

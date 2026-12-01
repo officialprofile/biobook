@@ -1,0 +1,131 @@
+---
+// Viral RNA in droplets: ambient viral RNA reaches every droplet, empty or
+// with a cell; an infected cell carries its own. Right: a simulation of
+// barcodes, total UMIs against viral UMIs. Empty droplets and uninfected
+// cells share the background level, infected cells sit far above it.
+// All numbers are illustrative (seeded random draws).
+import { Pen, type Pt } from '../../lib/biblio';
+import { circle, rng } from '../../lib/sketch';
+import { lumpy, gaussR } from '../../lib/komorki';
+import { rnaBit } from '../../lib/mikroby';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'RNA wirusa w kroplach: tło i zakażona komórka' } = Astro.props;
+const H = 330;
+const p = new Pen('vam');
+const r = rng('vam');
+const g = gaussR(r);
+const VIR = 'var(--accent)';
+const HOST = 'var(--ink-3)';
+
+// ---- left: three droplets ----
+const drops: { y: number; cell: 0 | 1 | 2 }[] = [
+  { y: 62, cell: 0 },
+  { y: 164, cell: 1 },
+  { y: 266, cell: 2 },
+];
+const dx = 66;
+const R = 44;
+for (const d of drops) {
+  p.fill(circle(dx, d.y, R), 'var(--sky)', { amp: 0.6, op: 0.5, shift: [2, 2] });
+  p.outline(circle(dx, d.y, R), 1.6, 'var(--ink-2)');
+  p.fill(circle(dx - 24, d.y - 22, 9), 'var(--mustard)', { amp: 0.2 });
+  p.outline(circle(dx - 24, d.y - 22, 9), 1.1);
+  if (d.cell) {
+    const body = lumpy(dx + 8, d.y + 6, 25, 23, `vam-c${d.cell}`, 0.06);
+    p.fill(body, 'var(--teal)', { amp: 0.4 });
+    p.outline(body, 1.4);
+    const nuc = lumpy(dx + 12, d.y + 8, 11, 10, `vam-n${d.cell}`, 0.06);
+    p.fill(nuc, 'var(--plum)', { amp: 0.3 });
+    p.outline(nuc, 1);
+  }
+  // ambient: a few viral and host RNA pieces in the liquid
+  const amb: Pt[] = d.cell ? [[dx - 36, d.y + 10], [dx - 20, d.y + 30], [dx + 22, d.y - 34]] : [[dx - 8, d.y - 4], [dx + 14, d.y + 18], [dx - 26, d.y + 16]];
+  amb.forEach(([x, y]) => rnaBit(p, x, y, r() * 6, VIR, 14, 1.9));
+  const host: Pt[] = d.cell ? [[dx + 4, d.y - 36]] : [[dx + 12, d.y - 22], [dx - 4, d.y + 30]];
+  host.forEach(([x, y]) => rnaBit(p, x, y, r() * 6, HOST, 14, 1.7));
+  if (d.cell === 2) {
+    for (let k = 0; k < 9; k++) {
+      const a = r() * Math.PI * 2;
+      const rr = 14 + r() * 6;
+      rnaBit(p, dx + 8 + Math.cos(a) * rr - 5, d.y + 6 + Math.sin(a) * rr * 0.9, r() * 6, VIR, 10, 1.7);
+    }
+  }
+}
+
+// ---- right: simulated barcodes ----
+const L = 392;
+const Rt = 664;
+const T = 34;
+const B = 282;
+const X = (u: number) => L + ((Math.log10(u) - 1) / (Math.log10(30000) - 1)) * (Rt - L);
+const Y = (v: number) => B - (Math.log10(1 + v) / 3) * (B - T);
+function poisson(lam: number) {
+  const lim = Math.exp(-lam);
+  let k = 0;
+  let q = r();
+  while (q > lim) {
+    k++;
+    q *= r();
+  }
+  return k;
+}
+type Dot = [number, number];
+const empty: Dot[] = [];
+const clean: Dot[] = [];
+const infected: Dot[] = [];
+for (let i = 0; i < 260; i++) {
+  const t = Math.min(160, Math.max(12, Math.exp(Math.log(40) + 0.55 * g())));
+  empty.push([t, poisson(t * 0.03)]);
+}
+for (let i = 0; i < 170; i++) {
+  const t = Math.exp(Math.log(5000) + 0.55 * g());
+  clean.push([t, poisson(2.2)]);
+}
+for (let i = 0; i < 40; i++) {
+  const t = Math.exp(Math.log(4500) + 0.55 * g());
+  infected.push([t, Math.round(Math.exp(Math.log(140) + 0.8 * g()))]);
+}
+const jit = () => (r() - 0.5) * 5;
+const path = (dots: Dot[]) => dots.map(([t, v]) => `M${X(t).toFixed(1)} ${(Y(v) + jit()).toFixed(1)}h0`).join('');
+const dEmpty = path(empty);
+const dClean = path(clean);
+const dInf = path(infected);
+p.line([[L, T - 6], [L, B], [Rt + 4, B]], 'var(--ink-2)', 1.4, { amp: 0.2, taper: 0.5 });
+const bg = Y(6);
+p.line([[L + 4, bg], [Rt, bg]], 'var(--ink-3)', 1.2, { amp: 0.4, taper: 1 });
+const xt = [10, 100, 1000, 10000];
+const yt = [0, 1, 10, 100, 1000];
+const legY = 46;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {xt.map((u) => <line x1={X(u)} x2={X(u)} y1={T} y2={B} stroke="var(--rule)" stroke-width="1" />)}
+  {yt.map((v) => <line x1={L} x2={Rt} y1={Y(v)} y2={Y(v)} stroke="var(--rule)" stroke-width="1" />)}
+  {p.out.map((sh) => <path d={sh.d} fill={sh.fill} opacity={sh.op} />)}
+  <path d={dEmpty} stroke="var(--ink-3)" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.55" />
+  <path d={dClean} stroke="var(--denim)" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8" />
+  <path d={dInf} stroke="var(--accent)" stroke-width="4.6" stroke-linecap="round" fill="none" />
+  <text class="lbl-s" x={dx + R + 10} y="58">pusta kropla:</text>
+  <text class="lbl-s" x={dx + R + 10} y="72">samo tło</text>
+  <text class="lbl-s" x={dx + R + 10} y="160">komórka bez wirusa</text>
+  <text class="lbl-s" x={dx + R + 10} y="174">+ tło</text>
+  <text class="lbl-s" x={dx + R + 10} y="262">komórka zakażona</text>
+  <text class="lbl-s" x={dx + R + 10} y="276">+ tło</text>
+  {xt.map((u) => <text class="lbl-s" x={X(u)} y={B + 16} text-anchor="middle">{u.toLocaleString('pl-PL')}</text>)}
+  {yt.map((v) => <text class="lbl-s" x={L - 8} y={Y(v) + 4} text-anchor="end">{v.toLocaleString('pl-PL')}</text>)}
+  <text class="lbl-s" x={(L + Rt) / 2} y={B + 36} text-anchor="middle">wszystkie UMI w barkodzie</text>
+  <text class="lbl-s" x={L - 42} y={(T + B) / 2} text-anchor="middle" transform={`rotate(-90 ${L - 42} ${(T + B) / 2})`}>UMI wirusa</text>
+  <g>
+    <line x1={L + 14} x2={L + 14} y1={legY} y2={legY} stroke="var(--ink-3)" stroke-width="7" stroke-linecap="round" opacity="0.7" />
+    <text class="lbl-s" x={L + 24} y={legY + 4}>puste krople</text>
+    <line x1={L + 14} x2={L + 14} y1={legY + 18} y2={legY + 18} stroke="var(--denim)" stroke-width="7" stroke-linecap="round" />
+    <text class="lbl-s" x={L + 24} y={legY + 22}>komórki bez wirusa</text>
+    <line x1={L + 14} x2={L + 14} y1={legY + 36} y2={legY + 36} stroke="var(--accent)" stroke-width="7" stroke-linecap="round" />
+    <text class="lbl-s" x={L + 24} y={legY + 40}>komórki zakażone</text>
+  </g>
+  <text class="lbl-s" x={X(650)} y={bg - 6} text-anchor="middle">poziom tła</text>
+</svg>

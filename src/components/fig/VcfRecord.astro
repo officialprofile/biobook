@@ -1,0 +1,78 @@
+---
+// One VCF record (made up) under its header line, with the fixed columns
+// bracketed and named, and the FORMAT keys of the sample column decoded below.
+import { roundRect, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Rekord pliku VCF' } = Astro.props;
+const p = new Pen('vcf');
+const cols = [
+  { h: '#CHROM', v: 'chr1', x: 6 },
+  { h: 'POS', v: '1234567', x: 58 },
+  { h: 'ID', v: '.', x: 128 },
+  { h: 'REF', v: 'C', x: 152 },
+  { h: 'ALT', v: 'T', x: 188 },
+  { h: 'QUAL', v: '512.6', x: 222 },
+  { h: 'FILTER', v: 'PASS', x: 278 },
+  { h: 'INFO', v: 'DP=21', x: 338 },
+  { h: 'FORMAT', v: 'GT:AD:DP:GQ', x: 398 },
+  { h: 'próbka', v: '0/1:12,9:21:99', x: 500 },
+];
+const CH = 7.8; // px per mono character at 13px
+const yH = 22;
+const yR = 48;
+p.fill(roundRect(0, yR - 17, 622, 25, 6), 'var(--paper-deep)', undefined, 0.5, [0, 0]);
+const span = (i: number) => [cols[i].x, cols[i].x + Math.max(cols[i].v.length, 1) * CH] as const;
+const groups = [
+  { a: 0, b: 1, t: ['miejsce', 'w genomie'] },
+  { a: 3, b: 4, t: ['allel REF', 'i ALT'] },
+  { a: 5, b: 5, t: ['jakość', '(Phred)'] },
+  { a: 6, b: 6, t: ['filtry'] },
+  { a: 7, b: 7, t: ['dane', 'miejsca'] },
+  { a: 8, b: 9, t: [] },
+];
+const yB = yR + 10;
+const labels: { x: number; y: number; t: string }[] = [];
+groups.forEach((g) => {
+  const l = span(g.a)[0] - 2;
+  const r = span(g.b)[1] + 2;
+  p.line([[l, yB], [l, yB + 5], [r, yB + 5], [r, yB]], 'var(--ink-2)', 1.4, 0.2, 0.5);
+  g.t.forEach((t, k) => labels.push({ x: (l + r) / 2, y: yB + 22 + k * 13, t }));
+});
+// sample column decoded
+const fmt = [
+  { k: 'GT', v: '0/1', d: 'genotyp: allel 0 (REF) i allel 1 (ALT)' },
+  { k: 'AD', v: '12,9', d: 'odczyty z allelem REF i z allelem ALT' },
+  { k: 'DP', v: '21', d: 'głębokość: odczyty w tym miejscu' },
+  { k: 'GQ', v: '99', d: 'pewność genotypu w skali Phred' },
+];
+const tx = 196;
+const ty = 128;
+const trh = 21;
+p.fill(roundRect(tx - 10, ty - 17, 444, fmt.length * trh + 10, 8), 'var(--paper-deep)', undefined, 0.6, [0, 0]);
+const fx = (span(8)[0] + span(9)[1]) / 2;
+const from: Pt = [fx, yB + 9];
+const to: Pt = [tx + 200, ty - 20];
+p.arrow([from, [(from[0] + to[0]) / 2 + 10, (from[1] + to[1]) / 2], to], 'var(--ink-2)', 1.5, 8);
+const H = ty + fmt.length * trh + 4;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <g class="mono" font-size="13">
+    {cols.map((c) => <text x={c.x} y={yH} fill="var(--ink-3)">{c.h}</text>)}
+    {cols.map((c) => <text x={c.x} y={yR} fill="var(--ink)" font-weight="500">{c.v}</text>)}
+  </g>
+  {labels.map((l) => <text class="lbl-s" x={l.x} y={l.y} text-anchor="middle">{l.t}</text>)}
+  {fmt.map((f, i) => (
+    <g>
+      <text class="mono" font-size="13" x={tx} y={ty + i * trh} fill="var(--accent)" font-weight="600">{f.k}</text>
+      <text class="mono" font-size="13" x={tx + 34} y={ty + i * trh} fill="var(--ink)">{f.v}</text>
+      <text class="lbl-s" x={tx + 84} y={ty + i * trh}>{f.d}</text>
+    </g>
+  ))}
+</svg>

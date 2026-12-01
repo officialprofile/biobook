@@ -1,0 +1,61 @@
+# ---------- rozdział: Fuzje genów i mutacje kierujące ----------
+
+gen-fuzyjny:
+  termin: "gen fuzyjny"
+  ang: "fusion gene"
+  krotko: "Gen złożony z początku jednego genu i końca innego, powstały po pęknięciu i złym połączeniu DNA. Zapis z podwójnym dwukropkiem, np. BCR::ABL1."
+  zobacz: [translokacja]
+
+translokacja:
+  termin: "translokacja"
+  ang: "translocation"
+  krotko: "Przeniesienie fragmentu chromosomu na inny chromosom, zwykle przez wzajemną wymianę końców dwóch chromosomów, np. t(9;22)."
+
+kinaza:
+  termin: "kinaza białkowa"
+  ang: "protein kinase"
+  krotko: "Enzym, który przyłącza grupę fosforanową do innego białka i w ten sposób zmienia jego działanie, np. włącza sygnał do podziału komórki."
+
+dlugie-odczyty:
+  termin: "długie odczyty"
+  ang: "long reads"
+  krotko: "Odczyty Nanopore i PacBio, mające tysiące, a nie setki liter. Jeden odczyt może objąć całą cząsteczkę RNA."
+  zobacz: [nanopor, hifi]
+
+mutacja-kierujaca:
+  termin: "mutacja kierująca"
+  ang: "driver mutation"
+  krotko: "Mutacja, która daje komórce przewagę wzrostu i przyczynia się do powstania nowotworu. Typowy guz ma ich kilka."
+  zobacz: [mutacja-pasazerska]
+
+mutacja-pasazerska:
+  termin: "mutacja pasażerska"
+  ang: "passenger mutation"
+  krotko: "Mutacja bez wpływu na wzrost komórki, która trafia do guza, bo była w komórce, która później zyskała mutację kierującą."
+  zobacz: [mutacja-kierujaca]
+
+onkogen:
+  termin: "onkogen"
+  ang: "oncogene"
+  krotko: "Gen, którego zmienione lub nadmiernie aktywne białko napędza podziały komórki. Wystarcza zmiana jednej kopii, np. mutacja KRAS G12."
+
+supresor-nowotworow:
+  termin: "gen supresorowy"
+  ang: "tumour suppressor gene"
+  krotko: "Gen, którego produkt ogranicza rozwój nowotworu, np. przez hamowanie podziałów lub naprawę DNA. Często uszkodzone są obie kopie, ale utrata jednej też może mieć skutek."
+
+hpv:
+  termin: "HPV (wirus brodawczaka ludzkiego)"
+  ang: "human papillomavirus"
+  krotko: "Wirus z kolistym DNA o długości około 8 tys. pz. Typy HPV16 i HPV18 wbudowują się w DNA komórek szyjki macicy i mogą wywołać raka."
+
+niestabilnosc-mikrosatelitarna:
+  termin: "niestabilność mikrosatelitarna (MSI)"
+  ang: "microsatellite instability"
+  krotko: "Skutek uszkodzenia naprawy błędów replikacji: w krótkich powtórzeniach (mikrosatelitach) gromadzą się wstawienia i utraty liter."
+  zobacz: [powtorzenie-tandemowe]
+
+sygnatura-mutacyjna:
+  termin: "sygnatura mutacyjna"
+  ang: "mutational signature"
+  krotko: "Charakterystyczny rozkład typów mutacji, np. zamian C>T w danym otoczeniu liter, zostawiany przez jeden proces uszkadzający DNA, taki jak światło UV."

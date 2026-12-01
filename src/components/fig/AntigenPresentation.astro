@@ -1,0 +1,126 @@
+---
+// Two routes of antigen presentation drawn side by side. Left: HLA class I
+// loaded in the endoplasmic reticulum with peptides cut by the proteasome from
+// proteins inside the cell, read by a CD8 T cell. Right: HLA class II, held by
+// CD74 until it meets peptides from engulfed proteins in a vesicle, read by a
+// CD4 T cell. A schematic after Murphy and Weaver (Janeway's Immunobiology).
+import { ink, blob, ellipse, circle, roundRect, spline, arrowHead, type Pt } from '../../lib/sketch';
+import { cellGlyph, lumpy } from '../../lib/komorki';
+import type { Shape } from '../../lib/shapes';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Prezentacja antygenu przez HLA klasy I i II' } = Astro.props;
+const W = 860;
+const H = 400;
+const PW = 430;
+const shapes: Shape[] = [];
+const lines: { d: string; fill: string }[] = [];
+const S = (d: string, fill: string, op?: number) => shapes.push({ d, fill, op });
+const L = (pts: Pt[], seed: string, size = 1.5, fill = 'var(--ink-2)', head = false) => {
+  lines.push({ d: ink(pts, { size, seed, amp: 0.4, taper: 2 }), fill });
+  if (head) arrowHead(pts, 8).forEach((h, k) => lines.push({ d: ink(h, { size: size * 0.9, seed: `${seed}h${k}`, amp: 0.1, taper: 1 }), fill }));
+};
+const outline = (pts: Pt[], fill: string, seed: string, size = 1.6) => {
+  S(blob(pts, { seed: `${seed}f`, amp: 0.6, shift: [1.5, 1.5] }), fill);
+  S(ink(pts, { size, closed: true, seed: `${seed}i`, amp: 0.5, taper: 2 }), 'var(--ink)');
+};
+
+// HLA class I: tall heavy chain with a groove on top, small B2M beside it.
+function mhc1(x: number, y: number, seed: string) {
+  const heavy: Pt[] = [[x - 9, y + 26], [x - 10, y + 6], [x - 13, y - 14], [x - 7, y - 22], [x - 2, y - 15], [x + 2, y - 15], [x + 7, y - 22], [x + 13, y - 14], [x + 10, y + 6], [x + 9, y + 26]];
+  outline(spline(heavy, false, 6).concat([[x - 9, y + 26]]), 'var(--sky)', `${seed}h`, 1.4);
+  outline(lumpy(x + 17, y + 4, 7, 7, `${seed}b2m`, 0.08, 7), 'var(--sage)', `${seed}b`, 1.2);
+  S(ink([[x - 6, y - 16], [x + 6, y - 16]], { size: 3.4, seed: `${seed}p`, amp: 0.2, taper: 0.5 }), 'var(--accent)');
+}
+// HLA class II: two chains side by side, open groove holding a longer peptide.
+function mhc2(x: number, y: number, seed: string, peptide = true, cd74 = false) {
+  const a: Pt[] = [[x - 2, y + 26], [x - 3, y], [x - 13, y - 14], [x - 8, y - 22], [x - 2, y - 15]];
+  const b: Pt[] = [[x + 2, y + 26], [x + 3, y], [x + 13, y - 14], [x + 8, y - 22], [x + 2, y - 15]];
+  outline(spline(a, false, 6).concat([[x - 2, y + 26]]), 'var(--sky)', `${seed}a`, 1.3);
+  outline(spline(b, false, 6).concat([[x + 2, y + 26]]), 'var(--denim)', `${seed}b`, 1.3);
+  if (peptide) S(ink([[x - 14, y - 17], [x + 14, y - 17]], { size: 3.4, seed: `${seed}p`, amp: 0.3, taper: 0.5 }), 'var(--accent)');
+  if (cd74) outline(roundRect(x - 9, y - 25, 18, 10, 4), 'var(--mustard)', `${seed}c`, 1.1);
+}
+function membraneArc(cx: number, cy: number, rx: number, ry: number) {
+  return ellipse(cx, cy, rx, ry, { n: 64 });
+}
+
+// ---- panel 1: class I ----
+const c1: Pt = [215, 262];
+outline(membraneArc(c1[0], c1[1], 185, 100), 'var(--oat)', 'ap-c1', 2);
+outline(lumpy(92, 300, 44, 38, 'ap-n1', 0.06), 'var(--plum)', 'ap-n1', 1.5);
+// endoplasmic reticulum: two folded sheets
+for (const k of [0, 1]) {
+  const er = spline([[150, 232 + k * 14], [180, 224 + k * 14], [210, 236 + k * 14], [240, 226 + k * 14], [262, 236 + k * 14]], false, 8);
+  S(ink(er, { size: 7, seed: `ap-er${k}`, amp: 0.4, taper: 3, vary: 0.2 }), 'var(--lav)');
+}
+// proteasome: stacked rings
+for (let k = 0; k < 4; k++) outline(roundRect(300 + k * 11, 292, 10, 30, 4), 'var(--slate)', `ap-pr${k}`, 1.1);
+// viral protein entering the proteasome
+S(ink(spline([[392, 280], [380, 294], [368, 302], [356, 300]], false, 8), { size: 2.6, seed: 'ap-vp', amp: 0.6, taper: 1 }), 'var(--terra)');
+// peptides between proteasome and ER
+([[284, 276], [272, 262], [292, 258]] as Pt[]).forEach((p, k) => S(ink([[p[0] - 5, p[1]], [p[0] + 5, p[1] - 2]], { size: 3, seed: `ap-pp${k}`, amp: 0.1, taper: 0.5 }), 'var(--accent)'));
+L([[296, 290], [270, 252]], 'ap-a1', 1.4, 'var(--ink-2)', true);
+L([[200, 216], [208, 186]], 'ap-a2', 1.4, 'var(--ink-2)', true);
+mhc1(215, 160, 'ap-m1');
+// CD8 T cell
+shapes.push(...cellGlyph('tcell', 215, 54, 36, 'ap-t1'));
+L([[209, 90], [208, 126]], 'ap-tcr1a', 3.2, 'var(--teal)');
+L([[221, 90], [222, 126]], 'ap-tcr1b', 3.2, 'var(--teal)');
+L([[246, 84], [238, 150]], 'ap-cd8', 2.6, 'var(--moss)');
+
+// ---- panel 2: class II ----
+const X2 = PW;
+const c2: Pt = [X2 + 215, 262];
+outline(membraneArc(c2[0], c2[1], 185, 100), 'var(--mustard)', 'ap-c2', 2);
+outline(lumpy(X2 + 92, 300, 44, 38, 'ap-n2', 0.06), 'var(--plum)', 'ap-n2', 1.5);
+for (const k of [0, 1]) {
+  const er = spline([[X2 + 140, 236 + k * 14], [X2 + 165, 228 + k * 14], [X2 + 190, 240 + k * 14], [X2 + 212, 232 + k * 14]], false, 8);
+  S(ink(er, { size: 7, seed: `ap-er2${k}`, amp: 0.4, taper: 3, vary: 0.2 }), 'var(--lav)');
+}
+// bacterium outside, being engulfed, and the vesicle with fragments
+outline(roundRect(X2 + 370, 150, 34, 16, 8), 'var(--sage)', 'ap-bac', 1.3);
+L([[X2 + 376, 172], [X2 + 336, 238]], 'ap-a3', 1.4, 'var(--ink-2)', true);
+outline(circle(X2 + 318, 274, 30, { n: 30 }), 'var(--paper)', 'ap-ves', 1.4);
+([[X2 + 306, 266], [X2 + 326, 262], [X2 + 314, 284], [X2 + 330, 282]] as Pt[]).forEach((p, k) => S(ink([[p[0] - 6, p[1]], [p[0] + 6, p[1] + 1]], { size: 3, seed: `ap-fr${k}`, amp: 0.1, taper: 0.5 }), 'var(--accent)'));
+// class II leaving the ER with CD74, meeting the vesicle, then to the surface
+mhc2(X2 + 240, 284, 'ap-m2e', false, true);
+L([[X2 + 256, 292], [X2 + 284, 292]], 'ap-a4', 1.4, 'var(--ink-2)', true);
+L([[X2 + 300, 240], [X2 + 240, 194]], 'ap-a5', 1.4, 'var(--ink-2)', true);
+mhc2(X2 + 215, 160, 'ap-m2');
+shapes.push(...cellGlyph('tcell', X2 + 215, 54, 36, 'ap-t2'));
+L([[X2 + 209, 90], [X2 + 208, 126]], 'ap-tcr2a', 3.2, 'var(--teal)');
+L([[X2 + 221, 90], [X2 + 222, 126]], 'ap-tcr2b', 3.2, 'var(--teal)');
+L([[X2 + 246, 84], [X2 + 240, 150]], 'ap-cd4', 2.6, 'var(--moss)');
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <line x1={PW} x2={PW} y1="10" y2={H - 10} stroke="var(--rule)" stroke-width="1" />
+  {shapes.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  {lines.map((l) => <path d={l.d} fill={l.fill} />)}
+  <text class="lbl-b" x="16" y="24">HLA klasy I</text>
+  <text class="lbl-s" x="16" y="40">prawie każda komórka z jądrem</text>
+  <text class="lbl" x="262" y="50">limfocyt T CD8</text>
+  <text class="lbl-s" x="262" y="66">receptor TCR + CD8</text>
+  <text class="lbl-s" x="128" y="152" text-anchor="end">HLA-A, -B, -C</text>
+  <text class="lbl-s" x="128" y="166" text-anchor="end">z β2-mikroglobuliną</text>
+  <text class="lbl-s" x="160" y="214" text-anchor="end">retikulum</text>
+  <text class="lbl-s" x="328" y="338" text-anchor="middle">proteasom</text>
+  <text class="lbl-s" x="386" y="272" text-anchor="end">białko wirusa</text>
+  <text class="lbl-s" x="92" y="304" text-anchor="middle" fill="var(--paper)">jądro</text>
+  <text class="hand" x="252" y="140">8–10 aminokwasów</text>
+
+  <text class="lbl-b" x={PW + 16} y="24">HLA klasy II</text>
+  <text class="lbl-s" x={PW + 16} y="40">komórki prezentujące antygen</text>
+  <text class="lbl" x={PW + 262} y="50">limfocyt T CD4</text>
+  <text class="lbl-s" x={PW + 262} y="66">receptor TCR + CD4</text>
+  <text class="lbl-s" x={PW + 128} y="152" text-anchor="end">HLA-DR, -DQ, -DP</text>
+  <text class="lbl-s" x={PW + 128} y="166" text-anchor="end">łańcuchy α i β</text>
+  <text class="lbl-s" x={PW + 410} y="140" text-anchor="end">bakteria</text>
+  <text class="lbl-s" x={PW + 318} y="322" text-anchor="middle">pęcherzyk</text>
+  <text class="lbl-s" x={PW + 240} y="332" text-anchor="middle">CD74</text>
+  <text class="lbl-s" x={PW + 92} y="304" text-anchor="middle" fill="var(--paper)">jądro</text>
+  <text class="hand" x={PW + 252} y="140">13–25 aminokwasów</text>
+</svg>

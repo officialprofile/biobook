@@ -1,0 +1,83 @@
+---
+// Simulated DNA sequencing of a tumour (all cells affected) along four
+// segments: normal (AB), gain (AAB), loss (A) and copy-neutral loss of
+// heterozygosity (AA). Top: log2 ratio of read depth to a normal sample per
+// bin. Bottom: B-allele fraction at SNPs that are heterozygous in the
+// person's normal DNA (reads ~ Binomial(60, expected fraction)).
+import { ink, rng, type Pt } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Głębokość odczytów i udział allelu B w czterech odcinkach' } = Astro.props;
+const r = rng('cns');
+const gauss = () => Math.sqrt(-2 * Math.log(Math.max(1e-9, r()))) * Math.cos(2 * Math.PI * r());
+const segs = [
+  { t: 'AB', s: 'dwie kopie', cn: 2, baf: [0.5] },
+  { t: 'AAB', s: 'zysk: trzy kopie', cn: 3, baf: [1 / 3, 2 / 3] },
+  { t: 'A', s: 'utrata: jedna kopia', cn: 1, baf: [0, 1] },
+  { t: 'AA', s: 'utrata heterozygotyczności bez zmiany liczby kopii', cn: 2, baf: [0, 1] },
+];
+const left = 64;
+const right = width - 12;
+const segW = (right - left) / segs.length;
+const top1 = 50;
+const bot1 = 160;
+const top2 = 196;
+const bot2 = 306;
+const lr = (v: number) => Math.max(-1.6, Math.min(1.2, v));
+const Y1 = (v: number) => top1 + ((1.2 - lr(v)) / 2.8) * (bot1 - top1);
+const Y2 = (v: number) => bot2 - v * (bot2 - top2);
+let depthD = '';
+let bafD = '';
+const means: { x0: number; x1: number; y: number }[] = [];
+segs.forEach((sg, k) => {
+  const x0 = left + k * segW + 6;
+  const x1 = left + (k + 1) * segW - 6;
+  const m = Math.log2(sg.cn / 2);
+  means.push({ x0, x1, y: Y1(m) });
+  for (let i = 0; i < 70; i++) {
+    const x = x0 + (i + r()) * ((x1 - x0) / 70);
+    depthD += `M${x.toFixed(1)} ${Y1(m + gauss() * 0.14).toFixed(1)}h0`;
+  }
+  for (let i = 0; i < 90; i++) {
+    const x = x0 + r() * (x1 - x0);
+    const p = sg.baf[Math.floor(r() * sg.baf.length)];
+    const d = 60;
+    let k2 = 0;
+    for (let j = 0; j < d; j++) if (r() < (p === 0 ? 0.004 : p === 1 ? 0.996 : p)) k2++;
+    bafD += `M${x.toFixed(1)} ${Y2(k2 / d).toFixed(1)}h0`;
+  }
+});
+const meanInk = means.map((m, k) => ink([[m.x0, m.y], [m.x1, m.y]] as Pt[], { size: 2.2, seed: `cnsm${k}`, amp: 0.2, taper: 1 }));
+const H = bot2 + 26;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {segs.map((sg, k) => (
+    <g>
+      {k > 0 && <line x1={left + k * segW} x2={left + k * segW} y1={top1 - 34} y2={bot2} stroke="var(--rule)" stroke-width="1.2" stroke-dasharray="4 4" />}
+      <text class="lbl-b" x={left + (k + 0.5) * segW} y={top1 - 28} text-anchor="middle">{sg.t}</text>
+      <text class="lbl-s" x={left + (k + 0.5) * segW} y={top1 - 13} text-anchor="middle">{k === 3 ? 'utrata heterozygotyczności' : sg.s}</text>
+    </g>
+  ))}
+  {[1, 0, -1].map((v) => (
+    <g>
+      <line x1={left} x2={right} y1={Y1(v)} y2={Y1(v)} stroke="var(--rule)" stroke-width="1" />
+      <text class="lbl-s" x={left - 8} y={Y1(v) + 4} text-anchor="end">{v > 0 ? `+${v}` : v}</text>
+    </g>
+  ))}
+  {[0, 0.5, 1].map((v) => (
+    <g>
+      <line x1={left} x2={right} y1={Y2(v)} y2={Y2(v)} stroke="var(--rule)" stroke-width="1" />
+      <text class="lbl-s" x={left - 8} y={Y2(v) + 4} text-anchor="end">{v.toLocaleString('pl-PL')}</text>
+    </g>
+  ))}
+  <path d={depthD} stroke="var(--denim)" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.8" />
+  {meanInk.map((d) => <path d={d} fill="var(--ink)" />)}
+  <path d={bafD} stroke="var(--terra)" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.8" />
+  <text class="lbl-s" x="12" y={(top1 + bot1) / 2} text-anchor="middle" transform={`rotate(-90 12 ${(top1 + bot1) / 2})`}>log₂ głębokości</text>
+  <text class="lbl-s" x="12" y={(top2 + bot2) / 2} text-anchor="middle" transform={`rotate(-90 12 ${(top2 + bot2) / 2})`}>udział allelu B</text>
+  <text class="lbl-s" x={left} y={bot2 + 20}>położenie w genomie</text>
+</svg>

@@ -1,0 +1,117 @@
+---
+// How ions leave a tissue section. MALDI: a UV laser pulse hits matrix
+// crystals on the section and lifts intact, mostly singly charged molecules.
+// SIMS: a beam of primary ions knocks secondary ions and fragments out of the
+// top layer. Below: a time-of-flight tube, where light ions arrive first.
+// Schematic, not to scale.
+import { ellipse, roundRect, rng, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Jonizacja MALDI i SIMS oraz analizator czasu przelotu' } = Astro.props;
+const W = 680;
+const H = 368;
+const p = new Pen('msis');
+const plus: { x: number; y: number; c: string }[] = [];
+
+function section(x0: number, seed: string) {
+  p.shape(roundRect(x0, 162, 270, 16, 3), 'var(--slate)', 1.6, 0.4);
+  p.shape(roundRect(x0 + 16, 150, 238, 13, 4), 'var(--rose)', 1.4, 0.4);
+  const r = rng(seed);
+  for (let i = 0; i < 9; i++) p.fill(ellipse(x0 + 30 + i * 26 + r() * 6, 156.5, 4, 2.6, { n: 12 }), 'var(--plum)', 0.7, 0.2, [0, 0]);
+}
+
+// ---------- MALDI ----------
+{
+  const x0 = 24;
+  section(x0, 'msis-m');
+  const r = rng('msis-crys');
+  for (let i = 0; i < 16; i++) {
+    const cx = x0 + 26 + i * 14.5 + r() * 4;
+    const h = 5 + r() * 6;
+    p.shape([[cx - 5, 150], [cx - 3, 150 - h], [cx + 3, 150 - h - 2], [cx + 6, 150], [cx - 5, 150]], 'var(--mustard)', 1.1, 0.2);
+  }
+  // laser beam
+  const hit: Pt = [x0 + 150, 140];
+  p.fill([[x0 + 30, 40], [x0 + 46, 36], [hit[0] + 4, hit[1] - 2], [hit[0] - 4, hit[1] + 2], [x0 + 30, 40]], 'var(--accent)', 0.45, 0.3, [0, 0]);
+  p.line([[x0 + 38, 38], hit], 'var(--accent)', 2.2, 0.2, 1);
+  // plume of desorbed molecules, some charged
+  const pr = rng('msis-plume');
+  for (let i = 0; i < 16; i++) {
+    const a = -Math.PI / 2 + (pr() - 0.5) * 1.3;
+    const d = 18 + pr() * 66;
+    const x = hit[0] + Math.cos(a) * d;
+    const y = hit[1] + Math.sin(a) * d * 1.05;
+    const big = i % 3 === 0;
+    p.shape(ellipse(x, y, big ? 5 : 3.4, big ? 4 : 3, { n: 12 }), big ? 'var(--terra)' : 'var(--mustard)', 1, 0.2);
+    if (big) plus.push({ x: x + 6, y: y - 4, c: 'var(--ink)' });
+  }
+  p.arrow([[hit[0] + 52, 92], [hit[0] + 74, 64], [hit[0] + 86, 40]], 'var(--ink-2)', 1.5, 8);
+}
+
+// ---------- SIMS ----------
+{
+  const x0 = 386;
+  section(x0, 'msis-s');
+  const hit: Pt = [x0 + 140, 148];
+  // primary ion clusters along the beam
+  for (let i = 0; i < 6; i++) {
+    const t = i / 6;
+    const cx = x0 + 34 + (hit[0] - x0 - 40) * t;
+    const cy = 42 + (hit[1] - 50) * t;
+    for (const [dx, dy] of [[0, 0], [4, 2], [1, 5]] as Pt[]) p.fill(ellipse(cx + dx, cy + dy, 2.6, 2.6, { n: 10 }), 'var(--denim)', 1, 0.2, [0, 0]);
+  }
+  p.line([[x0 + 30, 40], [hit[0] - 6, hit[1] - 8]], 'var(--denim)', 1, 0.2, 1);
+  // crater and splash of secondary ions and fragments
+  p.fill(ellipse(hit[0], hit[1] + 1, 12, 3, { n: 16 }), 'var(--paper)', 1, 0.2, [0, 0]);
+  const sr = rng('msis-splash');
+  for (let i = 0; i < 22; i++) {
+    const a = -Math.PI / 2 + (sr() - 0.5) * 2.2;
+    const d = 14 + sr() * 70;
+    const x = hit[0] + Math.cos(a) * d;
+    const y = hit[1] - 6 + Math.sin(a) * d;
+    const kind = i % 4;
+    if (kind === 0) {
+      p.shape(ellipse(x, y, 4.2, 3.4, { n: 12 }), 'var(--terra)', 1, 0.2);
+      plus.push({ x: x + 5, y: y - 4, c: 'var(--ink)' });
+    } else p.fill(ellipse(x, y, 1.8 + sr() * 1.2, 1.6 + sr(), { n: 10 }), kind === 1 ? 'var(--terra)' : 'var(--ink-3)', 1, 0.2, [0, 0]);
+  }
+  p.arrow([[hit[0] + 58, 98], [hit[0] + 78, 66], [hit[0] + 86, 40]], 'var(--ink-2)', 1.5, 8);
+}
+
+// ---------- time of flight ----------
+const ty = 262;
+p.shape(roundRect(70, ty, 520, 46, 18), 'var(--oat)', 1.8, 0.5);
+p.shape(roundRect(596, ty - 8, 14, 62, 3), 'var(--slate)', 1.6, 0.3);
+// acceleration grid
+for (let k = 0; k < 4; k++) p.line([[112, ty + 6 + k * 11], [112, ty + 13 + k * 11]], 'var(--ink-2)', 1.6, 0.1, 0.5);
+// three ions of increasing mass, light ones further along
+const ions: [number, number, string][] = [[520, 4, 'var(--mustard)'], [390, 6.5, 'var(--terra)'], [262, 9.5, 'var(--plum)']];
+ions.forEach(([x, rr, c], i) => {
+  p.shape(ellipse(x, ty + 23, rr, rr, { n: 18 }), c, 1.3, 0.2);
+  p.arrow([[x + rr + 4, ty + 23], [x + rr + 4 + (3 - i) * 16, ty + 23]], 'var(--ink-2)', 1.3, 6);
+});
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {plus.map((q) => <text class="lbl-b" x={q.x} y={q.y} font-size="11" fill={q.c}>+</text>)}
+  <text class="lbl-b" x="24" y="22">MALDI</text>
+  <text class="lbl-b" x="386" y="22">SIMS</text>
+  <text class="lbl-s" x="96" y="98" text-anchor="end">laser UV</text>
+  <text class="lbl-s" x="484" y="114" text-anchor="end">wiązka jonów</text>
+  <text class="lbl-s" x="484" y="128" text-anchor="end">pierwotnych</text>
+  <text class="lbl-s" x="300" y="148">matryca</text>
+  <text class="lbl-s" x="40" y="196">skrawek na szkiełku</text>
+  <text class="lbl-s" x="402" y="196">skrawek na szkiełku</text>
+  <text class="lbl-s" x="232" y="36">do analizatora</text>
+  <text class="lbl-s" x="594" y="36">do analizatora</text>
+  <text class="hand" x="258" y="124" font-size="18">całe cząsteczki</text>
+  <text class="hand" x="572" y="96" font-size="18">jony i fragmenty</text>
+  <text class="lbl-b" x="70" y={ty - 14}>analizator czasu przelotu (TOF)</text>
+  <text class="lbl-s" x="112" y={ty + 64} text-anchor="middle">przyspieszenie</text>
+  <text class="lbl-s" x="603" y={ty + 70} text-anchor="middle">detektor</text>
+  <text class="lbl-s" x="330" y={ty + 70} text-anchor="middle">lżejszy jon leci szybciej i dociera pierwszy</text>
+</svg>

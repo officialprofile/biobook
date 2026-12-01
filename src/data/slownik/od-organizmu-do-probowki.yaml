@@ -1,0 +1,134 @@
+# ---------- rozdział: Od organizmu do probówki ----------
+
+biopsja:
+  termin: "biopsja"
+  ang: "biopsy"
+  krotko: "Pobranie małego wycinka tkanki z żywego organizmu, np. igłą albo okrągłym nożykiem ze skóry."
+
+resekcja:
+  termin: "resekcja"
+  ang: "resection"
+  krotko: "Chirurgiczne usunięcie fragmentu narządu, np. guza razem z marginesem zdrowej tkanki."
+
+antykoagulant:
+  termin: "antykoagulant"
+  ang: "anticoagulant"
+  krotko: "Substancja, która nie pozwala krwi krzepnąć, np. EDTA albo heparyna w probówce do pobrania krwi."
+
+niedokrwienie:
+  termin: "niedokrwienie (czas niedokrwienia)"
+  ang: "ischaemia, ischemia time"
+  krotko: "Stan tkanki odciętej od dopływu krwi. Czas od odcięcia do utrwalenia lub zamrożenia, w którym komórki żyją dalej i zmieniają ekspresję genów."
+
+macierz-zewnatrzkomorkowa:
+  termin: "macierz zewnątrzkomórkowa"
+  ang: "extracellular matrix, ECM"
+  krotko: "Sieć białek i cukrów wydzielanych przez komórki na zewnątrz. Trzyma komórki w tkance; jej głównym białkiem jest kolagen."
+  zobacz: [kolagen]
+
+kolagen:
+  termin: "kolagen"
+  ang: "collagen"
+  krotko: "Najliczniejsze białko macierzy zewnątrzkomórkowej, tworzące mocne włókna. W barwieniu hematoksyliną i eozyną (H&E) jest różowy."
+
+proteaza:
+  termin: "proteaza"
+  ang: "protease"
+  krotko: "Enzym, który tnie łańcuchy białek. Przy dysocjacji tnie białka, którymi komórki trzymają się tkanki."
+
+kolagenaza:
+  termin: "kolagenaza"
+  ang: "collagenase"
+  krotko: "Proteaza tnąca kolagen. Używana do rozbijania tkanek na pojedyncze komórki, zwykle w 37 °C."
+  zobacz: [proteaza, kolagen]
+
+trypsyna:
+  termin: "trypsyna"
+  ang: "trypsin"
+  krotko: "Proteaza tnąca białka za lizyną i argininą. Odkleja komórki od siebie i od dna naczynia hodowlanego."
+  zobacz: [proteaza]
+
+inhibitory-transkrypcji:
+  termin: "inhibitory transkrypcji i translacji"
+  ang: "transcription and translation inhibitors"
+  krotko: "Związki, które zatrzymują przepisywanie genów (np. aktynomycyna D) albo budowę białek (np. anizomycyna). Dodane przy dysocjacji nie pozwalają komórkom odpowiedzieć na stres."
+
+mikroglej:
+  termin: "mikroglej"
+  ang: "microglia"
+  krotko: "Komórki odpornościowe mózgu, krewniacy makrofagów. Szybko reagują na uszkodzenie tkanki, także przy jej rozbijaniu."
+
+zywotnosc-komorek:
+  termin: "żywotność komórek"
+  ang: "cell viability"
+  krotko: "Odsetek żywych komórek w zawiesinie, mierzony barwnikiem, którego nie przepuszcza nieuszkodzona błona."
+
+blekit-trypanu:
+  termin: "błękit trypanu"
+  ang: "trypan blue"
+  krotko: "Barwnik, który wnika tylko do komórek z uszkodzoną błoną i barwi je na niebiesko. Żywe komórki zostają jasne."
+  zobacz: [zywotnosc-komorek]
+
+hemocytometr:
+  termin: "hemocytometr"
+  ang: "hemocytometer, counting chamber"
+  krotko: "Szkiełko z wytrawioną siatką i komorą o znanej głębokości. Licząc komórki w kratkach pod mikroskopem, wylicza się ich stężenie."
+
+adipocyt:
+  termin: "adipocyt"
+  ang: "adipocyte"
+  krotko: "Komórka tłuszczowa: jedna duża kropla tłuszczu otoczona cienką warstwą cytoplazmy, z jądrem zepchniętym na bok."
+
+podocyt:
+  termin: "podocyt"
+  ang: "podocyte"
+  krotko: "Komórka nerki, która wypustkami oplata naczynia kłębuszka nerkowego i tworzy filtr dla krwi."
+
+krioprezerwacja:
+  termin: "krioprezerwacja"
+  ang: "cryopreservation"
+  krotko: "Zamrożenie żywych komórek z substancją ochronną (zwykle DMSO), tak aby po rozmrożeniu dalej żyły."
+  zobacz: [dmso]
+
+dmso:
+  termin: "DMSO"
+  ang: "dimethyl sulfoxide"
+  krotko: "Dimetylosulfotlenek. Dodany do zawiesiny przed zamrożeniem ogranicza kryształy lodu, które rozrywają komórki."
+
+zamrazanie-blyskawiczne:
+  termin: "zamrażanie błyskawiczne"
+  ang: "snap freezing, fresh frozen tissue"
+  krotko: "Zanurzenie wycinka tkanki w ciekłym azocie lub schłodzonym izopentanie. Zachowuje RNA, ale rozrywa błony komórek."
+
+skrawek-mrozeniowy:
+  termin: "skrawek mrożeniowy"
+  ang: "cryosection"
+  krotko: "Skrawek ścięty z zamrożonej tkanki w kriostacie (mikrotomie w komorze chłodzącej), bez formaliny i parafiny."
+  zobacz: [skrawek]
+
+sortowanie-magnetyczne:
+  termin: "sortowanie magnetyczne (MACS)"
+  ang: "magnetic-activated cell sorting"
+  krotko: "Wybieranie komórek przeciwciałami przyczepionymi do kulek magnetycznych. Magnes zatrzymuje oznaczone komórki, reszta przepływa."
+  zobacz: [facs]
+
+linia-komorkowa:
+  termin: "linia komórkowa"
+  ang: "cell line"
+  krotko: "Komórki od jednego dawcy hodowane w laboratorium. Linia ciągła, np. HeLa albo HEK293, dzieli się bez końca."
+
+pasaz:
+  termin: "pasaż"
+  ang: "passage"
+  krotko: "Przeniesienie części komórek z zapełnionego naczynia hodowlanego do nowego. Liczba pasaży mówi, jak długo linia rosła w hodowli."
+  zobacz: [linia-komorkowa]
+
+mykoplazma:
+  termin: "mykoplazma"
+  ang: "mycoplasma"
+  krotko: "Drobna bakteria bez ściany komórkowej, częste i trudne do zauważenia zakażenie hodowli komórkowych."
+
+organoid:
+  termin: "organoid"
+  ang: "organoid"
+  krotko: "Trójwymiarowa struktura wyhodowana z komórek macierzystych, która przypomina budową fragment narządu."

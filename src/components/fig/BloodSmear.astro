@@ -1,0 +1,65 @@
+---
+// A stylised blood smear: one row of named cells drawn to scale (7 px per µm),
+// with red cells scattered behind them as on a real smear. Sizes: Betts et al.
+// 2022 (OpenStax) and, for platelets, Machlus and Italiano 2013.
+import { ink, rng, type Pt } from '../../lib/sketch';
+import { cellGlyph } from '../../lib/komorki';
+import { eosinophil, basophil, reticulocyte } from '../../lib/krew';
+import type { Shape } from '../../lib/shapes';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Komórki krwi w jednej skali' } = Astro.props;
+const W = 860;
+const H = 320;
+const K = 7; // px per µm
+const cy = 118;
+type Item = { name: string; size: string; um: number; draw: (x: number, y: number, r: number) => Shape[] };
+const items: Item[] = [
+  { name: 'erytrocyt', size: '7–8 µm', um: 7.5, draw: (x, y, r) => cellGlyph('erythrocyte', x, y, r, 'bs-ery') },
+  { name: 'retikulocyt', size: 'z resztkami RNA', um: 8.2, draw: (x, y, r) => reticulocyte(x, y, r, 'bs-ret') },
+  { name: 'płytki krwi', size: '1–3 µm', um: 2, draw: (x, y, r) => cellGlyph('platelets', x, y, r * 2.6, 'bs-plt') },
+  { name: 'limfocyt mały', size: '6–9 µm', um: 7.5, draw: (x, y, r) => cellGlyph('bcell', x, y, r, 'bs-ly1') },
+  { name: 'limfocyt duży', size: '10–14 µm', um: 12, draw: (x, y, r) => cellGlyph('bcell', x, y, r, 'bs-ly2') },
+  { name: 'bazofil', size: '8–10 µm', um: 9, draw: (x, y, r) => basophil(x, y, r, 'bs-bas') },
+  { name: 'neutrofil', size: '10–12 µm', um: 11, draw: (x, y, r) => cellGlyph('neutrophil', x, y, r, 'bs-neu') },
+  { name: 'eozynofil', size: '10–12 µm', um: 11, draw: (x, y, r) => eosinophil(x, y, r, 'bs-eos') },
+  { name: 'monocyt', size: '12–20 µm', um: 16, draw: (x, y, r) => cellGlyph('monocyte', x, y, r, 'bs-mon') },
+];
+const x0 = 48;
+const dx = (W - 2 * x0 - 8) / (items.length - 1);
+const placed = items.map((it, i) => ({ ...it, x: x0 + i * dx + (i === items.length - 1 ? 8 : 0), r: (it.um * K) / 2 }));
+
+// Red cells behind the row: simple dart throwing with a fixed seed.
+const rRbc = (7.5 * K) / 2;
+const rand = rng('bs-bg');
+const bg: Pt[] = [];
+for (let t = 0; t < 4000 && bg.length < 60; t++) {
+  const p: Pt = [10 + rand() * (W - 20), 8 + rand() * 196];
+  const okRbc = bg.every((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) > 2 * rRbc + 3);
+  const okCell = placed.every((c) => Math.hypot(c.x - p[0], cy - p[1]) > c.r + rRbc + 10);
+  if (okRbc && okCell) bg.push(p);
+}
+const bgShapes: Shape[] = bg.flatMap((p, i) => cellGlyph('erythrocyte', p[0], p[1], rRbc * (0.96 + (i % 3) * 0.03), `bs-bg${i}`));
+const front: Shape[] = placed.flatMap((c) => c.draw(c.x, cy, c.r));
+const yName = 236;
+const bar: Pt[] = [[W - 26 - 10 * K, H - 22], [W - 26, H - 22]];
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <g opacity="0.45">
+    {bgShapes.map((p) => <path d={p.d} fill={p.fill} />)}
+  </g>
+  {front.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  {placed.map((c) => (
+    <g>
+      <text class="lbl" x={c.x} y={yName} text-anchor="middle">{c.name}</text>
+      <text class="lbl-s" x={c.x} y={yName + 17} text-anchor="middle">{c.size}</text>
+    </g>
+  ))}
+  <path d={ink(bar, { size: 2.4, seed: 'bs-bar', amp: 0.2, taper: 0 })} fill="var(--ink)" />
+  <path d={ink([[bar[0][0], bar[0][1] - 5], [bar[0][0], bar[0][1] + 5]], { size: 1.6, seed: 'bs-b1', amp: 0, taper: 0 })} fill="var(--ink)" />
+  <path d={ink([[bar[1][0], bar[1][1] - 5], [bar[1][0], bar[1][1] + 5]], { size: 1.6, seed: 'bs-b2', amp: 0, taper: 0 })} fill="var(--ink)" />
+  <text class="lbl-s" x={(bar[0][0] + bar[1][0]) / 2} y={H - 30} text-anchor="middle">10 µm</text>
+</svg>

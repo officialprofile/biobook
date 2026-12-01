@@ -1,0 +1,126 @@
+---
+// A made-up cell lineage. Every division adds passenger mutations (grey dots);
+// a driver mutation (star) makes its descendants divide more, so that branch
+// grows into a clone that also carries every passenger its ancestors had.
+// Leaves at the right show the mutations each final cell carries.
+import { ink, blob, type Pt } from '../../lib/sketch';
+import { lumpy } from '../../lib/komorki';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Mutacje kierujące i pasażerskie w linii komórek' } = Astro.props;
+type M = 'p' | 'd1' | 'd2';
+type Node = { m: M[]; kids?: Node[] };
+const tree: Node = {
+  m: [],
+  kids: [
+    { m: ['p'], kids: [{ m: ['p'] }, { m: [] }] },
+    {
+      m: ['p'],
+      kids: [
+        { m: ['p'] },
+        {
+          m: ['p', 'd1'],
+          kids: [
+            { m: ['p'], kids: [{ m: [] }, { m: ['p'] }] },
+            { m: ['d2'], kids: [{ m: ['p'], kids: [{ m: [] }, { m: ['p'] }] }, { m: [], kids: [{ m: ['p'] }, { m: [] }] }] },
+          ],
+        },
+      ],
+    },
+  ],
+};
+const left = 40;
+const dx = 92;
+const xLeaf = 560;
+const top = 64;
+const rowH = 30;
+let row = 0;
+const lines: string[] = [];
+const marks: { x: number; y: number; k: M }[] = [];
+const leaves: { y: number; muts: M[]; clone: number }[] = [];
+let maxDepth = 0;
+function layout(n: Node, depth: number, inherited: M[], px: number | null): number {
+  const muts = [...inherited, ...n.m];
+  const x = n.kids ? left + depth * dx : xLeaf - 34;
+  maxDepth = Math.max(maxDepth, depth);
+  let y: number;
+  if (!n.kids) {
+    y = top + row++ * rowH;
+    leaves.push({ y, muts, clone: muts.includes('d2') ? 2 : muts.includes('d1') ? 1 : 0 });
+  } else {
+    const ys = n.kids.map((k) => layout(k, depth + 1, muts, x));
+    y = (ys[0] + ys[ys.length - 1]) / 2;
+  }
+  if (px !== null) {
+    // elbow from parent to this node
+    const pts: Pt[] = [[px, y], [x, y]];
+    lines.push(ink(pts, { size: 1.6, seed: `dp-l${lines.length}`, amp: 0.4, taper: 1 }));
+    n.m.forEach((k, i) => marks.push({ x: px + 18 + i * 13, y: y - 9, k }));
+  }
+  return y;
+}
+const rootY = layout(tree, 0, [], null);
+// verticals: walk the tree again with the same row counter
+row = 0;
+const verticals: string[] = [];
+function vert(n: Node, depth: number): number {
+  if (!n.kids) return top + row++ * rowH;
+  const ys = n.kids.map((k) => vert(k, depth + 1));
+  const x = left + depth * dx;
+  verticals.push(ink([[x, ys[0]], [x, ys[ys.length - 1]]] as Pt[], { size: 1.6, seed: `dp-v${verticals.length}`, amp: 0.3, taper: 1 }));
+  return (ys[0] + ys[ys.length - 1]) / 2;
+}
+vert(tree, 0);
+const root = ink([[left - 22, rootY], [left, rootY]] as Pt[], { size: 1.6, seed: 'dp-root', amp: 0.3, taper: 1 });
+const star = (cx: number, cy: number, r: number): Pt[] =>
+  Array.from({ length: 11 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 === 0 ? r : r * 0.45;
+    return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr] as Pt;
+  });
+const FILL = ['var(--oat)', 'var(--clay)', 'var(--terra)'];
+const cells = leaves.map((l, i) => {
+  const body = lumpy(xLeaf, l.y, 13, 11, `dpc${i}`, 0.06, 8);
+  const ps = l.muts.filter((m) => m === 'p').length;
+  const ds = l.muts.filter((m) => m !== 'p');
+  return {
+    fill: blob(body, { seed: `dpcf${i}`, amp: 0.4, shift: [0.8, 0.8] }),
+    line: ink(body, { size: 1.3, closed: true, seed: `dpci${i}`, amp: 0.3, taper: 1 }),
+    color: FILL[l.clone],
+    dots: Array.from({ length: ps }, (_, k) => ({ x: xLeaf + 22 + k * 8, y: l.y })),
+    stars: ds.map((_, k) => star(xLeaf + 22 + ps * 8 + 6 + k * 14, l.y, 6)),
+  };
+});
+const mStars = marks.filter((m) => m.k !== 'p').map((m) => star(m.x, m.y, 7));
+const mDots = marks.filter((m) => m.k === 'p');
+const H = top + row * rowH + 14;
+const c1 = leaves.filter((l) => l.clone > 0);
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <path d={root} fill="var(--ink-2)" />
+  {verticals.map((d) => <path d={d} fill="var(--ink-2)" />)}
+  {lines.map((d) => <path d={d} fill="var(--ink-2)" />)}
+  {mDots.map((m) => <circle cx={m.x} cy={m.y} r="3.4" fill="var(--slate)" stroke="var(--ink-3)" stroke-width="0.8" />)}
+  {mStars.map((pts) => <path d={blob(pts, { seed: 'dps', amp: 0.1, shift: [0, 0] })} fill="var(--accent)" />)}
+  {cells.map((c) => (
+    <g>
+      <path d={c.fill} fill={c.color} />
+      <path d={c.line} fill="var(--ink)" />
+      {c.dots.map((d) => <circle cx={d.x} cy={d.y} r="3" fill="var(--slate)" stroke="var(--ink-3)" stroke-width="0.8" />)}
+      {c.stars.map((pts) => <path d={blob(pts, { seed: 'dpcs', amp: 0.1, shift: [0, 0] })} fill="var(--accent)" />)}
+    </g>
+  ))}
+  <path d={ink([[xLeaf - 24, c1[0].y - 12], [xLeaf - 30, c1[0].y - 12], [xLeaf - 30, c1[c1.length - 1].y + 12], [xLeaf - 24, c1[c1.length - 1].y + 12]] as Pt[], { size: 1.6, seed: 'dp-br', amp: 0.3, taper: 1 })} fill="var(--accent)" />
+  <text class="hand" x={xLeaf - 38} y={(c1[0].y + c1[c1.length - 1].y) / 2 + 6} text-anchor="end" fill="var(--accent)">klon</text>
+  <g>
+    <path d={blob(star(left, 14, 7), { seed: 'dpl', amp: 0.1, shift: [0, 0] })} fill="var(--accent)" />
+    <text class="lbl-s" x={left + 12} y="18">mutacja kierująca</text>
+    <circle cx={left} cy="34" r="3.4" fill="var(--slate)" stroke="var(--ink-3)" stroke-width="0.8" />
+    <text class="lbl-s" x={left + 12} y="38">mutacja pasażerska</text>
+  </g>
+  <text class="lbl-s" x={left - 22} y={H - 4}>czas, kolejne podziały</text>
+</svg>

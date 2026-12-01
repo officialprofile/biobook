@@ -1,4 +1,9 @@
 @media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+  }
+
   .top,
   .side,
   .menu,

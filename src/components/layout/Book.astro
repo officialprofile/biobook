@@ -95,9 +95,12 @@ const fullTitle = title === bookTitle ? title : `${title} · ${bookTitle}`;
       const btn = document.getElementById('search-btn') as HTMLButtonElement;
       const box = document.getElementById('search') as HTMLDivElement;
       let loaded = false;
-      const close = () => {
+      let loading = false;
+      let searchCss: HTMLLinkElement | undefined;
+      const close = (returnFocus = false) => {
         box.hidden = true;
         btn.setAttribute('aria-expanded', 'false');
+        if (returnFocus) btn.focus();
       };
       btn.addEventListener('click', async () => {
         if (!box.hidden) return close();
@@ -107,29 +110,51 @@ const fullTitle = title === bookTitle ? title : `${title} · ${bookTitle}`;
           box.querySelector('input')?.focus();
           return;
         }
-        loaded = true;
+        if (loading) return;
+        loading = true;
+        box.textContent = 'Wczytywanie wyszukiwarki…';
         const root = `${import.meta.env.BASE_URL}pagefind/`;
-        const css = document.createElement('link');
-        css.rel = 'stylesheet';
-        css.href = `${root}pagefind-ui.css`;
-        document.head.append(css);
+        if (!searchCss) {
+          searchCss = document.createElement('link');
+          searchCss.rel = 'stylesheet';
+          searchCss.href = `${root}pagefind-ui.css`;
+          document.head.append(searchCss);
+        }
         const js = document.createElement('script');
         js.src = `${root}pagefind-ui.js`;
+        const failed = () => {
+          loading = false;
+          js.remove();
+          box.textContent = 'Nie udało się wczytać wyszukiwarki. Zamknij ją i spróbuj ponownie.';
+        };
         js.onload = () => {
-          // @ts-expect-error PagefindUI is a global set by pagefind-ui.js
-          new PagefindUI({ element: '#search', showSubResults: true, showImages: false, autofocus: true });
+          try {
+            box.textContent = '';
+            // @ts-expect-error PagefindUI is a global set by pagefind-ui.js
+            new PagefindUI({ element: '#search', showSubResults: true, showImages: false, autofocus: false });
+            loaded = true;
+            loading = false;
+            if (!box.hidden) box.querySelector('input')?.focus();
+          } catch {
+            failed();
+          }
         };
-        js.onerror = () => {
-          box.textContent = 'Wyszukiwarka działa po zbudowaniu strony (npm run build).';
-        };
+        js.onerror = failed;
         document.head.append(js);
       });
+      const menu = document.querySelector<HTMLDetailsElement>('.menu')!;
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') close();
+        if (e.key !== 'Escape') return;
+        if (!box.hidden) close(true);
+        else if (menu.open) {
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
+        }
       });
       document.addEventListener('click', (e) => {
         const t = e.target as Node;
         if (!box.hidden && !box.contains(t) && !btn.contains(t)) close();
+        if (menu.open && !menu.contains(t)) menu.open = false;
       });
     </script>
   </body>

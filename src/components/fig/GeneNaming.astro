@@ -1,0 +1,44 @@
+---
+// Cheat sheet: how the same things are written for human and mouse genes
+// (HGNC and MGI rules), with real identifiers from Ensembl 116.
+import { Pen, type Run } from '../../lib/uklady';
+import { roundRect } from '../../lib/sketch';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Ściąga: nazwy genów człowieka i myszy' } = Astro.props;
+const W = 680;
+const rows: [string, Run, Run][] = [
+  ['gen', { t: 'GAPDH', i: true }, { t: 'Gapdh', i: true }],
+  ['białko', 'GAPDH', 'GAPDH'],
+  ['gen mitochondrialny', { t: 'MT-CO1', i: true }, { t: 'mt-Co1', i: true }],
+  ['identyfikator Ensembl', 'ENSG00000111640', 'ENSMUSG00000057666'],
+  ['ortologi o różnych symbolach', { t: 'C11orf58', i: true }, { t: '1110004F10Rik', i: true }],
+  ['kto nadaje nazwy', 'HGNC', 'MGI'],
+  ['genom, adnotacja', 'GRCh38, GENCODE 50', 'GRCm39, GENCODE M39'],
+];
+const top = 52;
+const rowH = 36;
+const H = top + rows.length * rowH + 14;
+const c0 = 26;
+const c1 = 262;
+const c2 = 472;
+const p = new Pen('gn');
+p.shape(roundRect(10, 10, W - 20, H - 20, 12), 'var(--paper-deep)', 1.6);
+p.text(c1, 38, 'człowiek', 'lbl-b', 'start', 'font-size="15"');
+p.text(c2, 38, 'mysz', 'lbl-b', 'start', 'font-size="15"');
+rows.forEach(([label, h, m], i) => {
+  const y = top + i * rowH;
+  p.line([[c0 - 4, y + 2], [W - 30, y + 3]], 1, 'var(--rule)', 0.4, 0);
+  p.text(c0, y + 24, label, 'lbl-s', 'start', 'font-size="12.5"');
+  const cls = i === 3 ? 'mono' : 'lbl';
+  const size = i === 3 ? 'font-size="13" fill="var(--ink)"' : 'font-size="15"';
+  p.text(c1, y + 24, h, cls, 'start', size);
+  p.text(c2, y + 24, m, cls, 'start', size);
+});
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={p.out()} />
+</svg>

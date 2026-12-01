@@ -1,0 +1,99 @@
+---
+// One card of the atlas of traps: a hand-drawn category icon, a title, the
+// card body from MDX (symptom, cause, how to check) and links to the chapters
+// that explain it. `types` lists the data types for the filter widget.
+import Ch from '../layout/Ch.astro';
+import { trapIcon, type TrapIcon } from '../../lib/mikroby';
+
+interface Props {
+  title: string;
+  icon: TrapIcon;
+  types: string; // space-separated: rna atac sc spatial dna
+  ch?: string; // space-separated chapter slugs
+}
+const { title, icon, types, ch = '' } = Astro.props;
+const names: Record<string, string> = { rna: 'RNA', atac: 'ATAC', sc: 'pojedyncze komórki', spatial: 'przestrzenne', dna: 'DNA' };
+const list = types.split(/\s+/).filter(Boolean);
+for (const t of list) if (!names[t]) throw new Error(`<TrapCard>: nieznany typ danych "${t}"`);
+const slugs = ch.split(/\s+/).filter(Boolean);
+const shapes = trapIcon(icon);
+---
+<article class="trap" data-types={list.join(' ')}>
+  <header>
+    <svg class="ico" viewBox="0 0 40 40" aria-hidden="true">
+      {shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+    </svg>
+    <h3>{title}</h3>
+  </header>
+  <div class="body"><slot /></div>
+  <footer>
+    <span class="tags">{list.map((t) => <span>{names[t]}</span>)}</span>
+    {slugs.length > 0 && (
+      <span class="more">
+        Więcej: {slugs.map((s, i) => (<>{i > 0 && ', '}<Ch slug={s}>rozdział</Ch></>))}
+      </span>
+    )}
+  </footer>
+</article>
+
+<style>
+  .trap {
+    margin: 0 0 1.3rem;
+    padding: 0.85rem 1.1rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--paper-deep) 45%, var(--paper));
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .ico {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    overflow: visible;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .body :global(ul) {
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .body :global(li + li) {
+    margin-top: 0.3rem;
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--ink-2);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .tags span {
+    padding: 0.05rem 0.55rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: var(--paper);
+  }
+</style>

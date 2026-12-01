@@ -1,0 +1,117 @@
+---
+// A human cell and an E. coli cell at the same scale (12 px per µm: cell
+// 20 µm, nucleus 8 µm, bacterium 1 x 2 µm, mitochondria about the size of the
+// bacterium), and the bacterium enlarged: envelope, folded circular
+// chromosome without a nuclear membrane, plasmids, ribosomes.
+import { Pen, type Pt } from '../../lib/biblio';
+import { circle, ellipse, rng } from '../../lib/sketch';
+import { capsule, coil } from '../../lib/mikroby';
+import { lumpy } from '../../lib/komorki';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Komórka człowieka i bakteria E. coli w tej samej skali oraz powiększona bakteria' } = Astro.props;
+const H = 340;
+const p = new Pen('bvh');
+const um = 12; // px per µm on the left
+
+// ---- left: human cell to scale ----
+const C: Pt = [158, 178];
+const body = lumpy(C[0], C[1], 10 * um, 9.4 * um, 'bvh-cell', 0.05, 12);
+p.fill(body, 'var(--oat)', { amp: 1 });
+p.line(body, 'var(--ink)', 2.4, { closed: true, amp: 0.8 });
+const N: Pt = [C[0] + 8, C[1] - 4];
+p.fill(ellipse(N[0], N[1], 4 * um, 3.7 * um, { n: 40 }), 'var(--lav)', { amp: 0.6 });
+p.outline(ellipse(N[0], N[1], 4 * um, 3.7 * um, { n: 40 }), 1.8);
+p.fill(ellipse(N[0] - 14, N[1] - 8, 13, 10, { n: 20 }), 'var(--plum)', { amp: 0.4 });
+const mitos: [number, number, number][] = [
+  [78, 128, -0.5],
+  [92, 238, 0.4],
+  [222, 252, -0.3],
+  [236, 116, 0.6],
+  [70, 186, 1.4],
+];
+for (const [x, y, rot] of mitos) {
+  const m = capsule(x, y, 2 * um, 0.9 * um, rot);
+  p.fill(m, 'var(--clay)', { amp: 0.2, shift: [1, 1] });
+  p.outline(m, 1.2);
+}
+const rr = rng('bvh-rib');
+const ribs: Pt[] = [];
+for (let i = 0; i < 90; i++) {
+  const a = rr() * Math.PI * 2;
+  const d = 0.55 + rr() * 0.38;
+  const q: Pt = [C[0] + Math.cos(a) * 10 * um * d, C[1] + Math.sin(a) * 9.4 * um * d];
+  const nearMito = mitos.some(([x, y]) => Math.hypot(q[0] - x, q[1] - y) < 16);
+  if (!nearMito && Math.hypot((q[0] - N[0]) / (4 * um + 6), (q[1] - N[1]) / (3.7 * um + 6)) > 1) ribs.push(q);
+}
+// E. coli outside the cell, same scale
+const E: Pt = [300, 74];
+const eco = capsule(E[0], E[1], 2 * um, 1 * um, 0.25);
+p.fill(eco, 'var(--sage)', { amp: 0.2, shift: [1, 1] });
+p.outline(eco, 1.3);
+// scale bar 5 µm
+p.line([[24, 318], [24 + 5 * um, 318]], 'var(--ink)', 2, { amp: 0.1, taper: 0.5 });
+
+// ---- right: enlarged bacterium (2 µm = 270 px) ----
+const B: Pt = [520, 176];
+const big = 135; // px per µm
+const outer = capsule(B[0], B[1], 2 * big, 1 * big - 10);
+const inner = capsule(B[0], B[1], 2 * big - 14, 1 * big - 24);
+p.fill(outer, 'var(--sage)', { amp: 0.8 });
+p.fill(inner, 'var(--paper-deep)', { amp: 0.8, shift: [0.5, 0.5] });
+p.line(outer, 'var(--ink)', 2.4, { closed: true, amp: 0.6 });
+p.line(inner, 'var(--ink-2)', 1.4, { closed: true, amp: 0.5 });
+// ribosomes in the cytoplasm, outside the nucleoid
+const rb = rng('bvh-big-rib');
+const bigRibs: Pt[] = [];
+for (let i = 0; i < 400 && bigRibs.length < 80; i++) {
+  const q: Pt = [B[0] - 120 + rb() * 240, B[1] - 48 + rb() * 96];
+  const inCell = Math.hypot(Math.max(0, Math.abs(q[0] - B[0]) - 70) / 46, (q[1] - B[1]) / 46) < 1;
+  const inNucleoid = Math.hypot((q[0] - B[0] + 6) / 86, (q[1] - B[1]) / 40) < 1;
+  const nearPlasmid = [[B[0] + 100, B[1] - 22], [B[0] - 104, B[1] + 20]].some(([x, y]) => Math.hypot(q[0] - x, q[1] - y) < 14);
+  if (inCell && !inNucleoid && !nearPlasmid) bigRibs.push(q);
+}
+// nucleoid: one folded circular chromosome
+p.line(coil(B[0] - 6, B[1], 78, 36), 'var(--denim)', 1.9, { closed: true, amp: 0.4 });
+// plasmids
+for (const [x, y] of [[B[0] + 100, B[1] - 22], [B[0] - 104, B[1] + 20]] as Pt[]) {
+  p.line(circle(x, y, 9), 'var(--terra)', 2, { closed: true, amp: 0.3 });
+}
+// zoom lines from the small bacterium
+p.line([[E[0] + 10, E[1] - 6], [B[0] - 150, B[1] - 70]], 'var(--ink-3)', 1, { amp: 0.3, taper: 1 });
+p.line([[E[0] + 12, E[1] + 6], [B[0] - 150, B[1] + 56]], 'var(--ink-3)', 1, { amp: 0.3, taper: 1 });
+// scale bar 1 µm
+p.line([[530, 318], [530 + big, 318]], 'var(--ink)', 2, { amp: 0.1, taper: 0.5 });
+
+const dots = (pts: Pt[]) => pts.map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}h0`).join('');
+
+// leaders
+const lead = (pts: Pt[]) => p.line(pts, 'var(--ink-3)', 1.1, { amp: 0.3, taper: 1.5 });
+lead([[230, 300], [200, 262], [224, 254]]);
+lead([[470, 70], [486, 96], [492, 146]]);
+lead([[640, 92], [628, 112], [622, 148]]);
+const ribTarget = bigRibs.reduce((a, b) => (Math.hypot(b[0] - 600, b[1] - 226) < Math.hypot(a[0] - 600, a[1] - 226) ? b : a));
+lead([[612, 280], [606, 256], [ribTarget[0] + 2, ribTarget[1] + 4]]);
+lead([[394, 284], [404, 260], [412, 228]]);
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.out.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <path d={dots(ribs)} stroke="var(--ink-3)" stroke-width="2.4" stroke-linecap="round" fill="none" />
+  <path d={dots(bigRibs)} stroke="var(--ink-3)" stroke-width="5" stroke-linecap="round" fill="none" />
+  <text class="lbl-b" x="24" y="34">komórka człowieka</text>
+  <text class="lbl" x={N[0] + 4} y={N[1] + 30} text-anchor="middle">jądro</text>
+  <text class="lbl-s" x="236" y="314">mitochondrium</text>
+  <text class="lbl-b" x={E[0] - 4} y={E[1] - 16} text-anchor="middle">E. coli</text>
+  <text class="lbl-s" x="24" y="334">5 µm</text>
+  <text class="lbl-b" x="376" y="34">E. coli w powiększeniu</text>
+  <text class="lbl-s" x="410" y="64">chromosom: jedna kolista</text>
+  <text class="lbl-s" x="410" y="78">cząsteczka DNA bez otoczki</text>
+  <text class="lbl-s" x="606" y="74">plazmid</text>
+  <text class="lbl-s" x="618" y="294" text-anchor="middle">rybosomy</text>
+  <text class="lbl-s" x="388" y="298">ściana i błona</text>
+  <text class="lbl-s" x="530" y="334">1 µm</text>
+</svg>

@@ -1,0 +1,97 @@
+---
+// From a section to ion images: the instrument records a whole spectrum in
+// every pixel; summing the intensity in a narrow m/z window, pixel by pixel,
+// gives the image of one ion. Invented tissue regions and intensities.
+import { ink, roundRect, ellipse, rng, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Od widm w pikselach do obrazu jonowego' } = Astro.props;
+const W = 680;
+const H = 300;
+const NX = 12;
+const NY = 9;
+const p = new Pen('ionimg');
+// tissue in grid units: an ellipse with an inner region
+const inT = (i: number, j: number) => ((i + 0.5 - 6) / 5.6) ** 2 + ((j + 0.5 - 4.5) / 4.1) ** 2 < 1;
+const inB = (i: number, j: number) => ((i + 0.5 - 7.2) / 2.6) ** 2 + ((j + 0.5 - 5) / 2) ** 2 < 1;
+const r = rng('ionimg-int');
+const ionA: number[][] = [];
+const ionB: number[][] = [];
+for (let j = 0; j < NY; j++) {
+  ionA.push([]);
+  ionB.push([]);
+  for (let i = 0; i < NX; i++) {
+    const t = inT(i, j);
+    const b = inB(i, j);
+    ionA[j].push(t ? (b ? 0.3 : 0.85) * (0.75 + r() * 0.3) : r() * 0.05);
+    ionB[j].push(t ? (b ? 0.9 : 0.15) * (0.75 + r() * 0.3) : r() * 0.05);
+  }
+}
+
+// left: the section with a pixel grid
+const SX = 18;
+const SY = 58;
+const C = 15;
+const tissue: Pt[] = ellipse(SX + 6 * C, SY + 4.5 * C, 5.6 * C, 4.1 * C, { n: 60 });
+p.fill(tissue, 'var(--rose)', 0.9, 1.2);
+p.fill(ellipse(SX + 7.2 * C, SY + 5 * C, 2.6 * C, 2 * C, { n: 40 }), 'var(--plum)', 0.55, 1);
+p.outline(tissue, 'var(--ink-2)', 1.6, 0.6);
+const grid: string[] = [];
+for (let i = 0; i <= NX; i++) grid.push(`M${SX + i * C} ${SY}v${NY * C}`);
+for (let j = 0; j <= NY; j++) grid.push(`M${SX} ${SY + j * C}h${NX * C}`);
+const hi: Pt = [SX + 3 * C, SY + 3 * C];
+
+// middle: stacked spectra
+const MX = 244;
+const MY = 66;
+const peaks: [number, number][] = [[0.1, 0.35], [0.22, 0.6], [0.36, 0.25], [0.5, 1], [0.58, 0.45], [0.7, 0.7], [0.84, 0.3], [0.92, 0.5]];
+const band = 0.5;
+for (let k = 2; k >= 0; k--) {
+  const x0 = MX + k * 16;
+  const y0 = MY + k * 22;
+  p.shape(roundRect(x0, y0, 170, 92, 6), 'var(--paper)', 1.4, 0.4);
+  const rr = rng(`ionimg-sp${k}`);
+  peaks.forEach(([u, h], q) => {
+    const hh = h * (0.5 + rr() * 0.6) * 62;
+    p.line([[x0 + 12 + u * 146, y0 + 82], [x0 + 12 + u * 146, y0 + 82 - Math.min(64, hh)]], 'var(--ink-2)', q === 3 ? 2.4 : 1.6, 0.1, 0.5);
+  });
+}
+const bandX = MX + 12 + band * 146;
+p.fill(roundRect(bandX - 6, MY - 8, 12 + 2 * 16, 92 + 2 * 22 + 16, 4), 'var(--accent)', 0.22, 0.3, [0, 0]);
+
+// right: two ion images
+const RX = 466;
+const RC = 12;
+const RY = [30, 166];
+const imgs = [ionA, ionB];
+const cells: { x: number; y: number; op: number }[] = [];
+imgs.forEach((img, k) => {
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) cells.push({ x: RX + i * RC, y: RY[k] + j * RC, op: Math.max(0.04, img[j][i]) });
+});
+const frames = RY.map((y, k) => ink(roundRect(RX - 2, y - 2, NX * RC + 4, NY * RC + 4, 3), { size: 1.4, closed: true, seed: `ionimg-fr${k}`, amp: 0.3 }));
+p.arrow([[SX + NX * C + 8, SY + 60], [MX - 26, SY + 50], [MX - 6, SY + 56]], 'var(--ink-2)', 1.5, 8);
+p.arrow([[MX + 214, MY + 40], [RX - 30, 70], [RX - 8, 80]], 'var(--ink-2)', 1.5, 8);
+p.arrow([[MX + 214, MY + 120], [RX - 30, 210], [RX - 8, 214]], 'var(--ink-2)', 1.5, 8);
+const hiD = ink(roundRect(hi[0], hi[1], C, C, 1), { size: 2, closed: true, seed: 'ionimg-hi', amp: 0.2 });
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <path d={grid.join('')} stroke="var(--ink-3)" stroke-width="0.8" fill="none" />
+  <path d={hiD} fill="var(--accent)" />
+  {cells.map((c) => <rect x={c.x} y={c.y} width={RC - 1} height={RC - 1} fill="var(--accent)" opacity={c.op.toFixed(2)} />)}
+  {frames.map((d) => <path d={d} fill="var(--ink-2)" />)}
+  <text class="lbl-b" x={SX} y="24">skrawek i siatka pikseli</text>
+  <text class="lbl-s" x={SX} y={SY + NY * C + 20}>w każdym pikselu</text>
+  <text class="lbl-s" x={SX} y={SY + NY * C + 34}>osobny pomiar</text>
+  <text class="lbl-b" x={MX} y="24">widmo każdego piksela</text>
+  <text class="lbl-s" x={bandX + 16} y={MY + 92 + 44 + 26} text-anchor="middle" fill="var(--accent)">okno m/z ± 5 ppm</text>
+  <text class="lbl-s" x={MX + 6} y={MY + 92 + 44 + 26}>m/z →</text>
+  <text class="lbl-b" x={RX + NX * RC + 12} y={RY[0] + 14}>obraz</text>
+  <text class="lbl-b" x={RX + NX * RC + 12} y={RY[0] + 28}>jonu A</text>
+  <text class="lbl-b" x={RX + NX * RC + 12} y={RY[1] + 14}>obraz</text>
+  <text class="lbl-b" x={RX + NX * RC + 12} y={RY[1] + 28}>jonu B</text>
+</svg>

@@ -1,0 +1,159 @@
+# Hasła rozdziału „Układ odpornościowy”.
+
+odpornosc-wrodzona:
+  termin: "odporność wrodzona"
+  ang: "innate immunity"
+  krotko: "Obrona działająca od razu, bez wcześniejszego kontaktu z drobnoustrojem: neutrofile, monocyty, makrofagi, komórki dendrytyczne i NK rozpoznają cechy wspólne dla całych grup drobnoustrojów."
+  zobacz: [odpornosc-nabyta, receptor-wzorcow]
+
+odpornosc-nabyta:
+  termin: "odporność nabyta"
+  ang: "adaptive immunity"
+  krotko: "Obrona oparta na limfocytach T i B, z których każdy rozpoznaje inny antygen. Rozwija się w ciągu dni i zostawia komórki pamięci."
+  zobacz: [odpornosc-wrodzona]
+
+receptor-wzorcow:
+  termin: "receptor rozpoznający wzorce (PRR)"
+  ang: "pattern-recognition receptor"
+  krotko: "Receptor odporności wrodzonej zapisany w genomie, który rozpoznaje cząsteczki typowe dla drobnoustrojów, np. LPS bakterii. Najlepiej poznane to receptory Toll-podobne (TLR)."
+
+cdc:
+  termin: "konwencjonalna komórka dendrytyczna (cDC)"
+  ang: "conventional dendritic cell"
+  krotko: "Komórka dendrytyczna wyspecjalizowana w pokazywaniu antygenów limfocytom T. Typ 1 (cDC1) pobudza głównie limfocyty T CD8, typ 2 (cDC2) limfocyty T CD4."
+
+pdc:
+  termin: "plazmocytoidalna komórka dendrytyczna (pDC)"
+  ang: "plasmacytoid dendritic cell"
+  krotko: "Rzadka komórka krwi i tkanek, która po wykryciu wirusa wytwarza bardzo dużo interferonu typu I."
+
+mregdc:
+  termin: "mregDC"
+  ang: "mature dendritic cells enriched in immunoregulatory molecules"
+  krotko: "Stan dojrzałych komórek dendrytycznych z genami dojrzewania (CCR7, CD40) i genami hamującymi odpowiedź (CD274, CD200). Włączają go cDC1 i cDC2 po pochłonięciu antygenu, np. w guzach."
+
+limfocyt-naiwny:
+  termin: "limfocyt naiwny"
+  ang: "naive lymphocyte"
+  krotko: "Dojrzały limfocyt T lub B, który jeszcze nie spotkał swojego antygenu."
+
+limfocyt-pamieci:
+  termin: "limfocyt pamięci"
+  ang: "memory lymphocyte"
+  krotko: "Limfocyt, który już raz rozpoznał swój antygen i przetrwał po odpowiedzi. Przy kolejnym kontakcie reaguje szybciej."
+
+treg:
+  termin: "limfocyt T regulatorowy (Treg)"
+  ang: "regulatory T cell"
+  krotko: "Limfocyt T CD4 z czynnikiem transkrypcyjnym FOXP3, który hamuje odpowiedź odpornościową, m.in. na własne białka organizmu."
+
+komorka-mait:
+  termin: "komórka MAIT"
+  ang: "mucosal-associated invariant T cell"
+  krotko: "Limfocyt T z prawie takim samym receptorem u wszystkich ludzi, który rozpoznaje pochodne ryboflawiny wytwarzane przez bakterie, pokazywane przez białko MR1."
+
+limfocyt-gamma-delta:
+  termin: "limfocyt T γδ"
+  ang: "gamma delta T cell"
+  krotko: "Limfocyt T z receptorem z łańcuchów γ i δ zamiast α i β. W danych RNA wyróżniają go geny TRDC i TRGC1."
+
+prezentacja-antygenu:
+  termin: "prezentacja antygenu"
+  ang: "antigen presentation"
+  krotko: "Pokazywanie limfocytom T krótkich fragmentów białek osadzonych w białkach HLA na powierzchni komórki. Klasa I pokazuje je limfocytom T CD8, klasa II limfocytom T CD4."
+  zobacz: [hla, komorka-prezentujaca-antygen]
+
+proteasom:
+  termin: "proteasom"
+  ang: "proteasome"
+  krotko: "Kompleks białek w cytoplazmie i jądrze, który tnie zużyte albo oznaczone do rozkładu białka na krótkie peptydy."
+
+komorka-prezentujaca-antygen:
+  termin: "komórka prezentująca antygen"
+  ang: "antigen-presenting cell"
+  krotko: "Komórka, która pochłania białka z otoczenia i pokazuje ich fragmenty na HLA klasy II limfocytom T CD4: komórka dendrytyczna, makrofag, monocyt, limfocyt B."
+
+szlak-jak-stat:
+  termin: "szlak JAK–STAT"
+  ang: "JAK–STAT pathway"
+  krotko: "Szlak sygnałowy wielu cytokin: kinazy JAK przy receptorze aktywują czynniki transkrypcyjne STAT, które w jądrze włączają geny odpowiedzi."
+  zobacz: [szlak-sygnalowy]
+
+chemokina:
+  termin: "chemokina"
+  ang: "chemokine"
+  krotko: "Cytokina, która przywołuje komórki odpornościowe w miejsce, z którego pochodzi, np. CXCL8 albo CXCL10."
+  zobacz: [cytokina]
+
+isg:
+  termin: "geny pobudzane przez interferon (ISG)"
+  ang: "interferon-stimulated genes"
+  krotko: "Setki genów włączanych przez interferon w prawie każdej komórce, np. ISG15, IFI6, MX1, IFIT3. Ich białka hamują namnażanie wirusów."
+  zobacz: [interferon]
+
+lps:
+  termin: "LPS (lipopolisacharyd)"
+  ang: "lipopolysaccharide"
+  krotko: "Składnik zewnętrznej błony bakterii Gram-ujemnych. Przez receptor TLR4 wywołuje w monocytach i makrofagach silną odpowiedź zapalną."
+
+nf-kb:
+  termin: "NF-κB"
+  ang: "nuclear factor kappa B"
+  krotko: "Czynnik transkrypcyjny, który po sygnale z receptorów odporności wrodzonej wchodzi do jądra i włącza geny zapalne, np. TNF i IL1B."
+
+stan-zapalny:
+  termin: "stan zapalny"
+  ang: "inflammation"
+  krotko: "Odpowiedź tkanki na zakażenie lub uszkodzenie: naczynia przepuszczają więcej płynu i komórek odpornościowych, a komórki wydzielają cytokiny zapalne."
+
+narzad-limfatyczny:
+  termin: "narząd limfatyczny"
+  ang: "lymphoid organ"
+  krotko: "Narząd, w którym dojrzewają limfocyty (pierwotne: szpik i grasica) albo spotykają antygeny (wtórne: węzły chłonne, śledziona, migdałki)."
+
+grasica:
+  termin: "grasica"
+  ang: "thymus"
+  krotko: "Narząd w klatce piersiowej, w którym dojrzewają limfocyty T. Najaktywniejsza w dzieciństwie, z wiekiem zanika."
+
+wezel-chlonny:
+  termin: "węzeł chłonny"
+  ang: "lymph node"
+  krotko: "Mały narząd na drodze naczyń chłonnych, w którym limfocyty spotykają antygeny przyniesione z tkanek."
+  zobacz: [limfa, grudka-chlonna]
+
+limfa:
+  termin: "limfa (chłonka)"
+  ang: "lymph"
+  krotko: "Płyn zbierany z tkanek do naczyń chłonnych, przepływający przez węzły chłonne i wracający do krwi."
+
+hev:
+  termin: "żyłka z wysokim śródbłonkiem (HEV)"
+  ang: "high endothelial venule"
+  krotko: "Naczynie krwionośne węzła chłonnego z wysokimi komórkami śródbłonka, przez które limfocyty przechodzą z krwi do węzła."
+
+osrodek-rozmnazania:
+  termin: "ośrodek rozmnażania"
+  ang: "germinal centre"
+  krotko: "Środek grudki chłonnej, w którym limfocyty B po spotkaniu antygenu dzielą się, mutują geny przeciwciał i przechodzą selekcję na najlepsze wiązanie."
+  zobacz: [grudka-chlonna]
+
+fdc:
+  termin: "grudkowa komórka dendrytyczna (FDC)"
+  ang: "follicular dendritic cell"
+  krotko: "Komórka podścieliska grudek chłonnych, która trzyma na powierzchni nienaruszone antygeny dla limfocytów B. Nie pochodzi ze szpiku, mimo podobnej nazwy."
+
+limfocyt-tfh:
+  termin: "limfocyt Tfh (pęcherzykowy limfocyt T pomocniczy)"
+  ang: "T follicular helper cell"
+  krotko: "Limfocyt T CD4 w grudkach chłonnych, który pomaga limfocytom B i wybiera te, których przeciwciała najlepiej wiążą antygen."
+
+sledziona:
+  termin: "śledziona"
+  ang: "spleen"
+  krotko: "Narząd w lewej górnej części jamy brzusznej, który filtruje krew: usuwa stare erytrocyty i drobnoustroje i ma strefy limfocytów jak węzeł chłonny."
+
+migdalek:
+  termin: "migdałek"
+  ang: "tonsil"
+  krotko: "Skupisko tkanki limfatycznej pod nabłonkiem gardła z zagłębieniami (kryptami), w których antygeny z powietrza i pokarmu trafiają do limfocytów."

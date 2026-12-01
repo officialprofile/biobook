@@ -1,0 +1,135 @@
+---
+// Circular map of human mtDNA (rCRS, 16 569 bp) from GENCODE v50 chrM genes
+// (src/data/mtdna_genes.json): genes on the + strand outside the double
+// backbone, genes on the - strand inside, coloured by type; the control region
+// (D-loop) from RefSeq NC_012920.1. Position 1 at the top, numbers clockwise.
+import data from '../../data/mtdna_genes.json';
+import { ink, blob, roundRect, circle, arrowHead, type Pt } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Mapa DNA mitochondrialnego człowieka' } = Astro.props;
+const L = data.length;
+const cx = 250;
+const cy = 214;
+const RB = 132;
+const ang = (pos: number) => -Math.PI / 2 + (2 * Math.PI * (pos - 1)) / L;
+const at = (pos: number, r: number): Pt => [cx + Math.cos(ang(pos)) * r, cy + Math.sin(ang(pos)) * r];
+function sector(a: number, b: number, r0: number, r1: number): Pt[] {
+  const end = b < a ? b + L : b;
+  const n = Math.max(3, Math.round(((end - a) / L) * 120));
+  const outer: Pt[] = [];
+  const inner: Pt[] = [];
+  for (let i = 0; i <= n; i++) {
+    const pos = a + ((end - a) * i) / n;
+    outer.push(at(pos, r1));
+    inner.push(at(pos, r0));
+  }
+  return [...outer, ...inner.reverse(), outer[0]];
+}
+const FILL: Record<string, string> = {
+  protein_coding: 'var(--terra)',
+  Mt_rRNA: 'var(--sage)',
+  Mt_tRNA: 'var(--mustard)',
+  dloop: 'var(--slate)',
+};
+type G = [string, number, number, string, string];
+const genes = data.genes as G[];
+const shapes: { d: string; fill: string }[] = [];
+const outlines: string[] = [];
+// backbone: two strands
+for (const [k, r] of [[0, RB + 2], [1, RB - 2]] as const) outlines.push(ink(circle(cx, cy, r, { n: 160 }), { size: 1.5, closed: true, seed: `mt-bb${k}`, amp: 0.5, taper: 2 }));
+const dl = data.dloop as [number, number];
+const dPts = sector(dl[0], dl[1], RB + 5, RB + 19);
+shapes.push({ d: blob(dPts, { seed: 'mt-dl', amp: 0.4, shift: [0.8, 0.8] }), fill: FILL.dloop });
+outlines.push(ink(dPts, { size: 1.2, closed: true, seed: 'mt-dlo', amp: 0.3, taper: 1 }));
+genes.forEach(([, s, e, strand, type], i) => {
+  const plus = strand === '+';
+  const pts = plus ? sector(s, e, RB + 5, RB + 21) : sector(s, e, RB - 23, RB - 7);
+  shapes.push({ d: blob(pts, { seed: `mt-g${i}`, amp: type === 'Mt_tRNA' ? 0.1 : 0.4, shift: type === 'Mt_tRNA' ? [0, 0] : [0.8, 0.8] }), fill: FILL[type] });
+  if (type !== 'Mt_tRNA') outlines.push(ink(pts, { size: 1.2, closed: true, seed: `mt-o${i}`, amp: 0.3, taper: 1 }));
+});
+// labels of protein and rRNA genes
+const short = (n: string) => n.replace(/^MT-/, '');
+const groups: { t: string; s: number; e: number; inner?: boolean }[] = [];
+genes.forEach(([name, s, e, strand, type]) => {
+  if (type === 'Mt_tRNA') return;
+  let t = short(name);
+  if (t === 'RNR1') t = '12S rRNA';
+  if (t === 'RNR2') t = '16S rRNA';
+  groups.push({ t, s, e, inner: strand === '-' });
+});
+// overlapping pairs get one label
+const merged: typeof groups = [];
+for (const g of groups) {
+  const last = merged[merged.length - 1];
+  if (last && g.s <= last.e - 2 && !g.inner && !last.inner) {
+    last.t = last.t === 'ATP8' ? 'ATP8, ATP6' : last.t === 'ND4L' ? 'ND4L, ND4' : `${last.t}, ${g.t}`;
+    last.e = g.e;
+  } else merged.push({ ...g });
+}
+const labels = merged.map((g) => {
+  const mid = (g.s + g.e) / 2;
+  const a = ang(mid);
+  const r = g.inner ? RB - 44 : RB + 34;
+  const [x, y] = at(mid, r);
+  const c = Math.cos(a);
+  const anchor = g.inner ? 'middle' : Math.abs(c) < 0.25 ? 'middle' : c > 0 ? 'start' : 'end';
+  return { x, y: y + 4, t: g.t, anchor };
+});
+const dlMid = (dl[0] + dl[1] + L) / 2;
+const dlLab = at(dlMid > L ? dlMid - L : dlMid, RB + 34);
+// position ticks
+const ticks = [1, 4000, 8000, 12000].map((pos) => {
+  const a = at(pos, RB - 28);
+  const b = at(pos, RB - 34);
+  const t = at(pos, RB - 48);
+  return { d: ink([a, b], { size: 1.2, seed: `mt-t${pos}`, amp: 0.1, taper: 0.5 }), x: t[0], y: t[1] + 4, t: pos === 1 ? '1' : pos.toLocaleString('pl-PL') };
+});
+// direction arrows on both rings
+const arc = (a: number, b: number, r: number) => Array.from({ length: 13 }, (_, i) => at(a + ((b - a) * i) / 12, r));
+const dirs = [arc(15300, 16000, RB + 30), arc(16000, 15300, RB - 30)].map((pts, k) => ({
+  d: ink(pts, { size: 1.4, seed: `mt-dir${k}`, amp: 0.2, taper: 1 }),
+  h: arrowHead(pts, 7).map((h, j) => ink(h, { size: 1.3, seed: `mt-dh${k}${j}`, amp: 0.1, taper: 0.5 })),
+}));
+const legend = [
+  { f: FILL.protein_coding, t: 'geny białek (13)' },
+  { f: FILL.Mt_rRNA, t: 'geny rRNA (2)' },
+  { f: FILL.Mt_tRNA, t: 'geny tRNA (22)' },
+  { f: FILL.dloop, t: 'region kontrolny (pętla D)' },
+];
+const lx = 478;
+const ly = 120;
+const H = 430;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {shapes.map((s) => <path d={s.d} fill={s.fill} />)}
+  {outlines.map((d) => <path d={d} fill="var(--ink)" />)}
+  {dirs.map((a) => (
+    <g>
+      <path d={a.d} fill="var(--ink-2)" />
+      {a.h.map((h) => <path d={h} fill="var(--ink-2)" />)}
+    </g>
+  ))}
+  {ticks.map((t) => (
+    <g>
+      <path d={t.d} fill="var(--ink-2)" />
+      <text class="lbl-s" x={t.x} y={t.y} text-anchor="middle">{t.t}</text>
+    </g>
+  ))}
+  {labels.map((l) => <text class="lbl" x={l.x} y={l.y} text-anchor={l.anchor}>{l.t}</text>)}
+  <text class="lbl" x={dlLab[0]} y={dlLab[1] - 4} text-anchor="middle">pętla D</text>
+  <text class="lbl-b" x={cx} y={cy - 4} text-anchor="middle">mtDNA</text>
+  <text class="lbl-s" x={cx} y={cy + 14} text-anchor="middle">16 569 pz</text>
+  {legend.map((l, i) => (
+    <g>
+      <path d={blob(roundRect(lx, ly + i * 26, 22, 14, 4), { seed: `mt-l${i}`, amp: 0.3, shift: [0, 0] })} fill={l.f} />
+      <text class="lbl-s" x={lx + 30} y={ly + i * 26 + 11}>{l.t}</text>
+    </g>
+  ))}
+  <text class="lbl-s" x={lx} y={ly + 4 * 26 + 18}>na zewnątrz: geny na nici +</text>
+  <text class="lbl-s" x={lx} y={ly + 4 * 26 + 34}>wewnątrz: geny na nici −</text>
+</svg>

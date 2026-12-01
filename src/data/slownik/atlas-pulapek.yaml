@@ -1,0 +1,7 @@
+# Hasła rozdziału „Atlas pułapek”.
+
+pseudoreplikacja:
+  termin: "pseudoreplikacja"
+  ang: "pseudoreplication"
+  krotko: "Traktowanie zależnych pomiarów jako niezależnych powtórzeń, np. komórek jednej osoby jako wielu osób. Może zaniżać niepewność i wartości p w porównaniach między grupami."
+  zobacz: [replikat-biologiczny, pseudobulk]

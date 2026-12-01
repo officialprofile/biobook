@@ -1,0 +1,143 @@
+---
+lead: "Zanim komórki trafią do sekwenatora, ktoś musi je pobrać, rozbić tkankę, policzyć i często przechować. Każdy z tych kroków zmienia skład próbki i RNA w komórkach, a ślady tych zmian widać później w danych."
+---
+import SampleJourney from '../../components/fig/SampleJourney.astro';
+import DissociationBias from '../../components/fig/DissociationBias.astro';
+import FixFreezeChoice from '../../components/fig/FixFreezeChoice.astro';
+
+Przygotowanie próbki zostawia w danych z pojedynczych komórek kilka powtarzalnych śladów. Pojawia się grupa komórek z wysoką <T id="ekspresja">ekspresją</T> genów <i>FOS</i>, <i>JUN</i> i genów <T id="bialka-szoku-cieplnego">białek szoku cieplnego</T>. Część komórek ma mało cząsteczek RNA i wysoki <T id="odsetek-mitochondrialny">odsetek mitochondrialny</T>. Brakuje typów komórek, które w tkance na pewno były, na przykład neuronów albo komórek tłuszczowych. Próbki przygotowane jednego dnia są do siebie bardziej podobne niż próbki z tej samej grupy badanej. Każdy z tych śladów ma przyczynę w konkretnym kroku drogi od organizmu do probówki.
+
+<Figure caption="Droga próbki do biblioteki. Przechowanie jest opcjonalne: świeże komórki mogą trafić do pomiaru od razu.">
+  <SampleJourney />
+</Figure>
+
+## Pobranie i czas niedokrwienia
+
+Tkanka do badań pochodzi zwykle z <T id="biopsja">biopsji</T> albo z <T id="resekcja">resekcji</T>. Biopsja to pobranie małego wycinka igłą lub okrągłym nożykiem. Resekcja to chirurgiczne usunięcie większego fragmentu narządu, na przykład guza z marginesem zdrowej tkanki. Krew pobiera się do probówki z <T id="antykoagulant">antykoagulantem</T>, takim jak EDTA albo heparyna, żeby nie skrzepła. U myszy pobiera się zwykle cały narząd zaraz po uśmierceniu zwierzęcia. Osobnym źródłem są hodowle komórkowe, opisane pod koniec rozdziału.
+
+Od chwili, gdy tkanka traci dopływ krwi, do jej utrwalenia albo zamrożenia mija czas <T id="niedokrwienie">niedokrwienia</T>. Komórki przez ten czas żyją dalej: brakuje im tlenu, stygną i reagują na uszkodzenie, włączając geny. Dash i współpracownicy (2002) zostawili kostki prostaty w temperaturze pokojowej i zamrażali je po 0,5, 1, 3 i 5 godzinach. Po godzinie wzrosła ekspresja 61 sekwencji, w tym 41 znanych genów, wśród nich <i>EGR1</i>, <i>JUNB</i> i <i>ATF3</i>; <i>EGR1</i> i <i>JUNB</i> prawie dwukrotnie. Lin i współpracownicy (2006) porównali wycinki prostaty pobrane w trakcie operacji, zanim chirurg usunął narząd, z wycinkami pobranymi zaraz po jego usunięciu. Zmieniła się ilość RNA 62 genów, w tym <i>JUNB</i> i <i>IER2</i>.
+
+<i>FOS</i>, <i>JUNB</i> i <i>EGR1</i> to <T id="geny-wczesnej-odpowiedzi">geny wczesnej odpowiedzi</T>. <T id="transkrypcja">Transkrypcja</T> <i>FOS</i> rośnie w ciągu kilku minut od bodźca (Greenberg i Ziff 1984), więc ślad pojawia się nawet po krótkim czekaniu. Krew też nie jest na to odporna: przechowywana w temperaturze pokojowej dłużej niż 2 godziny zmienia ekspresję komórek (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>). Postępowanie z tkanką przed badaniem psuje też wyniki w diagnostyce. Wytyczne amerykańskich towarzystw onkologów i patologów szacowały, że do 20 % oznaczeń receptorów estrogenu i progesteronu w raku piersi <T id="immunobarwienie">immunobarwieniem</T> może być błędnych, głównie przez różnice w obróbce tkanki przed barwieniem, w progach i w sposobie oceny (Hammond i in. 2010).
+
+## Rozbicie tkanki
+
+Komórki w tkance trzymają się siebie białkami błony i są osadzone w <T id="macierz-zewnatrzkomorkowa">macierzy zewnątrzkomórkowej</T>, sieci białek wydzielanych na zewnątrz komórek. Jej głównym składnikiem jest <T id="kolagen">kolagen</T>, białko tworzące mocne włókna (Alberts i in. 2022). <T id="dysocjacja">Dysocjacja</T> rozbija tę strukturę na zawiesinę pojedynczych komórek. Tkankę tnie się najpierw skalpelem na drobne kawałki.
+
+Kawałki trawi się roztworem <T id="proteaza">proteaz</T>, enzymów tnących białka. <T id="kolagenaza">Kolagenaza</T> tnie kolagen. <T id="trypsyna">Trypsyna</T> tnie łańcuchy białek za lizyną i argininą, które są w prawie każdym białku, więc tnie też białka, którymi komórki przylegają do siebie.
+
+Do roztworu dodaje się często <T id="dnaza">DNazę</T>, bo DNA z rozerwanych komórek jest lepkie i skleja zawiesinę w grudki. Trawienie wspomaga się pipetowaniem albo urządzeniem z obracającym się w probówce wirnikiem, na przykład gentleMACS firmy Miltenyi Biotec. Na koniec zawiesinę przesącza się przez sitko o oczkach większych niż największe komórki. Instrukcja 10x Genomics podaje sitka 30 i 40 µm (CG000053).
+
+Enzymy działają najlepiej w 37 °C, a w tej temperaturze komórki też pracują: przez cały czas trawienia przepisują geny w odpowiedzi na stres. O'Flanagan i współpracownicy (2019) porównali trawienie kolagenazą w 37 °C z trawieniem w 6 °C proteazą aktywną w zimnie, którą wcześniej wprowadzili do dysocjacji Adam i współpracownicy (2017). Ich zbiór liczył 155 165 komórek z guzów pacjentów, guzów przeszczepionych myszom i <T id="linia-komorkowa">linii komórkowych</T>. Po trawieniu kolagenazą w 37 °C komórki wszystkich typów miały podniesioną ekspresję wspólnego zestawu 512 genów stresu i szoku cieplnego, w tym <i>FOS</i> i <i>JUN</i>. W 6 °C maszyneria transkrypcji ssaków prawie nie działa, więc w zimnie ta odpowiedź prawie znikała. Denisenko i współpracownicy (2020) potwierdzili to w nerce myszy i zauważyli, że część typów komórek uwalnia się z tkanki lepiej w zimnie, a część w cieple.
+
+Odpowiedź można też zablokować chemicznie. Marsh i współpracownicy (2022) dodawali do buforów <T id="inhibitory-transkrypcji">inhibitory transkrypcji i translacji</T>: aktynomycynę D, tryptolid i anizomycynę. Bez nich trawienie mózgu enzymami wywoływało ekspresję genów, której nie ma w nietkniętej tkance, najsilniej w <T id="mikroglej">mikrogleju</T>, i ten sam ślad znaleźli w wielu opublikowanych zbiorach danych. Machado i współpracownicy (2021) opisali wspólny ślad stresu w rozbitych mięśniach i wątrobie oraz w opublikowanych atlasach innych tkanek. W mózgu ten efekt utrudnia odróżnienie neuronów pobudzonych naprawdę, na przykład zachowaniem zwierzęcia, od pobudzonych przez przygotowanie (Wu i in. 2017). Listę genów stresu i sposób jej użycia w danych podaje <Ch slug="markery-i-geny-podstawowe">rozdział</Ch>.
+
+## Kto przeżywa dysocjację
+
+Instrukcja 10x Genomics zaleca, żeby ponad 90 % komórek w zawiesinie było żywych, a zawiesinę załadować najlepiej w ciągu 30 minut od przygotowania. Martwe i umierające komórki mają mniej RNA i jest ono pocięte, więc gorzej się je mierzy (CG000053). <T id="zywotnosc-komorek">Żywotność</T> sprawdza się barwnikiem, którego nie przepuszcza nieuszkodzona błona. <T id="blekit-trypanu">Błękit trypanu</T> barwi na niebiesko tylko komórki martwe. Liczy się je pod mikroskopem w <T id="hemocytometr">hemocytometrze</T> albo w automatycznym liczniku. Druga metoda to para barwników fluorescencyjnych. Kalceinę AM enzymy żywej komórki zamieniają w barwnik świecący na zielono, a homodimer etydyny wnika tylko przez uszkodzoną błonę i po związaniu z DNA świeci na czerwono. Instrukcja 10x Genomics poleca ją dla drobnych i zróżnicowanych komórek, takich jak komórki krwi (CG000053). Martwe komórki można usunąć sortowaniem, opisanym niżej, albo zestawami z kulkami magnetycznymi.
+
+Typy komórek znoszą dysocjację różnie, więc proporcje w zawiesinie różnią się od proporcji w tkance.
+
+<Figure caption="Schemat: długości słupków są umowne. Przyczyny różnic pochodzą z prac cytowanych w tekście.">
+  <DissociationBias />
+</Figure>
+
+- **Neurony.** Dorosłe neurony mają długie wypustki splecione z sąsiednimi komórkami i trudno je wydobyć z tkanki w całości (<Ch slug="komorka">rozdział</Ch>). Mózg pośmiertny i mrożony bada się dlatego przez izolowane jądra (Krishnaswami i in. 2016).
+- **Adipocyty.** <T id="adipocyt">Komórki tłuszczowe</T> człowieka mają średnicę od 20 µm do kilkuset µm, u osób szczupłych średnio 75–80 µm (Li i Spalding 2022). Kanały chipu 10x Genomics są węższe niż 100 µm (CG000053). Emont i współpracownicy (2022) piszą, że dojrzałe adipocyty są za duże i za kruche dla zwykłych metod pojedynczych komórek; w ich atlasie tkanki tłuszczowej adipocyty pojawiły się tylko w danych z jąder.
+- **Neutrofile.** <T id="neutrofil">Neutrofile</T> mają mało RNA i dużo enzymów, które je tną, szybko się rozkładają po pobraniu i źle znoszą zimno, więc w nocie technicznej 10x Genomics trzymano je przez cały czas w temperaturze pokojowej (CG000444). Domyślny algorytm programu Cell Ranger odrzucał je razem z <T id="pusta-kropla">pustymi kroplami</T> (<Ch slug="komorki-i-tlo">rozdział</Ch>). Liczenie także odczytów z <T id="intron">intronów</T> podniosło medianę wykrytych genów w neutrofilach z 230 do 593. Wirowanie krwi w gradiencie gęstości, którym oddziela się komórki jednojądrzaste krwi, usuwa neutrofile celowo (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>).
+- **Komórki mocno osadzone.** W danych z komórek dorosłej nerki myszy Wu i współpracownicy (2019) nie znaleźli komórek kłębuszków nerkowych, czyli splotów naczyń, w których nerka filtruje krew; dane z jąder je zawierały. <T id="podocyt">Podocytów</T>, komórek, które oplatają naczynia kłębuszka i tworzą filtr dla krwi, było w danych z jąder 2,4 %, a w opublikowanych danych z komórek 0,12 %.
+
+Z limfocytami jest odwrotnie: w żadnej bibliotece z jąder nerki nie było limfocytów T, B ani <T id="komorka-nk">komórek NK</T>, choć dane z komórek je zawierały (Denisenko i in. 2020). Slyper i współpracownicy (2020) badali guzy ośmiu rodzajów. Tam, gdzie mieli z tej samej próbki dane z komórek i z jąder, oba zbiory zawierały te same typy komórek, ale w innych proporcjach.
+
+## Jądra zamiast komórek
+
+Gdy tkanki nie da się rozbić na żywe komórki albo jest już zamrożona, mierzy się same jądra metodą <T id="snrna-seq">snRNA-seq</T>; czym różni się zawartość jądra i całej komórki, opisuje <Ch slug="komorka">rozdział</Ch>. Krishnaswami i współpracownicy (2016) izolowali jądra w 4 °C z mózgu przechowywanego w −80 °C. Jądra nie przechodzą trawienia w 37 °C, więc nie ma w nich odpowiedzi na trawienie. Zostają w nich za to zmiany sprzed zamrożenia: Marsh i współpracownicy (2022) znaleźli podobny ślad stresu w danych z jąder pośmiertnego mózgu. W porównaniu Wu i współpracowników (2019) dane z komórek nerki miały klaster złożony głównie z genów stresu, a w danych z jąder tych genów nie wykryto.
+
+Większość metod czytających chromatynę, na przykład scATAC-seq w wersji 10x Genomics, pracuje na izolowanych jądrach (<Ch slug="scatac-seq">rozdział</Ch>). Za to RNA z cytoplazmy rozerwanych komórek pływa w zawiesinie jąder i trafia do kropel jako <T id="rna-otoczenia">RNA otoczenia</T> (<Ch slug="komorki-i-tlo">rozdział</Ch>).
+
+## Utrwalić czy zamrozić
+
+Świeżą zawiesinę ładuje się najlepiej w ciągu 30 minut (CG000053). Gdy próbki zbiera się przez kilka dni, w kilku miejscach albo w nocy, trzeba je zatrzymać: <T id="utrwalanie">utrwalić</T> albo zamrozić. Wybór zależy od tego, co będzie potrzebne później.
+
+<Figure caption="Uproszczona ścieżka wyboru. W praktyce decyduje też metoda pomiaru i rodzaj tkanki.">
+  <FixFreezeChoice />
+</Figure>
+
+- **Metanol.** Odwadnia komórki i wytrąca białka bez wiązań między cząsteczkami, więc RNA da się potem przepisać na <T id="cdna">cDNA</T> jak ze świeżych komórek. Alles i współpracownicy (2017) przechowywali tak utrwalone komórki tygodniami bez pogorszenia danych. W porównaniu Denisenko i współpracowników (2020) metanol zachował skład typów komórek, ale RNA wyciekało z komórek do zawiesiny i zwiększało tło.
+- **Formaldehyd.** Tworzy <T id="wiazania-krzyzowe">wiązania krzyżowe</T>, które zatrzymują <T id="odwrotna-transkryptaza">odwrotną transkryptazę</T> (<Ch slug="ffpe">rozdział</Ch>), więc z utrwalonych nim komórek trudno przepisać długie odcinki RNA.
+- **Metody dla komórek utrwalonych formaldehydem.** Pary krótkich <T id="sonda">sond</T> w metodzie Flex firmy 10x Genomics potrzebują tylko krótkiego, nieuszkodzonego odcinka RNA. W metodach <T id="split-pool">split-pool</T> odwrotna transkrypcja zachodzi w samej utrwalonej komórce (<Ch slug="barkody-komorek">rozdział</Ch>; Rosenberg i in. 2018). Wiązania krzyżowe zatrzymują tylko część kopii, a do zliczenia cząsteczki wystarcza krótki odcinek cDNA z barkodem komórki.
+- **Inne utrwalacze.** DSP, związek łączący ze sobą białka, tworzy wiązania, które można potem rozerwać. Dane z komórek utrwalonych DSP mają trochę mniej cDNA i więcej odczytów przy końcach 3′ genów niż dane ze świeżych komórek (Attar i in. 2018). ACME, mieszanina kwasu octowego i metanolu, jednocześnie rozbija tkankę i utrwala komórki, a utrwalone tak komórki można wielokrotnie zamrażać. Autorzy sprawdzili ją na zwierzętach od ukwiałów po zarodki kręgowców, a dane pojedynczych komórek pokazali dla ukwiała i wypławków (García-Castro i in. 2021). Utrwalona komórka nie przepisuje już genów, więc nie odpowiada na dalsze kroki przygotowania.
+- **Zamrożenie żywych komórek.** Przy <T id="krioprezerwacja">krioprezerwacji</T> komórki zawiesza się w płynie z 10 % <T id="dmso">DMSO</T> i surowicą, schładza o 1 °C na minutę do −80 °C i przechowuje w tej temperaturze albo w ciekłym azocie (Guillaumet-Adkins i in. 2017). DMSO chroni komórki przed kryształami lodu. Komórki, które przeżyły rozmrożenie, miały takie same profile ekspresji jak świeże, ale uszkodzonych komórek przybyło: w linii HEK293 po przechowaniu w −80 °C z 14 do 66 %, w komórkach krwi z 0 do 23 %. W zamrożonej zawiesinie komórek nerki myszy prawie zabrakło <T id="nablonek">nabłonka</T>: komórki kanalików proksymalnych (początkowego odcinka rurek, którymi płynie przesącz z krwi), najliczniejszy typ komórek nerki, stanowiły 0,31 i 0,57 % (Denisenko i in. 2020).
+- **Zamrożenie tkanki.** Przy <T id="zamrazanie-blyskawiczne">zamrażaniu błyskawicznym</T> wycinek zanurza się w ciekłym azocie albo w schłodzonym nim izopentanie i przechowuje w −80 °C. Kryształy lodu rozrywają przy tym błony komórek, więc z takiej tkanki izoluje się jądra (Slyper i in. 2020) albo kroi <T id="skrawek-mrozeniowy">skrawki mrożeniowe</T> do metod przestrzennych (<Ch slug="transkryptomika-przestrzenna">rozdział</Ch>).
+- **Blok parafinowy.** Tkanka do diagnostyki patologicznej trafia do formaliny i parafiny (<Ch slug="ffpe">rozdział</Ch>).
+
+## Sortowanie, liczenie i dzień przygotowania
+
+<T id="facs">Sortowanie FACS</T> i <T id="sortowanie-magnetyczne">sortowanie magnetyczne</T> (MACS) wybierają z zawiesiny komórki z określonym białkiem na powierzchni, rozpoznanym przez <T id="przeciwcialo">przeciwciało</T>. W MACS przeciwciało jest przyczepione do kulek magnetycznych, a kolumnę z zawiesiną umieszcza się w polu magnesu, który zatrzymuje oznaczone komórki. Wzbogacenie, na przykład w komórki z białkiem CD45, które mają prawie wszystkie krwinki białe, pozwala zbadać rzadsze typy komórek, ale zawiesina przestaje odzwierciedlać skład tkanki. Sortowanie wydłuża też przygotowanie, czyli czas, w którym komórki reagują na stres.
+
+Liczba komórek w zawiesinie decyduje o tym, ile jej załadować. Za dużo komórek daje więcej <T id="dublet">dubletów</T>, za mało marnuje kanał (<Ch slug="komorki-i-tlo">rozdział</Ch>). Grudki komórek, resztki tkanki i włókna zakłócają liczenie, zwłaszcza w automatycznych licznikach (CG000053).
+
+Każdy krok przygotowania zależy od dnia: od osoby, partii enzymu, czasu od pobrania. Tung i współpracownicy (2017) przygotowali po trzy powtórzenia techniczne z trzech linii <T id="ipsc">komórek iPS</T>, pochodzących od trzech osób. Największe różnice wynikały z genotypu, ale powtórzenia też wyraźnie się różniły. Hicks i współpracownicy (2018) pokazali, że takie różnice techniczne potrafią wyglądać jak nowy wynik biologiczny, gdy partia pokrywa się z badaną grupą. Jeśli każdego dnia przygotowuje się próbki z każdej grupy, <T id="efekt-partii">efekt partii</T> da się oszacować i uwzględnić w modelu. Jeśli wszystkie próbki chorych przygotowano we wtorek, a zdrowych w środę, nie da się go oddzielić od choroby. Pomaga łączenie próbek w jednym przebiegu i rozdzielanie ich potem po znacznikach albo genotypie (<Ch slug="dodatkowe-warstwy">rozdział</Ch>). Pomaga też utrwalanie, bo próbki zebrane w różne dni można potem przygotować razem (Alles i in. 2017).
+
+## Hodowle komórkowe i organoidy
+
+Ciągła linia komórkowa to komórki od jednego dawcy, które w hodowli dzielą się bez końca (Geraghty i in. 2014). Gdy komórki zapełnią naczynie, część z nich przenosi się do nowego; jedno takie przeniesienie to <T id="pasaz">pasaż</T>. Z kolejnymi pasażami linia się zmienia. Ben-David i współpracownicy (2018) zbadali 27 szczepów linii raka piersi MCF7, czyli jej hodowli prowadzonych osobno. Szczepy różniły się mutacjami, ekspresją genów i wyglądem komórek, a co najmniej 75 % związków, które silnie hamowały wzrost części szczepów, nie działało wcale na inne. Linie bywają też podmienione. Lista Capes-Davis i współpracowników obejmowała w 2010 roku 360 linii zanieczyszczonych inną linią albo błędnie opisanych; w 106 z nich prawdziwą tożsamością okazała się linia HeLa.
+
+Hodowle zakażają też <T id="mykoplazma">mykoplazmy</T>, drobne bakterie bez ściany komórkowej, odporne na większość antybiotyków dodawanych do hodowli (Drexler i Uphoff 2002). Olarerin-George i Hogenesch (2015) przejrzeli dane RNA-seq z 884 serii w archiwum NCBI. W 11 % serii przynajmniej jedna próbka miała co najmniej 100 odczytów na milion z mykoplazm. 90 % tych odczytów pochodziło z <T id="rrna">rybosomowego RNA</T> bakterii, choć 37 % zakażonych serii używało wychwytu <T id="ogon-polia">ogona poli(A)</T>, który rRNA powinien pomijać. Jak wykrywać takie odczyty, opisuje <Ch slug="zanieczyszczenia">rozdział</Ch>.
+
+<T id="organoid">Organoidy</T> to trójwymiarowe struktury wyhodowane z komórek macierzystych, które same układają się w tkankę podobną do fragmentu narządu (Lancaster i Knoblich 2014). Do pomiaru pojedynczych komórek też trzeba je rozbić. Bhaduri i współpracownicy (2020) porównali organoidy kory mózgu z korą rozwijającego się mózgu człowieka. Komórki organoidów miały włączone szlaki stresu i słabiej wykształcone podtypy, a po przeszczepieniu organoidów do kory myszy oba problemy się zmniejszały.
+
+## Jak to wygląda w danych
+
+- **Geny stresu.** <T id="klaster">Klaster</T> albo gradient z <i>FOS</i>, <i>JUN</i>, <i>EGR1</i> i <i>HSPA1A</i>, mocniejszy w jednych próbkach niż w innych, wskazuje na trawienie w cieple albo długie czekanie. Porównaj z danymi z jąder albo z dysocjacji na zimno.
+- **Uszkodzone komórki.** Komórki rozerwane przy trawieniu tracą RNA z cytoplazmy, mają mało <T id="umi">UMI</T> i wysoki odsetek mitochondrialny (<Ch slug="komorki-i-tlo">rozdział</Ch>). W danych z jąder odczyty z genów `MT-` znaczą co innego (<Ch slug="komorka">rozdział</Ch>).
+- **Brakujące typy komórek.** Neurony, adipocyty, neutrofile i komórki kłębuszka nerkowego w danych z całych komórek są rzadkie albo ich nie ma. Proporcje typów w zawiesinie nie są proporcjami w tkance.
+- **RNA otoczenia.** Pochodzi z komórek pękniętych przy trawieniu, z komórek utrwalonych metanolem i z cytoplazmy w zawiesinie jąder.
+- **Partie.** Próbki grupują się na <T id="umap">UMAP</T> według dnia przygotowania, osoby albo sposobu przechowania.
+- **Hodowle.** Odczyty rybosomowego RNA mykoplazm, a między dwiema hodowlami tej samej linii różnice w mutacjach i w ekspresji genów.
+
+## Na co uważać
+
+- Zapisuj dla każdej próbki czas od pobrania do utrwalenia, zamrożenia albo pomiaru, temperaturę i czas trawienia, żywotność, sposób przechowania, dzień i osobę. To zmienne do modelu statystycznego.
+- Rozkładaj grupy badane równo na wszystkie dni przygotowania.
+- Nie porównuj bezpośrednio próbek świeżych, zamrożonych i utrwalonych. Jeśli musisz, potraktuj sposób przechowania jak partię.
+- Udziału typów komórek nie odczytuj z zawiesiny. Lepiej oszacować go w skrawku (<Ch slug="histologia">rozdział</Ch>) albo metodą przestrzenną.
+- Sprawdzaj linie komórkowe: tożsamość testem genetycznym i obecność mykoplazm.
+
+## Źródła
+
+<div class="sources">
+
+1. Dash A. i in. Changes in differential gene expression because of warm ischemia time of radical prostatectomy specimens. *American Journal of Pathology* 161, 1743–1748 (2002). [doi:10.1016/S0002-9440(10)64451-3](https://doi.org/10.1016/S0002-9440(10)64451-3)
+2. Lin D. W. i in. Influence of surgical manipulation on prostate gene expression: implications for molecular correlates of treatment effects and disease prognosis. *Journal of Clinical Oncology* 24, 3763–3770 (2006). [doi:10.1200/JCO.2005.05.1458](https://doi.org/10.1200/JCO.2005.05.1458)
+3. Greenberg M. E., Ziff E. B. Stimulation of 3T3 cells induces transcription of the c-fos proto-oncogene. *Nature* 311, 433–438 (1984). [doi:10.1038/311433a0](https://doi.org/10.1038/311433a0)
+4. Hammond M. E. H. i in. American Society of Clinical Oncology/College of American Pathologists guideline recommendations for immunohistochemical testing of estrogen and progesterone receptors in breast cancer. *Journal of Clinical Oncology* 28, 2784–2795 (2010). [doi:10.1200/JCO.2009.25.6529](https://doi.org/10.1200/JCO.2009.25.6529)
+5. Adam M., Potter A. S., Potter S. S. Psychrophilic proteases dramatically reduce single-cell RNA-seq artifacts: a molecular atlas of kidney development. *Development* 144, 3625–3632 (2017). [doi:10.1242/dev.151142](https://doi.org/10.1242/dev.151142)
+6. O'Flanagan C. H. i in. Dissociation of solid tumor tissues with cold active protease for single-cell RNA-seq minimizes conserved collagenase-associated stress responses. *Genome Biology* 20, 210 (2019). [doi:10.1186/s13059-019-1830-0](https://doi.org/10.1186/s13059-019-1830-0)
+7. Denisenko E. i in. Systematic assessment of tissue dissociation and storage biases in single-cell and single-nucleus RNA-seq workflows. *Genome Biology* 21, 130 (2020). [doi:10.1186/s13059-020-02048-6](https://doi.org/10.1186/s13059-020-02048-6)
+8. Marsh S. E. i in. Dissection of artifactual and confounding glial signatures by single-cell sequencing of mouse and human brain. *Nature Neuroscience* 25, 306–316 (2022). [doi:10.1038/s41593-022-01022-8](https://doi.org/10.1038/s41593-022-01022-8)
+9. Machado L. i in. Tissue damage induces a conserved stress response that initiates quiescent muscle stem cell activation. *Cell Stem Cell* 28, 1125–1135 (2021). [doi:10.1016/j.stem.2021.01.017](https://doi.org/10.1016/j.stem.2021.01.017)
+10. Wu Y. E. i in. Detecting activated cell populations using single-cell RNA-seq. *Neuron* 96, 313–329 (2017). [doi:10.1016/j.neuron.2017.09.026](https://doi.org/10.1016/j.neuron.2017.09.026)
+11. 10x Genomics. Single Cell Protocols: Cell Preparation Guide, CG000053 Rev C. [10xgenomics.com](https://cdn.10xgenomics.com/image/upload/v1660261285/support-documents/CG000053_CellPrepGuide_RevC.pdf)
+12. 10x Genomics. Neutrophil Analysis in 10x Genomics Single Cell Gene Expression Assays, nota techniczna CG000444 Rev A. [10xgenomics.com](https://cdn.10xgenomics.com/image/upload/v1660261285/support-documents/CG000444_Neutrophil_Analysis_TN_RevA_.pdf)
+13. Krishnaswami S. R. i in. Using single nuclei for RNA-seq to capture the transcriptome of postmortem neurons. *Nature Protocols* 11, 499–524 (2016). [doi:10.1038/nprot.2016.015](https://doi.org/10.1038/nprot.2016.015)
+14. Li Q., Spalding K. L. The regulation of adipocyte growth in white adipose tissue. *Frontiers in Cell and Developmental Biology* 10, 1003219 (2022). [doi:10.3389/fcell.2022.1003219](https://doi.org/10.3389/fcell.2022.1003219)
+15. Emont M. P. i in. A single-cell atlas of human and mouse white adipose tissue. *Nature* 603, 926–933 (2022). [doi:10.1038/s41586-022-04518-2](https://doi.org/10.1038/s41586-022-04518-2)
+16. Wu H. i in. Advantages of single-nucleus over single-cell RNA sequencing of adult kidney: rare cell types and novel cell states revealed in fibrosis. *Journal of the American Society of Nephrology* 30, 23–32 (2019). [doi:10.1681/ASN.2018090912](https://doi.org/10.1681/ASN.2018090912)
+17. Slyper M. i in. A single-cell and single-nucleus RNA-Seq toolbox for fresh and frozen human tumors. *Nature Medicine* 26, 792–802 (2020). [doi:10.1038/s41591-020-0844-1](https://doi.org/10.1038/s41591-020-0844-1)
+18. Alles J. i in. Cell fixation and preservation for droplet-based single-cell transcriptomics. *BMC Biology* 15, 44 (2017). [doi:10.1186/s12915-017-0383-5](https://doi.org/10.1186/s12915-017-0383-5)
+19. Rosenberg A. B. i in. Single-cell profiling of the developing mouse brain and spinal cord with split-pool barcoding. *Science* 360, 176–182 (2018). [doi:10.1126/science.aam8999](https://doi.org/10.1126/science.aam8999)
+20. Attar M. i in. A practical solution for preserving single cells for RNA sequencing. *Scientific Reports* 8, 2151 (2018). [doi:10.1038/s41598-018-20372-7](https://doi.org/10.1038/s41598-018-20372-7)
+21. García-Castro H. i in. ACME dissociation: a versatile cell fixation-dissociation method for single-cell transcriptomics. *Genome Biology* 22, 89 (2021). [doi:10.1186/s13059-021-02302-5](https://doi.org/10.1186/s13059-021-02302-5)
+22. Guillaumet-Adkins A. i in. Single-cell transcriptome conservation in cryopreserved cells and tissues. *Genome Biology* 18, 45 (2017). [doi:10.1186/s13059-017-1171-9](https://doi.org/10.1186/s13059-017-1171-9)
+23. Tung P.-Y. i in. Batch effects and the effective design of single-cell gene expression studies. *Scientific Reports* 7, 39921 (2017). [doi:10.1038/srep39921](https://doi.org/10.1038/srep39921)
+24. Hicks S. C. i in. Missing data and technical variability in single-cell RNA-sequencing experiments. *Biostatistics* 19, 562–578 (2018). [doi:10.1093/biostatistics/kxx053](https://doi.org/10.1093/biostatistics/kxx053)
+25. Geraghty R. J. i in. Guidelines for the use of cell lines in biomedical research. *British Journal of Cancer* 111, 1021–1046 (2014). [doi:10.1038/bjc.2014.166](https://doi.org/10.1038/bjc.2014.166)
+26. Capes-Davis A. i in. Check your cultures! A list of cross-contaminated or misidentified cell lines. *International Journal of Cancer* 127, 1–8 (2010). [doi:10.1002/ijc.25242](https://doi.org/10.1002/ijc.25242)
+27. Ben-David U. i in. Genetic and transcriptional evolution alters cancer cell line drug response. *Nature* 560, 325–330 (2018). [doi:10.1038/s41586-018-0409-3](https://doi.org/10.1038/s41586-018-0409-3)
+28. Drexler H. G., Uphoff C. C. Mycoplasma contamination of cell cultures: incidence, sources, effects, detection, elimination, prevention. *Cytotechnology* 39, 75–90 (2002). [doi:10.1023/A:1022913015916](https://doi.org/10.1023/A:1022913015916)
+29. Olarerin-George A. O., Hogenesch J. B. Assessing the prevalence of mycoplasma contamination in cell culture via a survey of NCBI's RNA-seq archive. *Nucleic Acids Research* 43, 2535–2542 (2015). [doi:10.1093/nar/gkv136](https://doi.org/10.1093/nar/gkv136)
+30. Lancaster M. A., Knoblich J. A. Organogenesis in a dish: modeling development and disease using organoid technologies. *Science* 345, 1247125 (2014). [doi:10.1126/science.1247125](https://doi.org/10.1126/science.1247125)
+31. Bhaduri A. i in. Cell stress in cortical organoids impairs molecular subtype specification. *Nature* 578, 142–148 (2020). [doi:10.1038/s41586-020-1962-0](https://doi.org/10.1038/s41586-020-1962-0)
+32. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdziały 3 i 19.
+
+</div>

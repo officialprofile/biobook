@@ -55,7 +55,6 @@ const main2b = ink(t2.map((p) => [p[0] + 2.5, p[1] + 1.5] as Pt), { size: 2.3, s
 const c3 = chrom('3');
 const scale = 0.72;
 const w = 17;
-const L = c3.length * scale;
 const cen = centromere(c3) * scale;
 const chromatids = [-1, 1].map((s) => {
   const g = ideogram(c3, { scale, width: w, x: p3[0] - w / 2 + s * 7, y: cy - cen, seed: `cc-x${s}`, tint: 'var(--band-mom)' });

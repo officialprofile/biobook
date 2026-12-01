@@ -1,0 +1,168 @@
+# Hasła rozdziału „Tkanki w praktyce”.
+
+# ---------- mózg ----------
+
+neuron:
+  termin: "neuron"
+  ang: "neuron"
+  krotko: "Komórka nerwowa: odbiera sygnały, przewodzi je jako impuls elektryczny i przekazuje następnym komórkom."
+  zobacz: [akson, neuroprzekaznik]
+
+akson:
+  termin: "akson"
+  ang: "axon"
+  krotko: "Długa wypustka neuronu, którą biegnie sygnał do następnych komórek. U człowieka może mieć ponad metr długości."
+
+neuroprzekaznik:
+  termin: "neuroprzekaźnik"
+  ang: "neurotransmitter"
+  krotko: "Cząsteczka, którą neuron wydziela w miejscu styku z inną komórką, żeby przekazać sygnał, np. glutaminian (pobudza) albo GABA (hamuje)."
+
+astrocyt:
+  termin: "astrocyt"
+  ang: "astrocyte"
+  krotko: "Gwiaździsta komórka glejowa, której wypustki obejmują naczynia i połączenia neuronów. Utrzymuje właściwy skład płynu wokół neuronów."
+
+oligodendrocyt:
+  termin: "oligodendrocyt"
+  ang: "oligodendrocyte"
+  krotko: "Komórka glejowa mózgu i rdzenia, która owija aksony mieliną. Jeden oligodendrocyt obsługuje wiele odcinków różnych aksonów."
+  zobacz: [mielina, opc]
+
+mielina:
+  termin: "mielina"
+  ang: "myelin"
+  krotko: "Wielowarstwowa osłonka z błony oligodendrocytu nawinięta na akson. Przyspiesza przewodzenie sygnału; w tkance tworzy istotę białą."
+
+opc:
+  termin: "OPC (prekursor oligodendrocytów)"
+  ang: "oligodendrocyte precursor cell"
+  krotko: "Dzieląca się komórka, z której powstają nowe oligodendrocyty, także w dorosłym mózgu. Ma gen PDGFRA."
+
+demielinizacja:
+  termin: "demielinizacja"
+  ang: "demyelination"
+  krotko: "Utrata mieliny z aksonów, np. w stwardnieniu rozsianym. Odbudowę mieliny nazywa się remielinizacją."
+
+# ---------- siatkówka ----------
+
+fotoreceptor:
+  termin: "fotoreceptor"
+  ang: "photoreceptor"
+  krotko: "Komórka siatkówki, która zamienia światło na sygnał: pręcik (słabe światło) albo czopek (barwy)."
+
+rodopsyna:
+  termin: "rodopsyna"
+  ang: "rhodopsin"
+  krotko: "Barwnik wzrokowy pręcików, białko pochłaniające światło. Gen RHO należy do najaktywniejszych genów siatkówki."
+
+komorka-dwubiegunowa:
+  termin: "komórka dwubiegunowa"
+  ang: "bipolar cell"
+  krotko: "Neuron siatkówki, który przejmuje sygnał od fotoreceptorów i przekazuje go komórkom zwojowym."
+
+komorka-zwojowa:
+  termin: "komórka zwojowa siatkówki"
+  ang: "retinal ganglion cell"
+  krotko: "Neuron siatkówki, którego akson biegnie w nerwie wzrokowym do mózgu. Ostatni etap przetwarzania obrazu w oku."
+
+komorka-amakrynowa:
+  termin: "komórka amakrynowa"
+  ang: "amacrine cell"
+  krotko: "Neuron siatkówki, głównie hamujący, który zmienia sygnał między komórkami dwubiegunowymi a zwojowymi."
+
+glej-mullera:
+  termin: "glej Müllera"
+  ang: "Müller glia"
+  krotko: "Główne komórki glejowe siatkówki; każda rozciąga się przez całą jej grubość."
+
+rpe:
+  termin: "nabłonek barwnikowy siatkówki (RPE)"
+  ang: "retinal pigment epithelium"
+  krotko: "Warstwa komórek z barwnikiem za fotoreceptorami. Odżywia je i zjada zużyte końce ich wypustek."
+
+amd:
+  termin: "AMD (zwyrodnienie plamki związane z wiekiem)"
+  ang: "age-related macular degeneration"
+  krotko: "Choroba osób starszych, w której niszczeje plamka, środek siatkówki odpowiedzialny za ostre widzenie."
+
+# ---------- skóra ----------
+
+naskorek:
+  termin: "naskórek"
+  ang: "epidermis"
+  krotko: "Zewnętrzna warstwa skóry, nabłonek wielowarstwowy z keratynocytów. Komórki powstają na dnie i przesuwają się ku powierzchni."
+
+keratynocyt:
+  termin: "keratynocyt"
+  ang: "keratinocyte"
+  krotko: "Główna komórka naskórka. Dojrzewając, wypełnia się keratyną i na końcu obumiera jako płaska łuska."
+
+keratyna:
+  termin: "keratyna"
+  ang: "keratin"
+  krotko: "Białko włókienkowe komórek nabłonka. Geny keratyn (KRT…) mówią, w której warstwie naskórka jest komórka."
+
+melanocyt:
+  termin: "melanocyt"
+  ang: "melanocyte"
+  krotko: "Komórka wytwarzająca barwnik melaninę, który przekazuje sąsiednim keratynocytom. Z melanocytów wywodzi się czerniak."
+
+# ---------- mięsień ----------
+
+wlokno-miesniowe:
+  termin: "włókno mięśniowe"
+  ang: "myofibre, muscle fibre"
+  krotko: "Jedna komórka mięśnia szkieletowego: długa, powstała ze zlania wielu komórek, z setkami jąder we wspólnej cytoplazmie."
+
+komorka-satelitarna:
+  termin: "komórka satelitarna"
+  ang: "satellite cell"
+  krotko: "Komórka macierzysta mięśnia, która leży na powierzchni włókna pod błoną podstawną. Po urazie dzieli się i odbudowuje włókna."
+
+miesniakomiesak:
+  termin: "mięśniakomięsak prążkowanokomórkowy"
+  ang: "rhabdomyosarcoma"
+  krotko: "Złośliwy nowotwór tkanek miękkich, najczęstszy u dzieci, z komórek przypominających rozwijający się mięsień szkieletowy."
+
+# ---------- wątroba i jelito ----------
+
+zrazik:
+  termin: "zrazik wątroby"
+  ang: "liver lobule"
+  krotko: "Podstawowa jednostka wątroby: sześciokąt, w którym krew płynie od naczyń w narożnikach do żyły środkowej."
+
+hepatocyt:
+  termin: "hepatocyt"
+  ang: "hepatocyte"
+  krotko: "Główna komórka wątroby. Wytwarza białka krwi, m.in. albuminę, magazynuje glukozę i rozkłada obce związki."
+
+strefowosc:
+  termin: "strefowość"
+  ang: "zonation"
+  krotko: "Zmiana pracy komórek wzdłuż osi narządu, np. od narożnika do środka zrazika wątroby albo od dna do szczytu kosmka jelita."
+
+krypta:
+  termin: "krypta jelitowa"
+  ang: "intestinal crypt"
+  krotko: "Zagłębienie nabłonka jelita, na którego dnie leżą komórki macierzyste."
+
+kosmek:
+  termin: "kosmek jelitowy"
+  ang: "intestinal villus"
+  krotko: "Wypustka ściany jelita cienkiego, która zwiększa powierzchnię wchłaniania. Pokrywa ją jedna warstwa nabłonka."
+
+komorka-panetha:
+  termin: "komórka Panetha"
+  ang: "Paneth cell"
+  krotko: "Komórka na dnie krypty jelita cienkiego. Wydziela białka zabijające bakterie i wspiera sąsiednie komórki macierzyste."
+
+enterocyt:
+  termin: "enterocyt"
+  ang: "enterocyte"
+  krotko: "Najliczniejsza komórka nabłonka jelita. Wchłania składniki pokarmu."
+
+komorka-kubkowa:
+  termin: "komórka kubkowa"
+  ang: "goblet cell"
+  krotko: "Komórka nabłonka jelita i dróg oddechowych, która wydziela śluz."

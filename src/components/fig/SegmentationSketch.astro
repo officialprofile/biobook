@@ -1,0 +1,91 @@
+---
+// The same simulated patch of tissue three times: nuclei and RNA molecules as
+// the instrument sees them, cells from nuclei expanded by 5 µm (molecules that
+// land in the wrong cell are ringed), and the true cell boundaries.
+// Simulation from src/lib/przestrzen.ts; molecule colour = type of the cell
+// the molecule came from.
+import { ink, rng, roundRect, blob, type Pt } from '../../lib/sketch';
+import { makeTissue, segPolygon, TYPE_FILL, TYPE_NAME } from '../../lib/przestrzen';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Segmentacja komórek przez poszerzanie jąder' } = Astro.props;
+const W = 680;
+const H = 266;
+const PW = 70; // µm per panel
+const PH = 52;
+const SC = 2.9; // px per µm
+const PX = [14, 240, 466];
+const PY = 40;
+const t = makeTissue('seg-fig-12', PW, PH, { epiBand: 0, immune: { c: [PW * 0.2, PH * 0.75], r: 16 }, glands: [{ c: [PW * 0.82, PH * 0.3], r: 19 }], margin: -14, lostNuclei: 0.18 });
+const n = t.seeds.length;
+const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
+const polyD = (pts: Pt[]) => 'M' + pts.map((q) => `${f1(q[0])} ${f1(q[1])}`).join('L') + 'Z';
+const at = (k: number, q: Pt): Pt => [PX[k] + q[0] * SC, PY + q[1] * SC];
+
+// molecules: uniform inside each true cell, about one per 3 µm²
+const r = rng('seg-fig-mol');
+const mols: { p: Pt; cell: number }[] = [];
+for (let k = 0; k < 6000 && mols.length < 900; k++) {
+  const p: Pt = [r() * PW, r() * PH];
+  const c = t.cellAt(p[0], p[1]);
+  if (c >= 0 && r() < 0.5) mols.push({ p, cell: c });
+}
+const EXP = 5;
+const owner = mols.map((m) => t.segAt(m.p[0], m.p[1], EXP));
+const wrong = mols.map((m, i) => owner[i] >= 0 && owner[i] !== m.cell);
+
+const panels: string[][] = [[], [], []];
+for (let k = 0; k < 3; k++) {
+  const out = panels[k];
+  // nuclei
+  for (let i = 0; i < n; i++) {
+    const c = t.nuclei[i];
+    if (!c) continue;
+    const q = at(k, c);
+    out.push(`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(t.nucR[i] * SC)}" fill="var(--lav)"/>`);
+  }
+  if (k === 1) {
+    const d = [] as string[];
+    for (let i = 0; i < n; i++) if (t.nuclei[i]) d.push(polyD(segPolygon(t, i, EXP, 32).map((q) => at(k, q))));
+    out.push(`<path d="${d.join('')}" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/>`);
+  }
+  if (k === 2) {
+    const d = [] as string[];
+    for (let i = 0; i < n; i++) d.push(polyD(t.polygon(i, 1, 24).map((q) => at(k, q))));
+    out.push(`<path d="${d.join('')}" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/>`);
+  }
+  mols.forEach((m, i) => {
+    const q = at(k, m.p);
+    out.push(`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="1.7" fill="${TYPE_FILL[t.types[m.cell]]}"/>`);
+    if (k === 1 && wrong[i]) out.push(`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="3.4" fill="none" stroke="var(--accent)" stroke-width="1.2"/>`);
+  });
+}
+// a cell whose nucleus is not in the section: mark the largest one
+let noNuc = -1;
+const central = (i: number) => t.seeds[i][0] > PW * 0.3 && t.seeds[i][0] < PW * 0.7 && t.seeds[i][1] > PH * 0.25 && t.seeds[i][1] < PH * 0.75;
+for (let i = 0; i < n; i++) if (!t.nuclei[i] && central(i) && (noNuc < 0 || t.rmax[i] > t.rmax[noNuc])) noNuc = i;
+const noNucD = noNuc >= 0 ? polyD(t.polygon(noNuc, 1, 24).map((q) => at(2, q))) : null;
+const frames = PX.map((x, k) => ink(roundRect(x, PY, PW * SC, PH * SC, 4), { size: 1.6, closed: true, seed: `seg-fr${k}`, amp: 0.4 }));
+const caps = ['jądra (DAPI) i cząsteczki RNA', `jądra poszerzone o ${EXP} µm`, 'prawdziwe granice komórek'];
+const legend = TYPE_NAME.map((name, k) => ({ x: 14 + k * 112, name, d: blob(roundRect(14 + k * 112, 8, 12, 12, 3), { seed: `seg-lg${k}`, amp: 0.3, shift: [0, 0] }), fill: TYPE_FILL[k] }));
+const wrongShare = Math.round((100 * wrong.filter(Boolean).length) / mols.length);
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <defs>
+    {PX.map((x, k) => <clipPath id={`seg-clip${k}`}><rect x={x} y={PY} width={PW * SC} height={PH * SC} rx="4" /></clipPath>)}
+  </defs>
+  {legend.map((l) => <><path d={l.d} fill={l.fill} /><text class="lbl-s" x={l.x + 17} y="18">{l.name}</text></>)}
+  <circle cx={14 + 4 * 112 + 6} cy="14" r="5" fill="var(--lav)" />
+  <text class="lbl-s" x={14 + 4 * 112 + 16} y="18">jądro</text>
+  {panels.map((parts, k) => <g clip-path={`url(#seg-clip${k})`} set:html={parts.join('')} />)}
+  {frames.map((d) => <path d={d} fill="var(--ink-2)" />)}
+  {caps.map((c, k) => <text class="lbl" x={PX[k] + (PW * SC) / 2} y={PY + PH * SC + 22} text-anchor="middle">{c}</text>)}
+  <text class="lbl-s" x={PX[1] + (PW * SC) / 2} y={PY + PH * SC + 40} text-anchor="middle" fill="var(--accent)">w obwódce: cząsteczka</text>
+  <text class="lbl-s" x={PX[1] + (PW * SC) / 2} y={PY + PH * SC + 54} text-anchor="middle" fill="var(--accent)">w cudzej komórce ({wrongShare} %)</text>
+  {noNucD && <path d={noNucD} fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round" />}
+  {noNucD && <text class="lbl-s" x={PX[2] + (PW * SC) / 2} y={PY + PH * SC + 40} text-anchor="middle" fill="var(--accent)">pogrubiona: komórka, której</text>}
+  {noNucD && <text class="lbl-s" x={PX[2] + (PW * SC) / 2} y={PY + PH * SC + 54} text-anchor="middle" fill="var(--accent)">jądra nie ma w skrawku</text>}
+</svg>

@@ -1,0 +1,112 @@
+---
+// A made-up clone tree of a tumour: a normal cell, the founding clone and
+// three subclones, each with the copy-number changes it inherits and adds,
+// drawn as a strip along chromosomes 1-22 (lengths from hg38 cytobands), and
+// a made-up share of tumour cells.
+import dens from '../../data/gene_density_hg38.json';
+import { ink, blob, roundRect, circle, arrowHead, type Pt } from '../../lib/sketch';
+import { lumpy } from '../../lib/komorki';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Drzewo klonów nowotworu' } = Astro.props;
+const chroms = dens.chromosomes.slice(0, 22);
+const total = chroms.reduce((s, c) => s + c.length, 0);
+type Ev = { chr: string; a: number; b: number; gain: boolean };
+const cenOf = (n: string) => chroms.find((c) => c.name === n)!.cen;
+const lenOf = (n: string) => chroms.find((c) => c.name === n)!.length;
+const E = {
+  q1: { chr: '1', a: cenOf('1'), b: lenOf('1'), gain: true },
+  p3: { chr: '3', a: 0, b: cenOf('3'), gain: false },
+  erbb2: { chr: '17', a: 38.7, b: 40.7, gain: true },
+  c8: { chr: '8', a: 0, b: lenOf('8'), gain: true },
+} satisfies Record<string, Ev>;
+const nodes = [
+  { id: 'n', x: 80, y: 150, fill: 'var(--sage)', name: 'komórka prawidłowa', ev: [] as Ev[], share: '' },
+  { id: 'f', x: 276, y: 150, fill: 'var(--clay)', name: 'klon założycielski', ev: [E.q1], share: '10 %' },
+  { id: 'a', x: 452, y: 62, fill: 'var(--plum)', name: 'podklon A', ev: [E.q1, E.p3], share: '35 %' },
+  { id: 'b', x: 452, y: 250, fill: 'var(--sky)', name: 'podklon B', ev: [E.q1, E.erbb2], share: '40 %' },
+  { id: 'b1', x: 606, y: 250, fill: 'var(--mustard)', name: 'podklon B1', ev: [E.q1, E.erbb2, E.c8], share: '15 %' },
+];
+const edges = [
+  { from: 'n', to: 'f', t: '+1q i mutacja kierująca' },
+  { from: 'f', to: 'a', t: '−3p' },
+  { from: 'f', to: 'b', t: 'amplifikacja 17q12' },
+  { from: 'b', to: 'b1', t: '+8' },
+];
+const R = 24;
+const shapes: { d: string; fill: string }[] = [];
+nodes.forEach((n, i) => {
+  const body = lumpy(n.x, n.y, R, R * 0.9, `ct${i}`, 0.07, 9);
+  shapes.push({ d: blob(body, { seed: `ctf${i}`, amp: 0.5, shift: [1.2, 1.2] }), fill: n.fill });
+  shapes.push({ d: ink(body, { size: 1.8, closed: true, seed: `cti${i}`, amp: 0.4, taper: 2 }), fill: 'var(--ink)' });
+  const nuc = circle(n.x - 2, n.y + 1, 8, { n: 20 });
+  shapes.push({ d: ink(nuc, { size: 1.2, closed: true, seed: `ctn${i}`, amp: 0.3, taper: 1 }), fill: 'var(--ink-2)' });
+});
+const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+const edgeLabels: { x: number; y: number; t: string; anchor: string }[] = [];
+edges.forEach((e, k) => {
+  const a = byId[e.from];
+  const b = byId[e.to];
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const l = Math.hypot(dx, dy);
+  const p0: Pt = [a.x + (dx / l) * (R + 6), a.y + (dy / l) * (R + 6)];
+  const p1: Pt = [b.x - (dx / l) * (R + 8), b.y - (dy / l) * (R + 8)];
+  const pts: Pt[] = [p0, [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 + (dy === 0 ? -3 : 0)], p1];
+  shapes.push({ d: ink(pts, { size: 1.8, seed: `cte${k}`, amp: 0.4, taper: 2 }), fill: 'var(--ink-2)' });
+  arrowHead(pts, 8).forEach((h, j) => shapes.push({ d: ink(h, { size: 1.6, seed: `cteh${k}${j}`, amp: 0.1, taper: 1 }), fill: 'var(--ink-2)' }));
+  const mx = (p0[0] + p1[0]) / 2;
+  const my = (p0[1] + p1[1]) / 2;
+  edgeLabels.push({ x: dy === 0 ? mx : mx + 12, y: dy === 0 ? my + 24 : my + (dy < 0 ? 18 : -8), t: e.t, anchor: dy === 0 ? 'middle' : 'start' });
+});
+// genome strip under each node
+const SW = 120;
+const strips = nodes.map((n, i) => {
+  const x0 = n.x - SW / 2;
+  const y0 = n.y + R + 16;
+  const xs = (chr: string, mb: number) => {
+    let off = 0;
+    for (const c of chroms) {
+      if (c.name === chr) return x0 + ((off + mb) / total) * SW;
+      off += c.length;
+    }
+    return x0;
+  };
+  const segs = n.ev.map((e) => {
+    const a = xs(e.chr, e.a);
+    const b = Math.max(xs(e.chr, e.b), a + 2.5);
+    return { x: a, w: b - a, fill: e.gain ? 'var(--terra)' : 'var(--denim)' };
+  });
+  let off = 0;
+  const ticks = chroms.map((c) => {
+    const x = x0 + (off / total) * SW;
+    off += c.length;
+    return x;
+  });
+  return { x0, y0, segs, ticks, frame: blob(roundRect(x0, y0, SW, 9, 2), { seed: `cts${i}`, amp: 0.2, shift: [0, 0] }) };
+});
+const H = 346;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {shapes.map((s) => <path d={s.d} fill={s.fill} />)}
+  {edgeLabels.map((l) => <text class="hand" x={l.x} y={l.y} text-anchor={l.anchor} font-size="18">{l.t}</text>)}
+  {nodes.map((n) => <text class="lbl-b" x={n.x} y={n.y - R - 8} text-anchor="middle">{n.name}</text>)}
+  {strips.map((s, i) => (
+    <g>
+      <path d={s.frame} fill="var(--paper-deep)" />
+      {s.ticks.slice(1).map((x) => <line x1={x} x2={x} y1={s.y0} y2={s.y0 + 9} stroke="var(--rule)" stroke-width="0.8" />)}
+      {s.segs.map((g) => <rect x={g.x} y={s.y0} width={g.w} height="9" fill={g.fill} />)}
+      {nodes[i].share && <text class="lbl-s" x={nodes[i].x} y={s.y0 + 26} text-anchor="middle">{nodes[i].share} komórek guza</text>}
+    </g>
+  ))}
+  <g>
+    <rect x={width - 160} y="10" width="16" height="9" fill="var(--terra)" />
+    <text class="lbl-s" x={width - 138} y="18">więcej kopii</text>
+    <rect x={width - 160} y="28" width="16" height="9" fill="var(--denim)" />
+    <text class="lbl-s" x={width - 138} y="36">mniej kopii</text>
+  </g>
+</svg>

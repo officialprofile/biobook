@@ -1,0 +1,88 @@
+---
+lead: "Mysz pozwala zmienić wybrany gen w określonych komórkach i obserwować skutek. Porównanie jej danych z danymi człowieka wymaga jednak tabeli odpowiedników genów, zgodnych nazw i sprawdzenia, czy porównywane komórki pełnią tę samą rolę."
+---
+import CreLox from '../../components/fig/CreLox.astro';
+import OrthologyMap from '../../components/fig/OrthologyMap.astro';
+import GeneNaming from '../../components/fig/GeneNaming.astro';
+
+Ludzki gen <i>MKI67</i> i mysi <i>Mki67</i> pozwalają rozpoznać dzielące się komórki. Ta podobna pisownia bywa wygodna, ale nie wystarcza do przeniesienia całej listy genów między gatunkami. Odpowiednikiem ludzkiego <i>C11orf58</i> jest mysi <i>1110004F10Rik</i> (MGI), a ludzki <i>CYP2D6</i> ma w eksporcie Ensembl 116 dziewięć mysich odpowiedników. Zmiana wielkich liter na małe zgubi pierwszy przypadek i nie rozstrzygnie drugiego.
+
+## Ortologi i paralogi
+
+<T id="ortolog">Ortologi</T> to geny dwóch gatunków pochodzące od tego samego genu ich wspólnego przodka, rozdzielonego podczas powstawania gatunków. <T id="paralog">Paralogi</T> powstają przez skopiowanie genu. Jeśli po rozdzieleniu linii człowieka i myszy gen został skopiowany u myszy, jednemu genowi człowieka może odpowiadać kilka mysich. Wszystkie są ortologami względem genu człowieka, a względem siebie paralogami.
+
+Ensembl Compara wyznacza takie relacje z drzew genów. Relacja jeden do jednego daje jedną parę. W relacji jeden do wielu albo wiele do wielu wybór odpowiednika wymaga dodatkowej decyzji. Ortologia opisuje pochodzenie genu; sama nie gwarantuje identycznej ekspresji ani działania białka (dokumentacja Ensembl Compara).
+
+Na rysunku są liczby z zapisanego eksportu Ensembl 116 dla genów kodujących białka na głównych chromosomach i w mtDNA. Po stronie człowieka obejmuje on 20 107 genów, po stronie myszy 21 770. Par jeden do jednego jest 16 314. Liczby zależą od wydania adnotacji, zakresu eksportu i metody przypisywania ortologów.
+
+<Figure caption="Relacje genów w eksporcie Ensembl 116. „Bez przypisania” oznacza brak relacji w tym zbiorze.">
+  <OrthologyMap />
+</Figure>
+
+Brak przypisania wymaga sprawdzenia. W tym eksporcie nie ma mysiej relacji m.in. dla ludzkich <i>HBB</i>, <i>MYH4</i> i <i>POLD3</i>. Z samego pustego pola nie wynika, że myszy nie mają pokrewnych genów ani odpowiadających im białek. Sprawdź identyfikator, drzewo genu i niezależną bazę, np. MGI. Przy łączeniu macierzy zachowaj tabelę odrzuconych genów i przyczynę każdego odrzucenia.
+
+Do wspólnej macierzy ekspresji najłatwiej wybrać pary jeden do jednego. To jawne ograniczenie porównania do części genów. Sumowanie kilku paralogów w jedną kolumnę zmienia jednostkę pomiaru na rodzinę genów, a skopiowanie jednego wiersza do kilku odpowiedników wielokrotnie liczy ten sam sygnał. Wybraną regułę trzeba zastosować jednakowo do wszystkich próbek.
+
+## Nazwa, identyfikator i wersja genomu
+
+<T id="symbol-genu">Symbole genów</T> człowieka zwykle zapisuje się wielkimi literami, np. <i>GAPDH</i>, a myszy wielką pierwszą literą i małymi pozostałymi, np. <i>Gapdh</i>. Geny wyróżnia kursywa. Symbole białek obu gatunków zapisuje się wielkimi literami i bez kursywy: GAPDH. Nazwy ludzkie zatwierdza HGNC, mysie MGI; osobne reguły dotyczą m.in. genów mitochondrialnych (HGNC; MGI).
+
+<Figure caption="Przykłady nazw i identyfikatorów. Wersje adnotacji podano jawnie.">
+  <GeneNaming />
+</Figure>
+
+W plikach zliczeń symbole są etykietami, a do łączenia tabel przydają się <T id="ensembl-id">identyfikatory Ensembl</T>. Ludzki gen <i>GAPDH</i> ma identyfikator `ENSG00000111640`, mysi <i>Gapdh</i> `ENSMUSG00000057666`. Poza identyfikatorem zapisz wydanie adnotacji i wersję genomu, np. GRCh38 albo GRCm39. Współrzędne chromosomu człowieka nie są współrzędnymi odpowiadającego mu genu myszy.
+
+Symbole zmieniają się też w obrębie jednego gatunku. W starej liście genów cyklu występują MLF1IP, FAM64A i HN1; ich nowsze symbole to <i>CENPU</i>, <i>PIMREG</i> i <i>JPT1</i> (<Ch slug="cykl-komorkowy">rozdział</Ch> o cyklu). Dlatego najpierw ustala się, jakie geny oznacza lista źródłowa, a dopiero później szuka ortologów. Dopasowanie starego symbolu do dowolnego aliasu może trafić w inny gen.
+
+W zapisanym eksporcie dla oryginalnej listy Tirosha 91 z 97 symboli ma relację jeden do jednego z myszą. Trzech symboli nie znaleziono, a trzy geny nie mają przypisanej relacji. To wynik konkretnego eksportu i wyszukiwania po symbolach. Raportowanie samej liczby dopasowań ukrywa, które geny wypadły i dlaczego.
+
+## Co zmienia Cre-lox
+
+U myszy można usunąć funkcję genu tylko w wybranych komórkach. Taki <T id="warunkowy-knockout">warunkowy knockout</T> wymaga dwóch elementów: odpowiednio zmienionego allelu badanego genu i enzymu <T id="cre-lox">Cre</T>. Enzym rozpoznaje dwie sekwencje loxP. Gdy leżą na tej samej cząsteczce DNA i są skierowane w tę samą stronę, wycina odcinek między nimi; przy przeciwnej orientacji odwraca go (Madisen i in. 2010; Fernández-Chacón i in. 2019).
+
+Allel z odcinkiem otoczonym miejscami loxP nazywa się <T id="allel-flox">floxed</T>, w skrócie `fl`. Zapis `fl/fl` oznacza, że taki allel znajduje się na obu homologicznych chromosomach. Samo wstawienie loxP nie oznacza jeszcze wyłączenia genu. Dopiero działanie Cre usuwa wybrany odcinek; jego położenie musi być tak zaprojektowane, żeby utracić funkcję białka. Linia wytwarzająca Cre pod kontrolą wybranego promotora ogranicza rekombinację do komórek, w których ten układ jest aktywny.
+
+<Figure caption="Dwa zastosowania Cre-lox: usunięcie egzonu i włączenie reportera.">
+  <CreLox />
+</Figure>
+
+<T id="reporter-genetyczny">Reporter</T> pozwala zobaczyć komórki po rekombinacji. W układzie Ai14 kaseta STOP oddziela promotor od sekwencji czerwonego białka fluorescencyjnego tdTomato. Cre usuwa STOP, a komórka zaczyna wytwarzać białko (Madisen i in. 2010). Zmienione DNA przechodzi do komórek potomnych. Sygnał reportera może więc utrzymywać się po wyłączeniu genu, który wcześniej sterował Cre, i pokazuje historię komórki.
+
+Wariant <T id="creert2">CreERT2</T> pozwala ograniczyć rekombinację także w czasie. Cre jest połączone ze zmienioną częścią receptora estrogenowego; aktywuje je metabolit tamoksyfenu, 4-hydroksytamoksyfen (Feil i in. 1997). W opisie danych trzeba znać czas podania i czas pobrania próbki. Bez tych informacji trudno rozstrzygnąć, czy reporter oznacza obecny stan komórki, czy wcześniejszy etap jej różnicowania.
+
+Rekombinacja reportera i badanego genu to dwa osobne zdarzenia. Świecąca komórka nie musi mieć usuniętych obu kopii badanego odcinka. Różne allele rekombinują z różną wydajnością, a w części linii zdarza się też rekombinacja bez indukcji (Fernández-Chacón i in. 2019). Do interpretacji potrzebne są kontrole genotypu i indukcji oraz pomiar skutku w badanym genie albo białku. Samo zero w macierzy scRNA-seq nie potwierdza <T id="knockout">knockoutu</T>.
+
+## Ten sam typ komórki, inne markery
+
+Hodge i współpracownicy (2019) porównali komórki kory mózgowej człowieka i myszy. Znaleźli odpowiadające sobie typy, ale także różnice w ekspresji genów, proporcjach komórek, położeniu w warstwach kory i kształcie komórek. Nawet gen będący markerem typu u jednego gatunku może mieć inne rozmieszczenie u drugiego.
+
+Po przeliczeniu ortologów sprawdź więc kilka markerów i funkcję komórki, jak w <Ch slug="markery-i-geny-podstawowe">rozdziale</Ch> o markerach. Dopasowanie nazwy klastra jest hipotezą. Przy porównywaniu atlasów uwzględnij też pobrany obszar tkanki i to, czy mierzono całe komórki, czy same jądra (<Ch slug="od-organizmu-do-probowki">rozdział</Ch> o próbce).
+
+## Jak to wygląda w danych
+
+- Lista ludzkich markerów prawie nie pasuje do macierzy myszy. Sprawdź symbole, identyfikatory i tabelę ortologów przed liczeniem punktacji.
+- Po dołączeniu ortologów rośnie liczba wierszy. Sprawdź relacje jeden do wielu, zanim powielisz zliczenia.
+- Komórka ma tdTomato, ale nie ma RNA genu sterującego Cre. Reporter mógł zostać włączony wcześniej, także w jej przodku.
+- Po warunkowym knockoucie wciąż widać RNA badanego genu. Odczyty mogą pochodzić z niewyciętych egzonów; obejrzyj konstrukcję allelu i pokrycie transkryptu.
+
+## Na co uważać
+
+- Zachowaj pierwotne identyfikatory i tabelę konwersji. Odróżnij nieaktualny symbol, brak relacji w bazie i relację niejednoznaczną.
+- Genotyp `fl/fl` opisuje konstrukcję alleli, a `Cre+` obecność układu Cre. Żaden z tych zapisów osobno nie mówi, w których komórkach zaszła rekombinacja.
+- W referencji do mapowania uwzględnij sekwencję reportera i innych transgenów, jeśli mają być mierzone (<Ch slug="referencja-i-deduplikacja">rozdział</Ch> o referencji).
+- Oceniając odpowiednik ludzkiego typu komórek, porównuj zestaw genów i położenie w tkance. Pojedynczy marker może mieć inną ekspresję u myszy.
+
+## Źródła
+
+<div class="sources">
+
+1. Ensembl Compara. *Homology types* i *Protein trees*. [Rodzaje homologii](https://www.ensembl.org/info/genome/compara/homology_types.html), [metoda](https://www.ensembl.org/info/genome/compara/homology_method.html). Dane rysunku: eksport BioMart Ensembl 116, genomy GRCh38.p14 i GRCm39; `scripts/data/ortologi_czlowiek_mysz.py`.
+2. HGNC. *Guidelines for human gene nomenclature*. [genenames.org](https://www.genenames.org/about/guidelines/)
+3. Mouse Genome Informatics. *Guidelines for Nomenclature of Genes, Genetic Markers, Alleles, and Mutations in Mouse and Rat*. [informatics.jax.org](https://www.informatics.jax.org/mgihome/nomen/gene.shtml); rekord <i>1110004F10Rik</i>, MGI:1929274: [para z C11orf58](https://www.informatics.jax.org/marker/key/49673).
+4. Madisen L. i in. A robust and high-throughput Cre reporting and characterization system for the whole mouse brain. *Nature Neuroscience* 13, 133–140 (2010). [doi:10.1038/nn.2467](https://doi.org/10.1038/nn.2467)
+5. Feil R., Wagner J., Metzger D., Chambon P. Regulation of Cre recombinase activity by mutated estrogen receptor ligand-binding domains. *Biochemical and Biophysical Research Communications* 237, 752–757 (1997). [doi:10.1006/bbrc.1997.7124](https://doi.org/10.1006/bbrc.1997.7124)
+6. Fernández-Chacón M. i in. iSuRe-Cre is a genetic tool to reliably induce and report Cre-dependent genetic modifications. *Nature Communications* 10, 2262 (2019). [doi:10.1038/s41467-019-10239-4](https://doi.org/10.1038/s41467-019-10239-4)
+7. Hodge R. D. i in. Conserved cell types with divergent features in human versus mouse cortex. *Nature* 573, 61–68 (2019). [doi:10.1038/s41586-019-1506-7](https://doi.org/10.1038/s41586-019-1506-7)
+
+</div>

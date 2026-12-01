@@ -59,11 +59,11 @@ W głęboko sekwencjonowanych pojedynczych komórkach kory myszy wykrywano po ok
 - **Cytoplazma.** Dojrzałe mRNA, już po splicingu. Daje odczyty z egzonów i odczyty przechodzące z egzonu na egzon. To większość użytecznych odczytów.
 - **Jądro.** pre-mRNA z intronami, jądrowe lncRNA i mRNA, które czeka na wyjście. W neuronach kory wzrokowej myszy jądro zawierało od około 20 % transkryptów komórki (duże neurony) do ponad 50 % (małe).
 - **Mitochondria.** RNA z 37 genów `MT-`. W tkankach o małym zużyciu energii stanowi około 5 % mRNA, w sercu prawie 30 %.
-- **Rybosomy.** rRNA, czyli 80–90 % masy RNA. Metody dla mRNA usuwają je już przy przygotowaniu biblioteki (sposoby opisuje <Ch slug="rodzaje-rna">rozdział</Ch>). Co nie zostanie usunięte, daje odczyty, które zajmują miejsce w <T id="sekwencjonowanie">sekwencjonowaniu</T>, a nic nie mówią o <T id="ekspresja">ekspresji</T> genów.
+- **Rybosomy.** rRNA, czyli 80–90 % masy RNA. Metody dla mRNA usuwają je już przy przygotowaniu biblioteki (sposoby opisuje <Ch slug="rodzaje-rna">rozdział</Ch>). Co nie zostanie usunięte, daje odczyty w <T id="sekwencjonowanie">sekwencjonowaniu</T> i zmniejsza pulę odczytów dostępnych do pomiaru <T id="ekspresja">ekspresji</T> przez mRNA.
 
 ## Cała komórka czy samo jądro
 
-Do <T id="scrna-seq">scRNA-seq</T> potrzeba zawiesiny żywych, całych komórek. Tkankę rozbija się na pojedyncze komórki enzymami i mechanicznie (<T id="dysocjacja">dysocjacja</T>). Nie każda tkanka to znosi. Neurony dorosłego mózgu trudno wydobyć w całości, mrożona tkanka po rozmrożeniu nie daje całych komórek, a samo trawienie w 37 °C włącza w części komórek geny odpowiedzi na stres.
+W klasycznych metodach kroplowych <T id="scrna-seq">scRNA-seq</T> opartych na wychwycie mRNA przygotowuje się zawiesinę żywych, całych komórek. Tkankę rozbija się na pojedyncze komórki enzymami i mechanicznie (<T id="dysocjacja">dysocjacja</T>). Nie każda tkanka to znosi. Neurony dorosłego mózgu trudno wydobyć w całości, tkanka zamrożona bez ochrony przed uszkodzeniem błon po rozmrożeniu nie daje dobrej zawiesiny żywych komórek, a samo trawienie w 37 °C włącza w części komórek geny odpowiedzi na stres. Istnieją też metody scRNA-seq dla komórek utrwalonych; ich przygotowanie opisuje <Ch slug="od-organizmu-do-probowki">rozdział</Ch> o próbce.
 
 Alternatywą jest <T id="snrna-seq">snRNA-seq</T>, czyli sekwencjonowanie pojedynczych jąder. Tkankę rozdrabnia się w łagodnym detergencie, który rozpuszcza błonę komórkową, a otoczkę jądrową oszczędza. Rozerwanie błony to <T id="liza">liza</T>. Cytoplazma razem z mitochondriami wypływa, a jądra zostają i trafiają do pomiaru. W ten sposób bada się mrożone próbki z biobanków, także mózg pobrany po śmierci.
 

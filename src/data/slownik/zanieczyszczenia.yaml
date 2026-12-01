@@ -1,0 +1,12 @@
+# Hasła rozdziału „Zanieczyszczenia laboratoryjne”.
+
+profil-str:
+  termin: "profil STR"
+  ang: "STR profile"
+  krotko: "Długości krótkich powtórzeń tandemowych w kilkunastu miejscach genomu. Różnią się między ludźmi, więc służą jak odcisk palca linii komórkowej."
+  zobacz: [powtorzenie-tandemowe, linia-komorkowa]
+
+ksenoprzeszczep:
+  termin: "ksenoprzeszczep (PDX)"
+  ang: "xenograft, patient-derived xenograft"
+  krotko: "Tkanka jednego gatunku przeszczepiona drugiemu, zwykle guz człowieka hodowany w myszy. Próbka zawiera wtedy też komórki myszy."

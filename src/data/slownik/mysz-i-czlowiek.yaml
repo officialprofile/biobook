@@ -1,0 +1,49 @@
+# Hasła rozdziału „Mysz i człowiek”.
+
+ortolog:
+  termin: "ortolog"
+  ang: "ortholog"
+  krotko: "Gen w innym gatunku wywodzący się od tego samego genu wspólnego przodka. Relacja może łączyć jeden gen z jednym albo z kilkoma genami."
+  zobacz: [paralog]
+
+paralog:
+  termin: "paralog"
+  ang: "paralog"
+  krotko: "Gen spokrewniony z drugim genem przez zdarzenie duplikacji, czyli skopiowania genu przodka. Kopie mogą później różnić się funkcją i ekspresją."
+  zobacz: [ortolog]
+
+ensembl-id:
+  termin: "identyfikator Ensembl"
+  ang: "Ensembl stable identifier"
+  krotko: "Identyfikator rekordu genu, transkryptu albo białka w Ensembl. Dla genów człowieka zaczyna się od ENSG, dla myszy od ENSMUSG."
+  zobacz: [symbol-genu, adnotacja]
+
+warunkowy-knockout:
+  termin: "warunkowy knockout"
+  ang: "conditional knockout"
+  krotko: "Wyłączenie funkcji genu ograniczone do wybranych komórek albo czasu, np. przez wycięcie fragmentu allelu enzymem Cre."
+  zobacz: [knockout, cre-lox, allel-flox]
+
+cre-lox:
+  termin: "układ Cre-lox"
+  ang: "Cre-lox system"
+  krotko: "Enzym Cre przebudowuje DNA między dwoma miejscami loxP. Miejsca skierowane zgodnie umożliwiają wycięcie odcinka, a przeciwnie jego odwrócenie."
+  zobacz: [allel-flox, reporter-genetyczny]
+
+allel-flox:
+  termin: "allel floxed"
+  ang: "floxed allele"
+  krotko: "Allel z odcinkiem DNA otoczonym miejscami loxP. Zapis fl/fl oznacza dwie takie kopie genu; sam nie potwierdza zajścia rekombinacji."
+  zobacz: [allel, cre-lox]
+
+reporter-genetyczny:
+  termin: "reporter genetyczny"
+  ang: "genetic reporter"
+  krotko: "Gen dający łatwy do wykrycia sygnał, np. białko fluorescencyjne. Reporter włączony przez Cre może oznaczać komórkę i jej potomków."
+  zobacz: [cre-lox, transgen]
+
+creert2:
+  termin: "CreERT2"
+  ang: "CreERT2"
+  krotko: "Połączenie Cre ze zmienioną częścią receptora estrogenowego. Metabolit tamoksyfenu uruchamia jego aktywność, co pozwala sterować czasem rekombinacji."
+  zobacz: [cre-lox]

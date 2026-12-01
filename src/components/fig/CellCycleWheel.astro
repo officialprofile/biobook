@@ -1,0 +1,131 @@
+---
+// The cell cycle as a ring: G1, S, G2 and M with arc lengths from a typical
+// 24-hour cycle of a human cell in culture (M enlarged), the exit to G0, the
+// three checkpoints, and a cell drawn at each phase with its chromosomes.
+import { Pen, lump, oval } from '../../lib/uklady';
+import { ellipse, spline, type Pt } from '../../lib/sketch';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Cykl komórkowy z punktami kontrolnymi' } = Astro.props;
+const W = 680;
+const H = 330;
+const cx = 262;
+const cy = 170;
+const R = 96;
+const p = new Pen('cc');
+const deg = Math.PI / 180;
+const at = (a: number, rr = R): Pt => [cx + Math.cos(a * deg) * rr, cy + Math.sin(a * deg) * rr];
+
+// arc lengths: M drawn at 24 degrees, the rest in proportion to 11, 8 and 4 hours
+const rest = 360 - 24;
+const span = { M: 24, G1: (rest * 11) / 23, S: (rest * 8) / 23, G2: (rest * 4) / 23 };
+const a0 = { M: -90, G1: -66, S: -66 + span.G1, G2: -66 + span.G1 + span.S };
+const fills = { M: 'var(--rose)', G1: 'var(--sage)', S: 'var(--sky)', G2: 'var(--mustard)' };
+(['G1', 'S', 'G2', 'M'] as const).forEach((k) => {
+  const arc = ellipse(cx, cy, R, R, { from: (a0[k] + 1.5) * deg, sweep: (span[k] - 3) * deg, n: Math.max(6, Math.round(span[k] / 4)) });
+  p.line(arc, 24, fills[k], 0.4, 0);
+});
+p.line(ellipse(cx, cy, R + 13, R + 13, { n: 90 }), 1.2, 'var(--ink-2)', 0.5, 1);
+p.line(ellipse(cx, cy, R - 13, R - 13, { n: 80 }), 1.2, 'var(--ink-2)', 0.5, 1);
+// direction of travel
+p.arrow(ellipse(cx, cy, R - 30, R - 30, { from: 10 * deg, sweep: 50 * deg, n: 16 }), 1.4, 'var(--ink-3)', 7);
+
+// phase names inside the ring
+const mid = (k: keyof typeof span) => a0[k] + span[k] / 2;
+const inner: [keyof typeof span, string, string][] = [
+  ['G1', 'G1', '≈ 11 h'],
+  ['S', 'S', '≈ 8 h'],
+  ['G2', 'G2', '≈ 4 h'],
+];
+inner.forEach(([k, n, h]) => {
+  const [x, y] = at(mid(k), R - 50);
+  p.text(x, y, { t: n, b: true }, 'lbl', 'middle', 'font-size="17"');
+  p.text(x, y + 15, h, 'lbl-s', 'middle');
+});
+p.text(cx + 52, 64, { t: 'M', b: true }, 'lbl', 'start', 'font-size="17"');
+p.text(cx + 74, 64, '≈ 1 h', 'lbl-s');
+
+// checkpoints: dark bars across the ring
+const gate = (a: number) => p.line([at(a, R - 16), at(a, R + 16)], 4.2, 'var(--ink)', 0.2, 1);
+const g1s = a0.S;
+const g2m = a0.M + 360;
+const spindle = a0.M + 15;
+[g1s, g2m, spindle].forEach(gate);
+const note = (a: number, tx: number, ty: number, runs: string, anchor: 'start' | 'end' = 'start') => {
+  const from = at(a, R + 18);
+  p.line(spline([from, [(from[0] + tx) / 2, ty - 4], [tx + (anchor === 'start' ? -4 : 4), ty - 4]], false, 8), 1, 'var(--ink-3)', 0.3, 1);
+  p.text(tx, ty, runs, 'lbl-s', anchor);
+};
+note(g1s, 200, 312, 'punkt kontrolny G1/S', 'end');
+note(g2m, cx - 16, 26, 'punkt kontrolny G2/M', 'end');
+note(spindle, cx + 40, 26, 'punkt kontrolny wrzeciona');
+
+// G0: leaving the cycle from G1
+const g0from = at(-14, R + 14);
+const g0: Pt = [560, 124];
+p.arrow(spline([g0from, [g0from[0] + 60, g0[1] - 12], [g0[0] - 24, g0[1] - 4]], false, 8), 1.5, 'var(--ink-2)', 8);
+p.arrow(spline([[g0[0] - 22, g0[1] + 10], [g0from[0] + 70, g0[1] + 22], [at(6, R + 16)[0] + 2, at(6, R + 16)[1]]], false, 8), 1.5, 'var(--ink-2)', 8);
+
+// cells at each phase
+const chrom = (x: number, y: number, len: number, rot: number, fill: string, sister = false) => {
+  const c = Math.cos(rot);
+  const s = Math.sin(rot);
+  const seg = (dx: number): Pt[] => [[x - c * len / 2 - s * dx, y - s * len / 2 + c * dx], [x + c * len / 2 - s * dx, y + s * len / 2 + c * dx]];
+  if (!sister) return p.line(seg(0), 3.6, fill, 0.2, 1);
+  p.line([[x - c * len / 2 - s * 2.4, y - s * len / 2 + c * 2.4], [x, y], [x + c * len / 2 - s * 2.4, y + s * len / 2 + c * 2.4]], 3.2, fill, 0.2, 1);
+  p.line([[x - c * len / 2 + s * 2.4, y - s * len / 2 - c * 2.4], [x, y], [x + c * len / 2 + s * 2.4, y + s * len / 2 - c * 2.4]], 3.2, fill, 0.2, 1);
+};
+const cellAt = (x: number, y: number, r: number, seed: string, nucleus = true) => {
+  p.shape(lump(x, y, r, r * 0.92, seed, 0.05), 'var(--oat)', 1.4);
+  if (nucleus) p.shape(lump(x, y, r * 0.6, r * 0.56, seed + 'n', 0.06), 'var(--lav)', 1.1);
+};
+// G1: one pair of homologous chromosomes, one copy each
+{
+  const [x, y] = [cx + 176, cy + 86];
+  cellAt(x, y, 30, 'c1');
+  chrom(x - 5, y - 2, 21, 1.2, 'var(--accent)');
+  chrom(x + 6, y + 1, 21, 1.4, 'var(--denim)');
+  p.text(x, y + 46, '2 kopie DNA', 'lbl-s', 'middle');
+}
+// S: copying, half of each chromosome doubled
+{
+  const [x, y] = [cx - 168, cy + 84];
+  cellAt(x, y, 30, 'c2');
+  chrom(x - 6, y - 1, 21, 1.2, 'var(--accent)', true);
+  chrom(x + 6, y + 1, 21, 1.4, 'var(--denim)');
+  p.text(x, y + 46, [{ t: 'PCNA, MCM2', i: true }], 'lbl-s', 'middle');
+}
+// G2: sister chromatids
+{
+  const [x, y] = [cx - 168, cy - 92];
+  cellAt(x, y, 30, 'c3');
+  chrom(x - 6, y - 1, 21, 1.2, 'var(--accent)', true);
+  chrom(x + 7, y + 1, 21, 1.4, 'var(--denim)', true);
+  p.text(x, y + 46, '4 kopie DNA', 'lbl-s', 'middle');
+}
+// M: chromosomes pulled apart, the cell pinching in two
+{
+  const x = cx + 176;
+  const y = 62;
+  const body: Pt[] = spline([[x - 30, y], [x - 22, y - 17], [x, y - 10], [x + 22, y - 17], [x + 30, y], [x + 22, y + 17], [x, y + 10], [x - 22, y + 17]], true, 8);
+  p.shape(body, 'var(--oat)', 1.4);
+  p.line([[x - 24, y], [x + 24, y]], 0.9, 'var(--ink-3)', 0.2, 1);
+  chrom(x - 13, y - 4, 10, 1.3, 'var(--accent)');
+  chrom(x - 15, y + 4, 10, 1.5, 'var(--denim)');
+  chrom(x + 13, y - 4, 10, 1.8, 'var(--accent)');
+  chrom(x + 15, y + 4, 10, 1.6, 'var(--denim)');
+  p.text(x, y + 32, [{ t: 'TOP2A, MKI67', i: true }], 'lbl-s', 'middle');
+}
+// G0 cell
+cellAt(g0[0] + 12, g0[1] + 2, 22, 'c0');
+chrom(g0[0] + 8, g0[1], 12, 1.2, 'var(--accent)');
+chrom(g0[0] + 16, g0[1] + 3, 12, 1.4, 'var(--denim)');
+p.text(g0[0] + 42, g0[1] - 4, { t: 'G0', b: true }, 'lbl', 'start', 'font-size="17"');
+p.text(g0[0] + 42, g0[1] + 12, 'spoczynek', 'lbl-s');
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={p.out()} />
+</svg>

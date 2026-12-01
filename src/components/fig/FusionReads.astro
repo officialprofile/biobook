@@ -1,0 +1,84 @@
+---
+// Reads from a fusion transcript (5′ part of BCR joined to ABL1). Junction
+// (split) reads cross the fusion point; discordant pairs have one mate on
+// each side without crossing it; ordinary pairs sit on one side. Below, where
+// the pieces land in the genome: chromosome 22 and chromosome 9.
+import { ink, roundRect, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Odczyty z transkryptu fuzyjnego' } = Astro.props;
+const p = new Pen('fr');
+const A = 'var(--rose)';
+const B = 'var(--sky)';
+const tx0 = 70;
+const tx1 = 610;
+const J = 340; // fusion point on the transcript
+const ty = 210;
+// transcript: exons as a continuous bar coloured by origin
+p.shape(roundRect(tx0, ty, J - tx0, 18, 4), A, 1.6, 0.4);
+p.shape(roundRect(J, ty, tx1 - J, 18, 4), B, 1.6, 0.4);
+const RL = 74;
+const read = (x: number, y: number, fwd = true) => {
+  const segs: { a: number; b: number; fill: string }[] = [];
+  if (x < J && x + RL > J) segs.push({ a: x, b: J, fill: A }, { a: J, b: x + RL, fill: B });
+  else segs.push({ a: x, b: x + RL, fill: x + RL <= J ? A : B });
+  segs.forEach((s, k) => {
+    const tipR = fwd && k === segs.length - 1;
+    const tipL = !fwd && k === 0;
+    const pts: Pt[] = [[s.a + (tipL ? 5 : 0), y], [s.b - (tipR ? 5 : 0), y], [s.b, y + 4], [s.b - (tipR ? 5 : 0), y + 8], [s.a + (tipL ? 5 : 0), y + 8], [s.a, y + 4], [s.a + (tipL ? 5 : 0), y]];
+    p.fill(pts, s.fill, undefined, 0.05, [0, 0]);
+  });
+  p.outline(roundRect(x, y, RL, 8, 2), 'var(--ink-2)', 0.9, 0.1);
+};
+const pair = (x1: number, x2: number, y: number) => {
+  read(x1, y, true);
+  read(x2, y, false);
+  p.line([[x1 + RL + 3, y + 4], [x2 - 3, y + 4]], 'var(--ink-3)', 0.9, 0.1, 0);
+};
+// split reads (cross J)
+const splitY = [40, 54, 68];
+[J - 30, J - 52, J - 14].forEach((x, i) => read(x, splitY[i], i % 2 === 0));
+// discordant pairs (one mate each side)
+const discY = [106, 120, 134];
+[[J - 150, J + 60], [J - 110, J + 34], [J - 190, J + 96]].forEach(([a, b], i) => pair(a, b, discY[i]));
+// ordinary pairs
+pair(tx0 + 10, tx0 + 120, 170);
+// fusion point line
+p.line([[J, 26], [J, ty + 26]], 'var(--accent)', 1.6, 0.2, 0.5);
+// genome below: chr22 with BCR, chr9 with ABL1; the split read in two pieces
+const gy1 = 306;
+const gy2 = 356;
+p.line([[60, gy1], [330, gy1]], 'var(--ink-2)', 2, 0.4, 1);
+p.line([[350, gy2], [620, gy2]], 'var(--ink-2)', 2, 0.4, 1);
+p.shape(roundRect(170, gy1 - 7, 120, 14, 3), A, 1.2, 0.3);
+p.shape(roundRect(410, gy2 - 7, 140, 14, 3), B, 1.2, 0.3);
+// split read pieces in the genome
+const s1: Pt[] = [[260, gy1 - 22], [290, gy1 - 22]];
+const s2: Pt[] = [[410, gy2 - 22], [454, gy2 - 22]];
+p.fill(roundRect(s1[0][0], s1[0][1] - 4, 30, 8, 2), A, undefined, 0.05, [0, 0]);
+p.fill(roundRect(s2[0][0], s2[0][1] - 4, 44, 8, 2), B, undefined, 0.05, [0, 0]);
+const link: Pt[] = [[290, gy1 - 22], [350, gy1 - 40], [410, gy2 - 22]];
+const linkD = ink(link, { size: 1.2, seed: 'fr-link', amp: 0.3, taper: 1 });
+const H = 388;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <path d={linkD} fill="var(--ink-3)" />
+  <text class="lbl-s" x={tx0} y={splitY[1] + 8}>odczyty przez złącze</text>
+  <text class="lbl-s" x={tx0} y={discY[0] + 2}>pary rozdzielone</text>
+  <text class="lbl-s" x={tx0 + 2 * RL + 130} y="178">zwykła para</text>
+  <text class="lbl-b" x={tx0 - 8} y={ty + 13} text-anchor="end">mRNA</text>
+  <text class="lbl" x={(tx0 + J) / 2} y={ty + 14}>BCR</text>
+  <text class="lbl" x={(J + tx1) / 2} y={ty + 14}>ABL1</text>
+  <text class="hand" x={J} y="20" text-anchor="middle" fill="var(--accent)">złącze fuzji</text>
+  <text class="lbl-b" x="52" y={gy1 + 5} text-anchor="end">chr22</text>
+  <text class="lbl-b" x="342" y={gy2 + 5} text-anchor="end">chr9</text>
+  <text class="lbl-s" x="230" y={gy1 + 24} text-anchor="middle">gen BCR</text>
+  <text class="lbl-s" x="480" y={gy2 + 24} text-anchor="middle">gen ABL1</text>
+  <text class="hand" x="350" y={gy1 - 50} text-anchor="middle">jeden odczyt w dwóch miejscach genomu</text>
+</svg>

@@ -1,0 +1,115 @@
+# Hasła rozdziału „Bakterie i wirusy w danych”.
+
+prokariot:
+  termin: "prokariont"
+  ang: "prokaryote"
+  krotko: "Organizm bez jądra komórkowego: bakteria albo archeon. Jego DNA leży w cytoplazmie."
+  zobacz: [nukleoid]
+
+nukleoid:
+  termin: "nukleoid"
+  ang: "nucleoid"
+  krotko: "Obszar cytoplazmy bakterii, w którym leży zwinięty chromosom. Nie otacza go żadna błona."
+  zobacz: [prokariot]
+
+plazmid:
+  termin: "plazmid"
+  ang: "plasmid"
+  krotko: "Mała, zwykle kolista cząsteczka DNA bakterii, kopiowana niezależnie od chromosomu. Często niesie geny oporności na antybiotyki."
+
+operon:
+  termin: "operon"
+  ang: "operon"
+  krotko: "Kilka sąsiednich genów bakterii przepisywanych z jednego promotora na jedną cząsteczkę mRNA."
+  zobacz: [policistronowy, promotor]
+
+rrna-16s:
+  termin: "16S rRNA"
+  ang: "16S rRNA"
+  krotko: "rRNA małej podjednostki rybosomu bakterii i archeonów, około 1500 nukleotydów. Jego gen służy do rozpoznawania bakterii."
+  dlugo: "Gen 16S rRNA ma odcinki prawie takie same u wszystkich bakterii, do których przyłącza się primery PCR, i dziewięć regionów zmiennych (V1–V9), których sekwencja różni rodzaje i gatunki. Liczba kopii genu w genomie waha się od 1 do 15."
+  zobacz: [region-zmienny, amplikon]
+
+region-zmienny:
+  termin: "region zmienny (V1–V9)"
+  ang: "hypervariable region"
+  krotko: "Jeden z dziewięciu odcinków genu 16S rRNA, które różnią się między bakteriami. Krótkie odczyty obejmują zwykle jeden lub dwa."
+  zobacz: [rrna-16s]
+
+metagenomika:
+  termin: "metagenomika"
+  ang: "metagenomics"
+  krotko: "Sekwencjonowanie DNA wszystkich organizmów w próbce naraz, bez hodowania ich w laboratorium."
+  zobacz: [sekwencjonowanie-shotgun, rrna-16s]
+
+sekwencjonowanie-shotgun:
+  termin: "sekwencjonowanie shotgun"
+  ang: "shotgun sequencing"
+  krotko: "Sekwencjonowanie losowych fragmentów całego DNA próbki. W metagenomice daje odczyty ze wszystkich genomów, łącznie z gospodarzem."
+  zobacz: [metagenomika]
+
+klasyfikacja-taksonomiczna:
+  termin: "klasyfikacja taksonomiczna"
+  ang: "taxonomic classification"
+  krotko: "Przypisanie odczytowi organizmu, z którego pochodzi, przez porównanie z bazą genomów. Robią to np. Kraken 2 i MetaPhlAn."
+  zobacz: [takson, k-mer]
+
+takson:
+  termin: "takson"
+  ang: "taxon"
+  krotko: "Grupa organizmów w drzewie systematyki: gatunek, rodzaj, rodzina i wyższe. Każdy ma w bazie NCBI numer (taxid)."
+
+k-mer:
+  termin: "k-mer"
+  ang: "k-mer"
+  krotko: "Słowo długości k wycięte z sekwencji. Odczyt długości L ma L − k + 1 nachodzących na siebie k-merów."
+
+lca:
+  termin: "najniższy wspólny przodek (LCA)"
+  ang: "lowest common ancestor"
+  krotko: "Najniżej położony takson w drzewie, który obejmuje wszystkie podane organizmy. Dla E. coli i Shigella to ich rodzina."
+  zobacz: [takson]
+
+obfitosc-wzgledna:
+  termin: "udział względny"
+  ang: "relative abundance"
+  krotko: "Część wszystkich odczytów próbki przypadająca na jeden takson. Udziały wszystkich taksonów sumują się do 1."
+  zobacz: [dane-kompozycyjne]
+
+dane-kompozycyjne:
+  termin: "dane kompozycyjne"
+  ang: "compositional data"
+  krotko: "Dane, w których liczy się tylko proporcja części, bo suma jest stała. Wzrost jednej części obniża udziały pozostałych."
+  zobacz: [obfitosc-wzgledna, clr]
+
+integracja-wirusa:
+  termin: "integracja wirusa"
+  ang: "viral integration"
+  krotko: "Wbudowanie DNA wirusa w chromosom komórki. Wirus przechodzi wtedy do komórek potomnych razem z chromosomem."
+
+epizom:
+  termin: "epizom"
+  ang: "episome"
+  krotko: "Cząsteczka DNA, np. genom wirusa, która trwa w jądrze obok chromosomów, nie wbudowując się w nie."
+
+latencja:
+  termin: "latencja wirusa"
+  ang: "viral latency"
+  krotko: "Stan, w którym wirus trwa w komórce, wyraża tylko kilka genów i nie wytwarza nowych cząstek."
+
+linia-limfoblastoidalna:
+  termin: "linia limfoblastoidalna (LCL)"
+  ang: "lymphoblastoid cell line"
+  krotko: "Limfocyty B unieśmiertelnione w hodowli wirusem Epsteina-Barr. Każda komórka niesie wiele kopii DNA wirusa."
+  zobacz: [linia-komorkowa, epizom]
+
+spolecznosc-wzorcowa:
+  termin: "społeczność wzorcowa"
+  ang: "mock community"
+  krotko: "Mieszanina znanych drobnoustrojów w znanych proporcjach. Przechodzi przez wszystkie etapy razem z próbkami i pokazuje, co metoda gubi lub zawyża."
+  zobacz: [kontrola-negatywna]
+
+kontrola-negatywna:
+  termin: "kontrola negatywna"
+  ang: "negative control, blank"
+  krotko: "Probówka bez próbki, np. z samą wodą, przygotowana tymi samymi odczynnikami co próbki. Jej odczyty pokazują DNA z odczynników i z otoczenia."

@@ -3,15 +3,22 @@
 // Run `init` once, when the element first comes near the viewport.
 export function onVisible(el: Element, init: () => void) {
   if (!('IntersectionObserver' in window)) return init();
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    io.disconnect();
+    window.removeEventListener('beforeprint', start);
+    init();
+  };
   const io = new IntersectionObserver(
     (entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        io.disconnect();
-        init();
-      }
+      if (entries.some((e) => e.isIntersecting)) start();
     },
     { rootMargin: '300px' },
   );
+  // Printing also needs widgets further down the chapter, before any scroll.
+  window.addEventListener('beforeprint', start);
   io.observe(el);
 }
 

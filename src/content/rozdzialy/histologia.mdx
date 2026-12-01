@@ -1,0 +1,164 @@
+---
+lead: "Obok danych przestrzennych i wyników z bloków parafinowych prawie zawsze leży zdjęcie skrawka barwionego H&E. Żeby połączyć liczby z obrazem, trzeba rozpoznać na nim podstawowe tkanki, kilka struktur i najczęstsze artefakty."
+math: true
+---
+import TissueTypes from '../../components/fig/TissueTypes.astro';
+import HeZoom from '../../components/fig/HeZoom.astro';
+import HistoArtefacts from '../../components/fig/HistoArtefacts.astro';
+import IhcVsIf from '../../components/fig/IhcVsIf.astro';
+
+W danych przestrzennych zdjęcie <T id="skrawek">skrawka</T> służy do kilku rzeczy naraz. Program bierze pod uwagę tylko <T id="plamka">plamki</T>, czyli punkty pomiaru, które leżą pod tkanką. Patolog zaznacza na zdjęciu guz, tkankę wokół niego i obszary obumarłe, a analiza porównuje potem <T id="ekspresja">ekspresję</T> genów między tymi obszarami.
+
+Zdjęcie tłumaczy też dziwne wyniki. Plamki nad fałdem, gdzie tkanka leży podwójnie, mają więcej cząsteczek RNA, a plamki nad pęknięciem prawie żadnych. Jak powstaje skrawek i jak działa <T id="barwienie-he">barwienie H&E</T>, opisuje <Ch slug="ffpe">rozdział</Ch>.
+
+## Skala i powiększenie
+
+Pod mikroskopem powiększenie określa obiektyw: 4×, 10×, 20× albo 40×. W obrazie cyfrowym skalę podaje rozmiar piksela w mikrometrach. Skaner Aperio AT2 zapisuje obraz „20×” z rozdzielczością 0,5 µm na piksel, a „40×” z rozdzielczością 0,25 µm, ale inne skanery przy tej samej nazwie powiększenia dają inne wartości (Patel i in. 2021). Rozmiar piksela trzeba więc brać z metadanych pliku. Wbudowaną linijką jest <T id="erytrocyt">erytrocyt</T>, krwinka czerwona o średnicy 7–8 µm, obecna w większości naczyń (Mescher 2021).
+
+Publiczny obraz H&E raka piersi z zestawu Visium dla tkanki FFPE (10x Genomics) ma 27 452 × 25 233 pikseli. Nagłówek pliku TIFF opisuje go jako skan „20x” i podaje 29 000 pikseli na centymetr, czyli 0,345 µm na piksel, a nie 0,5 µm jak w skanerze Aperio. Ten sam wynik daje siatka plamek: na szkiełku Visium leżą co 100 µm (10x Genomics, CG000686), a w tym obrazie sąsiednie plamki dzieli 290 pikseli. Pole `spot_diameter_fullres` w pliku `scalefactors_json.json` podaje średnicę umownej plamki 65 µm (dokumentacja Space Ranger). Kto podzieli 55 µm przez tę liczbę pikseli, dostanie tu 0,29 µm zamiast 0,345 µm. Cały obraz obejmuje 9,5 × 8,7 mm. Nieskompresowany zajmuje 2,08 GB, a jako TIFF z kompresją JPEG 103 MB. Plamka o średnicy 55 µm zajmuje w nim koło o średnicy około 160 pikseli.
+
+<Figure caption="Publiczny obraz H&E raka piersi (10x Genomics, Visium FFPE, CC BY 4.0) w trzech powiększeniach. Pomarańczowa ramka wskazuje pole następnego panelu. Opisy pól nie są oceną patologa.">
+  <HeZoom />
+</Figure>
+
+Skrawek czyta się od ogółu do szczegółu. W małym powiększeniu widać układ tkanki: gdzie są przewody, gdzie tłuszcz, gdzie skupiska komórek. Dopiero w dużym powiększeniu widać pojedyncze jądra. Okrągłe, fioletowe gniazda na pierwszym panelu to najpewniej przewody wypełnione komórkami raka (rak in situ, według nazwy zestawu). Na trzecim widać różnicę między wydłużonymi jądrami komórek tkanki łącznej a dużymi, okrągłymi jądrami komórek raka.
+
+## Cztery podstawowe tkanki
+
+Struktury barwione hematoksyliną patolog nazywa <T id="zasadochlonnosc">zasadochłonnymi</T>: kwasy nukleinowe są kwaśne i wiążą barwnik, który zachowuje się jak zasada. Zasadochłonne są jądra, ale też cytoplazma z dużą liczbą <T id="rybosom">rybosomów</T>. Struktury bogate w białka, różowe od eozyny, są kwasochłonne. Z tych dwóch kolorów, kształtu jąder i ich ułożenia rozpoznaje się cztery podstawowe tkanki (Mescher 2021).
+
+<Figure caption="Stylizowane pola H&E, każde o szerokości 80 µm, i komórki krwi w tej samej skali.">
+  <TissueTypes />
+</Figure>
+
+- **<T id="nablonek">Nabłonek</T>.** Pokrywa powierzchnie ciała, wyściela przewody i jamy narządów oraz tworzy <T id="gruczol">gruczoły</T>. Komórki leżą ciasno obok siebie, w jednej albo w wielu warstwach, na cienkiej błonie podstawnej, która oddziela je od tkanki pod spodem. Jądra układają się w rzędy. Z nabłonka wywodzi się około 80 % nowotworów złośliwych człowieka, nazywanych rakami (Alberts i in. 2022).
+- **<T id="tkanka-laczna">Tkanka łączna</T>.** Ma mało komórek i dużo <T id="kolagen">kolagenu</T> między nimi: różowe, faliste włókna z rzadko rozrzuconymi, wydłużonymi jądrami <T id="fibroblast">fibroblastów</T>. Do tkanki łącznej należą też tłuszcz, kość i chrząstka, a biegną w niej naczynia.
+- **<T id="tkanka-miesniowa">Tkanka mięśniowa</T>.** Silnie różowa. Mięsień szkieletowy tworzą długie włókna z poprzecznymi prążkami i wieloma jądrami przy brzegu. Komórki mięśnia sercowego są rozgałęzione i mają jądro w środku. Mięsień gładki, w ścianach naczyń i jelit, tworzą wrzecionowate komórki z wydłużonym jądrem.
+- **<T id="tkanka-nerwowa">Tkanka nerwowa</T>.** Neurony mają duże ciało komórki z okrągłym, jasnym jądrem i ciemnym <T id="jaderko">jąderkiem</T>, a ich cytoplazma jest fioletowa od rybosomów. Wokół leżą małe, ciemne jądra komórek <T id="glej">glejowych</T>, które wspierają neurony.
+
+Tło tkanki nerwowej tworzy <T id="neuropil">neuropil</T>, różowa, drobnowłóknista masa wypustek neuronów i komórek glejowych. W siatkówce oka ciała komórek układają się w trzy warstwy jąder, które na skrawku widać jako ciemne pasy, rozdzielone różowymi warstwami połączeń między neuronami (Hoon i in. 2014).
+
+Krew i komórki odpornościowe rozpoznaje się po jądrze. Erytrocyt nie ma jądra i jest jaskrawoczerwony. Limfocyt to prawie samo małe, okrągłe, ciemne jądro. <T id="neutrofil">Neutrofil</T> ma jądro podzielone na płaty, <T id="eozynofil">eozynofil</T> czerwone ziarnistości.
+
+<T id="komorka-plazmatyczna">Komórka plazmatyczna</T>, która wytwarza <T id="przeciwcialo">przeciwciała</T>, ma jądro przesunięte na bok i fioletową cytoplazmę. <T id="makrofag">Makrofag</T> jest duży, z obfitą, bladą cytoplazmą.
+
+## Struktury, które warto rozpoznać
+
+- **Gruczoły i przewody.** Pierścień komórek nabłonka wokół pustego światła, czyli wnętrza przewodu albo gruczołu.
+- **Naczynia.** Światło wyścielone jedną warstwą płaskich komórek <T id="srodblonek">śródbłonka</T>, często z erytrocytami w środku.
+- **Grudki chłonne.** <T id="grudka-chlonna">Grudka chłonna</T> to okrągłe, zwarte skupisko limfocytów, często z jaśniejszym środkiem. Leżą w węzłach chłonnych, śledzionie, błonie śluzowej jelita, a także w guzach.
+- **<T id="martwica">Martwica</T>.** Obumarła tkanka: różowa, bezpostaciowa masa, w której jąder nie ma albo są rozbite na drobne okruchy. Często leży w środku guza, w miejscach źle zaopatrzonych w tlen (<T id="niedotlenienie">niedotlenienie</T>).
+- **Tłuszcz.** Puste, białe pęcherze o cienkich ściankach; dlaczego puste, wyjaśnia <Ch slug="ffpe">rozdział</Ch>.
+- **Krwotok.** Erytrocyty poza naczyniami, czerwone pola bez struktury.
+
+W guzie patolog odróżnia trzy rzeczy. Komórki nowotworu mają zwykle większe jądra o nieregularnym kształcie i wyraźnych jąderkach, wysoki <T id="stosunek-jadrowo-cytoplazmatyczny">stosunek jądra do cytoplazmy</T>, leżą ciasno i często się dzielą. <T id="zrab">Zrąb</T> guza to tkanka łączna, która go podtrzymuje: fibroblasty, kolagen i naczynia. <T id="naciek-zapalny">Naciek zapalny</T> to komórki odpornościowe, najczęściej limfocyty, w zrębie albo między komórkami nowotworu.
+
+Plamka Visium obejmuje fragmenty wielu komórek, więc w danych wiele plamek miesza sygnał wszystkich trzech składników. Jak rozkłada się taki sygnał, opisuje <Ch slug="transkryptomika-przestrzenna">rozdział</Ch>. Odsetek komórek nowotworu w próbce zmienia też siłę sygnału <T id="zmiana-liczby-kopii">zmian liczby kopii</T> (<Ch slug="liczba-kopii">rozdział</Ch>).
+
+## Adnotacja patologa
+
+Patolog zaznacza obszary na obrazie całego szkiełka, na przykład w programie QuPath (Bankhead i in. 2017), i zapisuje je jako wielokąty. Takie obrysy stają się etykietami plamek albo komórek.
+
+<Figure caption="Stylizowany skrawek z czterema obszarami, które patolog zaznaczyłby osobno.">
+  <TissueSection seed="histo" />
+</Figure>
+
+Etykieta od patologa to ocena człowieka, a ludzie się różnią. W badaniu Elmore i współpracowników (2015) 115 patologów oceniało biopsje piersi z zestawu 240 przypadków, po 60 na osobę. Z rozpoznaniem ustalonym przez zespół ekspertów zgadzało się 75,3 % wszystkich ocen: 96 % przy raku inwazyjnym, ale tylko 48 % przy zmianach nietypowych, na granicy między łagodnymi a nowotworowymi. Granice obszarów rysowane ręcznie też różnią się między osobami.
+
+## Artefakty
+
+Część tego, co widać na skrawku, powstała przy pobraniu, krojeniu albo barwieniu (Taqi i in. 2018).
+
+<Figure caption="Sześć częstych artefaktów na stylizowanych polach H&E.">
+  <HistoArtefacts />
+</Figure>
+
+- **Fałd.** Skrawek złożył się na szkiełku i leży podwójnie. Pas jest ciemniejszy, a plamki nad nim zbierają RNA z dwóch warstw.
+- **Rozdarcie.** Pęknięcie bez tkanki. Plamki nad nim mają mało cząsteczek, a <T id="segmentacja-komorek">segmentacja komórek</T> nie ma tam czego znaleźć.
+- **Pęcherzyk powietrza.** Bańka pod szkiełkiem nakrywkowym daje ciemny pierścień i rozmyty obraz w środku.
+- **Brzeg.** Na brzegu wycinka komórki bywają zgniecione albo przypalone narzędziem chirurgicznym, a wysychający brzeg skrawka barwi się mocniej.
+- **Nierówne barwienie.** Część skrawka jest bledsza, część ciemniejsza, przez różną grubość skrawka albo nierówny kontakt z odczynnikami.
+- **Odklejona tkanka.** Fragment skrawka odkleił się przy płukaniu: brakuje go albo leży przesunięty i pomarszczony. Na obrazie zrobionym po pomiarze przestrzennym taki fragment nie pokrywa się z miejscem, w którym zmierzono RNA.
+
+## Barwienie przeciwciałami
+
+H&E pokazuje kształt komórek, ale nie mówi, które białko w nich jest. Do tego służy barwienie przeciwciałami rozpoznającymi wybrane białko (<T id="immunobarwienie">immunobarwienie</T>).
+
+<Figure caption="Stylizowane pole: gniazdo komórek raka z limfocytami wokół. Ten sam układ komórek w obu panelach.">
+  <IhcVsIf />
+</Figure>
+
+W <T id="immunohistochemia">immunohistochemii</T> (IHC) przeciwciało przyłącza się do białka w skrawku, a do niego drugie przeciwciało z enzymem. Enzym zamienia bezbarwny <T id="chromogen">chromogen</T>, najczęściej DAB, w brązowy osad, który zostaje w miejscu białka. Resztę skrawka barwi się słabo hematoksyliną, więc jądra są niebieskie (Magaki i in. 2019). Brązowy kolor pokazuje, czy białko jest w komórce i gdzie: na błonie, w cytoplazmie albo w jądrze. Wynik często podaje się jako odsetek komórek z brązowym barwieniem. Oznaczenie receptora estrogenu w raku piersi uznaje się za dodatnie, gdy barwi się co najmniej 1 % jąder komórek nowotworu (Hammond i in. 2010).
+
+W <T id="immunofluorescencja">immunofluorescencji</T> (IF) przeciwciała niosą <T id="fluorochrom">fluorochromy</T>, które świecą na czarnym tle, każdy w swoim kolorze. Jądra barwi <T id="dapi">DAPI</T>, barwnik przyłączający się do DNA bogatego w pary A–T (Kapuscinski 1995). Mikroskop zapisuje każdy kolor jako osobny kanał w skali szarości; barwy na zdjęciu są nadane później. Zwykły mikroskop fluorescencyjny rozdziela w jednej rundzie barwienia około czterech kolorów (Lin i in. 2018).
+
+Metody cykliczne barwią, fotografują i wygaszają ten sam skrawek wiele razy: t-CyCIF daje do 60 białek na jednym skrawku FFPE (Lin i in. 2018), a CODEX odczytuje przeciwciała po doczepionych do nich <T id="barkod">barkodach</T> DNA (Goltsev i in. 2018). Białka w tkance mierzy też obrazowanie <T id="spektrometria-mas">spektrometrią mas</T> (<Ch slug="spektrometria-mas">rozdział</Ch>). Ilość białka nie zawsze idzie w parze z ilością RNA (<Ch slug="bialka">rozdział</Ch>), więc barwienie przeciwciałem i pomiar RNA w tym samym miejscu mogą się różnić.
+
+## Obrazy całych szkiełek
+
+Skaner fotografuje szkiełko w tysiącach pól i skleja je w jeden <T id="wsi">obraz całego szkiełka</T> (WSI). Każdy producent ma własny format: SVS (Aperio, oparty na TIFF), NDPI (Hamamatsu), MRXS (3DHISTECH). Biblioteka OpenSlide czyta większość z nich jednym interfejsem (Goode i in. 2013).
+
+Duże obrazy zapisuje się jako <T id="piramida-obrazu">piramidę</T>: ten sam obraz w kilku rozdzielczościach, pełnej i kolejnych, zmniejszonych na przykład 4 i 16 razy, każda pocięta na kafelki. Przeglądarka pobiera tylko kafelki widocznego fragmentu w potrzebnej rozdzielczości, więc obraz wielkości kilku gigabajtów przewija się płynnie.
+
+Otwarty format <T id="ome-tiff">OME-TIFF</T> zapisuje obraz razem z metadanymi, w tym rozmiarem piksela, i może zawierać piramidę (Besson i in. 2019). Plik z rysunku wyżej ma tylko jeden poziom, więc przy każdym oddaleniu przeglądarka musi przeczytać i pomniejszyć cały obraz. Taki plik warto zapisać jako piramidalny OME-TIFF, na przykład w programie QuPath (Bankhead i in. 2017).
+
+## Kolor i segmentacja
+
+Ten sam rodzaj tkanki wychodzi na zdjęciu w innych odcieniach zależnie od laboratorium, partii odczynników i skanera. Model uczony na obrazach z jednego szpitala może przez to gorzej działać na obrazach z innego. Normalizacja koloru dopasowuje obrazy do wzorca. Metoda Reinharda wyrównuje średnią i rozrzut każdego kanału w przestrzeni barw lαβ, w której kanały są prawie od siebie niezależne (Reinhard i in. 2001). Metody Macenki (Macenko i in. 2009) i Vahadane (Vahadane i in. 2016) najpierw szacują osobno kolor hematoksyliny i eozyny w danym obrazie, a potem zamieniają je na kolory wzorca.
+
+Rozdzielenie barwników opiera się na prawie Lamberta-Beera. Intensywność $I$ światła, które przeszło przez barwnik, zamienia się na gęstość optyczną:
+
+$$
+OD = -\log_{10}\left(\frac{I}{I_0}\right),
+$$
+
+gdzie $I_0$ to jasność tła bez tkanki. W gęstości optycznej barwniki sumują się liniowo, więc obraz RGB da się rozłożyć na najwyżej trzy barwniki, na przykład hematoksylinę i eozynę w H&E albo hematoksylinę i DAB w IHC. To <T id="dekonwolucja-barwnikow">dekonwolucja barwników</T> (Ruifrok i Johnston 2001). Kanał hematoksyliny to w praktyce mapa jąder.
+
+Segmentacja wyznacza na obrazie obrys każdego jądra albo komórki. StarDist przewiduje odległości od punktu wewnątrz jądra do jego brzegu w wielu kierunkach i łączy końce tych promieni w wielokąt (Schmidt i in. 2018). Cellpose jest jednym modelem do wielu rodzajów obrazów (Stringer i in. 2021), a HoVer-Net jednocześnie wyznacza jądra w H&E i przypisuje im typ (Graham i in. 2019). W H&E jądra widać dobrze, a granice między komórkami słabo, więc obrys komórki przybliża się zwykle jądrem powiększonym o stałą odległość. Nałożenie obrazu na współrzędne pomiaru przestrzennego i segmentację w tych metodach opisuje <Ch slug="transkryptomika-przestrzenna">rozdział</Ch>.
+
+## Jak to wygląda w danych
+
+- **Fałd.** Pas plamek z wyraźnie większą liczbą cząsteczek i z mieszaniną typów komórek z dwóch warstw.
+- **Rozdarcie i brzeg.** Plamki z bardzo małą liczbą cząsteczek przy pęknięciach i na obrzeżu tkanki.
+- **Martwica.** Obszar z mało wykrytymi genami i z genami odpowiedzi na niedotlenienie wokół niego.
+- **Krwotok.** Geny <T id="hemoglobina">hemoglobiny</T>, <i>HBB</i> i <i>HBA1</i>, w wielu plamkach naraz (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>).
+- **Tłuszcz.** Duże pola z małą liczbą komórek i cząsteczek.
+- **Kolor.** Cechy obrazu i wyniki segmentacji różnią się między szkiełkami barwionymi w różne dni, zanim kolory się znormalizuje.
+
+## Na co uważać
+
+- Rozmiar piksela bierz z metadanych albo wylicz ze znanej siatki, nigdy z napisu „20×”.
+- Zanim zinterpretujesz wzór w danych przestrzennych, obejrzyj H&E w tym miejscu i wyklucz fałdy, rozdarcia i odklejone fragmenty.
+- Adnotacja patologa jest oceną. Przy ważnych etykietach poproś o drugą ocenę i zapisz, które obszary były niepewne.
+- Obraz z sąsiedniego skrawka pokazuje inne komórki niż skrawek zmierzony. W zestawie z rysunku skrawek miał 5 µm grubości (10x Genomics), mniej niż średnica komórki, więc sąsiedni skrawek przecina już inne komórki albo inne ich części.
+
+## Źródła
+
+<div class="sources">
+
+1. Mescher A. L. *Junqueira's Basic Histology: Text and Atlas*, wyd. 16. McGraw Hill, 2021.
+2. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdział 20.
+3. Patel A. i in. Contemporary whole slide imaging devices and their applications within the modern pathology department: a selected hardware review. *Journal of Pathology Informatics* 12, 50 (2021). [doi:10.4103/jpi.jpi_66_21](https://doi.org/10.4103/jpi.jpi_66_21)
+4. 10x Genomics. Visium HD Spatial Applications Performance, nota techniczna CG000686 Rev B. [10xgenomics.com](https://cdn.10xgenomics.com/image/upload/v1758134784/support-documents/CG000686_VisiumHDSpatialApplicationsPerformance_TechnicalNote_RevB.pdf)
+5. 10x Genomics. Space Ranger 2.1: Spatial Outputs (opis pliku `scalefactors_json.json`). [10xgenomics.com](https://www.10xgenomics.com/support/software/space-ranger/2.1/analysis/outputs/spatial-outputs)
+6. 10x Genomics. Human Breast Cancer: Ductal Carcinoma In Situ, Invasive Carcinoma (FFPE), Space Ranger 1.3.0, CC BY 4.0. [10xgenomics.com](https://www.10xgenomics.com/datasets/human-breast-cancer-ductal-carcinoma-in-situ-invasive-carcinoma-ffpe-1-standard-1-3-0)
+7. Hoon M. i in. Functional architecture of the retina: development and disease. *Progress in Retinal and Eye Research* 42, 44–84 (2014). [doi:10.1016/j.preteyeres.2014.06.003](https://doi.org/10.1016/j.preteyeres.2014.06.003)
+8. Bankhead P. i in. QuPath: open source software for digital pathology image analysis. *Scientific Reports* 7, 16878 (2017). [doi:10.1038/s41598-017-17204-5](https://doi.org/10.1038/s41598-017-17204-5)
+9. Elmore J. G. i in. Diagnostic concordance among pathologists interpreting breast biopsy specimens. *JAMA* 313, 1122–1132 (2015). [doi:10.1001/jama.2015.1405](https://doi.org/10.1001/jama.2015.1405)
+10. Taqi S. A. i in. A review of artifacts in histopathology. *Journal of Oral and Maxillofacial Pathology* 22, 279 (2018). [doi:10.4103/jomfp.JOMFP_125_15](https://doi.org/10.4103/jomfp.JOMFP_125_15)
+11. Magaki S. i in. An introduction to the performance of immunohistochemistry. *Methods in Molecular Biology* 1897, 289–298 (2019). [doi:10.1007/978-1-4939-8935-5_25](https://doi.org/10.1007/978-1-4939-8935-5_25)
+12. Hammond M. E. H. i in. American Society of Clinical Oncology/College of American Pathologists guideline recommendations for immunohistochemical testing of estrogen and progesterone receptors in breast cancer. *Journal of Clinical Oncology* 28, 2784–2795 (2010). [doi:10.1200/JCO.2009.25.6529](https://doi.org/10.1200/JCO.2009.25.6529)
+13. Kapuscinski J. DAPI: a DNA-specific fluorescent probe. *Biotechnic & Histochemistry* 70, 220–233 (1995). [doi:10.3109/10520299509108199](https://doi.org/10.3109/10520299509108199)
+14. Lin J.-R. i in. Highly multiplexed immunofluorescence imaging of human tissues and tumors using t-CyCIF and conventional optical microscopes. *eLife* 7, e31657 (2018). [doi:10.7554/eLife.31657](https://doi.org/10.7554/eLife.31657)
+15. Goltsev Y. i in. Deep profiling of mouse splenic architecture with CODEX multiplexed imaging. *Cell* 174, 968–981 (2018). [doi:10.1016/j.cell.2018.07.010](https://doi.org/10.1016/j.cell.2018.07.010)
+16. Goode A. i in. OpenSlide: a vendor-neutral software foundation for digital pathology. *Journal of Pathology Informatics* 4, 27 (2013). [doi:10.4103/2153-3539.119005](https://doi.org/10.4103/2153-3539.119005)
+17. Besson S. i in. Bringing open data to whole slide imaging. W: *Digital Pathology, ECDP 2019*, Lecture Notes in Computer Science, 3–10 (2019). [doi:10.1007/978-3-030-23937-4_1](https://doi.org/10.1007/978-3-030-23937-4_1)
+18. Reinhard E. i in. Color transfer between images. *IEEE Computer Graphics and Applications* 21, 34–41 (2001). [doi:10.1109/38.946629](https://doi.org/10.1109/38.946629)
+19. Macenko M. i in. A method for normalizing histology slides for quantitative analysis. *2009 IEEE International Symposium on Biomedical Imaging*, 1107–1110 (2009). [doi:10.1109/ISBI.2009.5193250](https://doi.org/10.1109/ISBI.2009.5193250)
+20. Vahadane A. i in. Structure-preserving color normalization and sparse stain separation for histological images. *IEEE Transactions on Medical Imaging* 35, 1962–1971 (2016). [doi:10.1109/TMI.2016.2529665](https://doi.org/10.1109/TMI.2016.2529665)
+21. Ruifrok A. C., Johnston D. A. Quantification of histochemical staining by color deconvolution. *Analytical and Quantitative Cytology and Histology* 23, 291–299 (2001). [PubMed 11531144](https://pubmed.ncbi.nlm.nih.gov/11531144/)
+22. Schmidt U. i in. Cell detection with star-convex polygons. W: *Medical Image Computing and Computer Assisted Intervention, MICCAI 2018*, Lecture Notes in Computer Science, 265–273 (2018). [doi:10.1007/978-3-030-00934-2_30](https://doi.org/10.1007/978-3-030-00934-2_30)
+23. Stringer C. i in. Cellpose: a generalist algorithm for cellular segmentation. *Nature Methods* 18, 100–106 (2021). [doi:10.1038/s41592-020-01018-x](https://doi.org/10.1038/s41592-020-01018-x)
+24. Graham S. i in. HoVer-Net: simultaneous segmentation and classification of nuclei in multi-tissue histology images. *Medical Image Analysis* 58, 101563 (2019). [doi:10.1016/j.media.2019.101563](https://doi.org/10.1016/j.media.2019.101563)
+
+</div>

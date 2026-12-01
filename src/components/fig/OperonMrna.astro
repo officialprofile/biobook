@@ -1,0 +1,78 @@
+---
+// The lac operon of E. coli K-12 to scale (gene and spacer lengths from
+// GenBank NC_000913.3: lacZ 3075 bp, 51 bp, lacY 1254 bp, 65 bp, lacA 612 bp),
+// drawn in the direction of transcription: one promoter, one mRNA carrying
+// three genes and no poly(A) tail, a ribosome starting at each gene.
+import { Pen, type Pt } from '../../lib/biblio';
+import { ellipse, roundRect, rng, spline } from '../../lib/sketch';
+import { wave } from '../../lib/mikroby';
+import { proteinBlob } from '../../lib/shapes';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Operon lac: jeden promotor, jedno mRNA, trzy białka' } = Astro.props;
+const H = 318;
+const p = new Pen('opr');
+const x0 = 64;
+const s = 548 / 5220; // px per bp
+const X = (bp: number) => x0 + bp * s;
+const genes = [
+  { name: 'lacZ', len: 3075, start: 122, fill: 'var(--sky)', prot: 'β-galaktozydaza' },
+  { name: 'lacY', len: 1254, start: 122 + 3075 + 51, fill: 'var(--sage)', prot: 'permeaza' },
+  { name: 'lacA', len: 612, start: 122 + 3075 + 51 + 1254 + 65, fill: 'var(--mustard)', prot: 'transacetylaza' },
+];
+const end = genes[2].start + genes[2].len;
+const dnaY = 72;
+
+// DNA
+p.ds(x0 - 30, X(end) + 46, dnaY, 'var(--ink-2)', 'var(--ink-2)', 7, 1.8);
+for (const g of genes) p.box(X(g.start), dnaY - 11, g.len * s, 22, g.fill, 3, 1.4);
+// promoter: bent arrow
+const prom: Pt[] = [[X(10), dnaY - 4], [X(10), dnaY - 30], [X(110) + 4, dnaY - 30]];
+p.arrow(prom, 'var(--ink)', 1.8, 7);
+// terminator hairpin after lacA
+const tx = X(end) + 22;
+p.line(spline([[tx - 6, dnaY - 6], [tx - 5, dnaY - 22], [tx, dnaY - 30], [tx + 5, dnaY - 22], [tx + 6, dnaY - 6]], false, 8), 'var(--ink)', 1.6, { amp: 0.2, taper: 1 });
+
+// transcription arrow
+p.arrow([[X(40), dnaY + 26], [X(40), 138]], 'var(--ink-2)', 1.6, 7);
+
+// mRNA
+const mY = 158;
+const mStart = X(100);
+const mEnd = X(end) + 22;
+p.line(wave([mStart, mY], [mEnd, mY], 2.6, 12), 'var(--terra)', 2.8, { amp: 0.2, taper: 1.5 });
+// ribosomes at the start of each gene, arrows down to proteins
+const protY = 252;
+const r = rng('opr-prot');
+genes.forEach((g, k) => {
+  const rx = X(g.start) + 14;
+  p.fill(ellipse(rx, mY - 9, 12, 8, { n: 16 }), 'var(--clay)', { amp: 0.3 });
+  p.outline(ellipse(rx, mY - 9, 12, 8, { n: 16 }), 1.2);
+  p.fill(ellipse(rx, mY + 7, 9, 5, { n: 14 }), 'var(--rose)', { amp: 0.3 });
+  p.outline(ellipse(rx, mY + 7, 9, 5, { n: 14 }), 1.1);
+  const px = X(g.start + g.len / 2);
+  p.arrow([[rx + 4, mY + 18], [px, protY - 26]], 'var(--ink-3)', 1.3, 6);
+  proteinBlob(px, protY, 16 + (k === 0 ? 6 : 0) + r() * 2, `opr-p${k}`, g.fill).forEach((sh) => p.out.push(sh));
+});
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.out.map((sh) => <path d={sh.d} fill={sh.fill} opacity={sh.op} />)}
+  <text class="lbl-s" x={X(10) - 4} y={dnaY - 38}>promotor</text>
+  <text class="lbl-s" x={X(end) + 22} y={dnaY - 38} text-anchor="middle">terminator</text>
+  {genes.map((g) => (
+    <>
+      <text class="lbl" x={X(g.start + g.len / 2)} y={dnaY + 5} text-anchor="middle" font-style="italic">{g.name}</text>
+      <text class="lbl-s" x={X(g.start + g.len / 2)} y={dnaY + 28} text-anchor="middle">{g.len.toLocaleString('pl-PL')} pz</text>
+      <text class="lbl-s" x={X(g.start + g.len / 2)} y={protY + 34} text-anchor="middle">{g.prot}</text>
+    </>
+  ))}
+  <text class="lbl-s" x={X(40) + 10} y="118">transkrypcja</text>
+  <text class="lbl-s" x={mStart - 6} y={mY + 4} text-anchor="end">5′</text>
+  <text class="lbl-s" x={mEnd + 6} y={mY + 4}>3′</text>
+  <text class="hand" x={mEnd + 4} y={mY - 28} text-anchor="end">bez ogona poli(A)</text>
+  <text class="lbl-s" x={x0 - 30} y={protY + 4}>białka</text>
+</svg>

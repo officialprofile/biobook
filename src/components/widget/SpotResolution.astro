@@ -1,0 +1,264 @@
+---
+// The same simulated tissue measured with different units: Visium spots
+// (55 µm, centres 100 µm apart), Visium HD squares (8 and 2 µm) and cells
+// segmented by expanding nuclei. For each unit: how many cells it touches and
+// what share of its area comes from its main cell and its main cell type.
+// RNA is assumed to be spread evenly over each cell (a simplified model).
+interface Props {
+  id?: string;
+}
+const { id = 'spotres' } = Astro.props;
+---
+<div class="widget spotres" data-widget="spotres" id={id}>
+  <svg viewBox="0 0 680 404" role="img" aria-label="Siatka punktów pomiaru na symulowanej tkance"></svg>
+  <div class="controls">
+    <span class="grp">punkt pomiaru
+      <button type="button" data-mode="spot" aria-pressed="true">plamka 55 µm</button>
+      <button type="button" data-mode="b8" aria-pressed="false">kwadrat 8 µm</button>
+      <button type="button" data-mode="b2" aria-pressed="false">kwadrat 2 µm</button>
+      <button type="button" data-mode="seg5" aria-pressed="false">jądro + 5 µm</button>
+      <button type="button" data-mode="seg15" aria-pressed="false">jądro + 15 µm</button>
+    </span>
+  </div>
+</div>
+
+<style>
+  .spotres svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .spotres .grp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+</style>
+
+<script>
+  import { onVisible, fmt } from '../../lib/widget';
+  import { ink, blob, circle, roundRect, type Pt } from '../../lib/sketch';
+  import { makeTissue, segPolygon, TYPE_FILL, TYPE_NAME } from '../../lib/przestrzen';
+
+  const W = 480; // µm
+  const H = 240;
+  const SC = 1.35; // px per µm
+  const X0 = 16;
+  const Y0 = 34;
+  const STEP = 0.5; // µm per sample
+  const NX = W / STEP;
+  const NY = H / STEP;
+  const MIN = 4; // samples (1 µm²); a cell counts when it gives at least this and 2 % of the unit
+  const GLANDS: { c: Pt; r: number }[] = [
+    { c: [292, 150], r: 44 },
+    { c: [408, 96], r: 34 },
+  ];
+  type Mode = 'spot' | 'b8' | 'b2' | 'seg5' | 'seg15';
+
+  const px = (p: Pt): Pt => [X0 + p[0] * SC, Y0 + p[1] * SC];
+  const f1 = (v: number) => v.toFixed(1);
+  const polyD = (pts: Pt[]) => 'M' + pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L') + 'Z';
+
+  function setup() {
+    const t = makeTissue('spotres-7', W, H, { glands: GLANDS });
+    const n = t.seeds.length;
+    const lab = new Int32Array(NX * NY);
+    for (let j = 0; j < NY; j++) {
+      for (let i = 0; i < NX; i++) lab[j * NX + i] = t.cellAt((i + 0.5) * STEP, (j + 0.5) * STEP);
+    }
+    // segmentation labels, computed on first use
+    const segs = new Map<number, Int32Array>();
+    const segLab = (e: number) => {
+      let a = segs.get(e);
+      if (!a) {
+        a = new Int32Array(NX * NY);
+        for (let j = 0; j < NY; j++) {
+          for (let i = 0; i < NX; i++) {
+            const x = (i + 0.5) * STEP;
+            const y = (j + 0.5) * STEP;
+            a[j * NX + i] = t.inside([x, y]) ? t.segAt(x, y, e) : -1;
+          }
+        }
+        segs.set(e, a);
+      }
+      return a;
+    };
+    // Visium spots on a hexagonal grid
+    const spots: Pt[] = [];
+    for (let row = 0; 30 + row * 86.6 < H; row++) {
+      const y = 30 + row * 86.6;
+      for (let x = row % 2 ? 90 : 40; x < W; x += 100) spots.push([x, y]);
+    }
+    const unitOf: Record<Mode, (i: number, j: number) => number> = {
+      spot: (i, j) => {
+        const x = (i + 0.5) * STEP;
+        const y = (j + 0.5) * STEP;
+        for (let s = 0; s < spots.length; s++) if (Math.hypot(x - spots[s][0], y - spots[s][1]) <= 27.5) return s;
+        return -1;
+      },
+      b8: (i, j) => Math.floor((j * STEP) / 8) * 1000 + Math.floor((i * STEP) / 8),
+      b2: (i, j) => Math.floor((j * STEP) / 2) * 1000 + Math.floor((i * STEP) / 2),
+      seg5: (i, j) => segLab(5)[j * NX + i],
+      seg15: (i, j) => segLab(15)[j * NX + i],
+    };
+    const cache = new Map<Mode, ReturnType<typeof aggregate>>();
+    function aggregate(mode: Mode) {
+      const units = new Map<number, Map<number, number>>();
+      for (let j = 0; j < NY; j++) {
+        for (let i = 0; i < NX; i++) {
+          const c = lab[j * NX + i];
+          if (c < 0) continue;
+          const u = unitOf[mode](i, j);
+          if (u < 0) continue;
+          let m = units.get(u);
+          if (!m) units.set(u, (m = new Map()));
+          m.set(c, (m.get(c) ?? 0) + 1);
+        }
+      }
+      let nU = 0;
+      let cells = 0;
+      let wSum = 0;
+      let mainCell = 0;
+      let mainType = 0;
+      const per = new Map<number, { cov: number; type: number[]; main: number }>();
+      for (const [u, m] of units) {
+        let cov = 0;
+        let best = 0;
+        let touched = 0;
+        const type = [0, 0, 0, 0];
+        let tot = 0;
+        for (const k of m.values()) tot += k;
+        for (const [c, k] of m) {
+          cov += k;
+          best = Math.max(best, k);
+          if (k >= MIN && k >= 0.02 * tot) touched++;
+          type[t.types[c]] += k;
+        }
+        if (cov < MIN) continue;
+        nU++;
+        cells += Math.max(1, touched);
+        wSum += cov;
+        mainCell += best;
+        mainType += Math.max(...type);
+        per.set(u, { cov, type, main: Math.max(...type) / cov });
+      }
+      return { per, cells: cells / nU, mainCell: mainCell / wSum, mainType: mainType / wSum };
+    }
+    const get = (m: Mode) => {
+      if (!cache.has(m)) cache.set(m, aggregate(m));
+      return cache.get(m)!;
+    };
+
+    // static layers
+    const base: string[] = [];
+    const outlinePx = t.outline.map(px);
+    base.push(`<path d="${blob(outlinePx, { seed: 'sr-bg', amp: 1.2, shift: [2, 2] })}" fill="var(--oat)"/>`);
+    const cellsSvg: string[] = [];
+    for (let i = 0; i < n; i++) {
+      const poly = t.polygon(i, 0.9).map(px);
+      if (poly.length) cellsSvg.push(`<path d="${polyD(poly)}" fill="${TYPE_FILL[t.types[i]]}"/>`);
+      const c = t.nuclei[i];
+      if (c) {
+        const q = px(c);
+        cellsSvg.push(`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(t.nucR[i] * SC)}" fill="var(--plum)" opacity="0.85"/>`);
+      }
+    }
+    const outlineInk = `<path d="${ink(outlinePx, { size: 1.8, closed: true, seed: 'sr-o', amp: 0.8 })}" fill="var(--ink-2)"/>`;
+    const legend = TYPE_NAME.map((name, k) => {
+      const lx = X0 + k * 118;
+      return `<path d="${blob(roundRect(lx, 8, 14, 12, 3), { seed: `sr-lg${k}`, amp: 0.3, shift: [0, 0] })}" fill="${TYPE_FILL[k]}"/><text class="lbl-s" x="${lx + 20}" y="18">${name}</text>`;
+    }).join('') + `<circle cx="${X0 + 4 * 118 + 7}" cy="14" r="5" fill="var(--plum)"/><text class="lbl-s" x="${X0 + 4 * 118 + 18}" y="18">jądro</text>`;
+    const sbY = 16;
+    const sbX = X0 + W * SC - 50 * SC;
+    const scaleBar = `<path d="${ink([[sbX, sbY], [sbX + 50 * SC, sbY]], { size: 2.4, seed: 'sr-sb', amp: 0.2, taper: 0.5 })}" fill="var(--ink)"/><text class="lbl-s" x="${f1(sbX - 8)}" y="${sbY + 4}" text-anchor="end" fill="var(--ink)">50 µm</text>`;
+    const spotInk = spots.map((s, k) => ink(circle(...px(s), 27.5 * SC), { size: 1.6, closed: true, seed: `sr-s${k}`, amp: 0.5 }));
+
+    function wedges(cx: number, cy: number, rr: number, type: number[]) {
+      const tot = type.reduce((a, b) => a + b, 0);
+      let a0 = -Math.PI / 2;
+      const out: string[] = [];
+      type.forEach((v, k) => {
+        if (!v) return;
+        const a1 = a0 + (v / tot) * Math.PI * 2;
+        if (v === tot) {
+          out.push(`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(rr)}" fill="${TYPE_FILL[k]}"/>`);
+        } else {
+          const p0: Pt = [cx + Math.cos(a0) * rr, cy + Math.sin(a0) * rr];
+          const p1: Pt = [cx + Math.cos(a1) * rr, cy + Math.sin(a1) * rr];
+          out.push(`<path d="M${f1(cx)} ${f1(cy)}L${f1(p0[0])} ${f1(p0[1])}A${f1(rr)} ${f1(rr)} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${f1(p1[0])} ${f1(p1[1])}Z" fill="${TYPE_FILL[k]}"/>`);
+        }
+        a0 = a1;
+      });
+      return out.join('');
+    }
+
+    function draw(svg: SVGSVGElement, mode: Mode) {
+      const a = get(mode);
+      const parts: string[] = [`<defs><clipPath id="sr-clip"><path d="${polyD(outlinePx)}"/></clipPath></defs>`, legend, ...base];
+      const grid = mode === 'spot' || mode === 'b8' || mode === 'b2';
+      parts.push(`<g clip-path="url(#sr-clip)" opacity="${grid ? 0.32 : 1}">${cellsSvg.join('')}</g>`);
+      if (mode === 'spot') {
+        spots.forEach((s, k) => {
+          const u = a.per.get(k);
+          const c = px(s);
+          if (u) parts.push(`<g opacity="0.92">${wedges(c[0], c[1], 27.5 * SC - 1.5, u.type)}</g>`);
+          parts.push(`<path d="${spotInk[k]}" fill="var(--ink)"/>`);
+        });
+      } else if (grid) {
+        const s = mode === 'b8' ? 8 : 2;
+        const paths = new Map<string, string>();
+        for (const [u, v] of a.per) {
+          const bx = (u % 1000) * s;
+          const by = Math.floor(u / 1000) * s;
+          const k = v.type.indexOf(Math.max(...v.type));
+          const op = v.main > 0.95 ? 0.95 : v.main > 0.75 ? 0.7 : v.main > 0.5 ? 0.5 : 0.3;
+          const key = `${k}|${op}`;
+          const q = px([bx, by]);
+          const side = s * SC - (s === 2 ? 0.5 : 0.8);
+          paths.set(key, (paths.get(key) ?? '') + `M${f1(q[0] + 0.3)} ${f1(q[1] + 0.3)}h${f1(side)}v${f1(side)}h${f1(-side)}z`);
+        }
+        for (const [key, d] of paths) {
+          const [k, op] = key.split('|');
+          parts.push(`<path d="${d}" fill="${TYPE_FILL[+k]}" opacity="${op}"/>`);
+        }
+      } else {
+        const e = mode === 'seg5' ? 5 : 15;
+        const segs: string[] = [];
+        for (let i = 0; i < n; i++) {
+          if (!t.nuclei[i]) continue;
+          const poly = segPolygon(t, i, e, 24).map(px);
+          segs.push(polyD(poly));
+        }
+        parts.push(`<path d="${segs.join('')}" fill="none" stroke="var(--ink)" stroke-width="1.1" stroke-linejoin="round"/>`);
+      }
+      parts.push(outlineInk, scaleBar);
+      const y = Y0 + H * SC + 30;
+      parts.push(`<text class="lbl" x="${X0}" y="${y}">komórek w punkcie: <tspan class="lbl-b">${fmt(a.cells, 1)}</tspan></text>`);
+      parts.push(`<text class="lbl" x="${X0 + 215}" y="${y}">z głównej komórki: <tspan class="lbl-b">${fmt(a.mainCell * 100)} %</tspan></text>`);
+      parts.push(`<text class="lbl" x="${X0 + 430}" y="${y}">z głównego typu: <tspan class="lbl-b">${fmt(a.mainType * 100)} %</tspan></text>`);
+      svg.innerHTML = parts.join('');
+    }
+    return draw;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-widget="spotres"]').forEach((el) => {
+    onVisible(el, () => {
+      const svg = el.querySelector('svg') as SVGSVGElement;
+      const btns = [...el.querySelectorAll<HTMLButtonElement>('button[data-mode]')];
+      const draw = setup();
+      let mode: Mode = 'spot';
+      const run = () => {
+        btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+        draw(svg, mode);
+      };
+      btns.forEach((b) =>
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode as Mode;
+          run();
+        }),
+      );
+      run();
+    });
+  });
+</script>

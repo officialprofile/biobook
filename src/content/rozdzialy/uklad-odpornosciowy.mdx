@@ -1,0 +1,163 @@
+---
+lead: "Komórki odpornościowe to prawie wszystkie komórki próbki krwi i duża część każdej tkanki. W danych typ komórki nakłada się na jej stan: ten sam limfocyt może być naiwny albo pamięci, spoczynkowy albo pobudzony interferonem, i każda z tych cech zmienia setki genów."
+---
+import ImmuneTree from '../../components/fig/ImmuneTree.astro';
+import AntigenPresentation from '../../components/fig/AntigenPresentation.astro';
+import IsgShift from '../../components/fig/IsgShift.astro';
+import LymphNode from '../../components/fig/LymphNode.astro';
+
+Kang i współpracownicy (2018) podzielili <T id="pbmc">PBMC</T> ośmiu osób na dwie części i jedną z nich przez 6 godzin trzymali z <T id="interferon">interferonem</T> β. W próbce bez interferonu gen <i>ISG15</i> miało 15–43 % komórek każdego typu, po stymulacji 97–100 %. Interferon zmienił ekspresję genów we wszystkich typach naraz. Butler i współpracownicy (2018) użyli tych danych jako przykładu: żeby komórki tego samego typu z obu warunków nałożyły się na mapie <T id="umap">UMAP</T>, potrzebna była <T id="integracja">integracja</T> danych. Bez niej analiza może uznać ten sam typ w dwóch stanach za dwa typy.
+
+Do opisu takich danych potrzeba dwóch rzeczy: listy typów komórek odpornościowych z ich markerami i listy programów, które te komórki włączają w odpowiedzi na sygnały z otoczenia.
+
+## Odporność wrodzona i nabyta
+
+<T id="odpornosc-wrodzona">Odporność wrodzona</T> działa od razu. <T id="neutrofil">Neutrofile</T>, <T id="monocyt">monocyty</T>, <T id="makrofag">makrofagi</T>, komórki dendrytyczne i komórki NK rozpoznają cechy wspólne dla całych grup drobnoustrojów, np. składniki ściany bakterii albo dwuniciowe RNA wirusów.
+
+Rozpoznają je <T id="receptor-wzorcow">receptorami rozpoznającymi wzorce</T>, zapisanymi w genomie w gotowej postaci. Najlepiej poznane z nich to receptory Toll-podobne (TLR); pobudzony receptor szybko uruchamia w komórce ekspresję genów zapalnych (Akira i in. 2006).
+
+<T id="odpornosc-nabyta">Odporność nabyta</T> opiera się na <T id="limfocyt-t">limfocytach T</T> i <T id="limfocyt-b">B</T>. Każdy limfocyt składa gen swojego receptora z kawałków podczas dojrzewania, więc rozpoznaje inny <T id="antygen">antygen</T> (<Ch slug="dodatkowe-warstwy">rozdział</Ch>). Limfocyt, który trafi na swój antygen, dzieli się i daje <T id="klon">klon</T> komórek z tym samym receptorem, a część z nich zostaje na lata jako komórki pamięci. Pierwsza odpowiedź trwa kilka dni, kolejna jest szybsza i silniejsza (Murphy i Weaver 2022).
+
+## Rodzina komórek i ich markery
+
+Rysunek zbiera główne typy z markerami RNA. Większość list pochodzi z referencji PBMC programu Azimuth, zbudowanej przez Hao i współpracowników (2021) z danych <T id="cite-seq">CITE-seq</T>, w których obok RNA zmierzono 228 białek powierzchniowych. Markery limfocytów T i B, komórek NK i monocytów we krwi opisuje też <Ch slug="markery-i-geny-podstawowe">rozdział</Ch> o markerach.
+
+<Figure caption="Główne typy komórek odpornościowych i ich geny markerowe w danych RNA. Makrofagi i mregDC występują w tkankach, nie we krwi.">
+  <ImmuneTree />
+</Figure>
+
+Kilka grup wymaga słowa wyjaśnienia:
+
+- **Monocyty.** Według nomenklatury Ziegler-Heitbrocka i współpracowników (2010) krew ma monocyty klasyczne (dużo białka CD14, bez CD16), pośrednie i nieklasyczne (mało CD14, dużo CD16). W RNA klasyczne mają <i>CD14</i> i <i>LYZ</i>, nieklasyczne <i>FCGR3A</i> i <i>MS4A7</i>, a pośrednie cechy obu grup. Monocyt, który wejdzie do tkanki, staje się makrofagiem; makrofagi szpiku Azimuth rozpoznaje po genach dopełniacza <i>C1QA</i>, <i>C1QB</i> i po <i>APOE</i>.
+- **Komórki dendrytyczne.** We krwi są trzy główne grupy (Ziegler-Heitbrock i in. 2010; Villani i in. 2017). <T id="cdc">Konwencjonalne komórki dendrytyczne</T> typu 1 (cDC1, <i>CLEC9A</i>, <i>XCR1</i>) pokazują antygeny głównie limfocytom T CD8, typu 2 (cDC2, <i>CD1C</i>, <i>FCER1A</i>) limfocytom T CD4 (Murphy i Weaver 2022). <T id="pdc">Plazmocytoidalne komórki dendrytyczne</T> (pDC, <i>LILRA4</i>, <i>IL3RA</i>) wytwarzają duże ilości interferonu typu I.
+- **mregDC.** Maier i współpracownicy (2020) znaleźli w guzach płuca człowieka i myszy komórki dendrytyczne, które jednocześnie mają geny dojrzewania (<i>CD40</i>, <i>CCR7</i>, <i>IL12B</i>) i geny hamujące odpowiedź (<i>CD274</i>, czyli PD-L1, <i>PDCD1LG2</i>, <i>CD200</i>). Ten stan, nazwany <T id="mregdc">mregDC</T>, włączają zarówno cDC1, jak i cDC2 po pochłonięciu antygenu z guza, więc w danych mregDC to stan dwóch typów.
+- **Limfocyty T.** <T id="limfocyt-naiwny">Limfocyty naiwne</T>, które jeszcze nie spotkały antygenu, mają <i>CCR7</i>, <i>TCF7</i> i <i>LEF1</i>. <T id="limfocyt-pamieci">Limfocyty pamięci</T> CD4 mają dużo <i>IL7R</i>, a limfocyty CD8 pamięci efektorowej geny ziarnistości cytotoksycznych, <i>GZMK</i>, <i>GZMH</i> i <i>NKG7</i>. <T id="treg">Limfocyty T regulatorowe</T> hamują odpowiedź na własne antygeny organizmu i mają <i>FOXP3</i>, <i>IL2RA</i> (CD25) i <i>CTLA4</i> (Sakaguchi i in. 2008).
+- **Niekonwencjonalne limfocyty T.** <T id="komorka-mait">Komórki MAIT</T> mają prawie taki sam receptor u wszystkich ludzi i rozpoznają pochodne ryboflawiny, które wytwarzają bakterie, pokazywane przez białko MR1 (Godfrey i in. 2019). W danych mają <i>SLC4A10</i>, <i>KLRB1</i> i <i>GZMK</i>. <T id="limfocyt-gamma-delta">Limfocyty T γδ</T> mają receptor z łańcuchów γ i δ zamiast α i β, więc wyróżniają je geny <i>TRDC</i> i <i>TRGC1</i>.
+- **Limfocyty B.** Naiwne mają <i>IGHM</i>, <i>IGHD</i> i <i>TCL1A</i>, pamięci <i>AIM2</i> i <i>BANK1</i>. <T id="komorka-plazmatyczna">Komórki plazmatyczne</T> tracą <i>MS4A1</i> i włączają <i>MZB1</i>, <i>XBP1</i> i <i>TNFRSF17</i>, a wśród ich markerów przeważają geny łańcuchów przeciwciał, np. <i>IGHG1</i> i <i>IGKC</i>.
+
+## Prezentacja antygenu: HLA klasy I i II
+
+Limfocyt T nie rozpoznaje całych drobnoustrojów. Jego receptor <T id="tcr">TCR</T> rozpoznaje krótki fragment białka, peptyd, osadzony w białku <T id="hla">HLA</T> na powierzchni innej komórki. Takie pokazywanie fragmentów to <T id="prezentacja-antygenu">prezentacja antygenu</T>. Są dwie drogi (Murphy i Weaver 2022):
+
+- **Klasa I.** Prawie każda komórka z jądrem tnie część własnych białek z <T id="cytoplazma">cytoplazmy</T> w <T id="proteasom">proteasomie</T> na peptydy długości 8–10 aminokwasów. Peptydy trafiają do retikulum endoplazmatycznego, gdzie wiążą się z łańcuchem ciężkim HLA-A, -B albo -C i z β2-mikroglobuliną (<i>B2M</i>). Komórka zakażona wirusem pokazuje w ten sposób peptydy wirusa, a limfocyt T CD8 ją zabija.
+- **Klasa II.** <T id="komorka-prezentujaca-antygen">Komórki prezentujące antygen</T>, czyli komórki dendrytyczne, makrofagi, monocyty i limfocyty B, pochłaniają białka z otoczenia i tną je w pęcherzykach. Peptydy długości 13–25 aminokwasów trafiają do białek HLA-DR, -DQ albo -DP, z których każde ma łańcuch α i β (np. <i>HLA-DRA</i> i <i>HLA-DRB1</i>). Do czasu załadowania peptydu miejsce wiązania zajmuje łańcuch pomocniczy, CD74 (<i>CD74</i>). Taki kompleks rozpoznaje limfocyt T CD4.
+
+<Figure caption="Dwie drogi prezentacji antygenu. Klasa I pokazuje peptydy z wnętrza komórki limfocytom T CD8, klasa II peptydy z białek pochłoniętych z otoczenia limfocytom T CD4.">
+  <AntigenPresentation />
+</Figure>
+
+W danych <i>HLA-DRA</i>, <i>HLA-DRB1</i> i <i>CD74</i> wskazują komórki prezentujące antygen, ale nie tylko je: pobudzone limfocyty T człowieka też włączają geny HLA klasy II. W atlasie migdałka tak wyglądały m.in. limfocyty T CD8 osiadłe w tkance (Massoni-Badosa i in. 2024).
+
+Geny HLA to najbardziej zmienne geny człowieka. Baza IPD-IMGT/HLA zawierała w 2023 roku ponad 35 000 nazwanych alleli (Barker i in. 2023). Odczyty z allelu dalekiego od sekwencji w genomie referencyjnym mapują się gorzej, a część z nich trafia na podobne geny HLA. Aguiar i współpracownicy (2019) porównali zliczenia z referencji z potokiem dopasowanym do genotypu każdej osoby. Dla większości genów HLA wyniki korelowały na poziomie r ≥ 0,87, wyraźnie gorzej wypadł <i>HLA-DQA1</i>. Różnice ekspresji pojedynczych genów HLA między osobami mogą więc wynikać z mapowania.
+
+## Receptory limfocytów w skrócie
+
+Geny <T id="tcr">TCR</T> i <T id="bcr">BCR</T> powstają przez <T id="rekombinacja-vdj">rekombinację V(D)J</T>, a ich sekwencje odczytuje się osobną biblioteką (<Ch slug="dodatkowe-warstwy">rozdział</Ch>). W zwykłych danych RNA te geny też widać. Każdy klon używa w każdym łańcuchu jednego odcinka V, np. <i>TRBV20-1</i> albo <i>IGKV1-5</i>, więc duży klon może wyróżnić się na liście genów zmiennych i utworzyć własne skupisko.
+
+## Cytokiny i interferon
+
+Komórki odpornościowe porozumiewają się <T id="cytokina">cytokinami</T>. Cytokina wiąże receptor na komórce odbiorcy i włącza w niej geny; interferony i wiele innych cytokin robi to przez <T id="szlak-jak-stat">szlak JAK–STAT</T> (<Ch slug="bialka">rozdział</Ch>). <T id="chemokina">Chemokiny</T>, np. <i>CXCL8</i> (interleukina 8) czy <i>CXCL10</i>, to cytokiny, które przywołują komórki odpornościowe w miejsce, z którego dochodzi sygnał.
+
+Interferony typu I (α i β) wydziela komórka, która wykryła wirusa. Receptor dla nich ma prawie każda komórka, a sygnał włącza setki <T id="isg">genów pobudzanych przez interferon</T> (ISG), m.in. <i>ISG15</i>, <i>IFI6</i>, <i>MX1</i>, <i>IFIT1</i>–<i>IFIT3</i> i <i>OAS1</i>; ich białka hamują kolejne etapy namnażania wirusa (Schneider i in. 2014). Interferon γ (typu II) wydzielają limfocyty T i komórki NK. Przez czynnik STAT1 włącza on część tych samych genów oraz geny pobudzające makrofagi (Ivashkiv 2018).
+
+<Figure caption="Odsetek komórek z co najmniej jedną cząsteczką genu w PBMC bez stymulacji i po 6 godzinach z interferonem β. Dane: Kang i in. 2018, typy komórek według autorów.">
+  <IsgShift />
+</Figure>
+
+Odpowiedź na interferon to więc <T id="stan-komorki">stan komórki</T> wspólny dla wszystkich typów. <i>ISG15</i> i <i>MX1</i> rosną wszędzie. <i>CXCL10</i> po stymulacji ma 96–97 % monocytów, ale tylko 18–24 % limfocytów T i komórek NK; ta chemokina to program głównie komórek mieloidalnych, a część cząsteczek w limfocytach może pochodzić z <T id="rna-otoczenia">RNA otoczenia</T>. Te same ISG pojawiają się bez stymulacji w laboratorium, gdy organizm sam wytwarza interferon, np. podczas infekcji wirusowej.
+
+## Zapalenie i LPS
+
+<T id="lps">LPS</T> (lipopolisacharyd) to składnik zewnętrznej błony bakterii Gram-ujemnych. Wiąże receptor TLR4 na monocytach, makrofagach i komórkach dendrytycznych, a sygnał przez czynnik transkrypcyjny <T id="nf-kb">NF-κB</T> włącza geny <T id="stan-zapalny">stanu zapalnego</T> (Akira i in. 2006). Monocyt po LPS wytwarza cytokiny zapalne TNF, interleukinę 1β i interleukinę 6 (geny <i>TNF</i>, <i>IL1B</i>, <i>IL6</i>) oraz chemokinę <i>CXCL8</i> (Murphy i Weaver 2022).
+
+Shalek i współpracownicy (2014) zmierzyli komórki dendrytyczne myszy w kolejnych godzinach po LPS. Geny szybkiej odpowiedzi zapalnej, m.in. <i>Tnf</i>, włączyły się w ciągu 1–2 godzin we wszystkich komórkach i potem zgasły. Program przeciwwirusowy (<i>Ifit1</i>, <i>Irf7</i>) najpierw włączyło 0,8 % komórek, które wydzieliły interferon β; po kilku godzinach pod jego wpływem włączyły go wszystkie. Zablokowanie komunikacji między komórkami ten drugi program wyciszało. Po LPS w danych widać więc kolejno dwa stany: zapalny i interferonowy.
+
+Ekspresję zmienia też przygotowanie próbki: trawienie tkanki w 37 °C włącza geny wczesnej odpowiedzi, a krew czekająca ponad 2 godziny w temperaturze pokojowej zmienia profil komórek (<Ch slug="od-organizmu-do-probowki">rozdział</Ch>). Zanim uznasz klaster monocytów z <i>TNF</i> i <i>IL1B</i> za biologię, porównaj go z próbką kontrolną przygotowaną tak samo.
+
+## Narządy limfatyczne
+
+Limfocyty dojrzewają w <T id="narzad-limfatyczny">narządach limfatycznych</T> pierwotnych, czyli w szpiku (limfocyty B) i w <T id="grasica">grasicy</T> (limfocyty T). Antygeny spotykają w narządach wtórnych: węzłach chłonnych, śledzionie, migdałkach i skupiskach limfocytów w ścianie jelita (Murphy i Weaver 2022).
+
+<T id="wezel-chlonny">Węzeł chłonny</T> to narząd w kształcie ziarna fasoli, przez który przepływa <T id="limfa">limfa</T>, płyn zbierany z tkanek. Naczynia chłonne doprowadzające wnoszą limfę razem z komórkami dendrytycznymi, które w tkance pochłonęły antygen. Limfocyty wchodzą do węzła z krwi przez <T id="hev">żyłki z wysokim śródbłonkiem</T> (HEV) w strefie limfocytów T, a wychodzą naczyniem chłonnym odprowadzającym (Girard i in. 2012).
+
+<Figure caption="Przekrój węzła chłonnego.">
+  <LymphNode />
+</Figure>
+
+- **Kora.** Pod torebką leżą <T id="grudka-chlonna">grudki chłonne</T> z limfocytami B. W grudce, której limfocyty B rozpoznały antygen, powstaje <T id="osrodek-rozmnazania">ośrodek rozmnażania</T>. W jego strefie ciemnej limfocyty B szybko się dzielą i wprowadzają mutacje w genach przeciwciał. W strefie jasnej <T id="fdc">grudkowe komórki dendrytyczne</T> trzymają nienaruszony antygen, a limfocyty <T id="limfocyt-tfh">Tfh</T> wybierają limfocyty B, których przeciwciała wiążą go najlepiej (Victora i Nussenzweig 2022).
+- **Przykora.** Strefa limfocytów T, w której komórki dendrytyczne pokazują im antygeny.
+- **Rdzeń.** Pasma komórek plazmatycznych, które wydzielają przeciwciała do limfy, i zatoki, którymi limfa płynie do wnęki.
+
+<T id="sledziona">Śledziona</T> filtruje krew. Jej miazga czerwona usuwa stare erytrocyty i drobnoustroje, a miazga biała ma, jak węzeł, strefy limfocytów T i grudki B (Mebius i Kraal 2005). <T id="migdalek">Migdałki</T> podniebienne leżą pod nabłonkiem gardła, który tworzy głębokie zagłębienia, krypty; w kryptach antygeny z wdychanego powietrza i pokarmu trafiają do tkanki limfatycznej. Atlas migdałka z ponad 556 000 komórek opisał 121 typów i stanów komórek; migdałki pochodziły z zabiegów u dzieci w wieku 3–5 lat i u dorosłych, a skład komórek zmieniał się z wiekiem (Massoni-Badosa i in. 2024).
+
+W danych z węzła albo migdałka przeważają limfocyty B i T. Limfocyty B ośrodka rozmnażania mają geny podziału komórki, a w strefie ciemnej także <i>AICDA</i>, gen enzymu, który wprowadza mutacje do genów przeciwciał (Massoni-Badosa i in. 2024).
+
+## Jak komórki odpornościowe wyglądają na UMAP
+
+- **Pasma zamiast wysp.** Limfocyty T układają się w pasmo od naiwnych przez pamięci do efektorowych, a limfocyty T CD8 efektorowe leżą blisko komórek NK, bo mają te same geny ziarnistości cytotoksycznych. Monocyty klasyczne przechodzą płynnie w nieklasyczne. Granice klastrów w takim paśmie zależą od rozdzielczości klastrowania (<Ch slug="scrna-seq">rozdział</Ch>).
+- **CD4 i CD8.** RNA genu <i>CD4</i> wykrywa się tylko w części limfocytów T CD4, więc granica między nimi bywa w RNA rozmyta. Hao i współpracownicy (2021) pokazali, że pomiar białek powierzchniowych razem z RNA rozdziela podtypy, których samo RNA nie rozdziela.
+- **Stany aktywacji.** Program interferonu, program zapalny i stres przygotowania tworzą skupiska z komórek kilku typów albo przesuwają cały typ w jedną stronę mapy.
+- **Komórki dzielące się.** Komórki z <i>MKI67</i> i <i>TOP2A</i> z różnych typów zbierają się w jednym klastrze. Azimuth ma dla nich osobne etykiety, np. „CD4 Proliferating” i „NK Proliferating”.
+- **Dublety.** Barkod z genami limfocytu T i monocytu leży zwykle między ich klastrami (<Ch slug="komorki-i-tlo">rozdział</Ch>). Nie każdy taki barkod to błąd techniczny: Burel i współpracownicy (2019) wyizolowali z krwi trwałe pary limfocyt T–monocyt, których było więcej po zakażeniu albo szczepieniu.
+- **Monocyty z płytkami.** Płytki przyklejają się do monocytów, a u ciężko chorych na COVID-19 takich zlepów było więcej niż u chorych z łagodnym przebiegiem (Hottz i in. 2020). Monocyt z przyklejoną płytką ma w danych <i>PPBP</i> i <i>PF4</i>, geny płytek.
+
+## Adnotacja z referencji
+
+Referencja PBMC programu Azimuth ma 161 764 komórki opisane na trzech poziomach szczegółowości: 7, 30 i 57 typów. Program przenosi etykiety na nowe komórki, porównując je z referencją. CellTypist robi to modelami regresji logistycznej wytrenowanymi na komórkach odpornościowych z wielu tkanek (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>). Oba narzędzia mają te same ograniczenia:
+
+- **Każda komórka dostanie etykietę.** Komórka typu, którego w referencji nie ma, dostanie nazwę najbliższego znanego typu. Referencja z krwi nie zna limfocytów B ośrodka rozmnażania, grudkowych komórek dendrytycznych ani makrofagów tkankowych, więc w danych z węzła chłonnego nazwie je inaczej.
+- **Poziom szczegółowości.** Najdrobniejsze podtypy referencji wyznaczono z pomocą białek. W danych z samego RNA wybierz poziom, który potwierdzają markery.
+- **Stan zamiast typu.** Komórki po silnej stymulacji, np. interferonem, mogą dostać etykietę typu, którego profil najbardziej przypominają, albo niską pewność przypisania.
+
+## Jak to wygląda w danych
+
+- **Klaster ISG.** Klaster z <i>ISG15</i>, <i>IFI6</i>, <i>MX1</i> i <i>IFIT3</i>, złożony z komórek kilku typów, to stan odpowiedzi na interferon.
+- **Klaster zapalny.** Monocyty z <i>TNF</i>, <i>IL1B</i>, <i>IL6</i> i <i>CXCL8</i> to stan zapalny, np. po LPS, albo skutek przygotowania próbki.
+- **HLA klasy II poza komórkami prezentującymi antygen.** Limfocyty T z <i>HLA-DRA</i> i <i>CD74</i> to zwykle komórki pobudzone.
+- **Komórki plazmatyczne osobno.** Daleko od limfocytów B, z <i>MZB1</i> i <i>XBP1</i> i z dużą częścią RNA z genów przeciwciał.
+- **Mosty między klastrami.** Barkody z markerami dwóch typów, np. limfocytu T i monocytu, to dublety albo trwałe pary komórek.
+
+## Na co uważać
+
+- **Typ i stan to dwie osie.** Zanim nazwiesz klaster nowym typem, sprawdź, czy wyróżniające go geny to program interferonu, zapalny, cyklu komórkowego albo stresu.
+- **Stymulacja przesuwa całą próbkę.** Porównując warunki, integruj dane tak, żeby typy się nałożyły, ale różnice ekspresji licz osobno w każdym typie, metodą pseudobulk (<Ch slug="scrna-seq">rozdział</Ch>).
+- **Geny HLA.** Ekspresja pojedynczych alleli i genów HLA z odczytów zmapowanych na genom referencyjny jest przybliżona.
+- **Referencja pasuje do tkanki.** Referencja z PBMC nie opisze węzła chłonnego, migdałka ani guza.
+- **Płeć i wiek.** Odpowiedzi odpornościowe różnią się między płciami (Klein i Flanagan 2016), a skład narządów limfatycznych zmienia się z wiekiem. Porównuj grupy dobrane pod tym względem.
+
+<details>
+<summary>Skąd liczby z danych Kang i in. (2018)</summary>
+
+GEO GSE96583, druga partia: PBMC ośmiu chorych na toczeń zmieszane w jednej próbce, połowa bez stymulacji, połowa po 6 godzinach z interferonem β; 10x Chromium v2. Typy komórek i przypisania singlet/dublet pochodzą z tabeli autorów (`GSE96583_batch2.total.tsne.df.tsv.gz`); użyto tylko singletów (od 203 komórek dendrytycznych do 5228 limfocytów T CD4 na warunek). Odsetek komórek z genem to odsetek komórek z co najmniej jedną cząsteczką. Skrypt: `scripts/data/kang2018_ifn.py`.
+
+</details>
+
+## Źródła
+
+<div class="sources">
+
+1. Kang H. M. i in. Multiplexed droplet single-cell RNA-sequencing using natural genetic variation. *Nature Biotechnology* 36, 89–94 (2018). [doi:10.1038/nbt.4042](https://doi.org/10.1038/nbt.4042). Dane: [GEO GSE96583](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583)
+2. Butler A. i in. Integrating single-cell transcriptomic data across different conditions, technologies, and species. *Nature Biotechnology* 36, 411–420 (2018). [doi:10.1038/nbt.4096](https://doi.org/10.1038/nbt.4096)
+3. Murphy K., Weaver C. *Janeway's Immunobiology*, wyd. 10. W. W. Norton, 2022.
+4. Akira S., Uematsu S., Takeuchi O. Pathogen recognition and innate immunity. *Cell* 124, 783–801 (2006). [doi:10.1016/j.cell.2006.02.015](https://doi.org/10.1016/j.cell.2006.02.015)
+5. Hao Y. i in. Integrated analysis of multimodal single-cell data. *Cell* 184, 3573–3587 (2021). [doi:10.1016/j.cell.2021.04.048](https://doi.org/10.1016/j.cell.2021.04.048)
+6. Azimuth. Referencje „Human – PBMC” i „Human – Bone Marrow”: poziomy adnotacji i markery typów komórek. [azimuth.hubmapconsortium.org](https://azimuth.hubmapconsortium.org/references/)
+7. Ziegler-Heitbrock L. i in. Nomenclature of monocytes and dendritic cells in blood. *Blood* 116, e74–e80 (2010). [doi:10.1182/blood-2010-02-258558](https://doi.org/10.1182/blood-2010-02-258558)
+8. Villani A.-C. i in. Single-cell RNA-seq reveals new types of human blood dendritic cells, monocytes, and progenitors. *Science* 356, eaah4573 (2017). [doi:10.1126/science.aah4573](https://doi.org/10.1126/science.aah4573)
+9. Maier B. i in. A conserved dendritic-cell regulatory program limits antitumour immunity. *Nature* 580, 257–262 (2020). [doi:10.1038/s41586-020-2134-y](https://doi.org/10.1038/s41586-020-2134-y)
+10. Sakaguchi S., Yamaguchi T., Nomura T., Ono M. Regulatory T cells and immune tolerance. *Cell* 133, 775–787 (2008). [doi:10.1016/j.cell.2008.05.009](https://doi.org/10.1016/j.cell.2008.05.009)
+11. Godfrey D. I., Koay H.-F., McCluskey J., Gherardin N. A. The biology and functional importance of MAIT cells. *Nature Immunology* 20, 1110–1128 (2019). [doi:10.1038/s41590-019-0444-8](https://doi.org/10.1038/s41590-019-0444-8)
+12. Massoni-Badosa R. i in. An atlas of cells in the human tonsil. *Immunity* 57, 379–399 (2024). [doi:10.1016/j.immuni.2024.01.006](https://doi.org/10.1016/j.immuni.2024.01.006)
+13. Barker D. J. i in. The IPD-IMGT/HLA Database. *Nucleic Acids Research* 51, D1053–D1060 (2023). [doi:10.1093/nar/gkac1011](https://doi.org/10.1093/nar/gkac1011)
+14. Aguiar V. R. C. i in. Expression estimation and eQTL mapping for HLA genes with a personalized pipeline. *PLOS Genetics* 15, e1008091 (2019). [doi:10.1371/journal.pgen.1008091](https://doi.org/10.1371/journal.pgen.1008091)
+15. Schneider W. M., Chevillotte M. D., Rice C. M. Interferon-stimulated genes: a complex web of host defenses. *Annual Review of Immunology* 32, 513–545 (2014). [doi:10.1146/annurev-immunol-032713-120231](https://doi.org/10.1146/annurev-immunol-032713-120231)
+16. Ivashkiv L. B. IFNγ: signalling, epigenetics and roles in immunity, metabolism, disease and cancer immunotherapy. *Nature Reviews Immunology* 18, 545–558 (2018). [doi:10.1038/s41577-018-0029-z](https://doi.org/10.1038/s41577-018-0029-z)
+17. Shalek A. K. i in. Single-cell RNA-seq reveals dynamic paracrine control of cellular variation. *Nature* 510, 363–369 (2014). [doi:10.1038/nature13437](https://doi.org/10.1038/nature13437)
+18. Girard J.-P., Moussion C., Förster R. HEVs, lymphatics and homeostatic immune cell trafficking in lymph nodes. *Nature Reviews Immunology* 12, 762–773 (2012). [doi:10.1038/nri3298](https://doi.org/10.1038/nri3298)
+19. Victora G. D., Nussenzweig M. C. Germinal centers. *Annual Review of Immunology* 40, 413–442 (2022). [doi:10.1146/annurev-immunol-120419-022408](https://doi.org/10.1146/annurev-immunol-120419-022408)
+20. Mebius R. E., Kraal G. Structure and function of the spleen. *Nature Reviews Immunology* 5, 606–616 (2005). [doi:10.1038/nri1669](https://doi.org/10.1038/nri1669)
+21. Burel J. G. i in. Circulating T cell-monocyte complexes are markers of immune perturbations. *eLife* 8, e46045 (2019). [doi:10.7554/eLife.46045](https://doi.org/10.7554/eLife.46045)
+22. Hottz E. D. i in. Platelet activation and platelet-monocyte aggregate formation trigger tissue factor expression in patients with severe COVID-19. *Blood* 136, 1330–1341 (2020). [doi:10.1182/blood.2020007252](https://doi.org/10.1182/blood.2020007252)
+23. Klein S. L., Flanagan K. L. Sex differences in immune responses. *Nature Reviews Immunology* 16, 626–638 (2016). [doi:10.1038/nri.2016.90](https://doi.org/10.1038/nri.2016.90)
+
+</div>

@@ -1,0 +1,132 @@
+---
+// A heterozygous site read at depth N: each read carries the ALT allele with
+// probability p (1/2 for a balanced site). Top: one random draw of N reads.
+// Bottom: Binomial(N, p) for the number of ALT reads, split by the call a
+// simple rule makes (heterozygote only if both alleles have at least k reads).
+interface Props {
+  id?: string;
+}
+const { id = 'het-depth' } = Astro.props;
+---
+<div class="widget hetdepth" data-widget="hetdepth" id={id}>
+  <svg viewBox="0 0 680 330" role="img" aria-label="Odczyty w miejscu heterozygotycznym i rozkład liczby odczytów ALT"></svg>
+  <div class="controls">
+    <label>głębokość <input type="range" name="n" min="1" max="60" step="1" value="8" /><output>8</output></label>
+    <label>udział ALT <input type="range" name="p" min="0.2" max="0.8" step="0.05" value="0.5" /><output>0,5</output></label>
+    <label>min. odczytów allelu <input type="range" name="k" min="1" max="5" step="1" value="2" /><output>2</output></label>
+    <button type="button" name="again">losuj ponownie</button>
+  </div>
+</div>
+
+<style>
+  .hetdepth svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
+
+<script>
+  import { onVisible, fmt, rand, niceStep } from '../../lib/widget';
+  import { blob, roundRect } from '../../lib/sketch';
+
+  const REF = 'var(--sky)';
+  const ALT = 'var(--clay)';
+  const HET = 'var(--sage)';
+  const HOM = 'var(--slate)';
+
+  function pmf(n: number, p: number) {
+    const out = new Array(n + 1).fill(0);
+    out[0] = Math.pow(1 - p, n);
+    for (let k = 0; k < n; k++) out[k + 1] = (out[k] * (n - k) * p) / ((k + 1) * (1 - p));
+    return out;
+  }
+
+  function draw(svg: SVGSVGElement, n: number, p: number, kmin: number, seed: number) {
+    const r = rand(seed * 7919 + n * 31 + Math.round(p * 100));
+    const reads = Array.from({ length: n }, () => r() < p);
+    const nAlt = reads.filter(Boolean).length;
+    const parts: string[] = [];
+    // reads as beads
+    const bx0 = 58;
+    const bw = Math.min(26, (600 - 2 * (n - 1)) / n);
+    reads.forEach((alt, i) => {
+      const x = bx0 + i * (bw + 2);
+      parts.push(`<path d="${blob(roundRect(x, 30, bw, 26, Math.min(5, bw / 3)), { seed: `hd${seed}-${i}`, amp: 0.3, shift: [0, 0] })}" fill="${alt ? ALT : REF}"/>`);
+      if (bw >= 12) parts.push(`<text class="mono" x="${x + bw / 2}" y="48" text-anchor="middle" font-size="${bw >= 18 ? 13 : 10}" fill="var(--ink)">${alt ? 'T' : 'C'}</text>`);
+    });
+    const refPass = n - nAlt >= kmin;
+    const altPass = nAlt >= kmin;
+    const call = refPass && altPass ? 'heterozygota' : refPass ? 'homozygota REF' : altPass ? 'homozygota ALT' : 'brak rozstrzygnięcia';
+    parts.push(`<text class="lbl-s" x="${bx0}" y="20">odczyty: ${n - nAlt} × C (REF), ${nAlt} × T (ALT)</text>`);
+    parts.push(`<text class="lbl-b" x="660" y="20" text-anchor="end">${call}</text>`);
+    // binomial distribution
+    const left = 58;
+    const right = 520;
+    const top = 104;
+    const bottom = 270;
+    const probs = pmf(n, p);
+    const pMax = Math.max(...probs);
+    const step = niceStep(pMax * 100) / 100;
+    const yMax = step * Math.ceil(pMax / step);
+    const bwid = (right - left) / (n + 1);
+    for (let v = 0; v <= yMax + 1e-9; v += step) {
+      const y = bottom - ((bottom - top) * v) / yMax;
+      parts.push(`<line x1="${left}" x2="${right}" y1="${y}" y2="${y}" stroke="var(--rule)"/>`);
+      parts.push(`<text class="lbl-s" x="${left - 8}" y="${y + 4}" text-anchor="end">${fmt(v * 100)} %</text>`);
+    }
+    let miss = 0;
+    probs.forEach((v, k) => {
+      const het = k >= kmin && n - k >= kmin;
+      if (!het) miss += v;
+      const h = ((bottom - top) * v) / yMax;
+      if (h < 0.3) return;
+      const x = left + k * bwid + Math.min(1, bwid * 0.1);
+      parts.push(`<path d="${blob(roundRect(x, bottom - h, Math.max(1, bwid - 2 * Math.min(1, bwid * 0.1)), h + 2, Math.min(2, h / 2, bwid / 4)), { seed: `hb${k}`, amp: 0.2, shift: [0, 0] })}" fill="${het ? HET : HOM}"/>`);
+    });
+    // observed draw
+    const ox = left + (nAlt + 0.5) * bwid;
+    parts.push(`<path d="M${ox} ${bottom + 4}l-5 9h10z" fill="var(--accent)"/>`);
+    const tickStep = n <= 12 ? 1 : n <= 30 ? 5 : 10;
+    for (let k = 0; k <= n; k += tickStep) parts.push(`<text class="lbl-s" x="${left + (k + 0.5) * bwid}" y="${bottom + 26}" text-anchor="middle">${k}</text>`);
+    parts.push(`<text class="lbl-s" x="${(left + right) / 2}" y="${bottom + 46}" text-anchor="middle">odczyty z allelem ALT</text>`);
+    parts.push(`<text class="lbl-s" x="14" y="${(top + bottom) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(top + bottom) / 2})">prawdopodobieństwo</text>`);
+    // legend
+    [
+      { f: HET, t: 'wywołanie: heterozygota' },
+      { f: HOM, t: 'heterozygota niewykryta' },
+    ].forEach((l, i) => {
+      const lx = left + i * 190;
+      parts.push(`<path d="${blob(roundRect(lx, 76, 16, 12, 3), { seed: `hl${i}`, amp: 0.3, shift: [0, 0] })}" fill="${l.f}"/>`);
+      parts.push(`<text class="lbl-s" x="${lx + 22}" y="86">${l.t}</text>`);
+    });
+    // headline number
+    parts.push(`<text class="lbl-s" x="600" y="${top + 34}" text-anchor="middle">heterozygota</text>`);
+    parts.push(`<text class="lbl-s" x="600" y="${top + 48}" text-anchor="middle">pozostaje niewykryta</text>`);
+    parts.push(`<text x="600" y="${top + 88}" text-anchor="middle" font-family="var(--font-serif)" font-size="32" font-weight="600" fill="var(--ink)">${fmt(miss * 100, miss < 0.01 ? 2 : 1)} %</text>`);
+    svg.innerHTML = parts.join('');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-widget="hetdepth"]').forEach((el) => {
+    onVisible(el, () => {
+      const svg = el.querySelector('svg') as SVGSVGElement;
+      const n = el.querySelector('input[name="n"]') as HTMLInputElement;
+      const p = el.querySelector('input[name="p"]') as HTMLInputElement;
+      const k = el.querySelector('input[name="k"]') as HTMLInputElement;
+      const again = el.querySelector('button[name="again"]') as HTMLButtonElement;
+      let seed = 3;
+      const run = () => {
+        (n.nextElementSibling as HTMLOutputElement).value = n.value;
+        (p.nextElementSibling as HTMLOutputElement).value = fmt(+p.value, 2);
+        (k.nextElementSibling as HTMLOutputElement).value = k.value;
+        draw(svg, +n.value, +p.value, +k.value, seed);
+      };
+      [n, p, k].forEach((i) => i.addEventListener('input', run));
+      again.addEventListener('click', () => {
+        seed += 1;
+        run();
+      });
+      run();
+    });
+  });
+</script>

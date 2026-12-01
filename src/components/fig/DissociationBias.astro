@@ -1,0 +1,82 @@
+---
+// Which cells survive dissociation: for five cell types, their share in the
+// tissue and in the suspension (schematic bar lengths) and the reason for the
+// difference. The reasons come from the sources cited in the chapter.
+import { Svg, lumpy, ellipse, spline } from '../../lib/tkanki';
+import { cellGlyph } from '../../lib/komorki';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Które komórki przeżywają dysocjację' } = Astro.props;
+const W = 680;
+const H = 292;
+const g = new Svg('db');
+const rows = [
+  { name: 'limfocyty', t: 0.16, s: 0.42, why: 'małe, luźno osadzone, łatwo się uwalniają' },
+  { name: 'nabłonek', t: 0.4, s: 0.2, why: 'zwarte płaty, potrzeba długiego trawienia' },
+  { name: 'neurony', t: 0.22, s: 0.05, why: 'wypustki się urywają, komórki giną' },
+  { name: 'adipocyty', t: 0.14, s: 0, why: 'duże i kruche, pękają i wypływają' },
+  { name: 'neutrofile', t: 0.08, s: 0.02, why: 'mało RNA, szybko się rozkładają' },
+];
+const Y = (i: number) => 64 + i * 50;
+const BX = 196;
+const BW = 140;
+// glyphs
+const shapes: { d: string; fill: string }[] = [];
+shapes.push(...cellGlyph('tcell', 40, Y(0), 12, 'db-ly'));
+{
+  // a sheet of three epithelial cells
+  for (let k = 0; k < 3; k++) {
+    const x = 18 + k * 15;
+    const y = Y(1) - 10;
+    g.shape([[x, y], [x + 15, y], [x + 15, y + 20], [x, y + 20], [x, y]], 'var(--sky)', 1.4, 0.3);
+    g.ell(x + 7.5, y + 13, 3.6, 3.2, 'var(--plum)');
+  }
+}
+{
+  // neuron: body, dendrites, long axon
+  const x = 34;
+  const y = Y(2);
+  g.line(spline([[x + 6, y + 2], [x + 22, y + 4], [x + 34, y - 2]], false, 8), 'var(--ink)', 1.6, 0.3, 2);
+  for (const [dx, dy] of [[-14, -12], [-16, 6], [-2, -16]] as [number, number][]) g.line([[x, y], [x + dx, y + dy]], 'var(--ink)', 1.6, 0.3, 3);
+  g.shape(lumpy(x, y, 9, 8, 'db-ne', 0.12, 7), 'var(--clay)', 1.6, 0.3);
+  g.ell(x, y, 3.4, 3.2, 'var(--plum)');
+}
+{
+  // adipocyte: a large lipid droplet, a thin rim, the nucleus pushed aside
+  const x = 40;
+  const y = Y(3);
+  g.shape(ellipse(x, y, 19, 18, { n: 36 }), 'var(--mustard)', 1.6, 0.3, 0.55);
+  g.ell(x + 14, y - 9, 4.5, 2, 'var(--plum)', -40);
+}
+shapes.push(...cellGlyph('neutrophil', 40, Y(4), 13, 'db-neu'));
+for (const s of shapes) g.path(s.d, s.fill);
+
+rows.forEach((row, i) => {
+  const y = Y(i);
+  g.text(76, y + 4, row.name, 'lbl', 'start');
+  const bar = (v: number, dy: number, fill: string) => {
+    if (v <= 0) {
+      g.text(BX + 2, y + dy + 4, '0', 'lbl-s', 'start');
+      return;
+    }
+    const w = v * BW / 0.42;
+    g.fill([[BX, y + dy - 4], [BX + w, y + dy - 4], [BX + w, y + dy + 4], [BX, y + dy + 4], [BX, y + dy - 4]], fill, 1, 0.3, [0.8, 0.8]);
+  };
+  bar(row.t, -6, 'var(--sage)');
+  bar(row.s, 7, 'var(--terra)');
+  g.text(BX + BW + 18, y + 6, row.why, 'hand', 'start');
+});
+g.line([[BX, 34], [BX, Y(4) + 20]], 'var(--ink-3)', 1.2, 0.2, 0);
+// legend
+g.raw(`<rect x="${BX}" y="12" width="12" height="9" rx="2" fill="var(--sage)"/>`);
+g.text(BX + 17, 21, 'w tkance', 'lbl-s', 'start');
+g.raw(`<rect x="${BX + 86}" y="12" width="12" height="9" rx="2" fill="var(--terra)"/>`);
+g.text(BX + 103, 21, 'w zawiesinie', 'lbl-s', 'start');
+const body = g.html();
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={body} />
+</svg>

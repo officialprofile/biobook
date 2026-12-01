@@ -14,6 +14,11 @@ leżą poza repozytorium (`../biobook_cache/`); skrypty w `scripts/data/` odtwar
 | `scatac_pbmc3k_sparsity.json` | 10x Genomics, PBMC granulocyte-sorted 3k, Cell Ranger ARC 2.0.0: `atac_peaks.bed`, pierwsze 3 mln fragmentów i komórki z `per_barcode_metrics.csv`: liczba i długość pików w genomie, udział niezerowych pól macierzy komórki × piki na odcinku chr1, podział niezerowych pól na 1, 2, 3 i więcej fragmentów, korelacja pierwszych składowych LSI (TF-IDF jak w Signac `RunTFIDF`, metoda 1) z liczbą fragmentów; scipy 1.12.0, scikit-learn 1.3.2 (`TruncatedSVD`, `random_state=1`) | CC BY 4.0 | `scripts/data/scatac_sparsity.py` |
 | `multiome_pbmc3k_barcodes.json` | 10x Genomics, PBMC granulocyte-sorted 3k, Cell Ranger ARC 2.0.0, `per_barcode_metrics.csv`: fragmenty ATAC i cząsteczki RNA (egzonowe + intronowe) każdego barkodu, wszystkie komórki i losowe 2500 z pozostałych barkodów z danymi (`random_state=1`), mediany i udziały w komórkach (także udział cząsteczek z intronów, par odczytów ATAC z `chrM` i korelacja Spearmana fragmentów z cząsteczkami RNA, 5. i 95. percentyl fragmentów na komórkę, para barkodów RNA/ATAC jednej komórki) | CC BY 4.0 | `scripts/data/multiome_barcodes.py` |
 | `pbmc3k_umap.json` | 10x Genomics, 3k PBMCs from a Healthy Donor, Cell Ranger 1.1.0, te same kroki co `pbmc3k_markers.json`: współrzędne UMAP 2638 komórek, klastry Leiden przy rozdzielczościach 0,1, 0,5, 1 i 2, wariancja 50 składowych PCA; scanpy 1.9.6, anndata 0.10.3, numpy 1.26.1, scipy 1.12.0, scikit-learn 1.3.2, umap-learn 0.5.4, pynndescent 0.5.10, leidenalg 0.10.1, python-igraph 0.10.6, `random_state=0`, bez ograniczania liczby wątków (z 8 wątkami monocyty dzielą się inaczej) | CC BY 4.0 | `scripts/data/pbmc3k_umap.py` |
+| `mtdna_genes.json` | GENCODE, wydanie 50, `gencode.v50.annotation.gtf.gz`: rekordy `gene` z `chrM` (nazwa, początek, koniec, nić, `gene_type`); granice regionu kontrolnego (16024–576) z rekordu NCBI RefSeq NC_012920.1 | dane GENCODE i NCBI, wolne do użytku | `scripts/data/mtdna_genes.py` |
+| `gene_density_hg38.json` | GENCODE, wydanie 50: liczba genów `protein_coding` (bez genów `readthrough`) w oknach 5 mln pz na chromosomach 1–22 i X, według początku genu; długości chromosomów i położenie centromerów z `cytobands_hg38.json` | dane GENCODE i UCSC, wolne do użytku | `scripts/data/gene_density.py` |
+| `kang2018_ifn.json` | Kang i in. (2018), [GEO GSE96583](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583), batch 2: PBMC ośmiu dawców, kontrola i stymulacja interferonem β przez 6 godzin; typy komórek i oznaczenia singletów z tabeli autorów. Dla siedmiu typów: liczba singletów, mediana UMI i odsetek komórek z co najmniej jednym UMI dla sześciu genów | publiczne dane GEO; pochodzenie i autorzy jak w rekordzie zbioru | `scripts/data/kang2018_ifn.py` |
+| `pbmc3k_cykl.json` | Ten sam publiczny zbiór PBMC 3k i filtr 2638 komórek co `pbmc3k_markers.json`; normalizacja do 10 000 zliczeń, log1p i `scanpy.tl.score_genes_cell_cycle` (`random_state=0`, scanpy 1.9.6). Listy faz S i G2/M z `Seurat::cc.genes` według Tirosha i in. (2016); etykiety są wynikiem algorytmu, nie pomiarem rzeczywistej fazy cyklu | dane 10x Genomics: CC BY 4.0; listy genów z cytowanej publikacji i pakietu Seurat | `scripts/data/pbmc3k_cykl.py` |
+| `ortologi_czlowiek_mysz.json` | Ensembl 116, [archiwum BioMart z czerwca 2026](https://jun2026.archive.ensembl.org/biomart/martview), GRCh38.p14 i GRCm39: geny `protein_coding` na głównych chromosomach i relacje ortologii. Klasa `none` oznacza brak relacji w tym eksporcie, nie dowód braku biologicznego odpowiednika. Porównanie listy `Seurat::cc.genes` z nazwami i relacjami w eksporcie | [warunki wykorzystania Ensembl](https://www.ensembl.org/info/about/legal/) | `scripts/data/ortologi_czlowiek_mysz.py` |
 
 Symulacje (bez danych zewnętrznych): `TagmentationSim` (cięcia Tn5 w chromatynie z losowo
 rozłożonymi nukleosomami) i `FfpeFragmentation` (losowe pęknięcia RNA; parametry poglądowe).
@@ -65,5 +70,61 @@ z nagłówka tej samej macierzy co `pbmc3k_markers.json`. Wartości jakości zap
 z pierwszych 20 000 odczytów R1 publicznych przebiegów ENA (DRR336476, SRR23100406, SRR22520262,
 SRR22721100, DRR1000124, DRR1000974, DRR1000999, DRR191195, DRR1076230; dane publiczne INSDC),
 bez zapisywania plików.
+
+Rozdziały o przygotowaniu próbki i o histologii: `SampleJourney`, `DissociationBias` (długości
+słupków umowne, przyczyny z prac cytowanych w rozdziale), `FixFreezeChoice`, `TissueTypes`
+(rozmiary komórek według podręczników histologii, kształty rysowane), `HistoArtefacts` i `IhcVsIf`
+to schematy bez danych. Jedyny prawdziwy obraz, `public/img/histologia-he.webp` (rysunek `HeZoom`),
+to trzy wycinki obrazu H&E z zestawu 10x Genomics „Human Breast Cancer: Ductal Carcinoma In Situ,
+Invasive Carcinoma (FFPE)”, Space Ranger 1.3.0 (`Visium_FFPE_Human_Breast_Cancer_image.tif`
+i `tissue_positions_list.csv`), licencja CC BY 4.0; rozmiar piksela 0,345 µm wyliczony z odległości
+sąsiednich punktów Visium (100 µm) i zgodny z nagłówkiem TIFF (XResolution 29 000 px/cm,
+ImageDescription „VS-AREA.TLc.20x-RGB”). Skrypt: `scripts/data/histologia_he.py` (Pillow 10.0.0,
+numpy 1.26.1); pobrane pliki w `../biobook_cache/tkanki/visium_ffpe_breast/`.
+
+Rozdział o transkryptomice przestrzennej: `SpotResolution` i `SegmentationSketch` rysują
+symulowaną tkankę z `src/lib/przestrzen.ts` (komórki czterech typów z rozmieszczenia losowego,
+granice z diagramu Woronoja, jądra przesunięte w komórce, część jąder poza skrawkiem; rozmiary
+i proporcje poglądowe; RNA rozłożone równo w komórce, bez dyfuzji). Siatki punktów pomiaru mają
+wymiary z dokumentacji 10x Genomics (plamki 55 µm co 100 µm, kwadraty 2 i 8 µm), a poszerzenie
+jąder o 5 i 15 µm odpowiada wersjom oprogramowania Xenium. `SpatialCapture` i `SpatialCoords`
+to schematy z wymyślonymi punktami.
+
+Rozdział o obrazowaniu spektrometrią mas: masy jonów i proporcje izotopów w `MsiSpectrum`,
+`KendrickPlot` i `MassResolution` liczy `src/lib/msi.ts` ze wzorów sumarycznych (masy atomów
+z AME 2020, Wang i in. 2021; częstości izotopów IUPAC, Meija i in. 2016). Wysokości pików,
+skład widm i obszary tkanki w `IonImage` są wymyślone. `MsiSources` to schemat.
+
+Część V (zmienność genetyczna, DNA mitochondrialne, liczba kopii, fuzje i mutacje):
+`AlleleFractions` symuluje udział allelu w 3000 miejscach heterozygotycznych (pokrycie z rozkładu
+Poissona o średniej 60, odczyty ALT z rozkładu dwumianowego), widżet `HetDepth` liczy rozkład
+dwumianowy liczby odczytów ALT, `CopyNumberStates` symuluje głębokość i udział allelu B w czterech
+stanach liczby kopii (szum poglądowy), a widżet `CnvSmoothing` symuluje zliczenia UMI 60 komórek
+(geny rozłożone jak w `gene_density_hg38.json`, ekspresja z rozkładu log-normalnego, zliczenia
+z rozkładu Poissona; parametry poglądowe) i kroki inferCNV. `MtGenomeMap` rysuje `mtdna_genes.json`,
+`ArmVsFocal` i `Translocation` rysują ideogramy z `cytobands_hg38.json` (miejsca pęknięć BCR i ABL1
+przybliżone, odcinek 17q12 schematyczny), a `VariantTypes`, `VcfRecord`, `HaplogroupTree`,
+`Heteroplasmy`, `CloneTree`, `FusionReads` i `DriverPassenger` to schematy z wymyślonymi sekwencjami,
+liczbami kopii i odsetkami. Udział odczytów ATAC z `chrM` w zbiorze PBMC Multiome 3k pochodzi
+z `multiome_pbmc3k_barcodes.json`, długość egzonów MANE Select z `gencode_hbb.json`, a położenie
+genów TMPRSS2 i ERG z GENCODE 50. Mutacje linii komórkowych w tekście pochodzą z rekordów
+Cellosaurus (CVCL_0030, CVCL_0291, CVCL_0023, CVCL_0004, CVCL_7526, pobranych przez
+api.cellosaurus.org do `../biobook_cache/agent_v/`) i z cytowanych publikacji.
+
+Rozdziały o krwi, odporności, tkankach, cyklu komórkowym i porównaniu gatunków:
+`IsgShift` korzysta z `kang2018_ifn.json`, a `OrthologyMap` z `ortologi_czlowiek_mysz.json`.
+`CellCycleScores` symuluje 600 komórek, przebiegi ekspresji genów faz S i G2/M oraz
+zliczenia z rozkładu Poissona (dla dużych średnich z przybliżenia normalnego); punktacje
+odejmują ekspresję genów kontrolnych, a parametry są poglądowe. `BloodSmear`, `SampleTypes`,
+`GranuleGenes`, `ImmuneTree`, `AntigenPresentation`, `LymphNode`, `SkinLayers`, `LiverGut`,
+`BrainCells`, `RetinaLayers`, `MuscleFibre`, `CellCycleWheel`, `CellDeath`, `GeneNaming`
+i `CreLox` to schematy; rozmiary, układ komórek i szerokości pasm ekspresji służą ilustracji
+mechanizmów opisanych w źródłach poszczególnych rozdziałów.
+
+Rozdziały o drobnoustrojach i zanieczyszczeniach: `ViralAmbient` symuluje zliczenia RNA
+gospodarza i wirusa w pustych kroplach oraz komórkach (parametry poglądowe), `KitomeCurve`
+liczy udział stałej domieszki DNA odczynników jako `c / (c + x)`, gdzie `x` jest ilością DNA
+próbki. `BacteriumVsHuman`, `OperonMrna`, `TaxonClassify`, `ContaminationSources`
+i `ContaminationScreen` to schematy z przykładowymi sekwencjami i liczbami.
 
 Żadne liczby ani rysunki nie pochodzą z wyników laboratorium autora.

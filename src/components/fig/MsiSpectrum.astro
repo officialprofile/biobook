@@ -1,0 +1,85 @@
+---
+// A simulated positive-mode spectrum of four lipids. Each lipid appears three
+// times, as [M+H]+, [M+Na]+ and [M+K]+, and each of those as a monoisotopic
+// peak followed by its isotope peaks (M+1, M+2, ...). Masses and isotope ratios
+// are computed from the formulas (src/lib/msi.ts); peak heights are invented.
+import { ink, roundRect } from '../../lib/sketch';
+import { pc, ionFormula, isotopeEnvelope, type Formula, type Adduct } from '../../lib/msi';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Symulowane widmo mas lipidów w trybie dodatnim' } = Astro.props;
+const W = 680;
+const H = 300;
+const L = 56;
+const R = 660;
+const T = 30;
+const B = 248;
+const X0 = 695;
+const X1 = 845;
+const X = (mz: number) => L + ((mz - X0) / (X1 - X0)) * (R - L);
+const Y = (v: number) => B - (v / 100) * (B - T - 10);
+const sm: Formula = { C: 39, H: 79, N: 2, O: 6, P: 1 };
+const lipids: { name: string; f: Formula; fill: string; I: Record<'H' | 'Na' | 'K', number> }[] = [
+  { name: 'SM 34:1;O2', f: sm, fill: 'var(--sage)', I: { H: 28, Na: 10, K: 16 } },
+  { name: 'PC 32:0', f: pc(32, 0), fill: 'var(--denim)', I: { H: 58, Na: 18, K: 32 } },
+  { name: 'PC 34:1', f: pc(34, 1), fill: 'var(--terra)', I: { H: 100, Na: 30, K: 52 } },
+  { name: 'PC 36:1', f: pc(36, 1), fill: 'var(--plum)', I: { H: 38, Na: 11, K: 20 } },
+];
+const sticks: { d: string; fill: string }[] = [];
+const labels: { x: number; y: number; t: string; fill: string; b: boolean }[] = [];
+lipids.forEach((lp, li) => {
+  (['H', 'Na', 'K'] as Adduct[]).forEach((a) => {
+    const { f, z } = ionFormula(lp.f, a);
+    const env = isotopeEnvelope(f, z, 3);
+    const I = lp.I[a as 'H' | 'Na' | 'K'];
+    env.forEach((pk, k) => {
+      const h = I * pk.p;
+      if (h < 0.8) return;
+      const x = X(pk.mz);
+      sticks.push({ d: ink([[x, B], [x, Y(h)]], { size: k === 0 ? 2.6 : 1.8, seed: `msp-${li}${a}${k}`, amp: 0.1, taper: 0.6 }), fill: lp.fill });
+    });
+    labels.push({ x: X(env[0].mz), y: Y(I) - 7, t: a === 'H' ? lp.name : `+${a}`, fill: lp.fill, b: a === 'H' });
+  });
+});
+// axes
+const axis = [ink([[L, B], [R, B]], { size: 1.5, seed: 'msp-ax', amp: 0.2, taper: 0.5 }), ink([[L, B], [L, T]], { size: 1.5, seed: 'msp-ay', amp: 0.2, taper: 0.5 })];
+const xt = [700, 725, 750, 775, 800, 825];
+const yt = [0, 50, 100];
+// inset: isotopes of PC 34:1 [M+H]+
+const IL = 494;
+const IR = 662;
+const IT = 24;
+const IB = 128;
+const ins = ionFormula(pc(34, 1), 'H');
+const env = isotopeEnvelope(ins.f, ins.z, 3);
+const m0 = env[0].mz;
+const IX = (mz: number) => IL + 18 + ((mz - (m0 - 0.3)) / 3.8) * (IR - IL - 30);
+const IY = (v: number) => IB - 12 - v * (IB - 12 - (IT + 36));
+const inset = env.map((pk, k) => ({
+  d: ink([[IX(pk.mz), IB - 12], [IX(pk.mz), IY(pk.p)]], { size: 2.2, seed: `msp-in${k}`, amp: 0.1, taper: 0.6 }),
+  x: IX(pk.mz),
+  y: IY(pk.p) - 6,
+  t: k === 0 ? 'M' : `M+${k}`,
+  v: Math.round(pk.p * 100),
+}));
+const frame = ink(roundRect(IL, IT, IR - IL, IB - IT, 6), { size: 1.4, closed: true, seed: 'msp-fr', amp: 0.4 });
+const base = ink([[IL + 12, IB - 12], [IR - 8, IB - 12]], { size: 1.1, seed: 'msp-ib', amp: 0.1, taper: 0.5 });
+const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {yt.map((v) => <line x1={L} x2={R} y1={f1(Y(v))} y2={f1(Y(v))} stroke="var(--rule)" stroke-width="1" />)}
+  {sticks.map((s) => <path d={s.d} fill={s.fill} />)}
+  {axis.map((d) => <path d={d} fill="var(--ink)" />)}
+  {xt.map((v) => <><line x1={f1(X(v))} x2={f1(X(v))} y1={B} y2={B + 5} stroke="var(--ink-3)" /><text class="lbl-s" x={f1(X(v))} y={B + 18} text-anchor="middle">{v}</text></>)}
+  {yt.map((v) => <text class="lbl-s" x={L - 8} y={f1(Y(v) + 4)} text-anchor="end">{v}</text>)}
+  <text class="lbl-s" x={(L + R) / 2} y={B + 38} text-anchor="middle">m/z</text>
+  <text class="lbl-s" x="14" y={(T + B) / 2} text-anchor="middle" transform={`rotate(-90 14 ${(T + B) / 2})`}>natężenie względne (%)</text>
+  {labels.map((l) => <text class={l.b ? 'lbl-b' : 'lbl-s'} x={f1(l.x)} y={f1(l.y)} text-anchor="middle" fill={l.fill === 'var(--sage)' ? 'var(--ink-2)' : 'var(--ink)'} font-size={l.b ? 11 : 10.5}>{l.t}</text>)}
+  <path d={frame} fill="var(--ink-2)" />
+  <path d={base} fill="var(--ink-3)" />
+  {inset.map((s) => <><path d={s.d} fill="var(--terra)" /><text class="lbl-s" x={f1(s.x)} y={f1(s.y)} text-anchor="middle" font-size="10">{s.t}</text><text class="lbl-s" x={f1(s.x)} y={IB - 1} text-anchor="middle" font-size="10">{s.v}</text></>)}
+  <text class="lbl-s" x={IL + 10} y={IT + 15}>PC 34:1 [M+H]⁺, % piku M</text>
+</svg>

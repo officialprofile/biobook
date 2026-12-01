@@ -1,0 +1,87 @@
+---
+// Human-mouse orthology: examples of the four situations and the share of
+// protein-coding genes in each class in Ensembl 116.
+// Data: src/data/ortologi_czlowiek_mysz.json (scripts/data/ortologi_czlowiek_mysz.py).
+import data from '../../data/ortologi_czlowiek_mysz.json';
+import { Pen } from '../../lib/uklady';
+import { roundRect, cubic, type Pt } from '../../lib/sketch';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Ortologi genów człowieka i myszy' } = Astro.props;
+const W = 680;
+const H = 400;
+const p = new Pen('om');
+const L = 150; // human column centre
+const R = 410; // mouse column centre
+const gene = (x: number, y: number, name: string, fill: string, w = 96, dashed = false) => {
+  if (dashed) {
+    p.raw(`<rect x="${x - w / 2}" y="${y - 11}" width="${w}" height="22" rx="6" fill="none" stroke="var(--ink-3)" stroke-width="1.2" stroke-dasharray="4 3"/>`);
+    p.text(x, y + 5, name, 'lbl-s', 'middle');
+    return;
+  }
+  p.shape(roundRect(x - w / 2, y - 11, w, 22, 6), fill, 1.2);
+  p.text(x, y + 5, { t: name, i: true }, 'lbl', 'middle');
+};
+const link = (a: Pt, b: Pt) => p.line(cubic(a, [a[0] + 60, a[1]], [b[0] - 60, b[1]], b, 20), 1.4, 'var(--ink-2)', 0.3, 1);
+p.text(L, 22, 'człowiek', 'lbl-b', 'middle');
+p.text(R, 22, 'mysz', 'lbl-b', 'middle');
+const kind = (y: number, t: string) => p.text(500, y + 5, t, 'lbl-s', 'start');
+
+// 1:1
+gene(L, 52, 'MKI67', 'var(--sky)');
+gene(R, 52, 'Mki67', 'var(--sage)');
+link([L + 48, 52], [R - 48, 52]);
+kind(52, 'jeden do jednego');
+// 1:many
+const cyp = data.examples.human.CYP2D6!.orthologs;
+const ys = [86, 108, 130, 152];
+gene(L, 119, 'CYP2D6', 'var(--sky)');
+cyp.slice(0, 4).forEach((n, i) => {
+  gene(R, ys[i], n, 'var(--sage)', 84);
+  link([L + 48, 119], [R - 42, ys[i]]);
+});
+p.text(R, 176, `i ${cyp.length - 4} kolejnych`, 'lbl-s', 'middle');
+kind(119, `jeden do wielu (${cyp.length} genów)`);
+// No mouse orthology assigned in this export; this is not a claim about all species.
+gene(L, 210, 'CXCL8', 'var(--sky)');
+gene(R, 210, 'brak', '', 84, true);
+kind(210, 'brak przypisania do myszy');
+// Mouse family without human orthology assigned in this export.
+gene(L, 244, 'brak', '', 96, true);
+gene(R, 244, 'Mup1 … Mup22', 'var(--sage)', 110);
+kind(244, 'brak przypisania do człowieka');
+
+// bars: share of protein-coding genes per class
+const cls = ['one2one', 'one2many', 'many2many', 'none'] as const;
+const names = ['jeden do jednego', 'jeden do wielu', 'wiele do wielu', 'bez przypisania'];
+const fills = ['var(--sage)', 'var(--mustard)', 'var(--clay)', 'var(--slate)'];
+const x0 = 150;
+const maxN = Math.max(data.human.genes, data.mouse.genes);
+const scale = (640 - x0) / maxN;
+const fmt = (v: number) => v.toLocaleString('pl-PL');
+const bar = (y: number, label: string, sp: 'human' | 'mouse') => {
+  p.text(x0 - 10, y + 4, label, 'lbl', 'end');
+  p.text(x0 - 10, y + 18, `${fmt(data[sp].genes)} genów`, 'lbl-s', 'end');
+  let x = x0;
+  cls.forEach((c, k) => {
+    const n = data[sp].classes[c];
+    const w = n * scale;
+    p.fill(roundRect(x, y - 10, Math.max(2, w - 1.5), 26, 3), fills[k], undefined, [0, 0], 0.3);
+    if (w > 46) p.text(x + w / 2, y + 8, fmt(n), 'lbl-s', 'middle', 'fill="var(--ink)"');
+    x += w;
+  });
+};
+bar(298, 'człowiek', 'human');
+bar(338, 'mysz', 'mouse');
+names.forEach((n, k) => {
+  const lx = x0 + k * 126;
+  p.fill(roundRect(lx, 372, 14, 12, 3), fills[k], undefined, [0, 0], 0.3);
+  p.text(lx + 20, 382, n, 'lbl-s');
+});
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={p.out()} />
+</svg>

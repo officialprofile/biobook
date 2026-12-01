@@ -1,0 +1,67 @@
+---
+// A skeletal muscle fibre: one long cell with many nuclei under its membrane
+// and a satellite (stem) cell under the basal lamina. On the right, the nuclei
+// isolated from the fibre go into droplets one by one (snRNA-seq).
+import { Pen, lump, oval } from '../../lib/uklady';
+import { spline, rng, type Pt } from '../../lib/sketch';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Włókno mięśnia szkieletowego i pomiar jego jąder' } = Astro.props;
+const W = 680;
+const H = 214;
+const p = new Pen('mf');
+const r = rng('muscle');
+const f = (v: number) => (Math.round(v * 10) / 10).toString();
+const xa = 40;
+const xb = 420;
+const yt = 74;
+const yb = 140;
+const cy = (yt + yb) / 2;
+
+// fibre body with striations
+const body: Pt[] = [[xa, yt], ...spline([[xa, yt], [230, yt - 1], [xb, yt + 1]], false, 10), [xb + 6, cy - 12], [xb - 4, cy + 10], [xb, yb], ...spline([[xb, yb], [230, yb + 1], [xa, yb]], false, 10), [xa, yt]];
+p.fill(body, 'var(--rose)', undefined, [1.5, 1.5], 0.6);
+for (let x = xa + 16; x < xb - 4; x += 5.5) p.raw(`<line x1="${f(x)}" x2="${f(x + 0.6)}" y1="${yt + 3}" y2="${yb - 3}" stroke="var(--clay)" stroke-width="1.1" opacity=".55"/>`);
+p.line(spline([[xa, yt], [230, yt - 1], [xb, yt + 1]], false, 10), 1.8);
+p.line(spline([[xa, yb], [230, yb + 1], [xb, yb]], false, 10), 1.8);
+p.line([[xb, yt + 1], [xb + 6, cy - 12], [xb - 4, cy + 10], [xb, yb]], 1.2, 'var(--ink-2)', 0.3, 1);
+
+// cut face on the left: a cross-section with nuclei at the rim
+p.shape(oval(xa, cy, 15, (yb - yt) / 2), 'var(--rose)', 1.6);
+for (let k = 0; k < 18; k++) p.raw(`<circle cx="${f(xa - 9 + r() * 18)}" cy="${f(cy - 24 + r() * 48)}" r="1.4" fill="var(--clay)"/>`);
+[[-0.9, -0.55], [0.75, -0.7], [-0.6, 0.85], [0.9, 0.45]].forEach(([dx, dy]) => p.raw(`<ellipse cx="${f(xa + dx * 12)}" cy="${f(cy + dy * 30)}" rx="3" ry="2.4" fill="var(--plum)"/>`));
+
+// nuclei just under the membrane along the fibre
+for (let x = xa + 34; x < xb - 14; x += 38) {
+  p.shape(oval(x, yt + 7, 9, 3), 'var(--plum)', 0.9);
+  p.shape(oval(x + 19, yb - 7, 9, 3), 'var(--plum)', 0.9);
+}
+
+// basal lamina and a satellite cell beneath it
+p.line(spline([[xa + 10, yt - 9], [230, yt - 11], [xb - 6, yt - 8]], false, 10), 1.1, 'var(--ink-3)', 0.4, 1);
+p.shape(lump(250, yt - 4, 17, 4.5, 'sat', 0.06), 'var(--teal)', 1.3);
+p.fill(oval(250, yt - 4, 7, 2.4), 'var(--plum)', undefined, [0, 0], 0.1);
+
+// nuclei into droplets
+p.arrow(spline([[xb + 16, cy], [455, cy - 8], [490, cy]], false, 8), 1.6, 'var(--ink-2)', 8);
+p.text(468, 46, 'izolacja jąder', 'hand', 'middle', 'font-size="18"');
+const drops: Pt[] = [[530, 84], [572, 70], [614, 86], [546, 128], [590, 122], [632, 136]];
+drops.forEach(([x, y], i) => {
+  p.shape(oval(x, y, 15, 15), 'var(--sky)', 1.3, 'var(--ink-2)', 0.4, 0.6);
+  p.shape(oval(x, y, i === 4 ? 4.5 : 6, i === 4 ? 4 : 3.5, 0.3 * i), i === 4 ? 'var(--teal)' : 'var(--plum)', 1);
+});
+
+// labels
+p.line(spline([[178, 32], [220, 40], [244, yt - 8]], false, 8), 1, 'var(--ink-3)', 0.3, 1);
+p.text(176, 30, [{ t: 'komórka satelitarna', b: true }, '  ', { t: 'PAX7', i: true }], 'lbl', 'end');
+p.line(spline([[150, 176], [160, 160], [167, yb - 6]], false, 8), 1, 'var(--ink-3)', 0.3, 1);
+p.text(150, 192, [{ t: 'jądra włókna', b: true }, '  ', { t: 'TTN, MYH7, MYH2, MYH1', i: true }], 'lbl', 'start');
+p.text(xa, yb + 26, 'przekrój', 'lbl-s', 'middle');
+p.text(580, 172, 'jądra w kroplach', 'lbl-s', 'middle');
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={p.out()} />
+</svg>

@@ -1,0 +1,181 @@
+---
+lead: "Bakterie i wirusy trafiają do danych jako badany materiał albo jako domieszka w próbce człowieka czy myszy. Program do klasyfikacji nada ich odczytom nazwy gatunków w kilka minut, a sprawdzenie, które z tych nazw są prawdziwe, zajmuje znacznie więcej czasu."
+---
+import BacteriumVsHuman from '../../components/fig/BacteriumVsHuman.astro';
+import OperonMrna from '../../components/fig/OperonMrna.astro';
+import TaxonClassify from '../../components/fig/TaxonClassify.astro';
+import ViralAmbient from '../../components/fig/ViralAmbient.astro';
+
+W danych RNA z <T id="linia-komorkowa">linii komórkowej</T> HeLa część <T id="odczyt">odczytów</T> nie pasuje do genomu człowieka. Pochodzi z wirusa brodawczaka ludzkiego HPV18, którego DNA wbudowało się w chromosom 8 komórek guza, z którego w 1951 roku założono tę linię (Adey i in. 2013). W DNA wyizolowanym z kału większość odczytów należy do bakterii jelitowych, a w <T id="biblioteka">bibliotece</T> z hodowli *Escherichia coli* prawie wszystkie. Programy takie jak Kraken 2 przypisują każdemu takiemu odczytowi nazwę gatunku. Część tych nazw jest fałszywa: bierze się z luk w bazie genomów, z odczytów o niskiej złożoności albo z DNA człowieka, które baza zapisała pod nazwą bakterii.
+
+## Komórka bez jądra
+
+Bakterie to <T id="prokariot">prokarionty</T>, organizmy bez jądra komórkowego. Ich DNA leży w cytoplazmie, zwinięte w obszar nazywany <T id="nukleoid">nukleoidem</T>, bez błony wokół. Pałeczka *E. coli*, najlepiej poznana bakteria, ma około 1 µm średnicy, 2 µm długości i objętość około 1 µm³ (Milo i Phillips 2015). Komórka HeLa ma objętość około 2000 µm³ (<Ch slug="komorka">rozdział</Ch>), więc zmieściłaby dwa tysiące takich bakterii. Podobnej wielkości są <T id="mitochondrium">mitochondria</T>. Pochodzą od bakterii, które ponad miliard lat temu zamieszkały w przodkach komórek zwierząt i roślin, i zachowały własny kolisty genom.
+
+<Figure caption="Lewa część rysunku jest w skali: komórka człowieka ma 20 µm średnicy, bakteria 1 × 2 µm.">
+  <BacteriumVsHuman />
+</Figure>
+
+Genom *E. coli* K-12 to jeden kolisty <T id="chromosom">chromosom</T> o długości 4,6 mln <T id="para-zasad">par zasad</T> z około 4300 <T id="gen">genami</T> białek (Blattner i in. 1997). Obok chromosomu wiele bakterii ma <T id="plazmid">plazmidy</T>, małe koliste cząsteczki DNA, które kopiują się niezależnie od chromosomu i przechodzą między bakteriami, także różnych gatunków. Niosą między innymi geny oporności na antybiotyki i geny chorobotwórczości (Smillie i in. 2010). W bazach genomów plazmid ma zwykle osobny rekord, a odczyt z plazmidu słabo wskazuje gatunek.
+
+<T id="rybosom">Rybosomy</T> bakterii są mniejsze niż rybosomy człowieka i zbudowane z innych cząsteczek <T id="rrna">rRNA</T>: 16S w małej <T id="podjednostka-rybosomu">podjednostce</T>, 23S i 5S w dużej. Szybko rosnąca *E. coli* ma ich około 72 tysięcy, a rRNA stanowi około 85 % jej RNA (Milo i Phillips 2015). Nazwy bywają mylące: gen <i>MT-RNR2</i> w mitochondriach człowieka koduje rRNA nazywane 16S, ale to rRNA dużej podjednostki, odpowiednik bakteryjnego 23S. Odpowiednikiem bakteryjnego 16S jest mitochondrialne 12S z genu <i>MT-RNR1</i> (Alberts i in. 2022).
+
+## Operony i mRNA bez ogona
+
+Geny bakterii leżą gęsto i często w grupach. <T id="operon">Operon</T> to kilka sąsiednich genów przepisywanych z jednego <T id="promotor">promotora</T> na jedną cząsteczkę <T id="mrna">mRNA</T>. Takie mRNA niesie kilka genów naraz; to <T id="policistronowy">mRNA policistronowe</T>. Każdy gen ma na nim własne miejsce przyłączenia rybosomu, więc z jednej cząsteczki powstaje kilka białek. Pierwszy opisany operon, lac (Jacob i Monod 1961), ma trzy geny potrzebne do pobierania i rozkładu laktozy.
+
+<Figure caption="Operon lac bakterii E. coli K-12 w skali, w kierunku przepisywania. Długości genów i przerw między nimi z rekordu GenBank NC_000913.3.">
+  <OperonMrna />
+</Figure>
+
+Bakteria nie ma jądra, więc rybosomy zaczynają <T id="translacja">translację</T> mRNA, zanim polimeraza skończy je przepisywać. Geny bakterii prawie nie mają <T id="intron">intronów</T> (Alberts i in. 2022), dlatego odczyty mapuje się programami bez obsługi <T id="splicing">splicingu</T>, takimi jak bowtie2 albo BWA (<Ch slug="mapowanie-i-liczenie">rozdział</Ch>). Odczyty RNA z operonu pokrywają też krótkie odcinki między genami: w operonie lac 51 i 65 par zasad.
+
+mRNA bakterii żyje krótko. U *E. coli* około 80 % cząsteczek ma czas połowicznego rozpadu od 3 do 8 minut (Bernstein i in. 2002). Bakterie dodają czasem do końca 3′ ogon z 15–60 adenin, ale tylko części cząsteczek danego mRNA (od 2 do 60 %), a taki ogon zwykle przyspiesza rozkład (Sarkar 1997). Dlatego metody z <T id="oligo-dt">oligo-dT</T> prawie nie łapią mRNA bakterii (<Ch slug="rodzaje-rna">rozdział</Ch>), a biblioteki RNA bakterii robi się z całego RNA po usunięciu rRNA, czyli po <T id="deplecja-rrna">deplecji rRNA</T>. W rekordzie genomu geny bakterii mają identyfikatory `locus_tag`; <i>lacZ</i> *E. coli* K-12 to `b0344`.
+
+## Pojedyncze komórki bakterii
+
+Metody kroplowe i płytkowe z <Ch slug="barkody-komorek">rozdziału</Ch> o barkodach nie działają na bakteriach bez zmian. Bakteria ma około stu razy mniej mRNA niż komórka człowieka (Kuchina i in. 2021), jej mRNA nie ma ogona poli(A), a gruba ściana komórkowa utrudnia dostęp do wnętrza (Blattman i in. 2020). Trzy metody obchodzą te przeszkody na różne sposoby:
+
+- **microSPLiT** (Kuchina i in. 2021) utrwala bakterie, w ich wnętrzu dokleja do mRNA ogon poli(A) enzymem z *E. coli*, a potem znakuje cząsteczki barkodami w kolejnych rundach <T id="split-pool">split-pool</T>, z primerami oligo-dT i losowymi. Autorzy zmierzyli ponad 25 tysięcy komórek *Bacillus subtilis*.
+- **PETRI-seq** (Blattman i in. 2020) też znakuje cząsteczki kombinacjami barkodów wewnątrz utrwalonych komórek. W szybko rosnącej *E. coli* łapie medianę ponad 200 cząsteczek mRNA na komórkę, w *Staphylococcus aureus* 43.
+- **BacDrop** (Ma i in. 2023) usuwa rRNA (sondami i <T id="rnaza-h">RNazą H</T>) i DNA (DNazą) jeszcze w utrwalonych komórkach, a barkody nadaje w kroplach. W jednym doświadczeniu obsługuje od tysięcy do milionów komórek.
+
+W macierzy zliczeń bakterii jest więc kilkadziesiąt do kilkuset cząsteczek mRNA na komórkę, a komórka krwi w zbiorze 10x Genomics ma ich tysiące (<Ch slug="komorki-i-tlo">rozdział</Ch>). Przed normalizacją autorzy PETRI-seq usuwali z macierzy rRNA i geny plazmidów.
+
+## Kto jest w próbce: metagenomika
+
+<T id="metagenomika">Metagenomika</T> bada DNA wszystkich organizmów w próbce naraz, bez hodowania ich w laboratorium (Quince i in. 2017). Są dwa podejścia.
+
+**Amplikony 16S.** Gen <T id="rrna-16s">16S rRNA</T> ma około 1500 par zasad i występuje u wszystkich bakterii i archeonów. Porównując jego sekwencje, Woese i Fox (1977) wyodrębnili archeony jako osobną od bakterii gałąź życia. W genie odcinki prawie identyczne u wszystkich gatunków przeplatają się z dziewięcioma <T id="region-zmienny">regionami zmiennymi</T>, V1–V9. <T id="primer">Primery</T> <T id="pcr">PCR</T> przyłączają się do odcinków stałych, a powielony odcinek, czyli <T id="amplikon">amplikon</T>, obejmuje jeden lub kilka regionów zmiennych, na przykład V4. Krótki amplikon rozróżnia gatunki gorzej niż cały gen (Johnson i in. 2019). Odczyty amplikonów oczyszcza się z błędów sekwencjonowania programem DADA2, który zwraca dokładne warianty sekwencji (ASV), i porównuje z bazą sekwencji rRNA, np. SILVA (Callahan i in. 2016; Quast i in. 2013).
+
+Liczba kopii operonu rRNA w genomie waha się u bakterii od 1 do 15 (Stoddard i in. 2015); *E. coli* K-12 ma siedem kopii genu 16S. Gatunek z wieloma kopiami daje więc więcej odczytów 16S na komórkę niż gatunek z jedną.
+
+**Shotgun.** W <T id="sekwencjonowanie-shotgun">sekwencjonowaniu shotgun</T> całe DNA próbki tnie się na losowe fragmenty, jak przy sekwencjonowaniu genomu. Odczyty pochodzą z całych genomów bakterii, archeonów, grzybów, wirusów i gospodarza, więc pozwalają rozpoznać gatunki, szczepy i ich geny (Quince i in. 2017). Potrzeba za to wielokrotnie więcej odczytów, a DNA gospodarza zabiera część z nich.
+
+## Klasyfikacja odczytów
+
+Program do <T id="klasyfikacja-taksonomiczna">klasyfikacji taksonomicznej</T> przypisuje każdemu odczytowi <T id="takson">takson</T>: gatunek, rodzaj, rodzinę albo wyższą grupę w drzewie systematyki NCBI. Kraken 2 (Wood i in. 2019) tnie odczyt na nachodzące na siebie słowa długości 35, czyli <T id="k-mer">k-mery</T>, i szuka każdego w bazie. Baza przechowuje dla słowa <T id="lca">najniższego wspólnego przodka</T> wszystkich genomów, w których słowo występuje. Słowo obecne tylko w *E. coli* wskazuje gatunek, słowo wspólne dla *E. coli* i *Shigella* wskazuje ich rodzinę. Odczyt dostaje takson na końcu tej ścieżki od korzenia drzewa, która zbiera najwięcej trafień. Kraken 2 trzyma w bazie tylko <T id="minimizer">minimizer</T> każdego słowa (31 liter), więc zużywa o 85 % mniej pamięci niż pierwsza wersja.
+
+<Figure caption="U góry kolejne kroki analizy. Niżej przykład: jak Kraken przypisuje odczyt na podstawie jego k-merów.">
+  <TaxonClassify />
+</Figure>
+
+Bracken (Lu i in. 2017) bierze wynik Krakena i rozdziela odczyty przypisane rodzajowi albo rodzinie między gatunki, korzystając z tego, jak podobne są ich genomy. Dopiero to daje szacunek udziału gatunków. Centrifuge (Kim i in. 2016) szuka odczytów w <T id="indeks-fm">indeksie FM</T>, jak bowtie2; dla 4078 genomów bakterii i 200 genomów archeonów indeks zajmuje 4,2 GB. MetaPhlAn 4 (Blanco-Míguez i in. 2023) patrzy tylko na geny znacznikowe, swoiste dla danej grupy organizmów. Autorzy wyznaczyli je dla 26 970 gatunków z 1,01 mln genomów. Organizmu bez znaczników w bazie program nie zobaczy, a w testach na danych syntetycznych wypadł dokładniej niż inne programy.
+
+## Skąd fałszywe trafienia
+
+Kraken 2 przypisze takson każdemu odczytowi, w którym trafią co najmniej dwie grupy słów (opcja `--minimum-hit-groups`, domyślnie 2). Opcja `--confidence` (domyślnie 0) przesuwa przypisanie w górę drzewa, dopóki odsetek słów zgodnych z taksonem nie przekroczy progu. Przy ustawieniach domyślnych w raporcie pojawiają się trzy rodzaje fałszywych trafień:
+
+- **Luki w bazie.** Gatunek, którego genomu nie ma w bazie, dostaje nazwę najbliższego krewnego, który w niej jest, albo takson wyżej w drzewie (Breitwieser i in. 2019).
+- **Odczyty o niskiej złożoności.** Powtórzenia typu `ATATAT` występują w genomach wielu gatunków. Kraken 2 maskuje takie odcinki przy budowie bazy, a <T id="niska-zlozonosc">odczyty o niskiej złożoności</T> warto odfiltrować przed klasyfikacją (<Ch slug="jakosc-i-fastq">rozdział</Ch>).
+- **DNA gospodarza.** Genomy bakterii w bazach zawierają kawałki DNA człowieka, wklejone przez pomyłkę przy składaniu genomu. Steinegger i Salzberg (2020) znaleźli 2 161 746 błędnie oznaczonych sekwencji w GenBank i 114 035 w RefSeq. Jeśli odczyty człowieka trafią do klasyfikacji, takie genomy je przyciągną.
+
+Ostatni mechanizm unieważnił głośną pracę. Poore i współpracownicy (2020) opisali w danych guzów z projektu TCGA bakterie charakterystyczne dla typów nowotworów. Gihawi i współpracownicy (2023) powtórzyli analizę. Po usunięciu odczytów zmapowanych na GRCh37 albo GRCh38 zostawało w próbce średnio od 1,4 do 3,3 mln odczytów człowieka, a większość trafień bakteryjnych okazała się odczytami człowieka przypisanymi do genomów zanieczyszczonych jego DNA. Drugi błąd popełniono przy normalizacji, która nadała próbkom każdego typu nowotworu wyróżniające je wartości nawet tam, gdzie surowe zliczenia wynosiły zero. Pracę z 2020 roku wycofano w 2024 roku.
+
+Trzy sprawdzenia odsiewają większość fałszywych trafień:
+
+1. Usuń odczyty gospodarza przed klasyfikacją albo klasyfikuj z bazą, która zawiera jego genom. Gihawi i współpracownicy dodatkowo mapowali odczyty bowtie2 na genom T2T-CHM13 (<Ch slug="genom-i-chromosomy">rozdział</Ch>). Standardowa baza Krakena 2 zawiera genom człowieka obok genomów bakterii, archeonów, wirusów, plazmidów i sekwencji wektorów UniVec_Core.
+2. Policz różne słowa. Opcja `--report-minimizer-data` dopisuje do raportu liczbę różnych minimizerów każdego taksonu. W przykładzie z instrukcji Krakena 2 182 odczyty przypisane wirusowi grypy dały tylko 18 różnych minimizerów, więc pochodziły z bardzo małego kawałka genomu. Organizm obecny w próbce daje trafienia rozrzucone po całym genomie (Breitwieser i in. 2018).
+3. Zmapuj odczyty przypisane podejrzanemu taksonowi na jego pełny genom, obejrzyj pokrycie, a próbkę odczytów sprawdź programem BLAST (<Ch slug="zanieczyszczenia">rozdział</Ch>).
+
+## Udziały zamiast liczb
+
+Klasyfikator zwraca liczbę odczytów każdego taksonu, a raport przelicza ją na <T id="obfitosc-wzgledna">udział względny</T>, ułamek wszystkich odczytów. Udziały sumują się do 1, bo sekwenator daje z próbki tyle odczytów, ile jej przydzielono, niezależnie od liczby bakterii w próbce. Takie <T id="dane-kompozycyjne">dane kompozycyjne</T> (Gloor i in. 2017) mają swoją pułapkę: gdy jeden takson się namnoży, udziały wszystkich pozostałych spadają, choć liczba ich komórek się nie zmieniła.
+
+Vandeputte i współpracownicy (2017) policzyli komórki bakterii w kale <T id="cytometria-przeplywowa">cytometrem przepływowym</T> i u zdrowych osób znaleźli do dziesięciu razy różną liczbę bakterii. Po przeliczeniu udziałów na liczby komórek zniknęła ujemna zależność między rodzajami *Bacteroides* i *Prevotella*, widoczna w samych udziałach. Udziały porównuje się więc przez logarytmy ich stosunków, na przykład transformacją <T id="clr">CLR</T>, znaną z danych CITE-seq (<Ch slug="dodatkowe-warstwy">rozdział</Ch>), a liczbę bakterii mierzy osobno, gdy jest potrzebna.
+
+## Wirusy w danych
+
+Wirus to cząsteczka DNA albo RNA w otoczce z białek, która namnaża się tylko w komórce gospodarza. W danych z komórek człowieka zostawia ślad jako DNA wbudowane w chromosom, jako osobne cząsteczki DNA w jądrze albo jako RNA przepisane z któregoś z nich.
+
+**HPV18 w HeLa.** Genom wirusa brodawczaka ludzkiego typu 18 ma 7857 par zasad. W HeLa wbudował się w chromosom 8, w prążek 8q24.21, około 500 tys. par zasad od <T id="onkogen">onkogenu</T> <i>MYC</i>, którego <T id="ekspresja">ekspresję</T> silnie podnosi (Adey i in. 2013). Taka <T id="integracja-wirusa">integracja wirusa</T> objęła około dwóch trzecich jego genomu: pełne geny <i>E6</i> i <i>E7</i>, potrzebne do działania telomerazy, enzymu, który pozwala komórkom guza dzielić się bez końca, bez działającej kopii genu <i>E2</i>, który hamuje ich ekspresję. W danych RNA z HeLa odczyty wirusa leżą więc tylko na wbudowanej części genomu HPV18. Zmapują się wyłącznie wtedy, gdy genom HPV18 dopisano do referencji (<Ch slug="referencja-i-deduplikacja">rozdział</Ch>). Pary odczytów, z których jeden pasuje do wirusa, a drugi do chromosomu 8, wskazują miejsce wbudowania.
+
+**EBV w liniach limfoblastoidalnych.** <T id="linia-limfoblastoidalna">Linie limfoblastoidalne</T> (LCL), np. GM12878, jedna z głównych linii projektu ENCODE, powstają z limfocytów B unieśmiertelnionych wirusem Epsteina-Barr. EBV zostaje w jądrze jako osobne koliste cząsteczki DNA w wielu kopiach, <T id="epizom">epizomy</T> (Arvey i in. 2012). W 1753 liniach z projektu 1000 Genomów było od 2 do 500 kopii EBV na komórkę (Mandage i in. 2017). Zestaw analityczny GRCh38 zawiera genom EBV jako <T id="sekwencja-wabik">sekwencję-wabik</T> chrEBV, więc w danych DNA z takiej linii odczyty wirusa widać od razu w `samtools idxstats`. W danych RNA dominują transkrypty <T id="latencja">latencji</T>, programu, w którym wirus trwa w komórce bez namnażania: geny EBNA i LMP oraz niekodujące RNA wirusa (Arvey i in. 2012).
+
+**Wirusy w guzach.** Tang i współpracownicy (2013) przejrzeli dane RNA-seq 4433 guzów z TCGA. HPV znaleźli w 96,6 % raków szyjki macicy. Wszystkie guzy z HPV18 miały wirusa wbudowanego w genom, guzy z HPV16 w 58,5 % przypadków. EBV i cytomegalowirus w rakach jelita grubego przypisali raczej limfocytom naciekającym guz niż komórkom nowotworu. Odczyty wirusa w próbce tkanki mówią, że wirus był w próbce; o tym, w których komórkach, mówią dopiero dane z pojedynczych komórek albo dane przestrzenne.
+
+## Zakażona komórka czy tło
+
+W danych kroplowych RNA wirusa z pękniętych komórek pływa w zawiesinie razem z resztą <T id="rna-otoczenia">RNA otoczenia</T> i trafia do każdej kropli (<Ch slug="komorki-i-tlo">rozdział</Ch>). Delorey i współpracownicy (2021) badali płuca osób zmarłych na COVID-19. Większość kropel z odczytami SARS-CoV-2 była <T id="pusta-kropla">pustymi kroplami</T> z około 100 <T id="umi">UMI</T>, a tylko część zawierała jądra komórkowe. Przed szukaniem zakażonych komórek autorzy usunęli RNA otoczenia programem CellBender, a komórki, w których odczyty wirusa dało się wyjaśnić tłem, oznaczyli osobno.
+
+<Figure caption="Symulacja: każda kropka to barkod. Liczby poglądowe.">
+  <ViralAmbient />
+</Figure>
+
+Komórki z RNA wirusa odróżnia od tła kilka cech naraz:
+
+- wirusowych UMI jest w nich wyraźnie więcej niż w pustych kroplach z tej samej próbki;
+- wirus skupia się w jednym lub kilku typach komórek, a tło rozkłada się na wszystkie;
+- w tych samych komórkach rośnie ekspresja genów odpowiedzi na <T id="interferon">interferon</T> (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>).
+
+Delorey i współpracownicy po usunięciu tła znaleźli najwięcej RNA wirusa w komórkach żernych i komórkach śródbłonka płuc. Z samych zliczeń nie wynika, czy komórka sama się zakaziła, czy pochłonęła zakażony materiał.
+
+## Gdy bakterie są próbką
+
+W bibliotece z hodowli bakterii, ze społeczności o znanym składzie albo z kału odczyty bakterii są sygnałem. Pytanie o zanieczyszczenie bakteriami nic tu nie daje. Ocenia się skład i czystość:
+
+- **Czysta hodowla.** Prawie wszystkie odczyty powinny należeć do jednego gatunku. Odczyty innych bakterii, człowieka albo <T id="phix">PhiX</T> wskazują na zanieczyszczenie hodowli lub biblioteki. Złożony genom ocenia CheckM (Parks i in. 2015): z zestawu genów obecnych zwykle w jednej kopii szacuje kompletność genomu i domieszkę obcego DNA.
+- **Społeczność wzorcowa.** <T id="spolecznosc-wzorcowa">Społeczność wzorcowa</T> to mieszanina drobnoustrojów o znanym składzie, przygotowywana razem z próbkami jako kontrola. ZymoBIOMICS Microbial Community Standard zawiera osiem gatunków bakterii po 12 % DNA i dwa gatunki drożdży po 2 %. Odchylenie wyniku od tego składu pokazuje, które organizmy izolacja, PCR albo klasyfikacja gubi lub zawyża.
+- **Zdefiniowana flora myszy.** Myszy wolne od drobnoustrojów zasiedla się zestawem znanych szczepów, np. Oligo-MM12 z 12 szczepów bakterii jelitowych myszy (Brugiroux i in. 2016). Takson spoza zestawu wskazuje na zanieczyszczenie zwierzęcia albo próbki.
+- **Kał i inne próbki naturalne.** Skład nie jest znany z góry, więc wynik porównuje się z <T id="kontrola-negatywna">kontrolą negatywną</T>, czyli probówką bez próbki przechodzącą przez wszystkie etapy, i ze społecznością wzorcową (<Ch slug="zanieczyszczenia">rozdział</Ch>).
+
+## Jak to wygląda w danych
+
+- **Odczyty niezmapowane na genom człowieka w danych z linii komórkowej.** Część to wirusy obecne w tej linii (HPV18 w HeLa, EBV w LCL), część to mykoplazmy albo DNA z odczynników (<Ch slug="zanieczyszczenia">rozdział</Ch>).
+- **Raport z setkami gatunków po kilka odczytów.** Tak wyglądają fałszywe trafienia z odczytów o niskiej złożoności, odczytów gospodarza i luk w bazie. Takson obecny w próbce ma dużo różnych minimizerów i pokrycie rozrzucone po genomie.
+- **Spadek udziału taksonu.** W danych kompozycyjnych może wynikać ze wzrostu innego taksonu.
+- **RNA wirusa w każdym barkodzie.** Ten sam poziom wirusowych UMI w pustych kroplach i w komórkach to RNA otoczenia.
+- **Operon w przeglądarce genomu.** Pokrycie RNA biegnie bez przerwy przez kilka sąsiednich genów i odcinki między nimi.
+
+## Na co uważać
+
+- Usuń odczyty gospodarza przed klasyfikacją albo klasyfikuj z bazą, która zawiera jego genom.
+- Gatunek z raportu potwierdź liczbą różnych minimizerów, mapowaniem na jego genom z oceną pokrycia i BLAST-em próbki odczytów.
+- Zapisz wersję i datę bazy. Nazwy taksonów się zmieniają: w nowszych rekordach NCBI *Mycoplasma fermentans* to *Mycoplasmopsis fermentans*, a *Mycoplasma hyorhinis* to *Mesomycoplasma hyorhinis*.
+- Udziały porównuj przez logarytmy stosunków. Gdy liczy się ilość bakterii, zmierz ją osobno.
+- O zakażeniu komórek wnioskuj dopiero po porównaniu z pustymi kroplami.
+- W próbkach bakteryjnych oceniaj skład i czystość względem oczekiwań, z kontrolą negatywną i społecznością wzorcową.
+
+## Źródła
+
+<div class="sources">
+
+1. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdziały 1, 6 i 14.
+2. Milo R., Phillips R. *Cell Biology by the Numbers*. Garland Science, 2015. Rozdziały „How big is an E. coli cell” i „How many ribosomes are in a cell”. [book.bionumbers.org](https://book.bionumbers.org/)
+3. Blattner F. R. i in. The complete genome sequence of *Escherichia coli* K-12. *Science* 277, 1453–1462 (1997). [doi:10.1126/science.277.5331.1453](https://doi.org/10.1126/science.277.5331.1453)
+4. Smillie C. i in. Mobility of plasmids. *Microbiology and Molecular Biology Reviews* 74, 434–452 (2010). [doi:10.1128/MMBR.00020-10](https://doi.org/10.1128/MMBR.00020-10)
+5. Jacob F., Monod J. Genetic regulatory mechanisms in the synthesis of proteins. *Journal of Molecular Biology* 3, 318–356 (1961). [doi:10.1016/S0022-2836(61)80072-7](https://doi.org/10.1016/S0022-2836(61)80072-7)
+6. Bernstein J. A. i in. Global analysis of mRNA decay and abundance in *Escherichia coli* at single-gene resolution using two-color fluorescent DNA microarrays. *PNAS* 99, 9697–9702 (2002). [doi:10.1073/pnas.112318199](https://doi.org/10.1073/pnas.112318199)
+7. Sarkar N. Polyadenylation of mRNA in prokaryotes. *Annual Review of Biochemistry* 66, 173–197 (1997). [doi:10.1146/annurev.biochem.66.1.173](https://doi.org/10.1146/annurev.biochem.66.1.173)
+8. Kuchina A. i in. Microbial single-cell RNA sequencing by split-pool barcoding. *Science* 371, eaba5257 (2021). [doi:10.1126/science.aba5257](https://doi.org/10.1126/science.aba5257)
+9. Blattman S. B. i in. Prokaryotic single-cell RNA sequencing by in situ combinatorial indexing. *Nature Microbiology* 5, 1192–1201 (2020). [doi:10.1038/s41564-020-0729-6](https://doi.org/10.1038/s41564-020-0729-6)
+10. Ma P. i in. Bacterial droplet-based single-cell RNA-seq reveals antibiotic-associated heterogeneous cellular states. *Cell* 186, 877–891 (2023). [doi:10.1016/j.cell.2023.01.002](https://doi.org/10.1016/j.cell.2023.01.002)
+11. Quince C. i in. Shotgun metagenomics, from sampling to analysis. *Nature Biotechnology* 35, 833–844 (2017). [doi:10.1038/nbt.3935](https://doi.org/10.1038/nbt.3935)
+12. Woese C. R., Fox G. E. Phylogenetic structure of the prokaryotic domain: the primary kingdoms. *PNAS* 74, 5088–5090 (1977). [doi:10.1073/pnas.74.11.5088](https://doi.org/10.1073/pnas.74.11.5088)
+13. Johnson J. S. i in. Evaluation of 16S rRNA gene sequencing for species and strain-level microbiome analysis. *Nature Communications* 10, 5029 (2019). [doi:10.1038/s41467-019-13036-1](https://doi.org/10.1038/s41467-019-13036-1)
+14. Stoddard S. F. i in. rrnDB: improved tools for interpreting rRNA gene abundance in bacteria and archaea and a new foundation for future development. *Nucleic Acids Research* 43, D593–D598 (2015). [doi:10.1093/nar/gku1201](https://doi.org/10.1093/nar/gku1201)
+15. Callahan B. J. i in. DADA2: high-resolution sample inference from Illumina amplicon data. *Nature Methods* 13, 581–583 (2016). [doi:10.1038/nmeth.3869](https://doi.org/10.1038/nmeth.3869)
+16. Quast C. i in. The SILVA ribosomal RNA gene database project: improved data processing and web-based tools. *Nucleic Acids Research* 41, D590–D596 (2013). [doi:10.1093/nar/gks1219](https://doi.org/10.1093/nar/gks1219)
+17. Wood D. E., Lu J., Langmead B. Improved metagenomic analysis with Kraken 2. *Genome Biology* 20, 257 (2019). [doi:10.1186/s13059-019-1891-0](https://doi.org/10.1186/s13059-019-1891-0)
+18. Kraken 2. Instrukcja (MANUAL.markdown): standardowa baza, `--confidence`, `--minimum-hit-groups`, `--report-minimizer-data`. [github.com/DerrickWood/kraken2](https://github.com/DerrickWood/kraken2/blob/master/docs/MANUAL.markdown)
+19. Lu J. i in. Bracken: estimating species abundance in metagenomics data. *PeerJ Computer Science* 3, e104 (2017). [doi:10.7717/peerj-cs.104](https://doi.org/10.7717/peerj-cs.104)
+20. Kim D. i in. Centrifuge: rapid and sensitive classification of metagenomic sequences. *Genome Research* 26, 1721–1729 (2016). [doi:10.1101/gr.210641.116](https://doi.org/10.1101/gr.210641.116)
+21. Blanco-Míguez A. i in. Extending and improving metagenomic taxonomic profiling with uncharacterized species using MetaPhlAn 4. *Nature Biotechnology* 41, 1633–1644 (2023). [doi:10.1038/s41587-023-01688-w](https://doi.org/10.1038/s41587-023-01688-w)
+22. Breitwieser F. P., Lu J., Salzberg S. L. A review of methods and databases for metagenomic classification and assembly. *Briefings in Bioinformatics* 20, 1125–1136 (2019). [doi:10.1093/bib/bbx120](https://doi.org/10.1093/bib/bbx120)
+23. Breitwieser F. P., Baker D. N., Salzberg S. L. KrakenUniq: confident and fast metagenomics classification using unique k-mer counts. *Genome Biology* 19, 198 (2018). [doi:10.1186/s13059-018-1568-0](https://doi.org/10.1186/s13059-018-1568-0)
+24. Steinegger M., Salzberg S. L. Terminating contamination: large-scale search identifies more than 2,000,000 contaminated entries in GenBank. *Genome Biology* 21, 115 (2020). [doi:10.1186/s13059-020-02023-1](https://doi.org/10.1186/s13059-020-02023-1)
+25. Poore G. D. i in. Microbiome analyses of blood and tissues suggest cancer diagnostic approach. *Nature* 579, 567–574 (2020), praca wycofana: *Nature* 631, 694 (2024). [doi:10.1038/s41586-020-2095-1](https://doi.org/10.1038/s41586-020-2095-1), [doi:10.1038/s41586-024-07656-x](https://doi.org/10.1038/s41586-024-07656-x)
+26. Gihawi A. i in. Major data analysis errors invalidate cancer microbiome findings. *mBio* 14, e01607-23 (2023). [doi:10.1128/mbio.01607-23](https://doi.org/10.1128/mbio.01607-23)
+27. Gloor G. B. i in. Microbiome datasets are compositional: and this is not optional. *Frontiers in Microbiology* 8, 2224 (2017). [doi:10.3389/fmicb.2017.02224](https://doi.org/10.3389/fmicb.2017.02224)
+28. Vandeputte D. i in. Quantitative microbiome profiling links gut community variation to microbial load. *Nature* 551, 507–511 (2017). [doi:10.1038/nature24460](https://doi.org/10.1038/nature24460)
+29. Adey A. i in. The haplotype-resolved genome and epigenome of the aneuploid HeLa cancer cell line. *Nature* 500, 207–211 (2013). [doi:10.1038/nature12064](https://doi.org/10.1038/nature12064)
+30. Arvey A. i in. An atlas of the Epstein-Barr virus transcriptome and epigenome reveals host-virus regulatory interactions. *Cell Host & Microbe* 12, 233–245 (2012). [doi:10.1016/j.chom.2012.06.008](https://doi.org/10.1016/j.chom.2012.06.008)
+31. Mandage R. i in. Genetic factors affecting EBV copy number in lymphoblastoid cell lines derived from the 1000 Genome Project samples. *PLOS ONE* 12, e0179446 (2017). [doi:10.1371/journal.pone.0179446](https://doi.org/10.1371/journal.pone.0179446)
+32. Tang K.-W. i in. The landscape of viral expression and host gene fusion and adaptation in human cancer. *Nature Communications* 4, 2513 (2013). [doi:10.1038/ncomms3513](https://doi.org/10.1038/ncomms3513)
+33. Delorey T. M. i in. COVID-19 tissue atlases reveal SARS-CoV-2 pathology and cellular targets. *Nature* 595, 107–113 (2021). [doi:10.1038/s41586-021-03570-8](https://doi.org/10.1038/s41586-021-03570-8)
+34. Parks D. H. i in. CheckM: assessing the quality of microbial genomes recovered from isolates, single cells, and metagenomes. *Genome Research* 25, 1043–1055 (2015). [doi:10.1101/gr.186072.114](https://doi.org/10.1101/gr.186072.114)
+35. Zymo Research. ZymoBIOMICS Microbial Community Standard (D6300): skład teoretyczny. [zymoresearch.com](https://www.zymoresearch.com/products/zymobiomics-microbial-community-standard)
+36. Brugiroux S. i in. Genome-guided design of a defined mouse microbiota that confers colonization resistance against *Salmonella enterica* serovar Typhimurium. *Nature Microbiology* 2, 16215 (2016). [doi:10.1038/nmicrobiol.2016.215](https://doi.org/10.1038/nmicrobiol.2016.215)
+37. NCBI GenBank: NC_000913.3 (*E. coli* K-12 MG1655; operon lac, geny 16S rRNA), NC_001357.1 (HPV18), NC_014921.1 (*Mycoplasmopsis fermentans* M64), NC_017519.1 (*Mesomycoplasma hyorhinis* MCLD). [ncbi.nlm.nih.gov/nuccore](https://www.ncbi.nlm.nih.gov/nuccore/)
+
+</div>

@@ -1,0 +1,104 @@
+---
+// One section in three coordinate conventions: an image indexed [row, column]
+// with rows going down, the same points on a plot with y going up (flipped
+// vertically), and [row, column] read as [x, y] (mirrored over the diagonal).
+// Invented points: a band of epithelium along the top edge and a round cluster
+// in the upper left make the orientation visible.
+import { ink, spline, rng, circle, type Pt } from '../../lib/sketch';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Ten sam skrawek w trzech układach współrzędnych' } = Astro.props;
+const W = 680;
+const H = 300;
+const S = 1.6; // px per unit, points live in 0..100
+const BX = [44, 268, 492];
+const BY = 44;
+const r = rng('coords');
+const ctrl: Pt[] = Array.from({ length: 10 }, (_, i) => {
+  const a = (i / 10) * Math.PI * 2;
+  const k = 0.86 + r() * 0.14;
+  return [50 + Math.cos(a) * 40 * k, 52 + Math.sin(a) * 36 * k];
+});
+const outline = spline(ctrl, true, 10);
+const inside = (p: Pt) => {
+  let c = false;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const [xi, yi] = outline[i];
+    const [xj, yj] = outline[j];
+    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+const topAt = (x: number) => Math.min(...outline.filter((q) => Math.abs(q[0] - x) < 4 && q[1] < 52).map((q) => q[1]), 99);
+const pts: { p: Pt; fill: string }[] = [];
+for (let k = 0; k < 4000 && pts.length < 230; k++) {
+  const p: Pt = [r() * 100, r() * 100];
+  if (!inside(p) || pts.some((q) => Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 4.6)) continue;
+  const fill = p[1] - topAt(p[0]) < 9 ? 'var(--terra)' : Math.hypot(p[0] - 30, p[1] - 40) < 13 ? 'var(--denim)' : 'var(--sage)';
+  pts.push({ p, fill });
+}
+const spot: Pt = [66, 64];
+type Tf = (p: Pt) => Pt;
+const tf: Tf[] = [(p) => p, (p) => [p[0], 100 - p[1]], (p) => [p[1], p[0]]];
+const at = (k: number, p: Pt): Pt => {
+  const q = tf[k](p);
+  return [BX[k] + q[0] * S, BY + q[1] * S];
+};
+const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
+const panels = tf.map((_, k) => ({
+  outline: ink(outline.map((p) => at(k, p)), { size: 1.6, closed: true, seed: `co-o${k}`, amp: 0.5 }),
+  dots: pts.map(({ p, fill }) => ({ c: at(k, p), fill })),
+  spot: at(k, spot),
+}));
+// axes: origin and two arrows per panel
+const L = 100 * S;
+const axes = [0, 1, 2].map((k) => {
+  const x0 = BX[k];
+  const up = k === 1;
+  const o: Pt = [x0, up ? BY + L : BY];
+  const xa: Pt[] = [o, [x0 + L + 10, o[1]]];
+  const ya: Pt[] = [o, [x0, up ? BY - 10 : BY + L + 10]];
+  const head = (a: Pt[], s: string) => {
+    const [p, q] = [a[0], a[1]];
+    const dx = Math.sign(q[0] - p[0]);
+    const dy = Math.sign(q[1] - p[1]);
+    return [ink([[q[0] - dx * 7 - dy * 4, q[1] - dy * 7 - dx * 4], q], { size: 1.4, seed: `${s}a`, amp: 0.1, taper: 1 }), ink([[q[0] - dx * 7 + dy * 4, q[1] - dy * 7 + dx * 4], q], { size: 1.4, seed: `${s}b`, amp: 0.1, taper: 1 })];
+  };
+  return {
+    lines: [ink(xa, { size: 1.6, seed: `co-x${k}`, amp: 0.2, taper: 1 }), ink(ya, { size: 1.6, seed: `co-y${k}`, amp: 0.2, taper: 1 }), ...head(xa, `co-hx${k}`), ...head(ya, `co-hy${k}`)],
+    o,
+    xEnd: xa[1],
+    yEnd: ya[1],
+  };
+});
+const xLab = ['x = kolumna', 'x', 'x = wiersz'];
+const yLab = ['y = wiersz', 'y', 'y = kolumna'];
+const caps = ['obraz: [wiersz, kolumna]', 'wykres z osią y w górę', '[y, x] wzięte jako [x, y]'];
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {panels.map((pn) => (
+    <g>
+      {pn.dots.map((d) => <circle cx={f1(d.c[0])} cy={f1(d.c[1])} r="2.3" fill={d.fill} />)}
+      <path d={pn.outline} fill="var(--ink-2)" />
+      <path d={ink(circle(pn.spot[0], pn.spot[1], 7), { size: 1.6, closed: true, seed: `co-s${pn.spot[0]}`, amp: 0.3 })} fill="var(--accent)" />
+    </g>
+  ))}
+  {axes.map((a, k) => (
+    <g>
+      {a.lines.map((d) => <path d={d} fill="var(--ink)" />)}
+      <text class="lbl-s" x={a.xEnd[0] - 4} y={a.o[1] + (k === 1 ? 16 : -6)} text-anchor="end">{xLab[k]}</text>
+      {k === 1 ? (
+        <text class="lbl-s" x={a.o[0] - 8} y={a.yEnd[1] + 12} text-anchor="end">{yLab[k]}</text>
+      ) : (
+        <text class="lbl-s" x={a.o[0] - 6} y={a.yEnd[1] - 4} transform={`rotate(-90 ${a.o[0] - 6} ${a.yEnd[1] - 4})`}>{yLab[k]}</text>
+      )}
+      <text class="lbl-s" x={a.o[0] - 5} y={a.o[1] + (k === 1 ? 4 : -4)} text-anchor="end">0</text>
+      <text class="lbl" x={BX[k] + L / 2} y={BY + L + 34} text-anchor="middle">{caps[k]}</text>
+    </g>
+  ))}
+  <path d={ink([[panels[0].spot[0] - 10, BY + L - 12], [panels[0].spot[0] - 3, panels[0].spot[1] + 8]], { size: 1.2, seed: 'co-lead', amp: 0.2, taper: 1 })} fill="var(--accent)" />
+  <text class="lbl-s" x={panels[0].spot[0] - 10} y={BY + L - 2} text-anchor="middle" fill="var(--accent)">wiersz 64, kolumna 66</text>
+</svg>

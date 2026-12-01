@@ -1,0 +1,103 @@
+---
+// Granulopoiesis: six stages from myeloblast to segmented neutrophil, and below
+// them ribbons whose width shows when each group of genes is transcribed.
+// A schematic after Borregaard 2010, Cowland and Borregaard 2016 and
+// Theilgaard-Mönch et al. 2005; the ribbon widths are illustrative, not data.
+import { ink, blob, spline, type Pt } from '../../lib/sketch';
+import { granStage, type GranStage } from '../../lib/krew';
+import type { Shape } from '../../lib/shapes';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Stadia granulopoezy i kolejność włączania genów ziarnistości' } = Astro.props;
+const W = 860;
+const H = 372;
+const stages: { s: GranStage; name: string; r: number }[] = [
+  { s: 'myeloblast', name: 'mieloblast', r: 30 },
+  { s: 'promyelocyte', name: 'promielocyt', r: 36 },
+  { s: 'myelocyte', name: 'mielocyt', r: 33 },
+  { s: 'metamyelocyte', name: 'metamielocyt', r: 31 },
+  { s: 'band', name: 'pałeczkowaty', r: 30 },
+  { s: 'segmented', name: 'segmentowany', r: 30 },
+];
+const xs = stages.map((_, i) => 262 + i * 114);
+const yCell = 88;
+const cells: Shape[] = stages.flatMap((st, i) => granStage(st.s, xs[i], yCell, st.r, `gg-${i}`));
+const rows = [
+  { name: 'podział komórki', genes: 'MKI67, TOP2A', fill: 'var(--slate)', v: [0.85, 1, 0.55, 0, 0, 0] },
+  { name: 'ziarnistości azurofilne', genes: 'MPO, ELANE, AZU1, PRTN3', fill: 'var(--plum)', v: [0.35, 1, 0.25, 0.04, 0, 0] },
+  { name: 'ziarnistości swoiste', genes: 'LTF, CAMP, LCN2', fill: 'var(--mustard)', v: [0, 0.1, 0.9, 1, 0.35, 0.06] },
+  { name: 'ziarnistości żelatynazowe', genes: 'MMP9', fill: 'var(--clay)', v: [0, 0, 0.05, 0.45, 1, 0.8] },
+];
+const y0 = 190;
+const rowH = 50;
+const half = 15;
+// value at x by smooth (cosine) interpolation between stage positions
+const valAt = (v: number[], x: number) => {
+  if (x <= xs[0]) return v[0] * Math.max(0, Math.min(1, (x - xs[0] + 44) / 40));
+  if (x >= xs[xs.length - 1]) return v[v.length - 1] * Math.max(0, 1 - (x - xs[xs.length - 1]) / 32);
+  const i = Math.min(xs.length - 2, Math.floor((x - xs[0]) / (xs[1] - xs[0])));
+  const t = (x - xs[i]) / (xs[i + 1] - xs[i]);
+  const u = (1 - Math.cos(Math.PI * t)) / 2;
+  return v[i] + (v[i + 1] - v[i]) * u;
+};
+const xA = xs[0] - 44;
+const xB = xs[xs.length - 1] + 30;
+const ribbons = rows.map((r, k) => {
+  const base = y0 + k * rowH;
+  const n = 120;
+  const samples = Array.from({ length: n + 1 }, (_, i) => {
+    const x = xA + ((xB - xA) * i) / n;
+    return { x, v: valAt(r.v, x) };
+  });
+  // contiguous stretches with visible width
+  const runs: { x: number; v: number }[][] = [];
+  let cur: { x: number; v: number }[] = [];
+  for (const s of samples) {
+    if (s.v > 0.03) cur.push(s);
+    else if (cur.length) {
+      runs.push(cur);
+      cur = [];
+    }
+  }
+  if (cur.length) runs.push(cur);
+  const paths = runs.map((run, j) => {
+    const upper: Pt[] = run.map((s) => [s.x, base - s.v * half]);
+    const lower: Pt[] = run.map((s) => [s.x, base + s.v * half]).reverse() as Pt[];
+    const poly: Pt[] = [...upper, ...lower, upper[0]];
+    return {
+      fill: blob(poly, { seed: `gg-r${k}${j}`, amp: 0.4, shift: [1, 1] }),
+      top: ink(upper, { size: 1.2, seed: `gg-u${k}${j}`, amp: 0.3, taper: 3 }),
+      bot: ink(lower, { size: 1.2, seed: `gg-b${k}${j}`, amp: 0.3, taper: 3 }),
+    };
+  });
+  return { ...r, base, paths };
+});
+// brace over the stages that no longer divide
+const bx0 = xs[3] - 40;
+const bx1 = xs[5] + 40;
+const by = 32;
+const brace = spline([[bx0, by + 10], [bx0 + 6, by], [(bx0 + bx1) / 2 - 8, by], [(bx0 + bx1) / 2, by - 7], [(bx0 + bx1) / 2 + 8, by], [bx1 - 6, by], [bx1, by + 10]], false, 8);
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {cells.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  {stages.map((st, i) => <text class="lbl" x={xs[i]} y={yCell + 54} text-anchor="middle">{st.name}</text>)}
+  <path d={ink(brace, { size: 1.5, seed: 'gg-brace', amp: 0.3, taper: 2 })} fill="var(--ink-2)" />
+  <text class="hand" x={(bx0 + bx1) / 2} y={by - 13} text-anchor="middle">średnio 6,6 dnia bez podziałów</text>
+  {ribbons.map((r) => (
+    <g>
+      <line x1={xA} x2={xB} y1={r.base} y2={r.base} stroke="var(--rule)" stroke-width="1" />
+      {r.paths.map((p) => (
+        <g>
+          <path d={p.fill} fill={r.fill} />
+          <path d={p.top} fill="var(--ink-2)" />
+          <path d={p.bot} fill="var(--ink-2)" />
+        </g>
+      ))}
+      <text class="lbl" x="14" y={r.base - 2}>{r.name}</text>
+      <text class="lbl-s" x="14" y={r.base + 14} font-style="italic">{r.genes}</text>
+    </g>
+  ))}
+</svg>

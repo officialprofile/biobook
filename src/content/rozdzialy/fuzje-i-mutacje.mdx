@@ -1,0 +1,150 @@
+---
+lead: "Spośród tysięcy zmian w DNA komórki nowotworu tylko kilka daje jej przewagę nad sąsiadkami. Część z nich to geny fuzyjne, złożone z dwóch genów po pęknięciu i złym sklejeniu chromosomów; w odczytach RNA widać je jako transkrypty, których początek pochodzi z jednego genu, a koniec z innego."
+math: true
+---
+
+import Translocation from '../../components/fig/Translocation.astro';
+import FusionReads from '../../components/fig/FusionReads.astro';
+import DriverPassenger from '../../components/fig/DriverPassenger.astro';
+
+STAR, program mapujący odczyty RNA, zapisuje w osobnym pliku `Chimeric.out.junction` odczyty, których jedna część pasuje do jednego miejsca genomu, a druga do zupełnie innego, często na innym chromosomie. W próbce z przewlekłej białaczki szpikowej, nowotworu komórek krwi, wiele takich odczytów łączy początek genu <i>BCR</i> z chromosomu 22 z dalszą częścią genu <i>ABL1</i> z chromosomu 9. To odczyty z <T id="gen-fuzyjny">genu fuzyjnego</T>, jednego z pierwszych opisanych w nowotworach człowieka.
+
+## Translokacja i gen fuzyjny
+
+W 1960 roku w Filadelfii w komórkach przewlekłej białaczki szpikowej zauważono skrócony chromosom, nazwany chromosomem Filadelfia (Alberts i in. 2022). Rowley w 1973 roku pokazała, że to wynik <T id="translokacja">translokacji</T> t(9;22): chromosomy 9 i 22 pękają, a ich końce zamieniają się miejscami (Rowley 1973). Pęknięcia leżą wewnątrz genów <i>BCR</i> i <i>ABL1</i>, więc na skróconym chromosomie 22 powstaje gen z początkiem <i>BCR</i> i końcem <i>ABL1</i>. Taki gen zapisuje się z podwójnym dwukropkiem, `BCR::ABL1`; pierwszy gen to ten, który daje początek transkryptu (Bruford i in. 2021).
+
+<Figure caption="Translokacja t(9;22) na ideogramach GRCh38 w skali. Miejsca pęknięć przybliżone.">
+  <Translocation />
+</Figure>
+
+<i>ABL1</i> koduje <T id="kinaza">kinazę</T>, enzym, który przyłącza grupy fosforanowe do innych białek i w ten sposób włącza sygnały do podziału komórki. Normalnie jej aktywność jest regulowana. W białku BCR::ABL1 kinaza działa bez przerwy i to wystarcza do wywołania białaczki (Druker i in. 2001). Imatinib, lek blokujący tę kinazę, przywrócił prawidłowe liczby krwinek (całkowita odpowiedź hematologiczna) u 53 z 54 chorych leczonych dawką co najmniej 300 mg dziennie (Druker i in. 2001).
+
+Inne klasyczne przykłady:
+
+- **<i>PAX3::FOXO1</i>** z translokacji t(2;13) w mięsaku prążkowanokomórkowym pęcherzykowym, nowotworze z komórek prekursorowych mięśni. Transkrypt fuzyjny wykryto we wszystkich ośmiu badanych guzach (Galili i in. 1993; <i>FOXO1</i> nazywał się wtedy <i>FKHR</i>).
+- **<i>EWSR1::FLI1</i>** z translokacji t(11;22) w mięsaku Ewinga. Fuzja zastępuje część białka EWSR1 częścią <T id="czynnik-transkrypcyjny">czynnika transkrypcyjnego</T> FLI1, która wiąże DNA (Delattre i in. 1992).
+- **<i>TMPRSS2::ERG</i>** w raku prostaty. Promotor <i>TMPRSS2</i>, włączany przez hormony męskie, napędza ekspresję <i>ERG</i>. Tomlins i współpracownicy znaleźli przestawienia <i>ERG</i> albo podobnego genu <i>ETV1</i> w 23 z 29 raków prostaty (Tomlins i in. 2005). Oba geny leżą na chromosomie 21, w tej samej orientacji, około 3 mln pz od siebie (GENCODE 50), więc do fuzji wystarcza utrata odcinka między nimi.
+
+Typ fuzji jest często ściśle związany z typem nowotworu, więc fuzje służą do rozpoznawania nowotworów, a białka fuzyjne bywają celem leków (Mertens i in. 2015).
+
+## Fuzje w odczytach RNA
+
+Transkrypt fuzyjny zostawia w danych RNA dwa ślady (Haas i in. 2019):
+
+- **Odczyty przez złącze** (ang. *junction reads*, *split reads*). Odczyt przechodzi przez miejsce połączenia, więc jego początek pasuje do jednego genu, a koniec do drugiego. Program mapujący dzieli go na dwa kawałki w dwóch miejscach genomu.
+- **Pary rozdzielone** (ang. *spanning fragments*, *discordant pairs*). Przy sekwencjonowaniu z dwóch końców jeden odczyt pary leży w jednym genie, a drugi w drugim, choć żaden nie przechodzi przez złącze.
+
+<Figure caption="Odczyty z transkryptu BCR::ABL1, schemat. Każdy odczyt ma kolor genu, do którego pasuje.">
+  <FusionReads />
+</Figure>
+
+STAR-Fusion zbiera oba rodzaje dowodów z wyników STAR i filtruje kandydatów; Arriba robi to samo szybciej i z wysoką czułością (Haas i in. 2019; Uhrig i in. 2021). Wynikiem jest tabela par genów z liczbą odczytów przez złącze i par rozdzielonych oraz współrzędnymi złącza. Prawdziwa fuzja ma zwykle złącze na granicy <T id="ekson">egzonów</T> obu genów, bo pęknięcie w DNA leży w <T id="intron">intronie</T>, a <T id="splicing">splicing</T> łączy najbliższe egzony.
+
+<T id="dlugie-odczyty">Długie odczyty</T> obejmują cały transkrypt fuzyjny, więc pokazują, które egzony obu genów się połączyły. Do takich danych służą LongGF, który w symulacjach miał precyzję ponad 93 % i czułość 86–93 % (Liu i in. 2020), oraz JAFFAL (Davidson i in. 2022). JAFFAL znalazł w danych z pojedynczych komórek transkrypty z trzech genów.
+
+## Fałszywe fuzje
+
+Programy zwracają setki, a czasem tysiące kandydatów na próbkę, wśród nich wiele fałszywych (Haas i in. 2019).
+
+Część kandydatów to transkrypty przez dwa sąsiednie geny. Polimeraza RNA nie zatrzymuje się na końcu genu i przepisuje dalej następny gen, a splicing łączy egzony obu. Taki transkrypt istnieje naprawdę, ale nie wynika z przestawienia DNA. GENCODE 50 opisuje 665 takich genów kodujących białka (<Ch slug="gen-transkrypcja-splicing">rozdział</Ch> o genach).
+
+Inne biorą się z genów podobnych do siebie. Odczyt z genu, który ma bliską kopię albo <T id="pseudogen">pseudogen</T>, może zostać podzielony między oba miejsca i wyglądać jak złącze.
+
+Jeszcze inne powstają w probówce. <T id="odwrotna-transkryptaza">Odwrotna transkryptaza</T> potrafi przeskoczyć z jednej cząsteczki RNA na drugą i skopiować obie w jedno cDNA (Houseley i Tollervey 2010). Podobne <T id="chimera-pcr">chimery</T> powstają w <T id="pcr">PCR</T>. Davidson i współpracownicy pokazali, że przygotowanie cDNA do sekwencjonowania Nanopore tworzy wiele cząsteczek chimerycznych, których nie ma przy sekwencjonowaniu samego RNA (Davidson i in. 2022).
+
+Fuzję z jednym albo dwoma odczytami traktuj jako niepotwierdzoną. Złącze na granicy egzonów, zachowana <T id="ramka-odczytu">ramka odczytu</T> i odczyty z kilku różnych miejsc startu zwiększają jej wiarygodność. RT-PCR przez złącze może potwierdzić transkrypt, ale nadal wymaga kontroli artefaktów odwrotnej transkrypcji. Przestawienie genomowe potwierdza badanie DNA; sam transkrypt może powstać także bez takiego przestawienia.
+
+## Mutacje kierujące i pasażerskie
+
+<T id="mutacja-kierujaca">Mutacja kierująca</T> (ang. *driver*) daje komórce przewagę: szybsze dzielenie, mniej śmierci, ucieczkę przed kontrolą. <T id="mutacja-pasazerska">Mutacja pasażerska</T> przewagi nie daje i trafia do guza tylko dlatego, że była w komórce, która później zyskała mutację kierującą.
+
+<Figure caption="Wymyślona linia komórek. Mutacja kierująca sprawia, że jej potomkowie dzielą się częściej, a mutacje pasażerskie ich przodków przechodzą na cały klon.">
+  <DriverPassenger />
+</Figure>
+
+Mutacji kierujących jest mało. Vogelstein i współpracownicy naliczyli około 140 genów, których mutacje napędzają nowotwory, i od 2 do 8 takich mutacji w typowym guzie (Vogelstein i in. 2013). Analiza 7664 guzów dała średnio około 4 kierujące zamiany pojedynczych liter w częściach kodujących na guz, od mniej niż 1 w rakach tarczycy i jądra do ponad 10 w rakach błony śluzowej macicy i jelita grubego (Martincorena i in. 2017). Bailey i współpracownicy zebrali z 9423 egzomów 299 genów kierujących (Bailey i in. 2018).
+
+Wszystkich mutacji jest dużo więcej i ich liczba różni się między nowotworami ponad tysiąc razy: od około 0,1 na milion par zasad w nowotworach dziecięcych do ponad 100 w czerniaku i raku płuca (Lawrence i in. 2013). Sama częstość mutacji w genie nie wystarcza, żeby uznać go za kierujący. Długie geny, np. gen tytyny, białka mięśni, zbierają dużo mutacji pasażerskich i trafiały na listy genów „istotnie mutowanych”, dopóki modele nie uwzględniły różnic w tempie mutacji między genami i guzami (Lawrence i in. 2013).
+
+Geny kierujące dzielą się na dwie grupy:
+
+- **<T id="onkogen">Onkogeny</T>.** Mutacja włącza albo wzmacnia działanie białka, więc wystarcza zmiana jednej kopii genu. Mutacje skupiają się w kilku pozycjach. W genach RAS, z których najczęściej mutuje <i>KRAS</i>, są to kodony 12, 13 i 61 (Prior i in. 2012).
+- **<T id="supresor-nowotworow">Geny supresorowe</T>.** Białko hamuje podziały albo naprawia DNA. W klasycznym modelu guz wyłącza obie kopie genu; Knudson opisał ten mechanizm w 1971 roku na podstawie statystyki przypadków siatkówczaka, nowotworu oka u dzieci (Knudson 1971). Mutacje często przerywają białko, a drugą kopię usuwa delecja albo <T id="utrata-heterozygotycznosci">utrata heterozygotyczności</T>. Są też wyjątki: już zmniejszenie ilości prawidłowego białka może sprzyjać nowotworzeniu, co pokazano dla p53 u myszy (Venkatachalam i in. 1998). Najczęściej mutowanym genem w nowotworach jest supresor <i>TP53</i>: w zbiorze 3281 guzów z 12 typów miało go zmutowanego 42 % próbek (Kandoth i in. 2013).
+
+## Znane linie komórkowe
+
+<T id="linia-komorkowa">Linie komórkowe</T> to komórki, które dzielą się w hodowli bez końca, najczęściej wyprowadzone z nowotworu. Ich mutacje są opisane w publicznych bazach: Cellosaurus (Bairoch 2018), COSMIC Cell Lines (Tate i in. 2019) i DepMap/CCLE (Ghandi i in. 2019). Znane warianty pozwalają sprawdzić tożsamość linii w danych i rozpoznać linie zmieszane w jednej puli (<Ch slug="dodatkowe-warstwy">rozdział</Ch> o dodatkowych warstwach).
+
+| Linia | Pochodzenie | Wybrane zmiany |
+|---|---|---|
+| HeLa | rak szyjki macicy, kobieta, 1951 | <T id="hpv">HPV18</T> wbudowany w 8q24.21, około 500 tys. pz przed genem <i>MYC</i>, którego ekspresję włącza; nieco ponad trzy kopie większości chromosomów (Adey i in. 2013) |
+| HCT 116 | rak jelita grubego, mężczyzna | <i>KRAS</i> G13D na jednej kopii, <i>PIK3CA</i> H1047R, <i>CTNNB1</i> S45del; <T id="niestabilnosc-mikrosatelitarna">niestabilność mikrosatelitarna</T> |
+| A549 | gruczolakorak płuca, mężczyzna | <i>KRAS</i> G12S i <i>STK11</i> Q37* na wszystkich kopiach; <i>KEAP1</i> G333C przy utracie drugiego allelu (Singh i in. 2006) |
+| K-562 | przewlekła białaczka szpikowa w fazie blastycznej, kobieta | <i>BCR::ABL1</i>, egzon 14 <i>BCR</i> połączony z egzonem 2 <i>ABL1</i> |
+| GM12878 | limfocyty B kobiety z rodziny CEPH z Utah, unieśmiertelnione wirusem Epsteina-Barr | genom NA12878, próbka wzorcowa HG001 konsorcjum Genome in a Bottle (Zook i in. 2014) |
+
+Dane bez źródła w nawiasie pochodzą z Cellosaurus (CVCL_0030, CVCL_0291, CVCL_0023, CVCL_0004, CVCL_7526). HCT 116 ma uszkodzoną naprawę błędów replikacji, więc gromadzi indele w krótkich powtórzeniach; Cellosaurus wymienia m.in. homozygotyczne przesunięcia ramki w ciągach adenin genów <i>TGFBR2</i> i <i>ACVR2A</i>. GM12878 pochodzi z prawidłowych komórek, więc służy jako punkt odniesienia dla programów wywołujących warianty (<Ch slug="zmiennosc-genetyczna">rozdział</Ch> o zmienności genetycznej).
+
+Linie bez prawidłowej tkanki tej samej osoby nie pozwalają oddzielić mutacji somatycznych od wariantów germinalnych. Lista „mutacji” linii z sekwencjonowania zawiera więc tysiące zwykłych wariantów, które filtruje się po częstości w gnomAD. HeLa przez dziesięciolecia zanieczyszczała inne linie, a szczepy jednej linii się rozchodzą: HeLa S3 ma utratę heterozygotyczności na 47,3 mln pz ramienia 18q, której nie ma szczep CCL-2 (Adey i in. 2013). Linie od różnych dostawców warto więc traktować jak osobne próbki. Genom HeLa ma tak wiele zmian liczby kopii i przestawień, że wyniki z tej linii warto porównywać z jej własną sekwencją genomu (Landry i in. 2013).
+
+## Sygnatury mutacyjne
+
+Każdy proces, który uszkadza DNA, zostawia charakterystyczny wzór zamian. Zamianę pojedynczej litery opisuje się jako jedną z sześciu klas (C>A, C>G, C>T, T>A, T>C, T>G; zamiany z G i A zapisuje się na drugiej nici) razem z literą przed nią i po niej. Daje to $6 \cdot 4 \cdot 4 = 96$ kategorii. Liczby mutacji w 96 kategoriach w wielu guzach tworzą macierz $M$, którą rozkłada się na nieujemne czynniki:
+
+$$
+M_{96 \times n} \approx S_{96 \times k} \, E_{k \times n},
+$$
+
+gdzie kolumny $S$ to <T id="sygnatura-mutacyjna">sygnatury mutacyjne</T>, a $E$ mówi, ile mutacji każda sygnatura dała w każdym guzie (Alexandrov i in. 2013). Konsorcjum PCAWG opisało w ten sposób 84,7 mln mutacji z 4645 genomów i 19 184 egzomów: 49 sygnatur pojedynczych zamian, 11 sygnatur zamian dwóch sąsiednich liter, 4 sygnatury skupionych zamian i 17 sygnatur indeli. Przyczyna wielu z nich jest nieznana (Alexandrov i in. 2020). Do znanych należy sygnatura światła UV, widoczna nawet w zdrowej skórze wystawianej na słońce (Martincorena i in. 2015). Mutacja <i>KEAP1</i> w A549 to zamiana G→T, typowa dla uszkodzeń DNA przez związki z dymu tytoniowego (Singh i in. 2006).
+
+## Jak to wygląda w danych
+
+- W tabeli STAR-Fusion kolumny `JunctionReadCount` i `SpanningFragCount` podają liczby odczytów przez złącze i par rozdzielonych. Fuzja ma też współrzędne złącza w obu genach.
+- Mutacje w onkogenach powtarzają się w tych samych pozycjach u wielu chorych, np. <i>KRAS</i> G12, G13 i Q61. Mutacje w genach supresorowych są rozrzucone po genie.
+- W RNA z puli linii komórkowych znane warianty, np. <i>KRAS</i> G13D w HCT 116, oznaczają komórki tej linii, ale tylko gdy gen ma ekspresję, a odczyty obejmują wariant.
+- Guz z niestabilnością mikrosatelitarną ma dużo krótkich indeli w ciągach jednej litery.
+
+## Na co uważać
+
+- Fuzja dwóch sąsiednich genów na tej samej nici to najczęściej transkrypt przez oba geny. Sprawdź, czy para nie jest opisana jako `readthrough` w adnotacji.
+- Fuzje z genów rodzin o podobnej sekwencji (np. geny histonów, rybosomu, HLA) i z genów o bardzo wysokiej ekspresji zwykle są artefaktami.
+- Mutacje linii komórkowych sprawdzaj w bazach dla tej samej linii, a samą linię potwierdź profilem STR albo zestawem wariantów, zanim porównasz wyniki między laboratoriami.
+- Gen często mutowany w guzach nie musi być genem kierującym; sprawdź, czy tempo mutacji w nim nie tłumaczy częstości.
+
+## Źródła
+
+<div class="sources">
+
+1. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdział 20.
+2. Rowley J. D. A new consistent chromosomal abnormality in chronic myelogenous leukaemia identified by quinacrine fluorescence and Giemsa staining. *Nature* 243, 290–293 (1973). [doi:10.1038/243290a0](https://doi.org/10.1038/243290a0)
+3. Bruford E. A. i in. HUGO Gene Nomenclature Committee (HGNC) recommendations for the designation of gene fusions. *Leukemia* 35, 3040–3043 (2021). [doi:10.1038/s41375-021-01436-6](https://doi.org/10.1038/s41375-021-01436-6)
+4. Druker B. J. i in. Efficacy and safety of a specific inhibitor of the BCR-ABL tyrosine kinase in chronic myeloid leukemia. *New England Journal of Medicine* 344, 1031–1037 (2001). [doi:10.1056/NEJM200104053441401](https://doi.org/10.1056/NEJM200104053441401)
+5. Galili N. i in. Fusion of a fork head domain gene to PAX3 in the solid tumour alveolar rhabdomyosarcoma. *Nature Genetics* 5, 230–235 (1993). [doi:10.1038/ng1193-230](https://doi.org/10.1038/ng1193-230)
+6. Delattre O. i in. Gene fusion with an ETS DNA-binding domain caused by chromosome translocation in human tumours. *Nature* 359, 162–165 (1992). [doi:10.1038/359162a0](https://doi.org/10.1038/359162a0)
+7. Tomlins S. A. i in. Recurrent fusion of TMPRSS2 and ETS transcription factor genes in prostate cancer. *Science* 310, 644–648 (2005). [doi:10.1126/science.1117679](https://doi.org/10.1126/science.1117679)
+8. Mertens F., Johansson B., Fioretos T., Mitelman F. The emerging complexity of gene fusions in cancer. *Nature Reviews Cancer* 15, 371–381 (2015). [doi:10.1038/nrc3947](https://doi.org/10.1038/nrc3947)
+9. Haas B. J. i in. Accuracy assessment of fusion transcript detection via read-mapping and de novo fusion transcript assembly-based methods. *Genome Biology* 20, 213 (2019). [doi:10.1186/s13059-019-1842-9](https://doi.org/10.1186/s13059-019-1842-9)
+10. Uhrig S. i in. Accurate and efficient detection of gene fusions from RNA sequencing data. *Genome Research* 31, 448–460 (2021). [doi:10.1101/gr.257246.119](https://doi.org/10.1101/gr.257246.119)
+11. Liu Q. i in. LongGF: computational algorithm and software tool for fast and accurate detection of gene fusions by long-read transcriptome sequencing. *BMC Genomics* 21, 793 (2020). [doi:10.1186/s12864-020-07207-4](https://doi.org/10.1186/s12864-020-07207-4)
+12. Davidson N. M. i in. JAFFAL: detecting fusion genes with long-read transcriptome sequencing. *Genome Biology* 23, 10 (2022). [doi:10.1186/s13059-021-02588-5](https://doi.org/10.1186/s13059-021-02588-5)
+13. Houseley J., Tollervey D. Apparent non-canonical trans-splicing is generated by reverse transcriptase in vitro. *PLoS ONE* 5, e12271 (2010). [doi:10.1371/journal.pone.0012271](https://doi.org/10.1371/journal.pone.0012271)
+14. Vogelstein B. i in. Cancer genome landscapes. *Science* 339, 1546–1558 (2013). [doi:10.1126/science.1235122](https://doi.org/10.1126/science.1235122)
+15. Martincorena I. i in. Universal patterns of selection in cancer and somatic tissues. *Cell* 171, 1029–1041 (2017). [doi:10.1016/j.cell.2017.09.042](https://doi.org/10.1016/j.cell.2017.09.042)
+16. Bailey M. H. i in. Comprehensive characterization of cancer driver genes and mutations. *Cell* 173, 371–385 (2018). [doi:10.1016/j.cell.2018.02.060](https://doi.org/10.1016/j.cell.2018.02.060)
+17. Lawrence M. S. i in. Mutational heterogeneity in cancer and the search for new cancer-associated genes. *Nature* 499, 214–218 (2013). [doi:10.1038/nature12213](https://doi.org/10.1038/nature12213)
+18. Prior I. A., Lewis P. D., Mattos C. A comprehensive survey of Ras mutations in cancer. *Cancer Research* 72, 2457–2467 (2012). [doi:10.1158/0008-5472.CAN-11-2612](https://doi.org/10.1158/0008-5472.CAN-11-2612)
+19. Knudson A. G. Mutation and cancer: statistical study of retinoblastoma. *PNAS* 68, 820–823 (1971). [doi:10.1073/pnas.68.4.820](https://doi.org/10.1073/pnas.68.4.820)
+20. Kandoth C. i in. Mutational landscape and significance across 12 major cancer types. *Nature* 502, 333–339 (2013). [doi:10.1038/nature12634](https://doi.org/10.1038/nature12634)
+21. Bairoch A. The Cellosaurus, a cell-line knowledge resource. *Journal of Biomolecular Techniques* 29, 25–38 (2018). [doi:10.7171/jbt.18-2902-002](https://doi.org/10.7171/jbt.18-2902-002); wpisy CVCL_0030, CVCL_0291, CVCL_0023, CVCL_0004, CVCL_7526: [cellosaurus.org](https://www.cellosaurus.org/)
+22. Tate J. G. i in. COSMIC: the Catalogue Of Somatic Mutations In Cancer. *Nucleic Acids Research* 47, D941–D947 (2019). [doi:10.1093/nar/gky1015](https://doi.org/10.1093/nar/gky1015)
+23. Ghandi M. i in. Next-generation characterization of the Cancer Cell Line Encyclopedia. *Nature* 569, 503–508 (2019). [doi:10.1038/s41586-019-1186-3](https://doi.org/10.1038/s41586-019-1186-3)
+24. Adey A. i in. The haplotype-resolved genome and epigenome of the aneuploid HeLa cancer cell line. *Nature* 500, 207–211 (2013). [doi:10.1038/nature12064](https://doi.org/10.1038/nature12064)
+25. Landry J. J. M. i in. The genomic and transcriptomic landscape of a HeLa cell line. *G3* 3, 1213–1224 (2013). [doi:10.1534/g3.113.005777](https://doi.org/10.1534/g3.113.005777)
+26. Singh A. i in. Dysfunctional KEAP1–NRF2 interaction in non-small-cell lung cancer. *PLoS Medicine* 3, e420 (2006). [doi:10.1371/journal.pmed.0030420](https://doi.org/10.1371/journal.pmed.0030420)
+27. Zook J. M. i in. Integrating human sequence data sets provides a resource of benchmark SNP and indel genotype calls. *Nature Biotechnology* 32, 246–251 (2014). [doi:10.1038/nbt.2835](https://doi.org/10.1038/nbt.2835)
+28. Alexandrov L. B. i in. Signatures of mutational processes in human cancer. *Nature* 500, 415–421 (2013). [doi:10.1038/nature12477](https://doi.org/10.1038/nature12477)
+29. Alexandrov L. B. i in. The repertoire of mutational signatures in human cancer. *Nature* 578, 94–101 (2020). [doi:10.1038/s41586-020-1943-3](https://doi.org/10.1038/s41586-020-1943-3)
+30. Martincorena I. i in. High burden and pervasive positive selection of somatic mutations in normal human skin. *Science* 348, 880–886 (2015). [doi:10.1126/science.aaa6806](https://doi.org/10.1126/science.aaa6806)
+31. Venkatachalam S. i in. Retention of wild-type p53 in tumors from p53 heterozygous mice: reduction of p53 dosage can promote cancer formation. *The EMBO Journal* 17, 4657–4667 (1998). [doi:10.1093/emboj/17.16.4657](https://doi.org/10.1093/emboj/17.16.4657)
+
+</div>

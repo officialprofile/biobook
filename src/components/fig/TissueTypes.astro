@@ -1,0 +1,232 @@
+---
+// The four basic tissue types as stylised H&E fields at one scale (each panel
+// is 80 um wide), and below them blood and immune cells at the same scale.
+// Sizes follow textbook values; shapes and positions are drawn, not measured.
+import { Svg, lumpy, scatter, roundBox, ellipse, spline, rng, ink, type Pt } from '../../lib/tkanki';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Cztery podstawowe tkanki i komórki krwi w tej samej skali' } = Astro.props;
+const W = 680;
+const H = 304;
+const S = 150; // panel size, px
+const F = 80; // field, um
+const sc = S / F;
+const Y0 = 30;
+const X0 = (k: number) => 13 + k * 168;
+const g = new Svg('tt');
+const r = rng('tt');
+const HE = { slide: 'var(--he-slide)', eo: 'var(--he-eosin)', eoD: 'var(--he-eosin-deep)', he: 'var(--he-hema)', heL: 'var(--he-hema-light)', rbc: 'var(--band-acen)' };
+
+const clips: string[] = [];
+function panel(k: number, bg: string, draw: (P: (x: number, y: number) => Pt) => void) {
+  const x0 = X0(k);
+  const P = (x: number, y: number): Pt => [x0 + x * sc, Y0 + y * sc];
+  clips.push(`<clipPath id="tt-c${k}"><rect x="${x0}" y="${Y0}" width="${S}" height="${S}" rx="7"/></clipPath>`);
+  g.raw(`<g clip-path="url(#tt-c${k})"><rect x="${x0}" y="${Y0}" width="${S}" height="${S}" fill="${bg}"/>`);
+  draw(P);
+  g.raw('</g>');
+  g.outline(roundBox(x0, Y0, S, S, 7), 'var(--ink)', 1.7, 0.5);
+}
+const wavy = (P: (x: number, y: number) => Pt, x0: number, y0: number, x1: number, y1: number, amp: number, waves: number, seed: string): Pt[] => {
+  const rr = rng(seed);
+  const ph = rr() * 6;
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const l = Math.hypot(dx, dy);
+  const nx = -dy / l;
+  const ny = dx / l;
+  return Array.from({ length: 25 }, (_, i) => {
+    const t = i / 24;
+    const o = Math.sin(t * waves * Math.PI * 2 + ph) * amp;
+    return P(x0 + dx * t + nx * o, y0 + dy * t + ny * o);
+  });
+};
+const spindle = (p: Pt, ang: number, len = 4.5, wid = 0.9) => g.ell(p[0], p[1], len * sc, wid * sc, HE.he, (ang * 180) / Math.PI);
+
+// a) epithelium: a gland in cross-section in loose stroma
+panel(0, HE.eo, (P) => {
+  for (let i = 0; i < 9; i++) {
+    const y = -6 + i * 11;
+    g.stroke(wavy(P, -5, y, 85, y + 12, 1.6, 2.5, `tta${i}`), HE.eoD, 2.6 + r() * 2);
+  }
+  const gland = (cx: number, cy: number, rin: [number, number], rout: [number, number], n: number) => {
+    const C = P(cx, cy);
+    g.fill(ellipse(C[0], C[1], rout[0] * sc + 2.5, rout[1] * sc + 2.5, { n: 40 }), HE.slide, 0.8, 0.6, [0, 0]);
+    g.fill(ellipse(C[0], C[1], rout[0] * sc, rout[1] * sc, { n: 40 }), HE.eoD, 1, 0.3, [0, 0]);
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2 + 0.015;
+      const a1 = ((i + 1) / n) * Math.PI * 2 - 0.015;
+      const pts: Pt[] = [];
+      for (let k = 0; k <= 3; k++) {
+        const a = a0 + ((a1 - a0) * k) / 3;
+        pts.push(P(cx + Math.cos(a) * rout[0], cy + Math.sin(a) * rout[1]));
+      }
+      for (let k = 3; k >= 0; k--) {
+        const a = a0 + ((a1 - a0) * k) / 3;
+        pts.push(P(cx + Math.cos(a) * rin[0], cy + Math.sin(a) * rin[1]));
+      }
+      g.poly(pts, HE.eo);
+      g.poly(pts, HE.heL, 0.3);
+      const am = (a0 + a1) / 2;
+      const t = 0.74;
+      const nx = cx + Math.cos(am) * (rin[0] + (rout[0] - rin[0]) * t);
+      const ny = cy + Math.sin(am) * (rin[1] + (rout[1] - rin[1]) * t);
+      const q = P(nx, ny);
+      g.ell(q[0], q[1], 3.1 * sc, 1.6 * sc, r() < 0.25 ? HE.heL : HE.he, (am * 180) / Math.PI);
+    }
+    g.line(ellipse(C[0], C[1], rout[0] * sc, rout[1] * sc, { n: 48 }), HE.eoD, 1.4, 0.3, 0);
+    g.fill(ellipse(C[0], C[1], rin[0] * sc - 1, rin[1] * sc - 1, { n: 30 }), HE.slide, 1, 0.5, [0, 0]);
+    g.fill(ellipse(C[0] + 2, C[1] + 1, rin[0] * sc * 0.55, rin[1] * sc * 0.45, { n: 20 }), HE.eo, 0.45, 0.6, [0, 0]);
+  };
+  gland(36, 36, [9, 7], [24, 21], 18);
+  gland(84, 86, [6, 5], [19, 17], 14);
+  for (const [x, y, a] of [[6, 70, 0.6], [14, 8, -0.3], [64, 10, 0.4], [70, 58, -0.8], [8, 40, 1.4], [40, 74, 0.1], [52, 66, 0.5]] as [number, number, number][]) spindle(P(x, y), a);
+});
+
+// b) connective tissue: wavy collagen bundles, sparse fibroblasts, a capillary
+panel(1, HE.slide, (P) => {
+  for (let i = 0; i < 10; i++) {
+    const y = -8 + i * 9.5;
+    const pts = wavy(P, -6, y, 86, y + 14 - r() * 10, 1.8, 2 + r(), `ttb${i}`);
+    g.stroke(pts, i % 3 === 1 ? HE.eo : HE.eoD, (4.5 + r() * 2.5) * sc);
+  }
+  for (let i = 0; i < 9; i++) {
+    const x = 6 + ((i * 37) % 70) + r() * 6;
+    const y = 6 + i * 8.6;
+    spindle(P(x, y), 0.08 + r() * 0.2, 5, 0.8);
+  }
+  const C = P(60, 30);
+  g.fill(ellipse(C[0], C[1], 6 * sc, 5 * sc, { n: 30 }), HE.slide, 1, 0.4, [0, 0]);
+  g.line(ellipse(C[0], C[1], 6 * sc, 5 * sc, { n: 30 }), HE.eoD, 2.2, 0.3, 0);
+  g.ell(C[0] - 5.2 * sc, C[1], 1 * sc, 2.6 * sc, HE.he);
+  g.ell(C[0] + 1, C[1] + 1, 3.6 * sc, 3.3 * sc, HE.rbc);
+});
+
+// c) skeletal muscle in longitudinal section: striated fibres, nuclei at the edge
+panel(2, HE.slide, (P) => {
+  const bands: [number, number][] = [[2, 24], [28, 51], [55, 78]];
+  let stri = '';
+  bands.forEach(([a, b], k) => {
+    const top: Pt[] = [];
+    const bot: Pt[] = [];
+    for (let i = 0; i <= 12; i++) {
+      const x = -4 + i * 7.4;
+      top.push(P(x, a + Math.sin(i * 1.3 + k) * 0.6));
+      bot.push(P(x, b + Math.sin(i * 1.1 + k * 2) * 0.6));
+    }
+    g.fill([...top, ...bot.reverse(), top[0]], HE.eoD, 1, 0.5, [0, 0]);
+    for (let x = 0.5; x < 81; x += 2.5) {
+      const p = P(x, a + 1.2);
+      const q = P(x + 0.4, b - 1.2);
+      stri += `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+    }
+    for (let i = 0; i < 3; i++) {
+      const x = 10 + i * 26 + r() * 8;
+      const atTop = (i + k) % 2 === 0;
+      const p = P(x, atTop ? a + 1.7 : b - 1.7);
+      g.ell(p[0], p[1], 5 * sc, 1.25 * sc, HE.he);
+    }
+  });
+  g.raw(`<path d="${stri}" stroke="var(--he-hema)" stroke-width="1" opacity="0.28" fill="none"/>`);
+  const c = P(40, 26);
+  g.ell(c[0], c[1], 3 * sc, 1.5 * sc, HE.rbc);
+  spindle(P(70, 53), 0, 3.5, 0.8);
+});
+
+// d) nervous tissue (cerebral cortex): neurons, glial nuclei, pink neuropil
+panel(3, HE.eo, (P) => {
+  for (const p of scatter(80, [0, 0, 80, 80], 4, 'ttd-dots')) {
+    const q = P(p[0], p[1]);
+    g.ell(q[0], q[1], 0.9, 0.9, HE.eoD, 0, 0.8);
+  }
+  const neuron = (x: number, y: number, s: number, seed: string) => {
+    const body: Pt[] = [P(x, y - 11 * s), P(x + 8 * s, y + 7 * s), P(x + 2 * s, y + 9 * s), P(x - 7 * s, y + 8 * s), P(x - 7.5 * s, y + 5 * s)];
+    g.line(spline([P(x, y - 8 * s), P(x + 0.6, y - 20 * s), P(x - 0.5, y - 34 * s)], false, 8), HE.heL, 3.2 * sc * s, 0.4, 14);
+    g.line(spline([P(x + 6 * s, y + 6 * s), P(x + 12 * s, y + 11 * s), P(x + 17 * s, y + 13 * s)], false, 8), HE.heL, 2 * sc * s, 0.4, 10);
+    g.line(spline([P(x - 6 * s, y + 6 * s), P(x - 11 * s, y + 12 * s), P(x - 15 * s, y + 13 * s)], false, 8), HE.heL, 2 * sc * s, 0.4, 10);
+    g.fill(spline(body, true, 6), HE.heL, 0.95, 0.5, [0, 0]);
+    const n = P(x, y + 2 * s);
+    g.fill(lumpy(n[0], n[1], 5 * sc * s, 4.6 * sc * s, seed, 0.05), HE.slide, 0.92, 0.3, [0, 0]);
+    g.line(ellipse(n[0], n[1], 5 * sc * s, 4.6 * sc * s, { n: 28 }), HE.he, 1, 0.2, 0);
+    g.ell(n[0] + 1.5, n[1] - 1, 1.4 * sc, 1.4 * sc, HE.he);
+  };
+  neuron(22, 30, 1, 'n1');
+  neuron(58, 52, 1.1, 'n2');
+  neuron(30, 72, 0.85, 'n3');
+  for (const p of scatter(11, [3, 3, 77, 77], 9, 'ttd-glia', (p) => Math.hypot(p[0] - 22, p[1] - 32) > 12 && Math.hypot(p[0] - 58, p[1] - 55) > 13 && Math.hypot(p[0] - 30, p[1] - 73) > 10)) {
+    const q = P(p[0], p[1]);
+    g.ell(q[0], q[1], 2.6 * sc, 2.4 * sc, HE.he);
+  }
+  const c = P(66, 18);
+  g.ell(c[0], c[1], 6 * sc, 3 * sc, HE.slide, -25);
+  g.ell(c[0] + 2, c[1] - 1, 2.8 * sc, 2.4 * sc, HE.rbc);
+});
+
+const names = [
+  ['nabłonek', 'gruczoł w przekroju'],
+  ['tkanka łączna', 'kolagen i fibroblasty'],
+  ['tkanka mięśniowa', 'mięsień szkieletowy'],
+  ['tkanka nerwowa', 'kora mózgu: neurony, glej'],
+];
+names.forEach(([a, b], k) => {
+  g.text(X0(k) + S / 2, 20, a, 'lbl-b');
+  g.text(X0(k) + S / 2, Y0 + S + 16, b, 'lbl-s');
+});
+
+// blood and immune cells at the same scale
+const by = 252;
+g.text(13, 222, 'komórki krwi i odpornościowe', 'lbl-b', 'start');
+const cells: [number, string][] = [[64, 'erytrocyt'], [150, 'limfocyt'], [240, 'neutrofil'], [330, 'eozynofil'], [430, 'kom. plazmatyczna'], [540, 'makrofag']];
+for (const [x, name] of cells) g.text(x, 292, name, 'lbl-s');
+const um = (v: number) => v * sc;
+{
+  // erythrocyte: no nucleus, paler centre
+  g.fill(ellipse(64, by, um(3.8), um(3.8), { n: 20 }), HE.rbc, 1, 0.3, [0, 0]);
+  g.ell(64, by, um(1.6), um(1.5), HE.eo, 0, 0.7);
+  // lymphocyte: round dark nucleus, thin rim
+  g.fill(lumpy(150, by, um(4), um(3.9), 'ly', 0.04), HE.eo, 1, 0.3, [0, 0]);
+  g.fill(lumpy(150.6, by + 0.3, um(3.2), um(3.1), 'lyn', 0.05), HE.he, 1, 0.3, [0, 0]);
+  // neutrophil: lobed nucleus
+  g.fill(lumpy(240, by, um(6), um(5.8), 'ne', 0.04), HE.eo, 0.85, 0.3, [0, 0]);
+  const lobes: Pt[] = [[240 - um(3), by - um(0.8)], [240 - um(0.5), by + um(2)], [240 + um(2.6), by - um(0.4)], [240 + um(0.4), by - um(2.8)]];
+  g.path(ink(spline(lobes, false, 8), { size: 2.2, seed: 'ne-s', amp: 0.2, taper: 0 }), HE.he);
+  lobes.forEach((p, k) => g.fill(lumpy(p[0], p[1], um(1.6), um(1.4), `nel${k}`, 0.1, 7), HE.he, 1, 0.2, [0, 0]));
+  // eosinophil: bright granules, two lobes
+  g.fill(lumpy(330, by, um(6.2), um(6), 'eo', 0.04), HE.eoD, 1, 0.3, [0, 0]);
+  for (const p of scatter(16, [330 - um(5.4), by - um(5.4), 330 + um(5.4), by + um(5.4)], 2.6, 'eog', (p) => Math.hypot(p[0] - 330, p[1] - by) < um(5.2))) g.ell(p[0], p[1], 1.3, 1.3, HE.rbc);
+  g.fill(lumpy(330 - um(2.2), by + um(0.4), um(2), um(1.7), 'eo1', 0.08, 7), HE.he, 1, 0.2, [0, 0]);
+  g.fill(lumpy(330 + um(2.2), by - um(0.4), um(2), um(1.7), 'eo2', 0.08, 7), HE.he, 1, 0.2, [0, 0]);
+  // plasma cell: oval, purplish cytoplasm, eccentric round nucleus
+  g.fill(lumpy(430, by, um(7.2), um(5.4), 'pl', 0.04), HE.heL, 0.7, 0.3, [0, 0]);
+  g.ell(430 - um(0.4), by, um(2.2), um(2.6), HE.slide, 0, 0.5);
+  g.fill(lumpy(430 + um(3.2), by + um(0.3), um(3), um(3), 'pln', 0.05), HE.he, 1, 0.2, [0, 0]);
+  for (let k = 0; k < 5; k++) g.ell(430 + um(3.2) + Math.cos(k * 1.26) * um(1.9), by + um(0.3) + Math.sin(k * 1.26) * um(1.9), 1, 1, HE.heL);
+  // macrophage: large, foamy cytoplasm, bean-shaped nucleus
+  g.fill(lumpy(540, by, um(10.5), um(9.5), 'ma', 0.08, 11), HE.eo, 1, 0.4, [0, 0]);
+  for (const [dx, dy, rr] of [[-5, -4, 1.6], [4.5, -5, 1.3], [5.5, 4.5, 1.8], [-4, 5, 1.2], [1, 6.5, 1]] as [number, number, number][]) g.ell(540 + um(dx), by + um(dy), um(rr), um(rr), HE.slide, 0, 0.85);
+  const kidney = Array.from({ length: 41 }, (_, i) => {
+    const a = (i / 40) * Math.PI * 2;
+    const d = Math.atan2(Math.sin(a - 0.3), Math.cos(a - 0.3));
+    const rr = um(3.6) * (1 - 0.35 * Math.exp(-(d * d) / 0.2));
+    return [540 - um(1) + Math.cos(a) * rr, by + Math.sin(a) * rr * 0.8] as Pt;
+  });
+  g.fill(kidney, HE.heL, 1, 0.2, [0, 0]);
+}
+// scale bar, 20 um
+{
+  const x = 612;
+  const L = 20 * sc;
+  g.line([[x, by + 6], [x + L, by + 6]], 'var(--ink)', 2, 0.2, 0);
+  g.line([[x, by + 1], [x, by + 11]], 'var(--ink)', 1.4, 0.1, 0);
+  g.line([[x + L, by + 1], [x + L, by + 11]], 'var(--ink)', 1.4, 0.1, 0);
+  g.text(x + L / 2, by - 4, '20 µm', 'lbl-s');
+}
+const body = g.html();
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <defs set:html={clips.join('')} />
+  <g set:html={body} />
+</svg>

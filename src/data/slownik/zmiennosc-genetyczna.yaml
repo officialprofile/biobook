@@ -1,0 +1,117 @@
+# ---------- rozdział: Zmienność genetyczna ----------
+
+snv:
+  termin: "SNV"
+  ang: "single-nucleotide variant"
+  krotko: "Wariant, który zmienia jedną literę DNA. Gdy jest częsty w populacji, nazywa się go też SNP."
+  zobacz: [wariant]
+
+mnv:
+  termin: "MNV"
+  ang: "multi-nucleotide variant"
+  krotko: "Kilka sąsiednich liter zmienionych razem na tej samej kopii chromosomu. Skutek dla białka trzeba liczyć dla całej zmiany naraz."
+  zobacz: [snv]
+
+wariant-strukturalny:
+  termin: "wariant strukturalny"
+  ang: "structural variant, SV"
+  krotko: "Zmiana dłuższego odcinka DNA, umownie od 50 pz: utrata, podwojenie, odwrócenie albo przeniesienie odcinka w inne miejsce genomu."
+  zobacz: [zmiana-liczby-kopii]
+
+powtorzenie-tandemowe:
+  termin: "powtórzenie tandemowe"
+  ang: "tandem repeat, short tandem repeat (STR)"
+  krotko: "Krótki motyw DNA powtórzony wiele razy pod rząd, np. CAGCAGCAG. Liczba powtórzeń różni się między ludźmi."
+
+wariant-germinalny:
+  termin: "wariant germinalny"
+  ang: "germline variant"
+  krotko: "Wariant obecny w komórce jajowej lub plemniku, więc we wszystkich komórkach ciała. Może przejść na dzieci."
+  zobacz: [wariant-somatyczny]
+
+wariant-somatyczny:
+  termin: "wariant somatyczny"
+  ang: "somatic variant"
+  krotko: "Wariant, który powstał w trakcie życia w jednej komórce ciała. Mają go tylko jej potomkowie, np. komórki jednego klonu nowotworu."
+  zobacz: [wariant-germinalny, klon]
+
+mutacja-de-novo:
+  termin: "mutacja de novo"
+  ang: "de novo mutation"
+  krotko: "Nowa mutacja u dziecka, nieobecna w DNA żadnego z rodziców. Powstaje w komórce jajowej, plemniku albo tuż po zapłodnieniu."
+
+czestosc-allelu:
+  termin: "częstość allelu"
+  ang: "allele frequency, AF"
+  krotko: "Odsetek kopii chromosomu w populacji, które niosą dany allel. Wariant o częstości poniżej 1 % nazywa się zwykle rzadkim."
+
+egzom:
+  termin: "egzom"
+  ang: "exome"
+  krotko: "Wszystkie egzony genów w genomie. Sekwencjonowanie egzomu czyta tylko je, po wyłowieniu z DNA sondami."
+  zobacz: [ekson]
+
+genotyp:
+  termin: "genotyp"
+  ang: "genotype"
+  krotko: "Zestaw alleli w danym miejscu genomu. Dla dwóch kopii w VCF np. 0/0, 0/1 albo 1/1; 0 oznacza allel referencyjny."
+  zobacz: [allel]
+
+haplotyp:
+  termin: "haplotyp"
+  ang: "haplotype"
+  krotko: "Zestaw alleli leżących razem na jednej kopii chromosomu i dziedziczonych razem."
+
+udzial-allelu:
+  termin: "udział allelu (VAF)"
+  ang: "variant allele fraction"
+  krotko: "Odsetek odczytów w danym miejscu, które pokazują allel alternatywny. Przy dwóch kopiach u heterozygoty około 0,5, u homozygoty ALT prawie 1, a u homozygoty REF blisko 0."
+
+vcf:
+  termin: "VCF"
+  ang: "Variant Call Format"
+  krotko: "Tekstowy format listy wariantów: jeden wiersz na miejsce w genomie, z allelami, jakością i genotypami próbek."
+  zobacz: [genotyp]
+
+normalizacja-wariantow:
+  termin: "normalizacja wariantów"
+  ang: "variant normalization, left-alignment"
+  krotko: "Sprowadzenie wariantu do jednego zapisu: najkrótszego i przesuniętego najdalej w lewo. Bez niej ten sam indel w powtórzeniu może mieć kilka różnych zapisów."
+  zobacz: [vcf, indel]
+
+wywolywanie-wariantow:
+  termin: "wywoływanie wariantów"
+  ang: "variant calling"
+  krotko: "Ustalanie z odczytów, w których miejscach próbka różni się od referencji i jaki ma tam genotyp."
+
+ekspresja-allelospecyficzna:
+  termin: "ekspresja allelospecyficzna"
+  ang: "allele-specific expression"
+  krotko: "Sytuacja, w której jedna kopia genu daje więcej RNA niż druga. Heterozygota w DNA ma wtedy w RNA udział allelu daleki od 0,5."
+
+edycja-rna:
+  termin: "edycja RNA (A-to-I)"
+  ang: "A-to-I RNA editing"
+  krotko: "Zamiana adenozyny w inozynę w gotowym RNA przez enzym ADAR. Inozyna jest czytana jak G, więc w odczytach RNA widać zamianę A→G, której nie ma w DNA."
+
+element-alu:
+  termin: "element Alu"
+  ang: "Alu element"
+  krotko: "Krótki, około 300-literowy odcinek DNA powtórzony w genomie człowieka ponad milion razy. Często leży w intronach i końcach 3′ genów."
+
+adnotacja-wariantow:
+  termin: "adnotacja wariantów"
+  ang: "variant annotation"
+  krotko: "Dopisanie do wariantu genu, transkryptu i przewidywanego skutku (np. zmiana aminokwasu, kodon stop), a często też częstości w populacji i znanej interpretacji klinicznej."
+  zobacz: [vcf]
+
+wariant-zmiany-sensu:
+  termin: "wariant zmiany sensu"
+  ang: "missense variant"
+  krotko: "Wariant, po którym kodon koduje inny aminokwas. Białko ma tę samą długość, ale jeden aminokwas inny."
+  zobacz: [kodon]
+
+wspolczynnik-pokrewienstwa:
+  termin: "współczynnik pokrewieństwa"
+  ang: "kinship coefficient"
+  krotko: "Prawdopodobieństwo, że allele wylosowane po jednym od dwóch osób pochodzą od wspólnego przodka. 0,5 dla tej samej osoby, 0,25 dla rodzica i dziecka."

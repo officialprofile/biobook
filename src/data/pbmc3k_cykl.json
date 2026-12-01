@@ -1,0 +1,18 @@
+{
+ "cells": 2638,
+ "genes_found": {
+  "S": 40,
+  "G2M": 54
+ },
+ "phase": {
+  "G1": 2156,
+  "S": 285,
+  "G2M": 197
+ },
+ "mki67_detected": 8,
+ "top2a_detected": 5,
+ "median_score": {
+  "S": -0.059,
+  "G2M": -0.06
+ }
+}

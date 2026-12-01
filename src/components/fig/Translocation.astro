@@ -1,0 +1,121 @@
+---
+// The Philadelphia translocation t(9;22) drawn from hg38 cytobands to scale:
+// chromosomes 9 and 22 break in ABL1 (9q34.12) and BCR (22q11.23) and swap
+// the pieces beyond the breaks, giving der(9) and der(22) (the Philadelphia
+// chromosome). Breakpoints at 130.75 Mb and 23.29 Mb are approximate. Below,
+// the fusion mRNA: the 5′ part of BCR joined to ABL1 from its exon 2.
+import { ink, blob, roundRect, arrowHead, type Pt } from '../../lib/sketch';
+import { chrom, ideogram, polyPath, type Chrom, type Band } from '../../lib/chromosome';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Translokacja t(9;22) i gen fuzyjny BCR::ABL1' } = Astro.props;
+const C9 = chrom('9');
+const C22 = chrom('22');
+const B9 = 130.75;
+const B22 = 23.29;
+const T9 = 'var(--band-dad)';
+const T22 = 'var(--band-mom)';
+type Src = { c: Chrom; a: number; b: number; tint: string };
+// stitch pieces of chromosomes into one (bands cut at the ends of each piece)
+function stitch(name: string, parts: Src[]) {
+  const bands: (Band & { tint: string })[] = [];
+  let off = 0;
+  for (const p of parts) {
+    for (const b of p.c.bands) {
+      const s = Math.max(b.start, p.a);
+      const e = Math.min(b.end, p.b);
+      if (e > s) bands.push({ start: off + s - p.a, end: off + e - p.a, name: b.name, stain: b.stain, tint: p.tint });
+    }
+    off += p.b - p.a;
+  }
+  return { c: { name, length: off, bands } as Chrom, tints: bands.map((b) => b.tint) };
+}
+const x0 = 78;
+const scale = 3.55;
+const thick = 22;
+const rows = [
+  { label: '9', ...stitch('9', [{ c: C9, a: 0, b: C9.length, tint: T9 }]), y: 30 },
+  { label: '22', ...stitch('22', [{ c: C22, a: 0, b: C22.length, tint: T22 }]), y: 78 },
+  { label: 'der(9)', ...stitch('der9', [{ c: C9, a: 0, b: B9, tint: T9 }, { c: C22, a: B22, b: C22.length, tint: T22 }]), y: 172 },
+  { label: 'der(22)', ...stitch('der22', [{ c: C22, a: 0, b: B22, tint: T22 }, { c: C9, a: B9, b: C9.length, tint: T9 }]), y: 220 },
+];
+const items = rows.map((r, i) => {
+  const g = ideogram(r.c, { scale, width: thick, x: r.y, y: x0, horizontal: true, seed: `tl-${i}` });
+  return {
+    ...r,
+    clip: `tl-clip-${i}`,
+    outline: polyPath(g.outline),
+    ink: ink(g.outline, { size: 2, closed: true, seed: `tl-i${i}`, amp: 0.5, taper: 2 }),
+    bands: g.bands.map((b, k) => ({ d: polyPath(b.pts), fill: b.band.stain === 'gneg' ? r.tints[k] : b.fill })),
+  };
+});
+// breakpoints on the normal chromosomes
+const breaks = [
+  { x: x0 + B9 * scale, y: rows[0].y, t: 'ABL1' },
+  { x: x0 + B22 * scale, y: rows[1].y, t: 'BCR' },
+];
+const breakInk = breaks.flatMap((b, k) => {
+  const pts: Pt[] = [[b.x, b.y - 12], [b.x, b.y + thick + 4]];
+  return [ink(pts, { size: 1.8, seed: `tlb${k}`, amp: 0.2, taper: 1 })];
+});
+// arrow between the two pairs
+const arr: Pt[] = [[x0 + 300, 112], [x0 + 304, 134], [x0 + 300, 156]];
+const arrow = [ink(arr, { size: 1.8, seed: 'tla', amp: 0.4, taper: 2 }), ...arrowHead(arr, 9).map((h, i) => ink(h, { size: 1.6, seed: `tlah${i}`, amp: 0.1, taper: 1 }))];
+// junction mark on der(22)
+const jx = x0 + B22 * scale;
+const jy = rows[3].y;
+// fusion mRNA
+const my = 290;
+const exW = 15;
+const gap = 4;
+const nB = 12;
+const nA = 10;
+const mx0 = 150;
+const exons: { x: number; fill: string }[] = [];
+for (let i = 0; i < nB; i++) exons.push({ x: mx0 + i * (exW + gap), fill: 'var(--rose)' });
+for (let i = 0; i < nA; i++) exons.push({ x: mx0 + nB * (exW + gap) + i * (exW + gap), fill: 'var(--sky)' });
+const mrnaShapes = exons.map((e, i) => ({
+  fill: blob(roundRect(e.x, my, exW, 16, 3), { seed: `tlx${i}`, amp: 0.3, shift: [0.8, 0.8] }),
+  line: ink(roundRect(e.x, my, exW, 16, 3), { size: 1.1, closed: true, seed: `tlxo${i}`, amp: 0.2, taper: 1 }),
+  color: e.fill,
+}));
+const junction = mx0 + nB * (exW + gap) - gap / 2;
+const H = 344;
+const sw = (x: number, y: number, seed: string) => blob(roundRect(x, y, 20, 12, 3), { seed, amp: 0.3, shift: [0, 0] });
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <defs>{items.map((it) => <clipPath id={it.clip}><path d={it.outline} /></clipPath>)}</defs>
+  {items.map((it) => (
+    <g>
+      <g clip-path={`url(#${it.clip})`} transform="translate(1.4 1.1)">
+        {it.bands.map((b) => <path d={b.d} fill={b.fill} />)}
+      </g>
+      <path d={it.ink} fill="var(--ink)" />
+      <text class="lbl-b" x={x0 - 12} y={it.y + thick / 2 + 5} text-anchor="end">{it.label}</text>
+    </g>
+  ))}
+  {breakInk.map((d) => <path d={d} fill="var(--accent)" />)}
+  {breaks.map((b) => <text class="lbl-b" x={b.x} y={b.y - 16} text-anchor="middle" fill="var(--accent)">{b.t}</text>)}
+  {arrow.map((d) => <path d={d} fill="var(--ink-2)" />)}
+  <text class="hand" x={x0 + 316} y="140">wymiana końców ramion q</text>
+  <path d={ink([[jx, jy - 8], [jx, jy + thick + 8]] as Pt[], { size: 2, seed: 'tlj', amp: 0.2, taper: 1 })} fill="var(--accent)" />
+  <text class="hand" x={x0 + 130} y={jy + 17}>chromosom Filadelfia</text>
+  <g>
+    {mrnaShapes.map((m) => <path d={m.fill} fill={m.color} />)}
+    {mrnaShapes.map((m) => <path d={m.line} fill="var(--ink)" />)}
+    <path d={ink([[junction, my - 8], [junction, my + 24]] as Pt[], { size: 1.8, seed: 'tlmj', amp: 0.2, taper: 1 })} fill="var(--accent)" />
+    <text class="lbl-b" x={mx0 - 10} y={my + 12} text-anchor="end">mRNA</text>
+    <text class="lbl-s" x={mx0 + (nB * (exW + gap)) / 2} y={my + 36} text-anchor="middle">początek BCR</text>
+    <text class="lbl-s" x={junction + (nA * (exW + gap)) / 2} y={my + 36} text-anchor="middle">ABL1 od egzonu 2</text>
+  </g>
+  <g>
+    <path d={sw(x0 + 10, 116, 'tl-s9')} fill={T9} />
+    <text class="lbl-s" x={x0 + 36} y="126">materiał chromosomu 9</text>
+    <path d={sw(x0 + 10, 136, 'tl-s22')} fill={T22} />
+    <text class="lbl-s" x={x0 + 36} y="146">materiał chromosomu 22</text>
+  </g>
+</svg>

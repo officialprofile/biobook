@@ -1,0 +1,93 @@
+---
+// Cre-lox in two uses. Top: a conditional knockout; exon 2 lies between two
+// loxP sites, Cre joins the sites and cuts the exon out as a small circle that
+// is lost. Bottom: a reporter; Cre removes a STOP cassette, so the cell starts
+// making a red fluorescent protein (tdTomato) and keeps making it.
+import { Pen, oval } from '../../lib/uklady';
+import { roundRect, spline, ellipse, type Pt } from '../../lib/sketch';
+import { proteinBlob } from '../../lib/shapes';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Rekombinacja Cre-lox: warunkowy knockout i reporter' } = Astro.props;
+const W = 680;
+const H = 360;
+const p = new Pen('cl');
+const dna = (x0: number, x1: number, y: number) => p.line([[x0, y], [x1, y]], 2.6, 'var(--denim)', 0.6, 3);
+const box = (x: number, y: number, w: number, label: string, fill: string, italic = false) => {
+  p.shape(roundRect(x, y - 13, w, 26, 4), fill, 1.4);
+  p.text(x + w / 2, y + 5, italic ? { t: label, i: true } : label, 'lbl', 'middle');
+};
+const lox = (x: number, y: number) => p.shape([[x - 7, y - 10], [x + 8, y], [x - 7, y + 10], [x - 7, y - 10]], 'var(--accent)', 1.2);
+const promoter = (x: number, y: number) => p.arrow(spline([[x, y], [x, y - 20], [x + 22, y - 20]], false, 6), 2, 'var(--ink)', 7);
+
+// ---------- conditional knockout ----------
+p.text(20, 24, 'warunkowy knockout', 'lbl-b', 'start', 'font-size="15"');
+const y1 = 66;
+dna(40, 640, y1);
+box(100, y1, 70, 'ekson 1', 'var(--sky)');
+box(290, y1, 70, 'ekson 2', 'var(--sky)');
+box(480, y1, 70, 'ekson 3', 'var(--sky)');
+lox(240, y1);
+lox(410, y1);
+p.text(240, y1 + 30, 'loxP', 'lbl-s', 'middle');
+p.text(410, y1 + 30, 'loxP', 'lbl-s', 'middle');
+// Cre acting
+proteinBlob(326, 124, 17, 'cre', 'var(--sage)').forEach((s) => p.path(s.d, s.fill));
+p.text(326, 129, { t: 'Cre', b: true }, 'lbl', 'middle');
+p.arrow([[300, 116], [252, 84]], 1.3, 'var(--ink-2)', 7);
+p.arrow([[352, 116], [400, 84]], 1.3, 'var(--ink-2)', 7);
+p.text(60, 140, 'tylko w komórkach z Cre', 'hand', 'start', 'font-size="18"');
+// after recombination
+const y2 = 186;
+dna(40, 640, y2);
+box(100, y2, 70, 'ekson 1', 'var(--sky)');
+lox(325, y2);
+box(480, y2, 70, 'ekson 3', 'var(--sky)');
+p.arrow([[326, 150], [326, 168]], 1.5, 'var(--ink-2)', 7);
+// excised circle with exon 2
+const cx = 600;
+const cy = 128;
+p.line(ellipse(cx, cy, 34, 22, { n: 40 }), 2.2, 'var(--denim)', 0.5, 0);
+p.shape(roundRect(cx - 22, cy - 34, 44, 18, 4), 'var(--sky)', 1.1);
+p.text(cx, cy - 21, 'E2', 'lbl-s', 'middle');
+lox(cx, cy + 22);
+p.text(cx, cy + 46, 'wycięty, ginie', 'lbl-s', 'middle');
+
+// ---------- reporter ----------
+p.text(20, 246, 'reporter (np. Ai14)', 'lbl-b', 'start', 'font-size="15"');
+const y3 = 300;
+// before
+dna(30, 316, y3);
+promoter(40, y3 - 4);
+lox(82, y3);
+box(96, y3, 56, 'STOP', 'var(--slate)');
+lox(166, y3);
+box(184, y3, 100, 'tdTomato', 'var(--rose)', true);
+p.text(160, y3 + 36, 'bez Cre: brak białka', 'lbl-s', 'middle');
+// arrow
+p.arrow([[330, y3 - 4], [370, y3 - 4]], 1.6, 'var(--ink-2)', 8);
+p.text(350, y3 - 18, 'Cre', 'lbl-b', 'middle');
+// after
+dna(380, 600, y3);
+promoter(390, y3 - 4);
+lox(432, y3);
+box(448, y3, 100, 'tdTomato', 'var(--rose)', true);
+p.text(490, y3 + 36, 'komórka i jej potomstwo świecą', 'lbl-s', 'middle');
+// a glowing cell
+const gx = 638;
+const gy = y3 - 6;
+p.shape(oval(gx, gy, 22, 20), 'var(--terra)', 1.5);
+p.fill(oval(gx - 2, gy, 9, 8), 'var(--accent)', undefined, [0, 0], 0.3);
+[0, 1, 2, 3, 4, 5].forEach((k) => {
+  const a = (k / 6) * Math.PI * 2 + 0.3;
+  const a0: Pt = [gx + Math.cos(a) * 27, gy + Math.sin(a) * 25];
+  const a1: Pt = [gx + Math.cos(a) * 34, gy + Math.sin(a) * 31];
+  p.line([a0, a1], 1.4, 'var(--accent)', 0.2, 1);
+});
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={p.out()} />
+</svg>

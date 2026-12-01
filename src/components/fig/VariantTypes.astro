@@ -1,0 +1,104 @@
+---
+// Kinds of variants against one reference. Top: small variants as rows of an
+// alignment (SNV, MNV, insertion with gap columns in the reference, deletion).
+// Bottom: structural variants as blocks of sequence (deletion, duplication,
+// inversion) and a tandem repeat with more copies. Sequences are made up.
+import { roundRect, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+import { ntText } from '../../lib/palette';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Rodzaje wariantów względem genomu referencyjnego' } = Astro.props;
+const p = new Pen('vt');
+const ref = 'CTGACCATGGCATTCG---AGTCAAGCTTAC';
+const rows = [
+  { label: 'referencja', seq: ref, hl: [] as [number, number][] },
+  { label: 'SNV', seq: 'CTGACTATGGCATTCG---AGTCAAGCTTAC', hl: [[5, 6]] as [number, number][] },
+  { label: 'MNV', seq: 'CTGACCATGGCGCTCG---AGTCAAGCTTAC', hl: [[11, 13]] as [number, number][] },
+  { label: 'insercja', seq: 'CTGACCATGGCATTCGTTAAGTCAAGCTTAC', hl: [[16, 19]] as [number, number][] },
+  { label: 'delecja', seq: 'CTGACCATGGCATTCG---AGTC---CTTAC', hl: [[23, 26]] as [number, number][] },
+];
+const cw = 17;
+const x0 = 120;
+const top = 36;
+const rh = 32;
+const cx = (i: number) => x0 + (i + 0.5) * cw;
+const letters = rows.flatMap((r, k) =>
+  [...r.seq].map((c, i) => {
+    const hot = r.hl.some(([a, b]) => i >= a && i < b);
+    const same = k > 0 && c === ref[i];
+    return { x: cx(i), y: top + k * rh, c, fill: c === '-' ? 'var(--ink-3)' : ntText[c], op: k === 0 || hot ? 1 : same ? 0.32 : 1 };
+  }),
+);
+rows.forEach((r, k) =>
+  r.hl.forEach(([a, b]) => p.fill(roundRect(x0 + a * cw - 1, top + k * rh - 16, (b - a) * cw + 2, 22, 5), 'var(--marker)', undefined, 0.7, [0, 0])),
+);
+// structural variants as blocks
+const B = [
+  { t: 'A', fill: 'var(--sage)' },
+  { t: 'B', fill: 'var(--sky)' },
+  { t: 'C', fill: 'var(--mustard)' },
+  { t: 'D', fill: 'var(--rose)' },
+];
+const bw = 70;
+const bh = 20;
+const svTop = top + rows.length * rh + 34;
+const sv = [
+  { label: 'referencja', blocks: [0, 1, 2, 3].map((i) => ({ i, rev: false })) },
+  { label: 'delecja', blocks: [0, 2, 3].map((i) => ({ i, rev: false })) },
+  { label: 'duplikacja', blocks: [0, 1, 1, 2, 3].map((i) => ({ i, rev: false })) },
+  { label: 'inwersja', blocks: [{ i: 0, rev: false }, { i: 1, rev: true }, { i: 2, rev: false }, { i: 3, rev: false }] },
+];
+const svRh = 34;
+const blockLabels: { x: number; y: number; t: string }[] = [];
+sv.forEach((r, k) => {
+  const y = svTop + k * svRh;
+  r.blocks.forEach((b, j) => {
+    const x = x0 + j * (bw + 4);
+    const tip = 9;
+    const pts: Pt[] = b.rev
+      ? [[x + tip, y], [x + bw, y], [x + bw, y + bh], [x + tip, y + bh], [x, y + bh / 2], [x + tip, y]]
+      : [[x, y], [x + bw - tip, y], [x + bw, y + bh / 2], [x + bw - tip, y + bh], [x, y + bh], [x, y]];
+    p.shape(pts, B[b.i].fill, 1.4, 0.4);
+    blockLabels.push({ x: x + bw / 2 + (b.rev ? 3 : -3), y: y + bh / 2 + 4.5, t: B[b.i].t });
+  });
+});
+// tandem repeat: copies of CAG
+const repTop = svTop + sv.length * svRh + 10;
+const reps = [
+  { label: 'powtórzenie', n: 4, y: repTop },
+  { label: 'więcej kopii', n: 7, y: repTop + svRh },
+];
+const rw = 40;
+const repBoxes: { x: number; y: number }[] = [];
+reps.forEach((r) => {
+  for (let j = 0; j < r.n; j++) {
+    const x = x0 + 30 + j * (rw + 2);
+    p.shape(roundRect(x, r.y, rw, bh, 3), 'var(--lav)', 1.2, 0.3);
+    repBoxes.push({ x: x + rw / 2, y: r.y + bh / 2 + 4.5 });
+  }
+  p.line([[x0, r.y + bh / 2], [x0 + 28, r.y + bh / 2]], 'var(--ink-2)', 1.8, 0.3, 1);
+  const end = x0 + 30 + r.n * (rw + 2) + 2;
+  p.line([[end, r.y + bh / 2], [end + 28, r.y + bh / 2]], 'var(--ink-2)', 1.8, 0.3, 1);
+});
+const H = repTop + reps.length * svRh + 6;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <text class="lbl-b" x="0" y={top - 24}>małe warianty</text>
+  {rows.map((r, k) => <text class={k === 0 ? 'lbl-b' : 'lbl'} x="0" y={top + k * rh}>{r.label}</text>)}
+  <g class="mono" font-size="17" font-weight="500" text-anchor="middle">
+    {letters.map((l) => <text x={l.x} y={l.y} fill={l.fill} opacity={l.op < 1 ? l.op : undefined}>{l.c}</text>)}
+  </g>
+  <text class="lbl-b" x="0" y={svTop - 12}>warianty strukturalne</text>
+  {sv.map((r, k) => <text class={k === 0 ? 'lbl-b' : 'lbl'} x="0" y={svTop + k * svRh + 15}>{r.label}</text>)}
+  {blockLabels.map((b) => <text class="lbl-b" x={b.x} y={b.y} text-anchor="middle">{b.t}</text>)}
+  {reps.map((r) => <text class="lbl" x="0" y={r.y + 15}>{r.label}</text>)}
+  <g class="mono" font-size="12" text-anchor="middle" fill="var(--ink)">
+    {repBoxes.map((b) => <text x={b.x} y={b.y - 0.5}>CAG</text>)}
+  </g>
+</svg>

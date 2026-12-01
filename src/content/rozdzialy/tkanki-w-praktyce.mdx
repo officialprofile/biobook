@@ -1,0 +1,145 @@
+---
+lead: "W każdej tkance kilka typów komórek dominuje w danych, a inne trudno w ogóle złapać. Ten przegląd podaje dla kilku często badanych tkanek główne komórki, ich geny markerowe i ślady, jakie zostawia w danych przygotowanie próbki."
+---
+import BrainCells from '../../components/fig/BrainCells.astro';
+import RetinaLayers from '../../components/fig/RetinaLayers.astro';
+import SkinLayers from '../../components/fig/SkinLayers.astro';
+import MuscleFibre from '../../components/fig/MuscleFibre.astro';
+import LiverGut from '../../components/fig/LiverGut.astro';
+
+Macosko i współpracownicy (2015) zmierzyli metodą <T id="scrna-seq">scRNA-seq</T> 44 808 komórek siatkówki myszy i podzielili je na 39 <T id="klaster">klastrów</T>. Największy klaster, pręciki, liczył 29 400 komórek. Geny pręcików, takie jak <i>Rho</i>, pojawiały się we wszystkich klastrach, bo ich RNA rozpuściło się w zawiesinie podczas przygotowania próbki. Takie fakty zależą od tkanki: która komórka dominuje, której brakuje, co wycieka do zawiesiny. Warto je znać przed analizą.
+
+Dla każdej tkanki poniżej podaję typy komórek, <T id="gen-markerowy">geny markerowe</T> z publikowanego atlasu albo przeglądu i typowe kłopoty z przygotowaniem. Ogólne atlasy wielu narządów to Tabula Muris (20 narządów myszy) i Tabula Sapiens (prawie 500 tysięcy komórek z 24 tkanek człowieka, ponad 400 typów komórek). Geny piszę w zapisie ludzkim (<i>GFAP</i>), a przy wynikach z myszy w mysim (<i>Gfap</i>); różnice opisuje <Ch slug="mysz-i-czlowiek">rozdział</Ch>. Jak tkankę rozbija się na komórki i dlaczego część typów tego nie przeżywa, opisuje <Ch slug="od-organizmu-do-probowki">rozdział</Ch>.
+
+## Mózg
+
+<T id="tkanka-nerwowa">Tkanka nerwowa</T> składa się z neuronów i komórek glejowych. <T id="neuron">Neuron</T> przewodzi sygnał elektryczny wzdłuż długiej wypustki, <T id="akson">aksonu</T>, aż do miejsca styku z inną komórką.
+
+Tam sygnał przenosi <T id="neuroprzekaznik">neuroprzekaźnik</T>, cząsteczka wydzielana przez jeden neuron i odbierana przez drugi. Neurony pobudzające wydzielają glutaminian i pobudzają odbiorcę, hamujące wydzielają GABA i go wyciszają. Tasic i współpracownicy (2018) przypisywali tożsamość pobudzającą po genach przenośników glutaminianu (<i>Slc17a7</i>, <i>Slc17a6</i>), a hamującą po genach enzymów, które wytwarzają GABA (<i>Gad1</i>, <i>Gad2</i>). W dwóch obszarach kory myszy wyróżnili tak 133 typy komórek wśród 23 822 komórek.
+
+<T id="glej">Komórki glejowe</T> nie przewodzą sygnałów. <T id="astrocyt">Astrocyty</T> obejmują wypustkami naczynia i miejsca styku neuronów i regulują skład płynu wokół nich; rozpoznaje się je po <i>AQP4</i>. <T id="mikroglej">Mikroglej</T>, komórki odpornościowe mózgu, wyróżniają <i>P2ry12</i> i <i>Tmem119</i> (Marsh i in. 2022).
+
+<T id="oligodendrocyt">Oligodendrocyty</T> owijają aksony <T id="mielina">mieliną</T>, warstwami błony, które przyspieszają przewodzenie sygnału. Zawierają dużo RNA genów białek mieliny, <i>MBP</i> i <i>PLP1</i>. Powstają z <T id="opc">OPC</T>, komórek prekursorowych z genem <i>PDGFRA</i>, które dzielą się także w dorosłym mózgu. Marques i współpracownicy (2016) w 5072 komórkach linii oligodendrocytów z 10 obszarów układu nerwowego myszy znaleźli ciągłe przejście od OPC do dojrzałych oligodendrocytów.
+
+<Figure caption="Komórki mózgu z genami markerowymi. Neuron pobudzający ma akson owinięty mieliną z oligodendrocytu.">
+  <BrainCells />
+</Figure>
+
+Dorosłe neurony mają długie wypustki splecione z innymi komórkami i rzadko przeżywają rozbicie tkanki w całości. Mózg człowieka, zwłaszcza pośmiertny i mrożony, bada się więc przez jądra komórkowe, metodą <T id="snrna-seq">snRNA-seq</T> (Lake i in. 2016; Hodge i in. 2019). Bakken i współpracownicy (2018) wykrywali w całych komórkach kory myszy około 11 tysięcy genów, a w jądrach około 7 tysięcy, ale blisko spokrewnione typy neuronów rozróżniali w obu równie dobrze, jeśli w jądrach liczyli też odczyty z intronów. Jądra mają jednak własną słabość. Thrupp i współpracownicy (2020) porównali mikroglej z komórek i z jąder tych samych czterech osób. Około 1 % genów miało w jądrach wyraźnie mniej RNA, w tym geny aktywacji mikrogleju <i>APOE</i>, <i>CST3</i>, <i>SPP1</i> i <i>CD74</i>. Aktywacji mikrogleju w chorobie nie widać więc dobrze w danych z jąder. Z kolei trawienie mózgu enzymami włącza w mikrogleju sztuczny program z <i>Fos</i>, <i>Jun</i> i <i>Hspa1a</i> (Marsh i in. 2022).
+
+<T id="demielinizacja">Demielinizacja</T>, utrata mieliny, zachodzi w stwardnieniu rozsianym. Bada się ją na modelach zwierzęcych: wstrzyknięcie lizolecytyny, związku rozpuszczającego błony, do istoty białej niszczy mielinę w jednym miejscu, a dieta z kuprizonem uszkadza oligodendrocyty w całym mózgu. Po takim uszkodzeniu OPC dzielą się, dojrzewają i owijają aksony nową mieliną (Franklin i ffrench-Constant 2008). W danych z takiego doświadczenia linię oligodendrocytów widać jako ciąg stanów od OPC do dojrzałych komórek, a w uszkodzeniu przybywa mikrogleju i makrofagów, które usuwają resztki mieliny.
+
+## Siatkówka
+
+Siatkówka wyściela tył oka. Światło przechodzi przez całą jej grubość i dopiero w ostatniej warstwie trafia na <T id="fotoreceptor">fotoreceptory</T>: pręciki, czułe na słabe światło, i czopki, które rozróżniają barwy. Pręciki zawierają barwnik <T id="rodopsyna">rodopsynę</T>, kodowany przez gen <i>RHO</i>.
+
+Sygnał z fotoreceptorów przejmują <T id="komorka-dwubiegunowa">komórki dwubiegunowe</T> i przekazują go <T id="komorka-zwojowa">komórkom zwojowym</T>, których aksony tworzą nerw wzrokowy. Po drodze sygnał zmieniają komórki horyzontalne i <T id="komorka-amakrynowa">amakrynowe</T>.
+
+Całą grubość siatkówki przecinają <T id="glej-mullera">komórki glejowe Müllera</T>. Za fotoreceptorami leży <T id="rpe">nabłonek barwnikowy siatkówki</T> (RPE), jedna warstwa komórek, które odżywiają fotoreceptory i zjadają zużyte końce ich wypustek. Za nim jest naczyniówka z naczyniami krwionośnymi. Lukowski i współpracownicy (2019) rozpoznawali w atlasie siatkówki człowieka pręciki po <i>RHO</i> i <i>PDE6A</i>, czopki po <i>ARR3</i>, komórki dwubiegunowe po <i>VSX2</i>, amakrynowe po <i>GAD1</i>, horyzontalne po <i>ONECUT1</i>, zwojowe po <i>NEFL</i> i <i>SNCG</i>, a glej Müllera po <i>RLBP1</i>. RPE wyróżnia <i>RPE65</i> (Yan i in. 2020).
+
+<Figure caption="Przekrój siatkówki; światło pada od góry. Najgęstszą warstwą są jądra fotoreceptorów.">
+  <RetinaLayers />
+</Figure>
+
+Pręcików jest bardzo dużo. W siatkówce myszy stanowią 97,2 % fotoreceptorów, około 6,4 miliona na oko, a ich gęstość (437 tysięcy na mm²) ponad czterokrotnie przewyższa gęstość wszystkich komórek warstwy z komórkami dwubiegunowymi, amakrynowymi, horyzontalnymi i Müllera (Jeon i in. 1998). Siatkówka człowieka ma średnio 92 miliony pręcików i 4,6 miliona czopków (Curcio i in. 1990). W obwodowej siatkówce człowieka pręciki stanowią około 80 % komórek, a komórki zwojowe mniej niż 2 %. Dlatego Yan i współpracownicy (2020) usuwali pręciki przed pomiarem kulkami magnetycznymi z przeciwciałem przeciw CD73, białku na ich powierzchni, a komórki zwojowe wzbogacali przeciwciałem przeciw CD90.
+
+Pręciki rządzą też danymi bez takich zabiegów. W atlasie Lukowskiego z 20 009 komórek około 14 760 to pręciki. W atlasie Macosko <T id="pca">PCA</T> całego zbioru zdominowały liczne, małe pręciki, więc autorzy liczyli ją na komórkach z ponad 900 wykrytymi genami. RPE i naczyniówka często w ogóle nie trafiają do zawiesiny: Lukowski i współpracownicy oddzielali je od siatkówki przed rozbiciem. Tymczasem w <T id="amd">zwyrodnieniu plamki związanym z wiekiem</T> (AMD), jednej z głównych przyczyn ślepoty u starszych osób, choroba RPE albo naczyniówki może trwale odebrać wzrok (Voigt i in. 2019). Menon i współpracownicy (2019) połączyli atlas siatkówki z wynikami badań asocjacyjnych całego genomu i powiązali ryzyko AMD z glejem, komórkami naczyń i czopkami.
+
+## Skóra
+
+Skóra ma dwie warstwy. <T id="naskorek">Naskórek</T> to <T id="nablonek">nabłonek</T> z <T id="keratynocyt">keratynocytów</T>. Keratynocyty dzielą się w warstwie podstawnej, potem przesuwają się ku powierzchni i dojrzewają, a w warstwie rogowej są już martwymi, płaskimi łuskami bez jądra i bez RNA.
+
+Każda warstwa ma inne <T id="keratyna">keratyny</T>, białka włókienkowe, które wypełniają keratynocyty. Cheng i współpracownicy (2018) zmierzyli 92 889 komórek naskórka człowieka; podgrupy keratynocytów odpowiadały w ich danych warstwom: <i>KRT5</i> i <i>KRT14</i> w warstwie podstawnej, <i>KRT1</i> i <i>KRT10</i> w kolczystej, <i>LOR</i> i <i>FLG</i> w ziarnistej. Między komórkami warstwy podstawnej leżą <T id="melanocyt">melanocyty</T>, które wytwarzają barwnik melaninę i przekazują go keratynocytom (<i>PMEL</i>, <i>TYRP1</i>).
+
+<Figure caption="Warstwy naskórka i skóra właściwa. Warstwa rogowa to martwe komórki bez jąder.">
+  <SkinLayers />
+</Figure>
+
+Pod naskórkiem, oddzielona cienką błoną, leży skóra właściwa: <T id="tkanka-laczna">tkanka łączna</T> z <T id="fibroblast">fibroblastami</T>, które wytwarzają <T id="kolagen">kolagen</T> (<i>COL1A1</i>, <i>DCN</i>), z naczyniami, komórkami odpornościowymi i mieszkami włosów. Tabib i współpracownicy (2018) podzielili fibroblasty skóry człowieka na dwie główne grupy, z genami <i>SFRP2</i> i <i>DPP4</i> albo <i>FMO1</i> i <i>LSP1</i>.
+
+Skóra jest twarda do rozbicia, a protokoły trwają długo. Cheng i współpracownicy oddzielali naskórek od skóry właściwej dispazą przez 2 godziny w 37 °C, a potem rozbijali go trypsyną przez 15 minut. Joost i współpracownicy (2016), którzy opisali 25 grup komórek naskórka myszy, trzymali skórę na trypsynie 2 godziny w 32 °C. W takim czasie i cieple komórki zdążą włączyć geny stresu (<Ch slug="od-organizmu-do-probowki">rozdział</Ch>).
+
+W gojeniu rany najpierw napływają komórki odpornościowe, potem keratynocyty zarastają ubytek, a fibroblasty i nowe naczynia wypełniają go tkanką, która potem długo się przebudowuje (Gurtner i in. 2008). Haensel i współpracownicy (2020) znaleźli w warstwie podstawnej naskórka myszy trzy stany komórek, które się nie dzielą, i jeden, który się dzieli; podczas zarastania rany te stany rozdzielały się w przestrzeni. Guerrero-Juarez i współpracownicy (2019) opisali w ranach myszy kilka grup fibroblastów. Próbka rany ma więc dużo komórek odpornościowych i dużo komórek dzielących się (<Ch slug="cykl-komorkowy">rozdział</Ch>).
+
+## Mięsień szkieletowy
+
+<T id="tkanka-miesniowa">Mięsień szkieletowy</T> zbudowany jest z <T id="wlokno-miesniowe">włókien mięśniowych</T>. Każde włókno to jedna komórka powstała ze zlania się wielu komórek prekursorowych, z setkami jąder we wspólnej cytoplazmie (Kim i in. 2020). Taka komórka nie zmieści się w kropli, więc mięsień bada się przez jądra. Petrany i współpracownicy (2020) zmierzyli tak jądra mięśni myszy. Wszystkie jądra włókien miały <i>Ttn</i>, gen białka tytyny. W mięśniu piszczelowym przednim cztery największe grupy jąder wyróżniały geny łańcucha ciężkiego miozyny szybkich włókien: <i>Myh4</i> (typ 2B) i <i>Myh1</i> (typ 2X); w mięśniu płaszczkowatym pojawiały się też jądra z <i>Myh7</i>, typowym dla wolnych włókien typu 1. Mięśnie człowieka mają trzy główne typy włókien: 1 (<i>MYH7</i>), 2A (<i>MYH2</i>) i 2X (<i>MYH1</i>) (Murgia i in. 2021). Dos Santos i współpracownicy (2020) pokazali, że większość jąder jednego włókna wytwarza tę samą szybką izoformę miozyny.
+
+<Figure caption="Włókno mięśnia szkieletowego ma setki jąder pod błoną. Do pomiaru izoluje się jądra.">
+  <MuscleFibre />
+</Figure>
+
+Część jąder pełni wyspecjalizowane funkcje. Jądra przy połączeniu z nerwem mają <i>Chrne</i>, gen podjednostki receptora acetylocholiny, a jądra przy ścięgnie <i>Col22a1</i>. W tej samej próbce są jądra innych komórek: śródbłonka (<i>Pecam1</i>), mięśni gładkich naczyń (<i>Myh11</i>), komórek podobnych do fibroblastów (<i>Dcn</i>) i komórek odpornościowych (<i>Ptprc</i>).
+
+<T id="komorka-satelitarna">Komórki satelitarne</T> to komórki macierzyste mięśnia. Leżą między błoną włókna a otaczającą je błoną podstawną (Mauro 1961) i mają <i>PAX7</i> (Seale i in. 2000). Po uszkodzeniu mięśnia dzielą się, włączają <i>MYOD1</i> i <i>MYOG</i>, czynniki transkrypcyjne programu mięśniowego, i zlewają się w nowe włókna. W jądrach dojrzałych włókien <i>Myod1</i> i <i>Myog</i> mają mało RNA (Petrany i in. 2020). Do pomiaru całych komórek satelitarnych trzeba je wyizolować, a samo izolowanie zmienia ich ekspresję (van den Brink i in. 2017; Machado i in. 2017). Te same dwa geny służą do rozpoznania <T id="miesniakomiesak">mięśniakomięsaka prążkowanokomórkowego</T>, nowotworu dzieci z komórek podobnych do rozwijającego się mięśnia: patolog szuka w skrawku białek mięśniowych, m.in. MYOD1 i miogeniny. Wystarczy, że ma je mniejszość komórek guza (Skapek i in. 2019). W danych RNA takiego guza <i>MYOD1</i> i <i>MYOG</i> mają więc tylko niektóre komórki, a w zdrowym dorosłym mięśniu prawie nikt poza aktywowanymi komórkami satelitarnymi.
+
+## Wątroba i jelito w skrócie
+
+Wątroba składa się z <T id="zrazik">zrazików</T>, sześciokątnych jednostek, w których krew płynie od naczyń w narożnikach do żyły środkowej. Po drodze ubywa w niej tlenu i składników odżywczych, więc <T id="hepatocyt">hepatocyty</T>, główne komórki wątroby, pracują inaczej zależnie od położenia. To <T id="strefowosc">strefowość</T>. Halpern i współpracownicy (2017) wyznaczyli położenie pojedynczych hepatocytów myszy z kilku genów, których rozkład w zraziku zmierzyli mikroskopowo, i znaleźli strefowy rozkład w ponad połowie genów wątroby (3496 genów). Hepatocyty przy narożnikach mają więcej <i>Ass1</i> i <i>Cyp2f2</i> i zajmują się m.in. wytwarzaniem glukozy i mocznika, a te przy żyle środkowej mają <i>Glul</i> i <i>Cyp2e1</i> i rozkładają m.in. obce związki.
+
+<T id="krypta">Krypty</T> jelita cienkiego to zagłębienia nabłonka, a <T id="kosmek">kosmki</T> to wypustki, które wystają do światła jelita. Nabłonek jelita odnawia się co 4–5 dni (van der Flier i Clevers 2009). Na dnie krypty komórki macierzyste z genem <i>Lgr5</i> (Barker i in. 2007) leżą między <T id="komorka-panetha">komórkami Panetha</T>, które wydzielają białka bakteriobójcze, m.in. lizozym (<i>Lyz1</i>).
+
+Potomstwo komórek macierzystych przesuwa się w górę kosmka, dojrzewa w <T id="enterocyt">enterocyty</T>, które wchłaniają pokarm, w <T id="komorka-kubkowa">komórki kubkowe</T>, wydzielające śluz, i w kilka rzadszych typów, a na szczycie kosmka się złuszcza. Haber i współpracownicy (2017) zmierzyli 53 193 komórki nabłonka jelita myszy i znaleźli nowe podtypy komórek wydzielających hormony. Moor i współpracownicy (2018) pokazali, że enterocyty zmieniają geny wzdłuż kosmka, podobnie jak hepatocyty w zraziku.
+
+<Figure caption="Zrazik wątroby z genami stref (mysz) oraz krypta i kosmek jelita cienkiego.">
+  <LiverGut />
+</Figure>
+
+## Jak to wygląda w danych
+
+- **Typ dominujący zalewa resztę.** Najliczniejszy typ wnosi najwięcej RNA do zawiesiny, więc jego geny pojawiają się w innych komórkach jako <T id="rna-otoczenia">RNA otoczenia</T>, np. <i>Rho</i> w każdym klastrze siatkówki. Ten sam typ może zdominować PCA.
+- **Gradient zamiast klastrów.** Hepatocyty, enterocyty i komórki linii oligodendrocytów tworzą na <T id="umap">UMAP</T> ciągłe pasma. Podział takiego pasma na klastry jest umowny; lepiej opisać położenie komórki na gradiencie (<Ch slug="roznicowanie">rozdział</Ch>).
+- **Jądra włókna w kilku klastrach.** Jądra jednego włókna mięśniowego trafiają do różnych kropel jak osobne komórki. Klastry jąder mięśnia odpowiadają typom włókien i miejscom we włóknie, a nie osobnym komórkom.
+- **Klaster stresu.** Grupa komórek z <i>FOS</i>, <i>JUN</i> i <i>HSPA1A</i>, mocniejsza w próbkach trawionych dłużej w cieple, to zwykle ślad dysocjacji (<Ch slug="od-organizmu-do-probowki">rozdział</Ch>).
+
+## Na co uważać
+
+- Proporcje typów w danych są proporcjami w zawiesinie. Usuwanie pręcików, sortowanie i straty przy dysocjacji zmieniają je celowo albo przypadkiem.
+- Atlas do <T id="adnotacja-komorek">adnotacji</T> wybieraj z tej samej tkanki, gatunku i rodzaju materiału. Atlas z całych komórek gorzej pasuje do danych z jąder, np. w genach aktywacji mikrogleju.
+- Markery mysie i ludzkie nie zawsze się pokrywają (np. typ włókien 2B z <i>Myh4</i> jest typowy dla myszy). Sprawdź, czy marker z publikacji o myszy ma u człowieka odpowiednik (<Ch slug="mysz-i-czlowiek">rozdział</Ch>).
+- Myszy szczepu C57BL/6N mają mutację <i>rd8</i> w genie <i>Crb1</i>, która sama uszkadza siatkówkę (Mattapallil i in. 2012). W badaniach siatkówki na zmienionych genetycznie myszach sprawdź tło genetyczne.
+
+## Źródła
+
+<div class="sources">
+
+1. Macosko E. Z. i in. Highly parallel genome-wide expression profiling of individual cells using nanoliter droplets. *Cell* 161, 1202–1214 (2015). [doi:10.1016/j.cell.2015.05.002](https://doi.org/10.1016/j.cell.2015.05.002)
+2. The Tabula Muris Consortium. Single-cell transcriptomics of 20 mouse organs creates a Tabula Muris. *Nature* 562, 367–372 (2018). [doi:10.1038/s41586-018-0590-4](https://doi.org/10.1038/s41586-018-0590-4)
+3. The Tabula Sapiens Consortium. The Tabula Sapiens: a multiple-organ, single-cell transcriptomic atlas of humans. *Science* 376, eabl4896 (2022). [doi:10.1126/science.abl4896](https://doi.org/10.1126/science.abl4896)
+4. Tasic B. i in. Shared and distinct transcriptomic cell types across neocortical areas. *Nature* 563, 72–78 (2018). [doi:10.1038/s41586-018-0654-5](https://doi.org/10.1038/s41586-018-0654-5)
+5. Marques S. i in. Oligodendrocyte heterogeneity in the mouse juvenile and adult central nervous system. *Science* 352, 1326–1329 (2016). [doi:10.1126/science.aaf6463](https://doi.org/10.1126/science.aaf6463)
+6. Marsh S. E. i in. Dissection of artifactual and confounding glial signatures by single-cell sequencing of mouse and human brain. *Nature Neuroscience* 25, 306–316 (2022). [doi:10.1038/s41593-022-01022-8](https://doi.org/10.1038/s41593-022-01022-8)
+7. Lake B. B. i in. Neuronal subtypes and diversity revealed by single-nucleus RNA sequencing of the human brain. *Science* 352, 1586–1590 (2016). [doi:10.1126/science.aaf1204](https://doi.org/10.1126/science.aaf1204)
+8. Hodge R. D. i in. Conserved cell types with divergent features in human versus mouse cortex. *Nature* 573, 61–68 (2019). [doi:10.1038/s41586-019-1506-7](https://doi.org/10.1038/s41586-019-1506-7)
+9. Bakken T. E. i in. Single-nucleus and single-cell transcriptomes compared in matched cortical cell types. *PLOS ONE* 13, e0209648 (2018). [doi:10.1371/journal.pone.0209648](https://doi.org/10.1371/journal.pone.0209648)
+10. Thrupp N. i in. Single-nucleus RNA-seq is not suitable for detection of microglial activation genes in humans. *Cell Reports* 32, 108189 (2020). [doi:10.1016/j.celrep.2020.108189](https://doi.org/10.1016/j.celrep.2020.108189)
+11. Franklin R. J. M., ffrench-Constant C. Remyelination in the CNS: from biology to therapy. *Nature Reviews Neuroscience* 9, 839–855 (2008). [doi:10.1038/nrn2480](https://doi.org/10.1038/nrn2480)
+12. Lukowski S. W. i in. A single-cell transcriptome atlas of the adult human retina. *The EMBO Journal* 38, e100811 (2019). [doi:10.15252/embj.2018100811](https://doi.org/10.15252/embj.2018100811)
+13. Jeon C.-J., Strettoi E., Masland R. H. The major cell populations of the mouse retina. *Journal of Neuroscience* 18, 8936–8946 (1998). [doi:10.1523/JNEUROSCI.18-21-08936.1998](https://doi.org/10.1523/JNEUROSCI.18-21-08936.1998)
+14. Curcio C. A. i in. Human photoreceptor topography. *Journal of Comparative Neurology* 292, 497–523 (1990). [doi:10.1002/cne.902920402](https://doi.org/10.1002/cne.902920402)
+15. Yan W. i in. Cell atlas of the human fovea and peripheral retina. *Scientific Reports* 10, 9802 (2020). [doi:10.1038/s41598-020-66092-9](https://doi.org/10.1038/s41598-020-66092-9)
+16. Menon M. i in. Single-cell transcriptomic atlas of the human retina identifies cell types associated with age-related macular degeneration. *Nature Communications* 10, 4902 (2019). [doi:10.1038/s41467-019-12780-8](https://doi.org/10.1038/s41467-019-12780-8)
+17. Cheng J. B. i in. Transcriptional programming of normal and inflamed human epidermis at single-cell resolution. *Cell Reports* 25, 871–883 (2018). [doi:10.1016/j.celrep.2018.09.006](https://doi.org/10.1016/j.celrep.2018.09.006)
+18. Joost S. i in. Single-cell transcriptomics reveals that differentiation and spatial signatures shape epidermal and hair follicle heterogeneity. *Cell Systems* 3, 221–237 (2016). [doi:10.1016/j.cels.2016.08.010](https://doi.org/10.1016/j.cels.2016.08.010)
+19. Tabib T. i in. SFRP2/DPP4 and FMO1/LSP1 define major fibroblast populations in human skin. *Journal of Investigative Dermatology* 138, 802–810 (2018). [doi:10.1016/j.jid.2017.09.045](https://doi.org/10.1016/j.jid.2017.09.045)
+20. Gurtner G. C. i in. Wound repair and regeneration. *Nature* 453, 314–321 (2008). [doi:10.1038/nature07039](https://doi.org/10.1038/nature07039)
+21. Haensel D. i in. Defining epidermal basal cell states during skin homeostasis and wound healing using single-cell transcriptomics. *Cell Reports* 30, 3932–3947 (2020). [doi:10.1016/j.celrep.2020.02.091](https://doi.org/10.1016/j.celrep.2020.02.091)
+22. Guerrero-Juarez C. F. i in. Single-cell analysis reveals fibroblast heterogeneity and myeloid-derived adipocyte progenitors in murine skin wounds. *Nature Communications* 10, 650 (2019). [doi:10.1038/s41467-018-08247-x](https://doi.org/10.1038/s41467-018-08247-x)
+23. Kim M. i in. Single-nucleus transcriptomics reveals functional compartmentalization in syncytial skeletal muscle cells. *Nature Communications* 11, 6375 (2020). [doi:10.1038/s41467-020-20064-9](https://doi.org/10.1038/s41467-020-20064-9)
+24. Petrany M. J. i in. Single-nucleus RNA-seq identifies transcriptional heterogeneity in multinucleated skeletal myofibers. *Nature Communications* 11, 6374 (2020). [doi:10.1038/s41467-020-20063-w](https://doi.org/10.1038/s41467-020-20063-w)
+25. Dos Santos M. i in. Single-nucleus RNA-seq and FISH identify coordinated transcriptional activity in mammalian myofibers. *Nature Communications* 11, 5102 (2020). [doi:10.1038/s41467-020-18789-8](https://doi.org/10.1038/s41467-020-18789-8)
+26. Murgia M. i in. Protein profile of fiber types in human skeletal muscle: a single-fiber proteomics study. *Skeletal Muscle* 11, 24 (2021). [doi:10.1186/s13395-021-00279-0](https://doi.org/10.1186/s13395-021-00279-0)
+27. Mauro A. Satellite cell of skeletal muscle fibers. *Journal of Biophysical and Biochemical Cytology* 9, 493–495 (1961). [doi:10.1083/jcb.9.2.493](https://doi.org/10.1083/jcb.9.2.493)
+28. Seale P. i in. Pax7 is required for the specification of myogenic satellite cells. *Cell* 102, 777–786 (2000). [doi:10.1016/S0092-8674(00)00066-0](https://doi.org/10.1016/S0092-8674(00)00066-0)
+29. van den Brink S. C. i in. Single-cell sequencing reveals dissociation-induced gene expression in tissue subpopulations. *Nature Methods* 14, 935–936 (2017). [doi:10.1038/nmeth.4437](https://doi.org/10.1038/nmeth.4437)
+30. Machado L. i in. In situ fixation redefines quiescence and early activation of skeletal muscle stem cells. *Cell Reports* 21, 1982–1993 (2017). [doi:10.1016/j.celrep.2017.10.080](https://doi.org/10.1016/j.celrep.2017.10.080)
+31. Skapek S. X. i in. Rhabdomyosarcoma. *Nature Reviews Disease Primers* 5, 1 (2019). [doi:10.1038/s41572-018-0051-2](https://doi.org/10.1038/s41572-018-0051-2)
+32. Halpern K. B. i in. Single-cell spatial reconstruction reveals global division of labour in the mammalian liver. *Nature* 542, 352–356 (2017). [doi:10.1038/nature21065](https://doi.org/10.1038/nature21065)
+33. van der Flier L. G., Clevers H. Stem cells, self-renewal, and differentiation in the intestinal epithelium. *Annual Review of Physiology* 71, 241–260 (2009). [doi:10.1146/annurev.physiol.010908.163145](https://doi.org/10.1146/annurev.physiol.010908.163145)
+34. Barker N. i in. Identification of stem cells in small intestine and colon by marker gene Lgr5. *Nature* 449, 1003–1007 (2007). [doi:10.1038/nature06196](https://doi.org/10.1038/nature06196)
+35. Haber A. L. i in. A single-cell survey of the small intestinal epithelium. *Nature* 551, 333–339 (2017). [doi:10.1038/nature24489](https://doi.org/10.1038/nature24489)
+36. Moor A. E. i in. Spatial reconstruction of single enterocytes uncovers broad zonation along the intestinal villus axis. *Cell* 175, 1156–1167 (2018). [doi:10.1016/j.cell.2018.08.063](https://doi.org/10.1016/j.cell.2018.08.063)
+37. Voigt A. P. i in. Single-cell transcriptomics of the human retinal pigment epithelium and choroid in health and macular degeneration. *Proceedings of the National Academy of Sciences* 116, 24100–24107 (2019). [doi:10.1073/pnas.1914143116](https://doi.org/10.1073/pnas.1914143116)
+38. Mattapallil M. J. i in. The Rd8 mutation of the Crb1 gene is present in vendor lines of C57BL/6N mice and embryonic stem cells, and confounds ocular induced mutant phenotypes. *Investigative Ophthalmology & Visual Science* 53, 2921–2927 (2012). [doi:10.1167/iovs.12-9662](https://doi.org/10.1167/iovs.12-9662)
+
+</div>

@@ -1,0 +1,122 @@
+---
+lead: "Komórki nowotworu tracą i zyskują całe chromosomy, ich ramiona i krótkie odcinki. Taka zmiana przesuwa liczbę odczytów DNA, proporcje alleli i średnią ekspresję setek sąsiednich genów, więc widać ją w danych DNA, RNA i ATAC, także w pojedynczych komórkach."
+math: true
+---
+
+import CopyNumberStates from '../../components/fig/CopyNumberStates.astro';
+import CloneTree from '../../components/fig/CloneTree.astro';
+import ArmVsFocal from '../../components/fig/ArmVsFocal.astro';
+import CnvSmoothing from '../../components/widget/CnvSmoothing.astro';
+
+Gdy uszeregujesz geny według położenia w genomie i uśrednisz ich <T id="ekspresja">ekspresję</T> w oknach po sto genów, komórki nowotworu często pokażą długie pasy podwyższonej albo obniżonej ekspresji, równe całym chromosomom albo ich ramionom. Patel i współpracownicy w 2014 roku zobaczyli tak w każdej komórce glejaka (nowotworu mózgu) dodatkową kopię chromosomu 7 i utratę chromosomu 10, dwie najczęstsze zmiany w tym nowotworze (Patel i in. 2014). Komórki prawidłowe z tego samego guza takich pasów nie miały, więc ta sama analiza odróżniła je od komórek nowotworu.
+
+Pojęcie <T id="zmiana-liczby-kopii">zmiany liczby kopii</T> i jej wpływ na liczbę odczytów wprowadza <Ch slug="genom-i-chromosomy">rozdział</Ch> o genomie. Tu chodzi o rodzaje takich zmian, o to, jak się je mierzy, i o to, co mówią o historii guza.
+
+## Rodzaje zmian
+
+<T id="aneuploidia">Aneuploidia</T> to brak albo nadmiar całego chromosomu lub jego ramienia. U zdrowych ludzi zdarza się rzadko, np. trzy kopie chromosomu 21 w zespole Downa (Alberts i in. 2022). W nowotworach jest prawie regułą (Taylor i in. 2018). Krótsze odcinki różnią się liczbą kopii także między zdrowymi ludźmi. Zarrei i współpracownicy oszacowali, że takie dziedziczne zmiany obejmują 4,8–9,5 % genomu, a około 100 genów może zniknąć z obu kopii bez widocznych skutków (Zarrei i in. 2015).
+
+W nowotworach zmiany są dużo większe. Beroukhim i współpracownicy przeanalizowali 3131 próbek nowotworów. W typowej próbce 17 % genomu miało więcej kopii, a 16 % mniej, wobec 0,35 % i poniżej 0,1 % w próbkach prawidłowych (Beroukhim i in. 2010). Zmiany dzielą się na dwie grupy:
+
+- **Zmiany całych ramion i chromosomów.** Obejmowały w typowym guzie 25 % genomu i prawie zawsze zmieniały liczbę kopii o jedną.
+- **Zmiany ogniskowe.** Obejmowały 10 % genomu i miały w medianie 1,8 mln pz. Tylko wśród nich zdarza się <T id="amplifikacja-genu">amplifikacja</T>, czyli kilka do kilkudziesięciu kopii krótkiego odcinka. Gen <i>ERBB2</i> (HER2) był amplifikowany od 2 do ponad 20 razy w 30 % ze 189 raków piersi (Slamon i in. 1987).
+
+<Figure caption="Chromosomy 3 i 17 w tej samej skali. Utrata ramienia 3p jest częsta w rakach płaskonabłonkowych (Taylor i in. 2018); granice amplifikacji na 17q12 są schematyczne.">
+  <ArmVsFocal />
+</Figure>
+
+Trzeci rodzaj zmiany nie zmienia liczby kopii. <T id="utrata-heterozygotycznosci">Utrata heterozygotyczności</T> (ang. *loss of heterozygosity*, LOH) to sytuacja, w której komórka ma w danym odcinku tylko allele z jednego chromosomu pary. Bierze się np. z utraty jednej kopii. Gdy komórka potem podwoi pozostałą kopię, ma znowu dwie, ale identyczne. Taka zmiana bez zmiany liczby kopii (ang. *copy-neutral LOH*) nie przesuwa liczby odczytów i widać ją tylko po allelach.
+
+## Jak zmiany widać w DNA
+
+Z sekwencjonowania DNA korzysta się z dwóch sygnałów naraz. Pierwszy to głębokość: liczba odczytów w oknie genomu względem prawidłowej próbki tej samej osoby, zwykle jako logarytm o podstawie 2. Drugi to <T id="udzial-allelu-b">udział allelu B</T> (BAF) w miejscach, które w prawidłowym DNA tej osoby są heterozygotyczne. Jeden allel nazywa się umownie A, drugi B. Przy dwóch kopiach (AB) udział allelu B wynosi 0,5, przy trzech (AAB) 1/3 albo 2/3, przy jednej (A) 0 albo 1.
+
+<Figure caption="Symulacja: guz, w którym zmiana obejmuje wszystkie komórki. Każdy punkt to okno genomu (u góry) albo miejsce heterozygotyczne (na dole).">
+  <CopyNumberStates />
+</Figure>
+
+Prawdziwa próbka guza zawiera też komórki prawidłowe. Udział komórek nowotworu w próbce to <T id="czystosc-guza">czystość guza</T> (ang. *purity*). Gdy komórki nowotworu (udział $p$) mają w odcinku $n$ kopii, w tym $n_B$ kopii allelu B, a komórki prawidłowe dwie kopie AB, oczekiwany udział allelu B wynosi
+
+$$
+\mathrm{BAF} = \frac{p\, n_B + (1 - p)}{p\, n + 2(1 - p)},
+$$
+
+a oczekiwany stosunek głębokości do średniej całego genomu
+
+$$
+R = \frac{p\, n + 2(1 - p)}{p\, \psi + 2(1 - p)},
+$$
+
+gdzie $\psi$ to średnia liczba kopii w komórkach nowotworu, czyli <T id="ploidia">ploidia</T>. ASCAT dopasowuje $p$ i $\psi$ tak, żeby wszystkie odcinki dostały całkowite liczby kopii (Van Loo i in. 2010). W serii wczesnych raków piersi z tej samej pracy średni udział komórek prawidłowych wyniósł 49 %, a 45 % guzów miało ploidię powyżej 2,7. ABSOLUTE szacuje czystość i ploidię także z mutacji punktowych; w 3155 próbkach pokazał, że podwojenie całego genomu zdarza się w nowotworach często (Carter i in. 2012). Czystość guza wpływa też na porównania ekspresji między guzami: Aran i współpracownicy pokazali to na ponad 10 tys. próbek z 21 typów nowotworów (Aran i in. 2015).
+
+## Jak zmiany widać w RNA
+
+Gen w trzech kopiach daje zwykle więcej RNA niż w dwóch, ale ekspresja pojedynczego genu zmienia się z wielu innych powodów. Pojedynczy gen nic więc nie mówi. Sygnał pojawia się dopiero po uśrednieniu wielu sąsiednich genów, bo zmiana liczby kopii przesuwa je wszystkie w tę samą stronę, a pozostałe przyczyny rozkładają się losowo.
+
+inferCNV robi to w kilku krokach (Patel i in. 2014; Tirosh i in. 2016):
+
+1. Normalizuje zliczenia każdej komórki i bierze logarytm.
+2. Od ekspresji każdego genu odejmuje jego średnią w komórkach referencyjnych.
+3. Ustawia geny w kolejności położenia i uśrednia wynik w ruchomym oknie, domyślnie 101 genów, osobno w każdym chromosomie.
+4. Centruje każdą komórkę, żeby jej typowy gen miał wartość zero.
+
+Komórki referencyjne to komórki prawidłowe z tej samej próbki, np. limfocyty albo <T id="fibroblast">fibroblasty</T> z guza. Bez nich inferCNV porównuje każdą komórkę ze średnią wszystkich komórek. Wybór referencji ma znaczenie. Geny o wysokiej ekspresji w danym typie komórek często leżą obok siebie, np. geny przeciwciał w limfocytach B, i w porównaniu z innym typem komórek dają pasy podobne do zmian liczby kopii. Najlepiej porównywać komórki nowotworu z prawidłowymi komórkami tego samego rodzaju, np. raka z nabłonka z prawidłowym nabłonkiem.
+
+Symulacja poniżej tworzy 60 komórek z genami rozłożonymi wzdłuż chromosomów tak gęsto jak geny kodujące białka w GENCODE. Komórki nowotworu mają dodatkową kopię ramienia 1q, jedną kopię ramienia 3p i sześć kopii odcinka z genem <i>ERBB2</i>. Przy małym oknie profil każdej komórki jest poszarpany, ale krótką amplifikację na chromosomie 17 widać wyraźnie. Przy dużym oknie profile są gładkie, a amplifikacja się rozmywa. Mniej <T id="umi">UMI</T> na komórkę to więcej szumu i mniej genów, które przechodzą filtr. Przełącz referencję na wszystkie komórki i zwiększ udział komórek nowotworu do 90 %: średnia referencji przejmuje wtedy zysk 1q, sygnał w komórkach nowotworu słabnie, a komórki prawidłowe wyglądają, jakby straciły 1q.
+
+<CnvSmoothing />
+
+Nowsze programy dokładają do tego modele. CopyKAT sam wybiera komórki o prawidłowej liczbie kopii, dzieli genom na odcinki i w 46 501 komórkach z 21 guzów odróżnił komórki nowotworu od prawidłowych z dokładnością 98 %; jego rozdzielczość to średnio 5 mln pz (Gao i in. 2021). HoneyBADGER (Fan i in. 2018) i Numbat (Gao i in. 2023) używają też alleli: w odcinku z utratą jednej kopii heterozygotyczne miejsca w RNA pokazują tylko jeden allel. Numbat łączy pojedyncze odczyty w dłuższe <T id="haplotyp">haplotypy</T> z pomocą populacyjnych katalogów wariantów, więc sumuje sygnał alleli z całego odcinka. Dzięki allelom te programy wykrywają też utratę heterozygotyczności bez zmiany liczby kopii, której sama ekspresja nie pokaże.
+
+## Jak zmiany widać w ATAC
+
+W danych <T id="scatac-seq">scATAC-seq</T> liczba fragmentów w odcinku genomu zależy od liczby kopii tak samo jak w DNA, ale także od tego, ile w nim otwartej <T id="chromatyna">chromatyny</T>. epiAneufinder dzieli genom na okna po 100 tys. pz, usuwa okna bez fragmentów w ponad 85 % komórek i szuka w każdej komórce punktów, w których zmienia się rozkład zliczeń. Odcinki przypisuje do zysku, utraty albo stanu prawidłowego według stosunku do średniej całego genomu, bez komórek referencyjnych. Wyniki zgadzały się z sekwencjonowaniem DNA pojedynczych komórek z tych samych próbek (Ramakrishnan i in. 2023).
+
+## Klony i ich historia
+
+Nowell w 1976 roku opisał nowotwór jako populację, w której kolejne zmiany genetyczne dają przewagę kolejnym <T id="klon">klonom</T> (Nowell 1976). Zmiana obecna we wszystkich komórkach nowotworu powstała wcześnie, w <T id="klon-zalozycielski">klonie założycielskim</T>. Zmiana obecna tylko w części komórek wyznacza <T id="podklon">podklon</T>. Navin i współpracownicy zsekwencjonowali DNA 100 pojedynczych komórek raka piersi i znaleźli trzy podklony, które powstały po sobie w wyniku kolejnych ekspansji (Navin i in. 2011).
+
+<Figure caption="Przykład drzewa klonów. Zmiany i odsetki komórek są wymyślone. Pasek pod komórką to chromosomy 1–22.">
+  <CloneTree />
+</Figure>
+
+Z danych pojedynczych komórek drzewo odtwarza się z zestawów zmian: komórki, które dzielą zmiany, grupuje się w klony, a klon z większą liczbą zmian umieszcza się pod tym, którego zmiany zawiera. Numbat buduje takie drzewo wprost (Gao i in. 2023). Podklony różnią się często ekspresją genów, więc klaster komórek nowotworu na <T id="umap">UMAP</T> może odpowiadać klonowi albo stanowi komórek. Zmiany liczby kopii pozwalają to rozstrzygnąć.
+
+## Jak to wygląda w danych
+
+- W wyniku inferCNV komórki prawidłowe mają profil prawie płaski, a komórki nowotworu długie pasy równe ramionom albo całym chromosomom.
+- W danych DNA zysk przesuwa jednocześnie głębokość w górę i rozdziela pasmo BAF na dwa. Rozdzielone pasmo BAF przy niezmienionej głębokości to utrata heterozygotyczności bez zmiany liczby kopii.
+- Przy niskiej czystości guza wszystkie przesunięcia maleją. Zysk w guzie z 30 % komórek nowotworu daje według wzoru wyżej stosunek głębokości tylko 1,15 zamiast 1,5.
+- Zmiana obecna w ułamku komórek nowotworu wygląda w danych z całej próbki jak zmiana o niecałkowitej liczbie kopii.
+
+## Na co uważać
+
+- **Referencja z innego typu komórek.** Pasy w profilu mogą pochodzić z różnic w ekspresji między typami komórek. Porównuj komórki nowotworu z prawidłowymi komórkami tego samego rodzaju.
+- **Brak komórek prawidłowych.** Gdy referencją jest średnia wszystkich komórek, a większość to komórki nowotworu, zmiany wspólne dla wszystkich komórek nowotworu słabną.
+- **Okno a długość zmiany.** Okno 101 genów rozmywa zmiany krótsze niż kilkadziesiąt genów. Krótkich amplifikacji szukaj w DNA albo w ekspresji pojedynczych genów z amplikonu.
+- **Ploidia.** Metody z RNA i ATAC mierzą liczbę kopii względem średniej komórki. Guz z podwojonym całym genomem wygląda jak prawidłowy.
+- **Dublety i komórki uszkodzone.** <T id="dublet">Dublet</T> komórki nowotworu i prawidłowej ma profil pośredni, a komórka z małą liczbą UMI daje szum podobny do zmian.
+
+## Źródła
+
+<div class="sources">
+
+1. Patel A. P. i in. Single-cell RNA-seq highlights intratumoral heterogeneity in primary glioblastoma. *Science* 344, 1396–1401 (2014). [doi:10.1126/science.1254257](https://doi.org/10.1126/science.1254257)
+2. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdziały 17 i 20.
+3. Taylor A. M. i in. Genomic and functional approaches to understanding cancer aneuploidy. *Cancer Cell* 33, 676–689 (2018). [doi:10.1016/j.ccell.2018.03.007](https://doi.org/10.1016/j.ccell.2018.03.007)
+4. Zarrei M., MacDonald J. R., Merico D., Scherer S. W. A copy number variation map of the human genome. *Nature Reviews Genetics* 16, 172–183 (2015). [doi:10.1038/nrg3871](https://doi.org/10.1038/nrg3871)
+5. Beroukhim R. i in. The landscape of somatic copy-number alteration across human cancers. *Nature* 463, 899–905 (2010). [doi:10.1038/nature08822](https://doi.org/10.1038/nature08822)
+6. Slamon D. J. i in. Human breast cancer: correlation of relapse and survival with amplification of the HER-2/neu oncogene. *Science* 235, 177–182 (1987). [doi:10.1126/science.3798106](https://doi.org/10.1126/science.3798106)
+7. Van Loo P. i in. Allele-specific copy number analysis of tumors. *PNAS* 107, 16910–16915 (2010). [doi:10.1073/pnas.1009843107](https://doi.org/10.1073/pnas.1009843107)
+8. Carter S. L. i in. Absolute quantification of somatic DNA alterations in human cancer. *Nature Biotechnology* 30, 413–421 (2012). [doi:10.1038/nbt.2203](https://doi.org/10.1038/nbt.2203)
+9. Aran D., Sirota M., Butte A. J. Systematic pan-cancer analysis of tumour purity. *Nature Communications* 6, 8971 (2015). [doi:10.1038/ncomms9971](https://doi.org/10.1038/ncomms9971)
+10. Tirosh I. i in. Dissecting the multicellular ecosystem of metastatic melanoma by single-cell RNA-seq. *Science* 352, 189–196 (2016). [doi:10.1126/science.aad0501](https://doi.org/10.1126/science.aad0501)
+11. inferCNV of the Trinity CTAT Project, dokumentacja. [github.com/broadinstitute/infercnv/wiki](https://github.com/broadinstitute/infercnv/wiki/Running-InferCNV)
+12. Gao R. i in. Delineating copy number and clonal substructure in human tumors from single-cell transcriptomes. *Nature Biotechnology* 39, 599–608 (2021). [doi:10.1038/s41587-020-00795-2](https://doi.org/10.1038/s41587-020-00795-2)
+13. Fan J. i in. Linking transcriptional and genetic tumor heterogeneity through allele analysis of single-cell RNA-seq data. *Genome Research* 28, 1217–1227 (2018). [doi:10.1101/gr.228080.117](https://doi.org/10.1101/gr.228080.117)
+14. Gao T. i in. Haplotype-aware analysis of somatic copy number variations from single-cell transcriptomes. *Nature Biotechnology* 41, 417–426 (2023). [doi:10.1038/s41587-022-01468-y](https://doi.org/10.1038/s41587-022-01468-y)
+15. Ramakrishnan A. i in. epiAneufinder identifies copy number alterations from single-cell ATAC-seq data. *Nature Communications* 14, 5846 (2023). [doi:10.1038/s41467-023-41076-1](https://doi.org/10.1038/s41467-023-41076-1)
+16. Nowell P. C. The clonal evolution of tumor cell populations. *Science* 194, 23–28 (1976). [doi:10.1126/science.959840](https://doi.org/10.1126/science.959840)
+17. Navin N. i in. Tumour evolution inferred by single-cell sequencing. *Nature* 472, 90–94 (2011). [doi:10.1038/nature09807](https://doi.org/10.1038/nature09807)
+
+</div>

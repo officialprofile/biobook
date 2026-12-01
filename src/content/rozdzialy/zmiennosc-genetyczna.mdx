@@ -1,0 +1,185 @@
+---
+lead: "Genom każdego człowieka różni się od genomu referencyjnego w kilku milionach miejsc. Te różnice widać w odczytach DNA i RNA. Na ich podstawie wykrywa się mutacje w nowotworach, sprawdza płeć i pokrewieństwo próbek i rozdziela pulę komórek na dawców."
+math: true
+---
+
+import VariantTypes from '../../components/fig/VariantTypes.astro';
+import VcfRecord from '../../components/fig/VcfRecord.astro';
+import AlleleFractions from '../../components/fig/AlleleFractions.astro';
+import HetDepth from '../../components/widget/HetDepth.astro';
+
+Ułóż <T id="odczyt">odczyty</T> DNA jednej osoby pod <T id="genom-referencyjny">genomem referencyjnym</T>, a średnio raz na 600–750 pozycji część z nich pokaże inną literę niż referencja. W projekcie 1000 Genomów typowy genom różnił się od referencji w 4,1–5,0 mln miejsc (1000 Genomes Project Consortium 2015). Każde takie miejsce to <T id="wariant">wariant</T>. Lista wariantów próbki trafia do pliku tekstowego w formacie VCF, a z niego do wszystkich dalszych analiz.
+
+Słowa <T id="allel">allel</T>, <T id="heterozygota">heterozygota</T> i <T id="homozygota">homozygota</T> wprowadza <Ch slug="genom-i-chromosomy">rozdział</Ch> o genomie i chromosomach. Tutaj chodzi o to, jak warianty wyglądają w danych, jak się je wykrywa i zapisuje i co mówią o próbce.
+
+## Rodzaje wariantów
+
+Warianty dzieli się według tego, ile liter zmieniają. <T id="snv">SNV</T> (ang. *single-nucleotide variant*) zmienia jedną literę. <T id="mnv">MNV</T> (ang. *multi-nucleotide variant*) to kilka sąsiednich liter zmienionych razem, na tej samej kopii chromosomu. Program, który ocenia pozycje osobno, zapisze MNV jako dwa SNV obok siebie, a skutek dla białka policzy wtedy dla każdej litery z osobna, czyli źle.
+
+<T id="indel">Indel</T> wstawia albo usuwa kilka liter. Większe zmiany, umownie od 50 pz, to <T id="wariant-strukturalny">warianty strukturalne</T>: utrata odcinka, jego podwojenie, odwrócenie albo przeniesienie w inne miejsce genomu. Projekt 1000 Genomów znalazł u 2504 osób 84,7 mln SNV, 3,6 mln krótkich indeli i około 60 tys. wariantów strukturalnych, a typowy genom miał 2100–2500 wariantów strukturalnych (1000 Genomes Project Consortium 2015). Jest ich najmniej, ale są długie, więc obejmują więcej różniących się par zasad niż wszystkie SNV razem (Sudmant i in. 2015).
+
+<Figure caption="Rodzaje wariantów na wymyślonej sekwencji. Litery szare są takie same jak w referencji, kreska oznacza brak litery.">
+  <VariantTypes />
+</Figure>
+
+Osobną grupę tworzą <T id="powtorzenie-tandemowe">powtórzenia tandemowe</T>: krótki motyw, np. `CAG`, powtórzony wiele razy pod rząd. Liczba powtórzeń różni się między ludźmi. W chorobie Huntingtona powtórzenie `CAG` w genie <i>HTT</i> jest wydłużone u chorych we wszystkich 75 rodzinach zbadanych przez odkrywców genu (Huntington's Disease Collaborative Research Group 1993). Powtórzenia dłuższe niż odczyt są trudne do zmierzenia odczytami krótkimi, bo żaden odczyt nie obejmuje całego powtórzenia razem z sekwencją po obu stronach.
+
+## Odziedziczone i nabyte
+
+<T id="wariant-germinalny">Wariant germinalny</T> pochodzi z komórki jajowej albo plemnika, więc ma go każda komórka ciała. <T id="wariant-somatyczny">Wariant somatyczny</T> powstaje w trakcie życia w jednej komórce i mają go tylko jej potomkowie, czyli jeden <T id="klon">klon</T>. Nowotwory to najbardziej znany przykład, ale klony z mutacjami somatycznymi rosną też w zdrowych tkankach. Jaiswal i współpracownicy znaleźli taki klon we krwi 9,5 % osób w wieku 70–79 lat (Jaiswal i in. 2014).
+
+Każdy człowiek ma też kilkadziesiąt <T id="mutacja-de-novo">mutacji de novo</T>, czyli nowych, nieobecnych u rodziców. Jónsson i współpracownicy znaleźli 108 778 takich mutacji u 1548 Islandczyków, około 70 na osobę. Liczba mutacji od ojca rosła o 1,51 na każdy rok jego wieku w chwili poczęcia, od matki o 0,37 (Jónsson i in. 2017).
+
+## Jak często występuje wariant
+
+<T id="czestosc-allelu">Częstość allelu</T> w populacji to odsetek kopii chromosomu, które go niosą. Największy publiczny katalog częstości, gnomAD, w wersji opisanej przez Karczewskiego i współpracowników zawierał <T id="egzom">egzomy</T> 125 748 osób i genomy 15 708 osób (Karczewski i in. 2020). Egzom to wszystkie <T id="ekson">egzony</T> genów; egzony transkryptów MANE Select w GENCODE 50 zajmują 70,7 mln pz, czyli 2,3 % genomu.
+
+Wśród 88 mln wariantów z projektu 1000 Genomów około 64 mln ma częstość poniżej 0,5 %, 12 mln od 0,5 do 5 %, a tylko 8 mln powyżej 5 %. W genomie jednej osoby jest odwrotnie: rzadkich wariantów ma ona 40–200 tys., czyli 1–4 % swoich wariantów; resztę dzieli z wieloma ludźmi (1000 Genomes Project Consortium 2015). Rzadkich wariantów jest tak dużo, bo ludzkość w ciągu ostatnich 400 pokoleń powiększyła się co najmniej tysiąc razy (Keinan i Clark 2012). Każda nowa mutacja zaczyna od jednej osoby, a młode warianty nie zdążyły się rozprzestrzenić. Do tego dobór naturalny usuwa warianty szkodliwe, zanim staną się częste: wśród wariantów niszczących gen jest w gnomAD wyraźnie więcej wariantów widzianych tylko u jednej osoby niż wśród wariantów synonimicznych (Karczewski i in. 2020).
+
+W praktyce częstość z gnomAD służy jako filtr. Wariant obecny u kilku procent zdrowych ludzi raczej nie wywołuje rzadkiej choroby. Wariant, którego nie ma w żadnym katalogu, jest rzadki albo jest błędem.
+
+## Genotyp i udział allelu
+
+<T id="genotyp">Genotyp</T> w diploidalnym odcinku to para alleli, zapisywana numerami: 0 oznacza allel referencyjny (REF), 1 pierwszy allel alternatywny (ALT). Zapis `0/0` to homozygota referencyjna, `0/1` heterozygota, `1/1` homozygota alternatywna. Zapis `0|1` z pionową kreską zachowuje kolejność alleli między miejscami należącymi do tego samego bloku fazowania; sam nie wskazuje, która kopia pochodzi od matki. Allele leżące razem na jednej kopii tworzą <T id="haplotyp">haplotyp</T>.
+
+Genotyp wnioskuje się z <T id="udzial-allelu">udziału allelu</T> (ang. *variant allele fraction*, VAF): odsetka odczytów z allelem ALT. U heterozygoty oczekuje się 0,5, ale każdy odczyt pochodzi z jednej z dwóch kopii losowo, więc liczba odczytów ALT przy <T id="pokrycie">pokryciu</T> $N$ ma rozkład dwumianowy $\mathrm{Bin}(N, 1/2)$. Przy $N = 30$ odchylenie standardowe udziału wynosi $\sqrt{0{,}25/30} \approx 0{,}09$, więc heterozygota z udziałem 0,35 nie jest niczym dziwnym. Przy małym pokryciu heterozygota często pokazuje tylko jeden allel: przy $N$ odczytach zdarza się to z prawdopodobieństwem $2 \cdot 0{,}5^N$, czyli 6,25 % przy pięciu odczytach.
+
+Widżet stosuje uproszczoną regułę: wykrywa heterozygotę, gdy oba allele mają co najmniej ustawioną liczbę odczytów. Jeśli próg przechodzi tylko jeden allel, reguła zgłasza homozygotę; jeśli żaden, wynik pozostaje nierozstrzygnięty. Wykres podaje prawdopodobieństwo niewykrycia heterozygoty przy takim progu.
+
+<HetDepth />
+
+Udział allelu odchodzi od 0,5 także z powodów biologicznych. W odcinku obecnym w trzech kopiach heterozygota ma allel ALT na jednej albo na dwóch z nich, więc udział wynosi 1/3 albo 2/3. Heterozygotyczny wariant somatyczny w odcinku z dwiema kopiami ma udział równy połowie odsetka komórek, które go niosą. Na obu zjawiskach opierają się metody z <Ch slug="liczba-kopii">rozdziału</Ch> o liczbie kopii.
+
+<Figure caption="Symulacja: 3000 miejsc heterozygotycznych przy średnim pokryciu 60 w odcinku z dwiema i z trzema kopiami.">
+  <AlleleFractions />
+</Figure>
+
+## Format VCF
+
+<T id="vcf">VCF</T> (ang. *Variant Call Format*) to plik tekstowy z nagłówkiem i jednym wierszem na miejsce w genomie (Danecek i in. 2011). Wiersze nagłówka zaczynają się od `##` i opisują m.in. wersję genomu, chromosomy i znaczenie skrótów. Ostatni wiersz nagłówka nazywa kolumny. Pierwsze osiem kolumn opisuje miejsce, dziewiąta (`FORMAT`) wymienia pola zapisane dla próbek, a od dziesiątej każda kolumna to jedna próbka. Pozycje liczy się od 1, tak jak w plikach SAM.
+
+<Figure caption="Przykładowy rekord VCF z jedną próbką.">
+  <VcfRecord />
+</Figure>
+
+`QUAL` to w skali <T id="phred">Phred</T> prawdopodobieństwo, że w tym miejscu nie ma wariantu: 30 oznacza 1 na 1000. `FILTER` ma wartość `PASS` albo nazwy filtrów, których wariant nie przeszedł. `GQ` to pewność samego genotypu, też w skali Phred (specyfikacja VCF 4.3).
+
+Miejsce może mieć kilka alleli alternatywnych. Osoba, która na jednej kopii ma T, a na drugiej G, dostaje wiersz z dwoma allelami w `ALT` i genotypem `1/2`:
+
+```
+chr1  2345678  .  C  T,G  402.1  PASS  .  GT:AD:DP  1/2:0,11,9:20
+```
+
+Wiele narzędzi przyjmuje tylko wiersze z jednym allelem ALT. `bcftools norm -m-any` rozbija takie wiersze na osobne (Danecek i in. 2021).
+
+Ten sam indel da się zapisać na kilka sposobów, jeśli leży w powtórzeniu. Usunięcie jednej pary `CA` z sekwencji `GCACACAT` (G w pozycji 100) daje ten sam wynik bez względu na to, którą parę usuniemy:
+
+```
+chr1  100  .  GCA  G    ...
+chr1  102  .  ACA  A    ...
+chr1  104  .  ACA  A    ...
+```
+
+VCF wymaga, by przy indelu `REF` i `ALT` zawierały też literę stojącą przed zmianą, stąd `G` i `A` na początku. <T id="normalizacja-wariantow">Normalizacja</T> wybiera jeden zapis: najbardziej przesunięty w lewo i najkrótszy (Tan i in. 2015). Dwa pliki VCF porównuje się dopiero po normalizacji obu, np. `bcftools norm -f genom.fa`. Inaczej ten sam wariant wygląda jak dwa różne.
+
+## Wywoływanie wariantów z DNA
+
+<T id="wywolywanie-wariantow">Wywoływanie wariantów</T> (ang. *variant calling*) to wybór genotypu, który najlepiej tłumaczy odczyty w danym miejscu. Podstawowy model traktuje odczyty jako niezależne. Każda litera $b_i$ ma jakość $Q_i$, czyli prawdopodobieństwo błędu $\varepsilon_i = 10^{-Q_i/10}$, i pochodzi z jednej z dwóch kopii z prawdopodobieństwem 1/2:
+
+$$
+P(D \mid a_1 a_2) = \prod_{i=1}^{N} \left[ \tfrac{1}{2} P(b_i \mid a_1) + \tfrac{1}{2} P(b_i \mid a_2) \right], \qquad P(b \mid a) = \begin{cases} 1 - \varepsilon_i & \text{gdy } b = a, \\ \varepsilon_i / 3 & \text{w innym przypadku.} \end{cases}
+$$
+
+Wiarygodności trzech genotypów (`0/0`, `0/1`, `1/1`) łączy się z rozkładem a priori w prawdopodobieństwo a posteriori, z którego wynikają GT, GQ i QUAL (DePristo i in. 2011).
+
+GATK HaplotypeCaller najpierw szuka odcinków ze śladami zmienności, składa w nich odczyty od nowa w kilka możliwych haplotypów, a potem liczy, jak dobrze każdy odczyt pasuje do każdego haplotypu (Poplin i in. 2017). Lokalne składanie pomaga przy indelach, które program mapujący często dopasowuje z błędami na końcach odczytów. Przy wielu próbkach każda dostaje osobny plik gVCF, z zapisem także miejsc bez wariantu, a wspólny krok genotypowania łączy je w jeden VCF. DeepVariant zamienia stos odczytów wokół kandydata na obraz i rozpoznaje genotyp siecią konwolucyjną (Poplin i in. 2018). Clair3 robi to samo dla długich odczytów (Zheng i in. 2022).
+
+Dokładność programów sprawdza się na genomie NA12878 z linii komórkowej GM12878, dla której konsorcjum Genome in a Bottle zebrało warianty potwierdzone wieloma technikami (Zook i in. 2014).
+
+## Warianty w RNA
+
+Odczyty RNA pokazują warianty tylko w genach, które mają <T id="ekspresja">ekspresję</T>, i głównie w ich egzonach. Piskol i współpracownicy wykryli z RNA ponad 70 % wariantów w częściach kodujących genów z ekspresją, a ponad 98 % wariantów z RNA potwierdziło sekwencjonowanie DNA (Piskol i in. 2013). Trzy zjawiska sprawiają, że RNA nie odbija wiernie DNA.
+
+Pierwsze to złącza. Odczyt z dojrzałego mRNA przeskakuje <T id="intron">introny</T> i w pliku BAM ma lukę `N` w CIGAR. Program wywołujący warianty musi takie luki rozumieć, inaczej końce odczytów przy złączach dają fałszywe warianty.
+
+Drugie to <T id="ekspresja-allelospecyficzna">ekspresja allelospecyficzna</T>: jedna kopia genu daje więcej RNA niż druga, np. przez wariant w sekwencji regulatorowej, a w pojedynczych komórkach także przez wyłączenie jednego z dwóch chromosomów X. Allel z kodonem stop w środku genu bywa rozkładany przez <T id="nmd">NMD</T>. Heterozygota w DNA wygląda wtedy w RNA jak homozygota (Castel i in. 2015).
+
+Trzecie to <T id="edycja-rna">edycja RNA</T>. Enzym ADAR zamienia w gotowym RNA adenozynę w inozynę, którą <T id="odwrotna-transkryptaza">odwrotna transkryptaza</T> czyta jak G. W odczytach widać więc zamiany A→G (T→C dla genów na nici minus), których nie ma w DNA. Bazak i współpracownicy oszacowali, że dotyczy to ponad 100 mln miejsc, głównie w <T id="element-alu">elementach Alu</T>. Bazy takie jak REDIportal zbierają znane miejsca edycji (Picardi i in. 2017).
+
+Do wariantów z długich odczytów RNA służy Clair3-RNA. Przy co najmniej dziesięciu odczytach i bez rozróżniania hetero- i homozygot osiąga dla SNV miarę F1 około 95 % na danych Nanopore i 96 % na PacBio, a miejsca edycji oznacza osobno (Zheng i in. 2025).
+
+W metodach 3′ dla pojedynczych komórek jedna komórka ma w większości miejsc heterozygotycznych zero odczytów, a w pozostałych zwykle kilka. Pełnego genotypu komórki z tego nie ustalimy, ale da się policzyć odczyty REF i ALT w każdej komórce w znanych miejscach, np. programem cellsnp-lite (Huang i Huang 2021). Z takiej tabeli souporcell i vireo rozdzielają pulę komórek na osoby (<Ch slug="dodatkowe-warstwy">rozdział</Ch> o dodatkowych warstwach).
+
+## Adnotacja: co wariant zmienia
+
+<T id="adnotacja-wariantow">Adnotacja wariantów</T> dopisuje do każdego wariantu geny i <T id="transkrypt">transkrypty</T>, w które trafia, oraz przewidywany skutek, np. zmianę <T id="kodon">kodonu</T> w genie. Robią to VEP (McLaren i in. 2016) i SnpEff (Cingolani i in. 2012), opisując skutek nazwami z ontologii Sequence Ontology:
+
+- `synonymous_variant`: kodon się zmienia, ale koduje ten sam <T id="aminokwas">aminokwas</T>.
+- `missense_variant`: <T id="wariant-zmiany-sensu">wariant zmiany sensu</T>, kodon koduje inny aminokwas.
+- `stop_gained`: kodon zamienia się w kodon stop i białko kończy się za wcześnie.
+- `frameshift_variant`: indel o długości niepodzielnej przez 3 przesuwa <T id="ramka-odczytu">ramkę odczytu</T>, więc wszystkie dalsze kodony są inne.
+- `splice_donor_variant`, `splice_acceptor_variant`: zmiana w pierwszych dwóch albo ostatnich dwóch literach intronu, które wyznaczają miejsce wycinania.
+- `intron_variant`, `upstream_gene_variant`, `intergenic_variant`: zmiana poza częścią kodującą.
+
+Gen ma zwykle kilka transkryptów, a ten sam wariant może być w jednym zmianą sensu, a w drugim leżeć w intronie. Przy raportowaniu wybiera się jeden transkrypt, najczęściej <T id="mane-select">MANE Select</T>. Skutek zapisuje się w notacji HGVS: `c.38G>A` to zmiana w 38. literze części kodującej, `p.Gly13Asp` to wynikająca z niej zamiana glicyny na kwas asparaginowy w 13. aminokwasie białka. Tak zapisuje się wariant <i>KRAS</i> w linii komórkowej HCT116 (<Ch slug="fuzje-i-mutacje">rozdział</Ch> o mutacjach).
+
+ClinVar zbiera interpretacje wariantów zgłaszane przez laboratoria (Landrum i in. 2018). Klasy pochodzą z zaleceń ACMG, amerykańskiego towarzystwa genetyki medycznej: patogenny, prawdopodobnie patogenny, o niepewnym znaczeniu, prawdopodobnie łagodny i łagodny (Richards i in. 2015). Różne laboratoria potrafią przypisać temu samemu wariantowi różne klasy, a ClinVar pokazuje taki konflikt osobnym statusem.
+
+## Kim jest próbka
+
+Warianty germinalne działają jak odcisk palca próbki.
+
+- **Chromosomy płci.** W typowym układzie XY jest jeden chromosom X, więc poza <T id="region-pseudoautosomalny">regionami PAR</T> oczekuje się braku heterozygot. PLINK 1.9 liczy z wariantów na X współczynnik F, miarę niedoboru heterozygot względem oczekiwań. Domyślne progi `--check-sex` przypisują wynik poniżej 0,2 do kategorii żeńskiej, a powyżej 0,8 do męskiej; wartości pośrednie pozostają niejednoznaczne. Przed analizą wyłącza się PAR, ogranicza zależność między markerami i sprawdza oszacowania częstości alleli. Progi wymagają oceny w danym zbiorze (dokumentacja PLINK). W RNA pomocne są <i>XIST</i> i geny chromosomu Y (<Ch slug="genom-i-chromosomy">rozdział</Ch> o genomie).
+- **Pokrewieństwo.** <T id="wspolczynnik-pokrewienstwa">Współczynnik pokrewieństwa</T> to prawdopodobieństwo, że allele wylosowane po jednym od dwóch osób w tym samym miejscu pochodzą od wspólnego przodka. Wynosi 0,5 dla dwóch próbek tej samej osoby i bliźniąt jednojajowych, 0,25 dla rodzica i dziecka albo rodzeństwa, 0,125 dla krewnych drugiego stopnia. KING szacuje go odpornie na różnice pochodzenia i przyjmuje progi 0,354, 0,177, 0,0884 i 0,0442 między kolejnymi stopniami (Manichaikul i in. 2010).
+- **Zamiana próbek.** Guz i zdrowa tkanka tej samej osoby powinny mieć współczynnik pokrewieństwa bliski 0,5, jak dwie próbki jednej osoby. Somalier porównuje próbki na podstawie odczytów w wybranych miejscach o częstych wariantach, bez wywoływania wszystkich wariantów, i łączy w pary nawet próbkę DNA z próbką RNA tej samej osoby (Pedersen i in. 2020).
+
+## Jak to wygląda w danych
+
+- Rozkład udziału allelu w miejscach heterozygotycznych ma szczyt przy 0,5. Dodatkowe szczyty przy 1/3 i 2/3 wskazują odcinek w trzech kopiach, a ciągły rozkład przy małych udziałach to mutacje somatyczne albo zanieczyszczenie próbki drugą osobą.
+- Heterozygoty na chromosomie X poza PAR w próbce opisanej jako XY wymagają sprawdzenia mapowania, metadanych, domieszki DNA i liczby kopii X. Sam ten sygnał nie rozstrzyga przyczyny.
+- W RNA skupiska zamian A→G w jednym genie, często w kilku pozycjach obok siebie i w elemencie Alu, to edycja RNA.
+- Brak wariantu w zwykłym VCF może znaczyć `0/0` albo brak odczytów. Rozróżnia je dopiero gVCF albo tabela pokrycia.
+
+## Na co uważać
+
+- Przed porównaniem dwóch plików VCF znormalizuj oba i rozbij miejsca z kilkoma allelami.
+- Sprawdź, czy VCF, BAM i plik FASTA mają tę samą wersję genomu i te same nazwy chromosomów (`chr1` czy `1`).
+- Warianty w <T id="pseudogen">pseudogenach</T>, w genach HLA i w długich powtórzeniach często biorą się z odczytów zmapowanych w złe miejsce (<Ch slug="mapowanie-i-liczenie">rozdział</Ch> o mapowaniu).
+- Wariant widoczny tylko w RNA sprawdź pod kątem edycji, ekspresji allelospecyficznej i nici transkryptu, zanim uznasz go za mutację.
+- W DNA z bloków parafinowych fałszywe zamiany C→T udają warianty o małym udziale (<Ch slug="ffpe">rozdział</Ch> o FFPE).
+
+## Źródła
+
+<div class="sources">
+
+1. The 1000 Genomes Project Consortium. A global reference for human genetic variation. *Nature* 526, 68–74 (2015). [doi:10.1038/nature15393](https://doi.org/10.1038/nature15393)
+2. Sudmant P. H. i in. An integrated map of structural variation in 2,504 human genomes. *Nature* 526, 75–81 (2015). [doi:10.1038/nature15394](https://doi.org/10.1038/nature15394)
+3. The Huntington's Disease Collaborative Research Group. A novel gene containing a trinucleotide repeat that is expanded and unstable on Huntington's disease chromosomes. *Cell* 72, 971–983 (1993). [doi:10.1016/0092-8674(93)90585-E](https://doi.org/10.1016/0092-8674(93)90585-E)
+4. Jaiswal S. i in. Age-related clonal hematopoiesis associated with adverse outcomes. *New England Journal of Medicine* 371, 2488–2498 (2014). [doi:10.1056/NEJMoa1408617](https://doi.org/10.1056/NEJMoa1408617)
+5. Jónsson H. i in. Parental influence on human germline de novo mutations in 1,548 trios from Iceland. *Nature* 549, 519–522 (2017). [doi:10.1038/nature24018](https://doi.org/10.1038/nature24018)
+6. Karczewski K. J. i in. The mutational constraint spectrum quantified from variation in 141,456 humans. *Nature* 581, 434–443 (2020). [doi:10.1038/s41586-020-2308-7](https://doi.org/10.1038/s41586-020-2308-7)
+7. Keinan A., Clark A. G. Recent explosive human population growth has resulted in an excess of rare genetic variants. *Science* 336, 740–743 (2012). [doi:10.1126/science.1217283](https://doi.org/10.1126/science.1217283)
+8. Danecek P. i in. The variant call format and VCFtools. *Bioinformatics* 27, 2156–2158 (2011). [doi:10.1093/bioinformatics/btr330](https://doi.org/10.1093/bioinformatics/btr330)
+9. The Variant Call Format Specification, VCFv4.3. [samtools.github.io/hts-specs](https://samtools.github.io/hts-specs/VCFv4.3.pdf)
+10. Tan A., Abecasis G. R., Kang H. M. Unified representation of genetic variants. *Bioinformatics* 31, 2202–2204 (2015). [doi:10.1093/bioinformatics/btv112](https://doi.org/10.1093/bioinformatics/btv112)
+11. Danecek P. i in. Twelve years of SAMtools and BCFtools. *GigaScience* 10, giab008 (2021). [doi:10.1093/gigascience/giab008](https://doi.org/10.1093/gigascience/giab008)
+12. DePristo M. A. i in. A framework for variation discovery and genotyping using next-generation DNA sequencing data. *Nature Genetics* 43, 491–498 (2011). [doi:10.1038/ng.806](https://doi.org/10.1038/ng.806)
+13. Poplin R. i in. Scaling accurate genetic variant discovery to tens of thousands of samples. *bioRxiv* 201178 (2017). [doi:10.1101/201178](https://doi.org/10.1101/201178)
+14. Poplin R. i in. A universal SNP and small-indel variant caller using deep neural networks. *Nature Biotechnology* 36, 983–987 (2018). [doi:10.1038/nbt.4235](https://doi.org/10.1038/nbt.4235)
+15. Zheng Z. i in. Symphonizing pileup and full-alignment for deep learning-based long-read variant calling. *Nature Computational Science* 2, 797–803 (2022). [doi:10.1038/s43588-022-00387-x](https://doi.org/10.1038/s43588-022-00387-x)
+16. Zook J. M. i in. Integrating human sequence data sets provides a resource of benchmark SNP and indel genotype calls. *Nature Biotechnology* 32, 246–251 (2014). [doi:10.1038/nbt.2835](https://doi.org/10.1038/nbt.2835)
+17. Piskol R., Ramaswami G., Li J. B. Reliable identification of genomic variants from RNA-seq data. *American Journal of Human Genetics* 93, 641–651 (2013). [doi:10.1016/j.ajhg.2013.08.008](https://doi.org/10.1016/j.ajhg.2013.08.008)
+18. Castel S. E. i in. Tools and best practices for data processing in allelic expression analysis. *Genome Biology* 16, 195 (2015). [doi:10.1186/s13059-015-0762-6](https://doi.org/10.1186/s13059-015-0762-6)
+19. Bazak L. i in. A-to-I RNA editing occurs at over a hundred million genomic sites, located in a majority of human genes. *Genome Research* 24, 365–376 (2014). [doi:10.1101/gr.164749.113](https://doi.org/10.1101/gr.164749.113)
+20. Picardi E. i in. REDIportal: a comprehensive database of A-to-I RNA editing events in humans. *Nucleic Acids Research* 45, D750–D757 (2017). [doi:10.1093/nar/gkw767](https://doi.org/10.1093/nar/gkw767)
+21. Zheng Z. i in. Clair3-RNA: a deep learning-based small variant caller for long-read RNA sequencing data. *Nature Communications* 16, 11553 (2025). [doi:10.1038/s41467-025-67237-y](https://doi.org/10.1038/s41467-025-67237-y)
+22. Huang X., Huang Y. Cellsnp-lite: an efficient tool for genotyping single cells. *Bioinformatics* 37, 4569–4571 (2021). [doi:10.1093/bioinformatics/btab358](https://doi.org/10.1093/bioinformatics/btab358)
+23. McLaren W. i in. The Ensembl Variant Effect Predictor. *Genome Biology* 17, 122 (2016). [doi:10.1186/s13059-016-0974-4](https://doi.org/10.1186/s13059-016-0974-4)
+24. Cingolani P. i in. A program for annotating and predicting the effects of single nucleotide polymorphisms, SnpEff. *Fly* 6, 80–92 (2012). [doi:10.4161/fly.19695](https://doi.org/10.4161/fly.19695)
+25. Landrum M. J. i in. ClinVar: improving access to variant interpretations and supporting evidence. *Nucleic Acids Research* 46, D1062–D1067 (2018). [doi:10.1093/nar/gkx1153](https://doi.org/10.1093/nar/gkx1153)
+26. Richards S. i in. Standards and guidelines for the interpretation of sequence variants. *Genetics in Medicine* 17, 405–424 (2015). [doi:10.1038/gim.2015.30](https://doi.org/10.1038/gim.2015.30)
+27. Purcell S. i in. PLINK: a tool set for whole-genome association and population-based linkage analyses. *American Journal of Human Genetics* 81, 559–575 (2007). [doi:10.1086/519795](https://doi.org/10.1086/519795); progi `--check-sex`: [cog-genomics.org/plink/1.9/basic_stats](https://www.cog-genomics.org/plink/1.9/basic_stats)
+28. Manichaikul A. i in. Robust relationship inference in genome-wide association studies. *Bioinformatics* 26, 2867–2873 (2010). [doi:10.1093/bioinformatics/btq559](https://doi.org/10.1093/bioinformatics/btq559); progi: [kingrelatedness.com/manual.shtml](https://kingrelatedness.com/manual.shtml)
+29. Pedersen B. S. i in. Somalier: rapid relatedness estimation for cancer and germline studies using efficient genome sketches. *Genome Medicine* 12, 62 (2020). [doi:10.1186/s13073-020-00761-2](https://doi.org/10.1186/s13073-020-00761-2)
+
+</div>

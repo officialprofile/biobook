@@ -1,0 +1,145 @@
+---
+lead: "Obrazowanie spektrometrią mas zapisuje w każdym pikselu skrawka całe widmo mas: tysiące wartości m/z z ich natężeniami. Nie ma tu genów ani odczytów. Cząsteczkę rozpoznaje się po masie, a jeden pik pasuje często do kilku cząsteczek."
+math: true
+---
+import MsiSources from '../../components/fig/MsiSources.astro';
+import MsiSpectrum from '../../components/fig/MsiSpectrum.astro';
+import IonImage from '../../components/fig/IonImage.astro';
+import KendrickPlot from '../../components/fig/KendrickPlot.astro';
+import MassResolution from '../../components/widget/MassResolution.astro';
+
+<T id="msi">Obrazowanie spektrometrią mas</T> (MSI) przesuwa wiązkę lasera albo jonów po siatce punktów na <T id="skrawek">skrawku</T> i w każdym punkcie zapisuje <T id="widmo-mas">widmo mas</T>. Wynik to kostka danych: dwie osie położenia i trzecia oś masy (McDonnell i Heeren 2007). Tabela piksele × piki, którą się z niej buduje, nie ma nazw cząsteczek. Kolumną jest liczba, a ustalenie, jaka cząsteczka ją dała, to osobny i często niejednoznaczny krok.
+
+Caprioli i współpracownicy (1997) pokazali tą metodą rozmieszczenie peptydów i białek w tkance. Dziś MSI mierzy głównie lipidy błon komórkowych, <T id="metabolit">metabolity</T>, leki i ich produkty przemiany, a po pocięciu białek enzymem bezpośrednio na skrawku także ich krótkie odcinki, peptydy (Buchberger i in. 2018). Nie potrzebuje <T id="sonda">sond</T> ani <T id="przeciwcialo">przeciwciał</T>, więc widzi też cząsteczki, o które nikt nie pytał.
+
+## Masa, ładunek i widmo
+
+<T id="spektrometria-mas">Spektrometr mas</T> mierzy jony, czyli cząsteczki z ładunkiem elektrycznym, i rozdziela je według <T id="mz">m/z</T>: masy w <T id="dalton">daltonach</T> podzielonej przez liczbę ładunków. Lipidy i metabolity w MSI mają zwykle jeden ładunek, więc ich m/z równa się masie jonu.
+
+Widmo to wykres natężenia sygnału od m/z. Każdy rodzaj jonu daje w nim <T id="pik-widma">pik</T>, a wysokość piku mówi, ile takich jonów dotarło do detektora.
+
+W MSI często pracuje <T id="analizator-tof">analizator czasu przelotu</T> (TOF). Wszystkie jony przyspiesza to samo napięcie $U$, więc jon o masie $m$ i ładunku $ze$ dostaje energię $zeU = mv^2/2$ i przelatuje rurę długości $L$ w czasie
+
+$$
+t = L\sqrt{\frac{m}{2zeU}}.
+$$
+
+Lżejsze jony docierają do detektora pierwsze. Przyrząd mierzy czas, a na m/z przelicza go <T id="kalibracja-masy">kalibracja</T> na jonach o znanej masie. Analizatory Orbitrap i FT-ICR mierzą zamiast czasu częstotliwość ruchu jonów w polu i dają węższe piki.
+
+Szerokość piku opisuje <T id="rozdzielczosc-masowa">rozdzielczość</T> $R = m/\Delta m$, gdzie $\Delta m$ to szerokość piku w połowie jego wysokości (Murray i in. 2013). Przy $R = 20\,000$ pik przy m/z 800 ma szerokość 0,04. OrbiSIMS, połączenie SIMS z analizatorem Orbitrap, osiąga ponad 240 000 przy m/z 200 (Passarelli i in. 2017).
+
+<T id="dokladnosc-masy">Dokładność masy</T> to osobna wielkość: o ile zmierzone m/z różni się od teoretycznego. Podaje się ją w milionowych częściach, $(m_\text{zm} - m_\text{teor}) / m_\text{teor} \cdot 10^6$ ppm. Przy m/z 760 błąd 1 ppm to 0,00076.
+
+## Jak cząsteczki stają się jonami
+
+<Figure caption="MALDI i SIMS wybijają jony z powierzchni skrawka, a analizator czasu przelotu rozdziela je według m/z. Schemat bez zachowania skali.">
+  <MsiSources />
+</Figure>
+
+W metodzie <T id="maldi">MALDI</T> na skrawek natryskuje się <T id="matryca-maldi">matrycę</T>, mały związek organiczny, który krystalizuje razem z cząsteczkami z tkanki. W trybie dodatnim popularne są DHB i CHCA, w ujemnym DAN i 9-AA (Buchberger i in. 2018). Impuls lasera UV odparowuje matrycę i nadaje ładunek cząsteczkom tkanki. MALDI rzadko rozbija lipidy, więc widmo zawiera głównie całe cząsteczki (Fuchs i in. 2010). Piksel wyznacza średnica plamki lasera i krok przesuwu: przyrządy handlowe osiągają 5–10 µm (Buchberger i in. 2018), a MALDI-2 w układzie transmisyjnym 600 nm (Niehaus i in. 2019).
+
+<T id="desi">DESI</T> kieruje na skrawek strumień naładowanych kropelek rozpuszczalnika. Kropelki rozpuszczają cząsteczki z powierzchni i unoszą je jako jony, w zwykłym powietrzu i bez matrycy (Takáts i in. 2004).
+
+<T id="sims">SIMS</T> ostrzeliwuje powierzchnię wiązką jonów pierwotnych, na przykład skupisk atomów bizmutu albo argonu. Uderzenia wybijają z wierzchniej warstwy jony wtórne. Wiązkę da się skupić bardzo wąsko: OrbiSIMS rozróżnia szczegóły mniejsze niż 200 nm dla jonów nieorganicznych i mniejsze niż 2 µm dla cząsteczek biologicznych (Passarelli i in. 2017). Uderzenie rozbija jednak wiele cząsteczek, więc widmo zawiera dużo <T id="fragment-jonu">fragmentów</T>. Fosfatydylocholiny dają silny fragment swojej główki, fosfocholinę przy m/z 184,07 (Passarelli i Winograd 2011). TOF-SIMS łączy tę jonizację z analizatorem czasu przelotu.
+
+## Polarność, addukty, izotopy
+
+W jednym pomiarze spektrometr zbiera jony jednego znaku; to <T id="polarnosc-jonow">polarność</T> pomiaru. W trybie dodatnim cząsteczka M pojawia się jako <T id="addukt">addukty</T> z protonem [M+H]⁺, sodem [M+Na]⁺ i potasem [M+K]⁺. W trybie ujemnym traci proton ([M−H]⁻) albo przyłącza chlor ([M+Cl]⁻).
+
+<T id="fosfatydylocholina">Fosfatydylocholiny</T> (PC) mają w główce grupę cholinową ze stałym ładunkiem dodatnim i dominują w trybie dodatnim. Fosfatydyloetanoloaminy (PE), fosfatydyloinozytole (PI), fosfatydyloseryny (PS) i wolne kwasy tłuszczowe widać lepiej w trybie ujemnym (Fuchs i in. 2010). Pomiar w jednym trybie pokazuje więc tylko część lipidów.
+
+W trybie dodatnim jedna cząsteczka może dać kilka grup pików. Dla tych trzech częstych adduktów [M+Na]⁺ leży o 21,982 wyżej niż [M+H]⁺, a [M+K]⁺ o 37,956 wyżej. Nie każda cząsteczka tworzy wszystkie trzy addukty; możliwe są też inne. Proporcje adduktów zależą od ilości sodu i potasu w danym miejscu tkanki, a oprogramowanie traktuje addukty jako osobne piki (Buchberger i in. 2018). Ta sama cząsteczka trafia więc do tabeli kilka razy.
+
+Węgiel w przyrodzie to w około 1,1 % izotop ¹³C (Meija i in. 2016). Jon PC 34:1 [M+H]⁺ ma 42 atomy węgla, więc jego pik M+1, z jednym cięższym atomem, ma 47 % wysokości piku głównego, a pik M+2 12 %. Te proporcje wynikają ze wzoru sumarycznego, mas atomów (Wang i in. 2021) i częstości izotopów. Pierwszy pik grupy odpowiada <T id="masa-monoizotopowa">masie monoizotopowej</T>, a cała grupa to <T id="wzor-izotopowy">wzór izotopowy</T>. Piki dzieli 1,00336, różnica mas ¹³C i ¹²C.
+
+<Figure caption="Symulowane widmo czterech lipidów w trybie dodatnim. Nazwa stoi nad pikiem [M+H]⁺, a „+Na” i „+K” oznaczają addukty z sodem i potasem. Masy i proporcje izotopów obliczone ze wzorów, wysokości pików wymyślone.">
+  <MsiSpectrum />
+</Figure>
+
+Piki różnych cząsteczek nachodzą na siebie. Pik M+2 jonu PC 34:2 [M+H]⁺ leży przy m/z 760,5761, a jon PC 34:1 [M+H]⁺ przy 760,5851, o 11,8 ppm dalej. Żeby je rozdzielić, potrzeba rozdzielczości co najmniej około 80 000. Trudniejszy przypadek to PC 32:0 [M+Na]⁺ (756,5514) i PC 34:3 [M+H]⁺ (756,5538): różnią się o 0,0024, czyli 3,2 ppm. Takie <T id="jony-izobaryczne">jony izobaryczne</T> rozdziela dopiero rozdzielczość rzędu 300 000.
+
+Widżet rysuje te cztery jony z ich izotopami przy wybranej rozdzielczości. Górny wykres obejmuje 8 jednostek m/z, dolny przybliża jedną z dwóch par. Masy pochodzą ze wzorów, wysokości pików są wymyślone.
+
+<MassResolution />
+
+## Obraz jonowy i jego poprawki
+
+<T id="obraz-jonowy">Obraz jonowy</T> powstaje przez zsumowanie, w każdym pikselu, natężenia w wąskim oknie wokół wybranego m/z, na przykład ±5 ppm. Szerokość okna dobiera się do błędu kalibracji, rozdzielczości i odległości od sąsiednich pików. Zbyt szerokie okno może objąć sygnał innego jonu. Zbyt wąskie gubi sygnał w pikselach, w których m/z przesunęło się poza jego granice; przy sumowaniu widma profilowego może też obcinać boki piku.
+
+<Figure caption="W każdym pikselu spektrometr zapisuje całe widmo. Suma natężenia w wąskim oknie m/z, piksel po pikselu, daje obraz jednego jonu. Wymyślone obszary i natężenia.">
+  <IonImage />
+</Figure>
+
+Liczba jonów z piksela zależy od grubości matrycy, kształtu powierzchni i składu tkanki, nie tylko od ilości danej cząsteczki. Najczęstsza poprawka to normalizacja przez <T id="tic">TIC</T>: dzielenie każdego widma przez sumę jego natężeń (Buchberger i in. 2018). Zakłada ona, że ta suma jest podobna we wszystkich pikselach. Gdy jeden silny jon zmienia się mocno między obszarami tkanki, zmienia się też TIC, a po normalizacji pozostałe jony pozornie zmieniają się w przeciwną stronę. Buchberger i współpracownicy odradzają TIC przy bardzo różnych tkankach, Fonville i współpracownicy (2012) proponują medianę wybranych pików niezależnych od matrycy, a do porównań ilościowych służy wzorzec wewnętrzny: znana ilość cząsteczki naniesiona na skrawek, na przykład wersji badanego związku z deuterem w miejscu wodoru (Buchberger i in. 2018).
+
+Pomiar w pikselu składa się z wielu strzałów, czyli krótkich impulsów lasera albo wiązki jonów; jony z jednego strzału lecą przez analizator razem. Detektory TOF, które liczą pojedyncze jony, po każdym zarejestrowanym jonie przez chwilę nie liczą następnych. To <T id="czas-martwy">czas martwy</T>. Gdy w jednym strzale wiązki do detektora dociera kilka jonów o tym samym m/z, liczy się tylko pierwszy. Najsilniejsze piki wychodzą więc za niskie, a ich izotopy za wysokie w stosunku do nich. Jeśli w $N$ strzałach kanał zarejestrował $k$ zliczeń, poprawka z rozkładu Poissona szacuje prawdziwą liczbę jonów na $-N\ln(1 - k/N)$ (Stephan i in. 1994). Gdy $k$ zbliża się do $N$, poprawka rośnie bez ograniczeń i przestaje być wiarygodna.
+
+Kalibracja też się przesuwa. Zmierzone m/z zmienia się między pikselami, między innymi z liczbą jonów w pikselu. Ponowna kalibracja każdego widma na jonach obecnych w samej tkance zwiększyła liczbę adnotacji w 31 publicznych zbiorach danych METASPACE (La Rocca i in. 2021).
+
+## Od pików do nazw
+
+Metody analizy takich danych przegląda Alexandrov (2020). <T id="adnotacja-jonow">Adnotacja</T> szuka wzorów sumarycznych i adduktów, które dają zmierzone m/z w zadanej tolerancji, w bazach takich jak LIPID MAPS (Fahy i in. 2009) czy HMDB (Wishart i in. 2022). METASPACE ocenia dopasowanie po wzorze izotopowym i rozmieszczeniu w obrazie, a odsetek fałszywych odkryć (FDR) szacuje na wabikach: tych samych wzorach z adduktami, które w tkance nie występują (Palmer i in. 2017).
+
+Wynikiem jest wzór sumaryczny, a jeden wzór pasuje do wielu cząsteczek. Lipid nazywa się wtedy <T id="zapis-sumaryczny-lipidu">zapisem sumarycznym</T>, na przykład PC 34:1: klasa, łączna liczba węgli i łączna liczba wiązań podwójnych w obu łańcuchach (Liebisch i in. 2020). Ten sam wzór mają PC 16:0/18:1 i PC 18:0/16:1, a także PE 37:1. Budowę sprawdza <T id="ms-ms">MS/MS</T>: spektrometr wybiera jon, rozbija go i mierzy masy fragmentów.
+
+Lipidy tworzą szeregi, które różnią się o grupę CH₂ (dłuższy łańcuch) albo o H₂ (dodatkowe wiązanie podwójne). <T id="defekt-masy-kendricka">Defekt masy Kendricka</T> pokazuje je na jednym wykresie (Kendrick 1963; Hughey i in. 2001). Masę przelicza się na skalę, w której CH₂ waży dokładnie 14:
+
+$$
+KM = m \cdot \frac{14}{14{,}01565}, \qquad KMD = \operatorname{round}(KM) - KM.
+$$
+
+Dodanie grupy CH₂ zmienia KM o równe 14, więc KMD się nie zmienia i cały szereg leży na poziomej linii. Każde dodatkowe wiązanie podwójne przesuwa KMD o 0,0134, a zamiana protonu na sód o 0,0426. Pik bez adnotacji, który leży na linii znanego szeregu, to kandydat na kolejny lipid tego szeregu.
+
+<Figure caption="Symulowane jony fosfatydylocholin od PC 28:0 do PC 40:2. Po lewej zwykły defekt masy, po prawej defekt masy Kendricka, w którym każdy szereg różniący się o CH₂ leży na poziomej linii.">
+  <KendrickPlot />
+</Figure>
+
+## MSI razem z H&E i transkryptomiką
+
+Po MALDI matrycę można zmyć, a skrawek wybarwić <T id="barwienie-he">H&E</T> i nałożyć obrazy jonowe na histologię (<Ch slug="histologia">rozdział</Ch>). Vicari i współpracownicy (2024) zrobili na jednym skrawku kolejno MALDI-MSI, barwienie H&E i Visium. Skrawek leżał na szkiełku Visium, matrycę zmyto metanolem, a RNA przetrwało pomiar MSI. Można też mierzyć <T id="skrawki-seryjne">skrawki seryjne</T>: jeden metodą MSI, sąsiedni metodą transkryptomiki przestrzennej (<Ch slug="transkryptomika-przestrzenna">rozdział</Ch>). Piksele MSI, plamki Visium i piksele zdjęcia mają różne rozmiary, więc wszystko trzeba przenieść do wspólnego układu współrzędnych przez <T id="rejestracja-obrazu">rejestrację</T>.
+
+## Jak to wygląda w danych
+
+- **Format.** <T id="imzml">imzML</T> to para plików: XML z opisem pomiaru i pozycjami pikseli oraz binarny plik `.ibd` z wartościami m/z i natężeniami (Schramm i in. 2012).
+- **Tabela piksele × piki.** Piki wybiera się zwykle z widma średniego całego skrawka i dla każdego piksela sumuje natężenie w oknie wokół nich. W TOF-SIMS wartości to liczby zliczeń jonów, w przyrządach z Orbitrapem natężenia. Słabe piki mają w wielu pikselach zero albo szum.
+- **Jedna cząsteczka, wiele kolumn.** Addukty, izotopy i fragmenty jednej cząsteczki dają osobne piki o podobnych obrazach. Dwa piki odległe o 21,982 albo o 1,003 z silnie skorelowanymi obrazami to wskazówka, że pochodzą z jednej cząsteczki.
+- **Piksele poza tkanką.** W MALDI mają sygnał matrycy. Pik silny poza tkanką pochodzi z matrycy albo z tła.
+
+## Na co uważać
+
+- Adnotacja to hipoteza. Podawaj m/z, addukt i tolerancję w ppm, a ważne cząsteczki potwierdzaj MS/MS albo wzorcem.
+- Porównaj obrazy [M+H]⁺, [M+Na]⁺ i [M+K]⁺ jednej cząsteczki. Różnice mogą wynikać z rozmieszczenia sodu i potasu, ale też ze zmian wydajności jonizacji lub nakładania się pików innych związków. Sama jasność obrazu nie mierzy stężenia (Davidová i Lanekoff 2025).
+- Obejrzyj obraz TIC i porównaj wyniki z normalizacją i bez niej.
+- Sprawdź stosunek M+1 do M dla najsilniejszych pików. Wartość wyraźnie wyższa niż obliczona ze wzoru może wynikać z nasycenia detektora albo z nałożenia się innego piku. Porównaj kilka grup izotopowych i sprawdź, czy odchylenie rośnie z natężeniem sygnału.
+- Zrób mapę błędu w ppm dla kilku znanych pików w całym obrazie. Gdy dryf przekracza tolerancję adnotacji, obraz jonowy traci sygnał tam, gdzie m/z uciekło z okna.
+
+## Źródła
+
+<div class="sources">
+
+1. Caprioli R. M., Farmer T. B., Gile J. Molecular imaging of biological samples: localization of peptides and proteins using MALDI-TOF MS. *Analytical Chemistry* 69, 4751–4760 (1997). [doi:10.1021/ac970888i](https://doi.org/10.1021/ac970888i)
+2. Buchberger A. R. i in. Mass spectrometry imaging: a review of emerging advancements and future insights. *Analytical Chemistry* 90, 240–265 (2018). [doi:10.1021/acs.analchem.7b04733](https://doi.org/10.1021/acs.analchem.7b04733)
+3. McDonnell L. A., Heeren R. M. A. Imaging mass spectrometry. *Mass Spectrometry Reviews* 26, 606–643 (2007). [doi:10.1002/mas.20124](https://doi.org/10.1002/mas.20124)
+4. Murray K. K. i in. Definitions of terms relating to mass spectrometry (IUPAC Recommendations 2013). *Pure and Applied Chemistry* 85, 1515–1609 (2013). [doi:10.1351/PAC-REC-06-04-06](https://doi.org/10.1351/PAC-REC-06-04-06)
+5. Passarelli M. K. i in. The 3D OrbiSIMS: label-free metabolic imaging with subcellular lateral resolution and high mass-resolving power. *Nature Methods* 14, 1175–1183 (2017). [doi:10.1038/nmeth.4504](https://doi.org/10.1038/nmeth.4504)
+6. Fuchs B., Süß R., Schiller J. An update of MALDI-TOF mass spectrometry in lipid research. *Progress in Lipid Research* 49, 450–475 (2010). [doi:10.1016/j.plipres.2010.07.001](https://doi.org/10.1016/j.plipres.2010.07.001)
+7. Niehaus M. i in. Transmission-mode MALDI-2 mass spectrometry imaging of cells and tissues at subcellular resolution. *Nature Methods* 16, 925–931 (2019). [doi:10.1038/s41592-019-0536-2](https://doi.org/10.1038/s41592-019-0536-2)
+8. Takáts Z. i in. Mass spectrometry sampling under ambient conditions with desorption electrospray ionization. *Science* 306, 471–473 (2004). [doi:10.1126/science.1104404](https://doi.org/10.1126/science.1104404)
+9. Passarelli M. K., Winograd N. Lipid imaging with time-of-flight secondary ion mass spectrometry (ToF-SIMS). *Biochimica et Biophysica Acta* 1811, 976–990 (2011). [doi:10.1016/j.bbalip.2011.05.007](https://doi.org/10.1016/j.bbalip.2011.05.007)
+10. Meija J. i in. Isotopic compositions of the elements 2013 (IUPAC Technical Report). *Pure and Applied Chemistry* 88, 293–306 (2016). [doi:10.1515/pac-2015-0503](https://doi.org/10.1515/pac-2015-0503)
+11. Wang M. i in. The AME 2020 atomic mass evaluation (II). Tables, graphs and references. *Chinese Physics C* 45, 030003 (2021). [doi:10.1088/1674-1137/abddaf](https://doi.org/10.1088/1674-1137/abddaf)
+12. Fonville J. M. i in. Robust data processing and normalization strategy for MALDI mass spectrometric imaging. *Analytical Chemistry* 84, 1310–1319 (2012). [doi:10.1021/ac201767g](https://doi.org/10.1021/ac201767g)
+13. Stephan T., Zehnpfenning J., Benninghoven A. Correction of dead time effects in time-of-flight mass spectrometry. *Journal of Vacuum Science & Technology A* 12, 405–410 (1994). [doi:10.1116/1.579255](https://doi.org/10.1116/1.579255)
+14. La Rocca R. i in. Adaptive pixel mass recalibration for mass spectrometry imaging based on locally endogenous biological signals. *Analytical Chemistry* 93, 4066–4074 (2021). [doi:10.1021/acs.analchem.0c05071](https://doi.org/10.1021/acs.analchem.0c05071)
+15. Fahy E. i in. Update of the LIPID MAPS comprehensive classification system for lipids. *Journal of Lipid Research* 50, S9–S14 (2009). [doi:10.1194/jlr.R800095-JLR200](https://doi.org/10.1194/jlr.R800095-JLR200)
+16. Wishart D. S. i in. HMDB 5.0: the Human Metabolome Database for 2022. *Nucleic Acids Research* 50, D622–D631 (2022). [doi:10.1093/nar/gkab1062](https://doi.org/10.1093/nar/gkab1062)
+17. Palmer A. i in. FDR-controlled metabolite annotation for high-resolution imaging mass spectrometry. *Nature Methods* 14, 57–60 (2017). [doi:10.1038/nmeth.4072](https://doi.org/10.1038/nmeth.4072)
+18. Liebisch G. i in. Update on LIPID MAPS classification, nomenclature, and shorthand notation for MS-derived lipid structures. *Journal of Lipid Research* 61, 1539–1555 (2020). [doi:10.1194/jlr.S120001025](https://doi.org/10.1194/jlr.S120001025)
+19. Kendrick E. A mass scale based on CH₂ = 14.0000 for high resolution mass spectrometry of organic compounds. *Analytical Chemistry* 35, 2146–2154 (1963). [doi:10.1021/ac60206a048](https://doi.org/10.1021/ac60206a048)
+20. Hughey C. A. i in. Kendrick mass defect spectrum: a compact visual analysis for ultrahigh-resolution broadband mass spectra. *Analytical Chemistry* 73, 4676–4681 (2001). [doi:10.1021/ac010560w](https://doi.org/10.1021/ac010560w)
+21. Vicari M. i in. Spatial multimodal analysis of transcriptomes and metabolomes in tissues. *Nature Biotechnology* 42, 1046–1050 (2024). [doi:10.1038/s41587-023-01937-y](https://doi.org/10.1038/s41587-023-01937-y)
+22. Schramm T. i in. imzML: a common data format for the flexible exchange and processing of mass spectrometry imaging data. *Journal of Proteomics* 75, 5106–5110 (2012). [doi:10.1016/j.jprot.2012.07.026](https://doi.org/10.1016/j.jprot.2012.07.026)
+23. Alexandrov T. Spatial metabolomics and imaging mass spectrometry in the age of artificial intelligence. *Annual Review of Biomedical Data Science* 3, 61–87 (2020). [doi:10.1146/annurev-biodatasci-011420-031537](https://doi.org/10.1146/annurev-biodatasci-011420-031537)
+24. Davidová L., Lanekoff I. Standard Addition as a Method for Quantitative Mass Spectrometry Imaging. *Analytical Chemistry* 97, 11572–11580 (2025). [doi:10.1021/acs.analchem.5c00549](https://doi.org/10.1021/acs.analchem.5c00549)
+
+</div>

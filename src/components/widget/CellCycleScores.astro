@@ -1,0 +1,181 @@
+---
+// Simulated cell-cycle scoring. Cells sit at a position in the cycle (or rest
+// in G0); genes of the S and G2/M lists rise in their phase; counts are Poisson
+// at the chosen depth; scores and phase calls follow Seurat's CellCycleScoring
+// (mean log-normalised expression of the list minus the mean of control genes;
+// both scores below zero = G1, otherwise the higher score wins).
+interface Props {
+  id?: string;
+}
+const { id = 'ccscore' } = Astro.props;
+---
+<div class="widget ccscore" data-widget="ccscore" id={id}>
+  <svg class="plot" viewBox="0 0 680 420" role="img" aria-label="Symulowane punktacje faz S i G2/M"></svg>
+  <div class="controls">
+    <label>UMI na komórkę <input type="range" name="umi" min="0" max="4" step="1" value="3" /><output>5000</output></label>
+    <label>komórki w cyklu <input type="range" name="cyc" min="0" max="100" step="10" value="40" /><output>40 %</output></label>
+    <button type="button" name="again">losuj ponownie</button>
+  </div>
+</div>
+
+<style>
+  .ccscore .plot {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
+
+<script>
+  import { onVisible, fmt, rand, gauss } from '../../lib/widget';
+  import { blob, roundRect } from '../../lib/sketch';
+
+  const DEPTHS = [500, 1000, 2000, 5000, 20000];
+  const N = 600;
+  const NS = 43;
+  const NG = 54;
+  const NB = 900; // background genes without a cycle program
+  const BINS = 25;
+  // fractions of a typical human cell cycle in culture: G1 11 h, S 8 h, G2 4 h, M 1 h
+  const S0 = 11 / 24;
+  const G0E = 19 / 24;
+  const PH = ['G1 lub G0', 'S', 'G2 lub M'];
+  const COL = ['var(--sage)', 'var(--sky)', 'var(--mustard)'];
+
+  function poisson(r: () => number, lam: number) {
+    if (lam <= 0) return 0;
+    if (lam > 30) return Math.max(0, Math.round(lam + Math.sqrt(lam) * gauss(r)));
+    const L = Math.exp(-lam);
+    let k = 0;
+    let q = r();
+    while (q > L) {
+      k++;
+      q *= r();
+    }
+    return k;
+  }
+  const circ = (a: number, c: number) => {
+    const d = Math.abs(a - c) % 1;
+    return Math.min(d, 1 - d);
+  };
+
+  function simulate(depth: number, cycling: number, seed: number) {
+    const r = rand(seed);
+    const G = NS + NG + NB;
+    // share of the library per gene; cycle genes are low outside their phase
+    const mu = Array.from({ length: G }, (_, j) => (j < NS + NG ? 10 ** (-4.7 + r()) : 10 ** (-5.5 + r() * 3.2)));
+    const fc = mu.map((_, j) => (j < NS + NG ? 3 + r() * 7 : 1));
+    const off = mu.map(() => (r() - 0.5) * 0.07);
+    const X = new Float32Array(N * G);
+    const truth: number[] = [];
+    for (let i = 0; i < N; i++) {
+      const cyc = r() < cycling;
+      const th = r();
+      truth.push(!cyc || th < S0 ? 0 : th < G0E ? 1 : 2);
+      const lib = depth * Math.exp(0.3 * gauss(r));
+      const aS = (j: number) => (cyc ? Math.exp(-((circ(th, 0.62 + off[j]) / 0.18) ** 2)) : 0);
+      const aG = (j: number) => (cyc ? Math.exp(-((circ(th, 0.89 + off[j]) / 0.12) ** 2)) : 0);
+      for (let j = 0; j < G; j++) {
+        const act = j < NS ? aS(j) : j < NS + NG ? aG(j) : 0;
+        X[i * G + j] = Math.log1p((poisson(r, lib * mu[j] * (1 + (fc[j] - 1) * act)) / lib) * 1e4);
+      }
+    }
+    // scanpy score_genes: bins of mean expression, control genes drawn from the same bin
+    const avg = new Float64Array(G);
+    for (let i = 0; i < N; i++) for (let j = 0; j < G; j++) avg[j] += X[i * G + j] / N;
+    const order = Array.from({ length: G }, (_, j) => j).sort((a, b) => avg[a] - avg[b]);
+    const per = Math.round(G / (BINS - 1));
+    const bin = new Int32Array(G);
+    order.forEach((j, k) => (bin[j] = Math.floor(k / per)));
+    const controls = (genes: number[]) => {
+      const set = new Set<number>();
+      for (const j of genes) {
+        const pool = order.filter((k) => bin[k] === bin[j] && !genes.includes(k));
+        for (let c = 0; c < NS && pool.length; c++) set.add(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+      }
+      return [...set];
+    };
+    const sGenes = Array.from({ length: NS }, (_, j) => j);
+    const gGenes = Array.from({ length: NG }, (_, j) => NS + j);
+    const sCtl = controls(sGenes);
+    const gCtl = controls(gGenes);
+    const mean = (i: number, genes: number[]) => genes.reduce((a, j) => a + X[i * G + j], 0) / genes.length;
+    const cells: { s: number; g: number; truth: number; call: number }[] = [];
+    let agree = 0;
+    for (let i = 0; i < N; i++) {
+      const S = mean(i, sGenes) - mean(i, sCtl);
+      const Gs = mean(i, gGenes) - mean(i, gCtl);
+      const call = S < 0 && Gs < 0 ? 0 : S >= Gs ? 1 : 2;
+      if (call === truth[i]) agree++;
+      cells.push({ s: S, g: Gs, truth: truth[i], call });
+    }
+    return { cells, agree: agree / N };
+  }
+
+  function draw(svg: SVGSVGElement, sim: ReturnType<typeof simulate>) {
+    const left = 64;
+    const right = 520;
+    const top = 30;
+    const bottom = 370;
+    const lo = -0.6;
+    const hi = 1.5;
+    const X = (v: number) => left + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (right - left);
+    const Y = (v: number) => bottom - ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (bottom - top);
+    const parts: string[] = [];
+    for (let v = -0.5; v <= hi + 1e-9; v += 0.5) {
+      parts.push(`<line x1="${left}" x2="${right}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/>`);
+      parts.push(`<line y1="${top}" y2="${bottom}" x1="${X(v)}" x2="${X(v)}" stroke="var(--rule)"/>`);
+      parts.push(`<text class="lbl-s" x="${left - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, 1)}</text>`);
+      parts.push(`<text class="lbl-s" x="${X(v)}" y="${bottom + 18}" text-anchor="middle">${fmt(v, 1)}</text>`);
+    }
+    // Seurat decision boundaries
+    const dash = 'stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="5 4"';
+    parts.push(`<line x1="${X(lo)}" x2="${X(0)}" y1="${Y(0)}" y2="${Y(0)}" ${dash}/>`);
+    parts.push(`<line x1="${X(0)}" x2="${X(0)}" y1="${Y(0)}" y2="${Y(lo)}" ${dash}/>`);
+    parts.push(`<line x1="${X(0)}" x2="${X(hi)}" y1="${Y(0)}" y2="${Y(hi)}" ${dash}/>`);
+    const order = sim.cells.map((_, i) => i).sort((a, b) => sim.cells[a].truth - sim.cells[b].truth);
+    for (const i of order) {
+      const c = sim.cells[i];
+      parts.push(`<circle cx="${X(c.s).toFixed(1)}" cy="${Y(c.g).toFixed(1)}" r="3" fill="${COL[c.truth]}" stroke="var(--ink-2)" stroke-width=".5" opacity=".9"/>`);
+    }
+    parts.push(`<text class="lbl-b" x="${X(-0.45)}" y="${Y(-0.45)}">G1</text>`);
+    parts.push(`<text class="lbl-b" x="${X(1.5)}" y="${Y(0.15)}" text-anchor="middle">S</text>`);
+    parts.push(`<text class="lbl-b" x="${X(0.2)}" y="${Y(1.55)}">G2/M</text>`);
+    parts.push(`<text class="lbl-s" x="${(left + right) / 2}" y="${bottom + 38}" text-anchor="middle">punktacja S</text>`);
+    parts.push(`<text class="lbl-s" x="16" y="${(top + bottom) / 2}" text-anchor="middle" transform="rotate(-90 16 ${(top + bottom) / 2})">punktacja G2/M</text>`);
+    // legend: true phase of the simulated cells
+    parts.push(`<text class="lbl-s" x="548" y="${top + 6}">faza w symulacji</text>`);
+    PH.forEach((name, k) => {
+      const y = top + 22 + k * 24;
+      parts.push(`<path d="${blob(roundRect(548, y, 14, 12, 3), { seed: `cl${k}`, amp: 0.3, shift: [0, 0] })}" fill="${COL[k]}"/>`);
+      const n = sim.cells.filter((c) => c.truth === k).length;
+      parts.push(`<text class="lbl" x="570" y="${y + 11}">${name} (${n})</text>`);
+    });
+    parts.push(`<text class="lbl-s" x="548" y="${top + 112}">zgodność wywołanej fazy</text>`);
+    parts.push(`<text class="lbl-b" x="548" y="${top + 134}" font-size="20">${fmt(sim.agree * 100)} %</text>`);
+    svg.innerHTML = parts.join('');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-widget="ccscore"]').forEach((el) => {
+    onVisible(el, () => {
+      const svg = el.querySelector('.plot') as SVGSVGElement;
+      const umi = el.querySelector('input[name="umi"]') as HTMLInputElement;
+      const cyc = el.querySelector('input[name="cyc"]') as HTMLInputElement;
+      const again = el.querySelector('button[name="again"]') as HTMLButtonElement;
+      let seed = 11;
+      const run = () => {
+        const depth = DEPTHS[+umi.value];
+        (umi.nextElementSibling as HTMLOutputElement).value = fmt(depth);
+        (cyc.nextElementSibling as HTMLOutputElement).value = `${cyc.value} %`;
+        draw(svg, simulate(depth, +cyc.value / 100, seed));
+      };
+      umi.addEventListener('input', run);
+      cyc.addEventListener('input', run);
+      again.addEventListener('click', () => {
+        seed += 1;
+        run();
+      });
+      run();
+    });
+  });
+</script>

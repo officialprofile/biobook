@@ -1,0 +1,164 @@
+---
+lead: "Metody przestrzenne mierzą RNA w skrawku tkanki i zapisują, gdzie złapano każdą cząsteczkę. W danych przychodzą macierz zliczeń, tabela współrzędnych i zdjęcie skrawka, a kolumna macierzy rzadko odpowiada jednej komórce."
+---
+import SpatialCapture from '../../components/fig/SpatialCapture.astro';
+import SegmentationSketch from '../../components/fig/SegmentationSketch.astro';
+import SpatialCoords from '../../components/fig/SpatialCoords.astro';
+import SpotResolution from '../../components/widget/SpotResolution.astro';
+
+Pomiar przestrzenny daje tę samą <T id="macierz-zliczen">macierz zliczeń</T> co pomiar pojedynczych komórek i dwie dodatkowe liczby dla każdej kolumny: współrzędne x i y na <T id="skrawek">skrawku</T>. Do tego dochodzi zdjęcie tego samego skrawka, zwykle po <T id="barwienie-he">barwieniu H&E</T> albo po barwieniu fluorescencyjnym. Kolumną macierzy może być okrągłe pole o średnicy 55 µm, kwadrat o boku 2 µm, kulka o średnicy 10 µm albo komórka, której granice program wyznaczył z obrazu. Od tego, czym jest kolumna, zależy, czy w danych da się w ogóle szukać typów komórek.
+
+Metody dzielą się na dwie rodziny. Jedna łapie RNA na szkiełku pokrytym barkodami i odczytuje je sekwenatorem. Druga zostawia RNA w tkance i rozpoznaje pod mikroskopem pojedyncze cząsteczki <T id="mrna">mRNA</T> wybranych <T id="gen">genów</T>.
+
+<Figure caption="Dwie rodziny metod. Po lewej RNA schodzi ze skrawka na szkiełko z barkodami. Po prawej cząsteczka świeci w części rund obrazowania, a kolejność błysków wskazuje gen.">
+  <SpatialCapture />
+</Figure>
+
+## Wychwyt na szkiełku
+
+Szkiełko pokrywa siatka <T id="oligonukleotyd">oligonukleotydów</T>. Każde miejsce siatki ma własny <T id="barkod-przestrzenny">barkod przestrzenny</T>, a położenie każdego barkodu jest znane. Tkankę na szkiełku <T id="permeabilizacja">permeabilizuje się</T>, RNA albo przyłączone do niego sondy schodzą w dół i wiążą się z oligonukleotydami pod spodem.
+
+Dalej postępowanie przypomina pomiar pojedynczych komórek. Z wychwyconych cząsteczek powstaje <T id="biblioteka">biblioteka</T>, a każdy <T id="odczyt">odczyt</T> niesie barkod przestrzenny w miejscu barkodu komórki. Odczyt ma też <T id="umi">UMI</T>, więc kopie jednej cząsteczki liczy się raz. Program, na przykład Space Ranger dla metod 10x Genomics, zamienia barkod na współrzędne.
+
+- **Visium.** Okrągłe <T id="plamka">plamki</T> o średnicy 55 µm, ze środkami co 100 µm, około 5000 plamek na polu 6,5 × 6,5 mm (10x Genomics 2025). Visium rozwija metodę Ståhla i współpracowników (2016), która miała plamki 100 µm co 200 µm.
+- **Visium HD.** Ciągła siatka kwadratów 2 × 2 µm bez przerw, około 11 milionów na polu 6,5 × 6,5 mm. Space Ranger sumuje je także w kwadraty 8 i 16 µm (Oliveira i in. 2025).
+- **Slide-seq.** Kulki o średnicy 10 µm z barkodami, rozsypane na szkiełku losowo. Barkod każdej kulki odczytuje się sekwencjonowaniem na samym szkiełku, zanim położy się na nim tkankę (Rodriques i in. 2019). Slide-seqV2 łapie około dziesięć razy więcej cząsteczek niż pierwsza wersja, mniej więcej połowę tego, co łapie scRNA-seq (Stickels i in. 2021).
+
+Kolejne metody mają gęstsze siatki albo obywają się bez nich:
+
+- **Stereo-seq.** <T id="dnb">Kulki DNA</T> (DNB) o średnicy około 220 nm, ułożone co 500 lub 715 nm w dołkach <T id="komora-wzorzysta">wzorzystej komory</T> sekwenatora. Dane sumuje się w kwadraty, na przykład 50 × 50 kulek (Chen i in. 2022).
+- **Open-ST.** Przerabia wzorzystą komorę Illumina na powierzchnię wychwytu z barkodami co około 0,6 µm. Autorzy złożyli z kolejnych skrawków trójwymiarowy model węzła chłonnego (Schott i in. 2024).
+- **DBiT-seq.** Obywa się bez gotowej siatki. <T id="dbit">DBiT</T> doprowadza barkody do skrawka dwoma zestawami mikrokanałów, poziomym i pionowym, a ich skrzyżowania tworzą piksele 10 µm (Liu i in. 2020). Tak samo barkoduje się przestrzenne ATAC-seq i CUT&Tag (<Ch slug="epigenom">rozdział</Ch>).
+
+Metody różnią się też tym, co chwyta oligonukleotyd. Slide-seq, Stereo-seq, Open-ST i DBiT-seq łapią mRNA za <T id="ogon-polia">ogon poli(A)</T> oligonukleotydem <T id="oligo-dt">oligo-dT</T>, jak większość metod jednokomórkowych. Mierzą więc cały transkryptom, czyli RNA wszystkich genów z ogonem. Taki wychwyt bierze każde RNA z ogonem, a przez <T id="priming-wewnetrzny">priming wewnętrzny</T> także odcinki bez ogona, które mają ciąg adenin.
+
+Visium dla tkanki <T id="ffpe">FFPE</T> i podstawowa wersja Visium HD łapią pary <T id="sonda">sond</T> przyłączone obok siebie do wybranych odcinków RNA i połączone w jedną cząsteczkę (<Ch slug="ffpe">rozdział</Ch>). Sondy znoszą pocięte RNA i nie łapią <T id="rrna">rybosomowego RNA</T>. Zestaw sond Visium producent nazywa całotranskryptomowym (WT Panel), ale obejmuje on tylko geny człowieka albo myszy, dla których zaprojektowano sondy. Starsze Visium dla tkanki mrożonej i wersja 3′ Visium HD chwytają mRNA za ogon (10x Genomics 2025).
+
+W Visium z przyrządem CytAssist tkanka leży na zwykłym szkiełku. Po przyłączeniu sond CytAssist zbliża to szkiełko do szkiełka z barkodami, uwalnia połączone sondy z tkanki i kieruje je na pole z barkodami (10x Genomics 2025). Skrawek można więc wcześniej wybarwić i sfotografować pod zwykłym mikroskopem.
+
+Cząsteczka, która schodzi z tkanki na szkiełko, może przesunąć się w bok. Ta <T id="dyfuzja-boczna">dyfuzja boczna</T> rozmywa granice: część RNA komórki trafia do sąsiednich punktów pomiaru, a zliczenia pojawiają się poza obrysem tkanki. Przy plamkach 55 µm przesunięcie o kilka mikrometrów niewiele zmienia. Przy kwadratach 2 µm już przesunięcie o 2 µm przenosi cząsteczkę do sąsiedniego kwadratu, a często do sąsiedniej komórki.
+
+## Obrazowanie pojedynczych cząsteczek
+
+Metody obrazowe wywodzą się z <T id="fish">FISH</T>, czyli fluorescencyjnej hybrydyzacji <T id="in-situ">in situ</T>. Raj i współpracownicy (2008) przyłączali do jednego rodzaju mRNA co najmniej 48 krótkich sond, każdą z jednym <T id="fluorochrom">fluorochromem</T>. Razem dają punkt na tyle jasny, że pod mikroskopem widać każdą cząsteczkę osobno.
+
+Mikroskop rozróżnia tylko kilka barw, więc metody z setkami genów dzielą pomiar na rundy. W każdej rundzie przyłącza się (<T id="hybrydyzacja">hybrydyzuje</T>) nowy zestaw świecących sond, robi zdjęcie i usuwa sygnał. Każdy gen dostaje <T id="slowo-kodowe">słowo kodowe</T>: ciąg zer i jedynek, który mówi, w których rundach jego cząsteczki świecą. MERFISH w pierwszej wersji miał 16 rund i słowa z czterema jedynkami, różniące się parami w co najmniej czterech pozycjach. Pojedynczy błąd odczytu dało się poprawić, podwójny wykryć, a poprawnie odczytano około 80 % cząsteczek (Chen i in. 2015).
+
+Metody dostępne jako przyrządy różnią się chemią:
+
+- **MERSCOPE** (Vizgen) to handlowa wersja MERFISH.
+- **Xenium** (10x Genomics) używa <T id="sonda-klodkowa">sond kłódkowych</T>. Oba końce sondy przyłączają się obok siebie do RNA, <T id="ligaza">ligaza</T> zamyka sondę w pierścień, a <T id="amplifikacja-rca">amplifikacja metodą toczącego się koła</T> robi z pierścienia wiele kopii w jednym miejscu. Janesick i współpracownicy (2023) odczytali tak 313 genów w 15 rundach obrazowania.
+- **CosMx** (NanoString) przyłącza do RNA sondy z doczepionymi sekwencjami, a do nich w kolejnych rundach przyłączają się krótkie świecące sondy. He i współpracownicy (2022) zmierzyli w tkance FFPE 980 rodzajów RNA i 108 białek naraz.
+
+Metody obrazowe mierzą <T id="panel-genow">panel genów</T> wybrany przed pomiarem, w cytowanych pracach od 313 do około 1000 genów. W zamian łapią więcej cząsteczek każdego z nich. Na wspólnych genach mediana czułości Xenium była 8,4 raza wyższa niż Visium (Janesick i in. 2023), a czułość na gen około 5,7 raza wyższa niż Visium HD (Oliveira i in. 2025).
+
+| Metoda | Odczyt | Punkt pomiaru | Geny |
+|---|---|---|---|
+| Visium | sekwencjonowanie, sondy lub poli(A) | plamka 55 µm, środki co 100 µm | geny objęte sondami albo RNA z ogonem poli(A), zależnie od wersji |
+| Visium HD | sekwencjonowanie, sondy lub poli(A) w wersji 3′ | kwadrat 2 µm, sumowany do 8 i 16 µm | geny objęte sondami albo RNA z ogonem poli(A), zależnie od wersji |
+| Slide-seqV2 | sekwencjonowanie, poli(A) | kulka 10 µm | cały transkryptom |
+| Stereo-seq | sekwencjonowanie, poli(A) | kulka DNA 220 nm co 500 lub 715 nm | cały transkryptom |
+| Open-ST | sekwencjonowanie, poli(A) | około 0,6 µm | cały transkryptom |
+| DBiT-seq | sekwencjonowanie, poli(A) | piksel 10 µm | cały transkryptom |
+| MERFISH, MERSCOPE | obrazowanie | pojedyncza cząsteczka | panel (140 i 1001 w Chen i in. 2015) |
+| Xenium | obrazowanie | pojedyncza cząsteczka | panel (313 w Janesick i in. 2023) |
+| CosMx | obrazowanie | pojedyncza cząsteczka | panel (980 w He i in. 2022) |
+
+## Punkt pomiaru i komórka
+
+Skrawek ma kilka mikrometrów grubości i przecina komórki w przypadkowych miejscach (<Ch slug="komorka">rozdział</Ch>). Plamka Visium obejmuje fragmenty wielu komórek, więc jej profil to mieszanina <T id="typ-komorki">typów komórek</T>. Kwadrat 2 µm jest mniejszy od komórki: zawiera mało cząsteczek, a jego krawędzie przecinają granice komórek. Kwadrat 8 µm sumuje zliczenia z 16 kwadratów 2 µm i nadal przecina komórki. Ma 16 razy większe pole; liczba UMI zależy od sygnału w każdym z tych kwadratów, więc nie musi być 16 razy większa niż w dowolnym pojedynczym kwadracie (10x Genomics, CG000686). Bin2cell przypisuje kwadraty 2 µm do jąder obrysowanych na zdjęciu H&E i składa z nich komórki (Polański i in. 2024).
+
+Widżet nakłada różne punkty pomiaru na tę samą symulowaną tkankę. To uproszczony model: RNA leży w komórce równomiernie i nie przesuwa się w bok. Widżet liczy komórki, które dają co najmniej 2 % sygnału punktu, odsetek sygnału z komórki o największym udziale i odsetek sygnału z najliczniejszego w punkcie typu.
+
+<SpotResolution />
+
+W tej symulacji plamka 55 µm zbiera sygnał z kilkunastu komórek, a z jednej komórki pochodzi około 12 % jej sygnału. Kwadrat 2 µm prawie zawsze leży w jednej komórce, ale w prawdziwych danych zawiera pojedyncze cząsteczki. Komórki z segmentacji mieszają sygnał mniej niż kwadraty 8 µm, a poszerzenie jąder o 15 µm miesza go bardziej niż poszerzenie o 5 µm.
+
+## Segmentacja
+
+W metodach obrazowych i w Visium HD granice komórek trzeba wyznaczyć z obrazu. Ta <T id="segmentacja-komorek">segmentacja</T> zaczyna się zwykle od jąder. Barwnik <T id="dapi">DAPI</T> wiąże DNA i świeci na niebiesko, a model, na przykład Cellpose (Stringer i in. 2021), obrysowuje każde <T id="jadro-komorkowe">jądro</T>. Rozpoznawanie jąder na zdjęciu H&E opisuje <Ch slug="histologia">rozdział</Ch>.
+
+<T id="blona-komorkowa">Błony komórkowej</T> zwykle nie widać, więc program poszerza obrys jądra o stałą odległość albo do granicy z sąsiadem. Xenium poszerzał jądra o 15 µm (Janesick i in. 2023), a od wersji 2.0 oprogramowania o 5 µm (dokumentacja Xenium Onboard Analysis). Część zestawów dodaje barwienie błon i wnętrza komórek, a wtedy granice wyznacza się z obrazu, a nie z odległości od jądra.
+
+<Figure caption="Symulowany fragment tkanki w trzech wersjach: to, co widzi przyrząd, komórki z poszerzenia jąder i prawdziwe granice komórek.">
+  <SegmentationSketch />
+</Figure>
+
+Poszerzenie myli się w dwie strony. Za małe gubi cząsteczki z obrzeży cytoplazmy, za duże dokłada komórce cząsteczki sąsiadów. Komórka z <T id="gen-markerowy">genami markerowymi</T> dwóch typów wygląda wtedy jak <T id="dublet">dublet</T> z metod kroplowych, choć to błąd granicy. Komórka, której jądro zostało w sąsiednim skrawku, nie dostaje obrysu, a jej RNA trafia do sąsiadów albo przepada. Baysor wyznacza granice z położenia i składu samych cząsteczek, z barwieniem albo bez niego (Petukhov i in. 2022). Proseg dopasowuje do cząsteczek symulowane kształty komórek (Jones i in. 2025).
+
+## Współrzędne i zdjęcie
+
+Współrzędne przychodzą w różnych jednostkach. Xenium zapisuje położenie każdej cząsteczki w mikrometrach, w kolumnach `x_location`, `y_location` i `z_location` pliku `transcripts.parquet`. Visium zapisuje środki plamek w pikselach pełnego zdjęcia, w kolumnach `pxl_row_in_fullres` i `pxl_col_in_fullres` pliku `tissue_positions.csv`. Plik `scalefactors_json.json` podaje skale pomniejszonych zdjęć (`tissue_hires_scalef`, `tissue_lowres_scalef`) i średnicę plamki do rysowania (`spot_diameter_fullres`). Ta średnica odpowiada według dokumentacji umownej plamce o średnicy 60–70 µm, większej od prawdziwej (55 µm), więc nie nadaje się do przeliczania pikseli na mikrometry. Rozmiar piksela weź z kalibracji mikroskopu albo z odległości środków sąsiednich plamek, która wynosi 100 µm. Kolumny `array_row` i `array_col` to numer wiersza i kolumny plamki w siatce plamek.
+
+Obraz to macierz indeksowana [wiersz, kolumna], z początkiem w lewym górnym rogu i wierszami rosnącymi w dół. Według dokumentacji Space Ranger wiersz to y, a kolumna to x, więc para (`pxl_row_in_fullres`, `pxl_col_in_fullres`) to (y, x). scanpy 1.9 zapisuje te same punkty w `obsm["spatial"]` w kolejności (x, y). Wykres z osią y skierowaną w górę odbija tkankę w pionie. Zamiana kolejności współrzędnych odbija ją względem przekątnej. W obu przypadkach tkanka ma poprawny kształt, tylko inne położenie, więc błąd widać dopiero po nałożeniu punktów na zdjęcie.
+
+<Figure caption="Te same punkty w trzech układach. Pasek nabłonka leży przy górnej krawędzi obrazu, a kółko oznacza jedną plamkę.">
+  <SpatialCoords />
+</Figure>
+
+Zdjęcie łączy się z punktami pomiaru przez <T id="rejestracja-obrazu">rejestrację</T>, czyli dopasowanie przekształcenia, które przenosi współrzędne jednego układu na drugi. Gdy zdjęcie i pomiar pochodzą z tego samego skrawka, wystarcza przekształcenie afiniczne (przesunięcie, obrót, skala, czasem odbicie) wyznaczone z kilku punktów orientacyjnych. Sąsiedni skrawek ma inne przekroje komórek i bywa rozciągnięty albo zagięty. Dopasowuje się go przekształceniem nieliniowym i nigdy nie pasuje komórka w komórkę.
+
+## Co się liczy z danych przestrzennych
+
+<T id="dekonwolucja">Dekonwolucja</T> szacuje udział typów komórek w każdej plamce. Metody takie jak cell2location i RCTD potrzebują referencji, czyli profili typów z danych jednokomórkowych tej samej tkanki. cell2location to model bayesowski (Kleshchevnikov i in. 2022). RCTD dodatkowo modeluje różnice w wychwycie genów między platformami (Cable i in. 2022). W porównaniu 16 metod na 45 parach zbiorów danych najlepiej wypadły cell2location, SpatialDWLS i RCTD (Li i in. 2022). Metoda oparta na referencji nie nazwie typu, którego w niej nie ma; jego RNA może przypisać typom podobnym. Istnieją też metody bez referencji, na przykład STdeconvolve, które uczą się profili z samych mieszanin. Rozpoznanie, jakim typom komórek odpowiadają te profile, wymaga osobnej interpretacji (Miller i in. 2022).
+
+<T id="gen-zmienny-przestrzennie">Gen zmienny przestrzennie</T> ma podobną <T id="ekspresja">ekspresję</T> w sąsiednich punktach. SpatialDE testuje to procesem gaussowskim (Svensson i in. 2018), a Squidpy liczy między innymi statystykę I Morana (Palla i in. 2022). Na taką listę trafiają przede wszystkim markery dużych obszarów tkanki, więc lista w dużej części powtarza mapę typów komórek.
+
+Analiza sąsiedztwa liczy dla każdej komórki typy sąsiadów w zadanym promieniu albo wśród k najbliższych. Grupowanie tych składów daje <T id="nisza-komorkowa">nisze</T>, czyli powtarzające się zestawy sąsiadujących typów (Schürch i in. 2020). Test wzbogacenia sąsiedztwa porównuje liczbę par typów z rozkładem po losowym przetasowaniu etykiet (Palla i in. 2022). Pary <T id="ligand">ligand</T>–<T id="receptor">receptor</T> w sąsiednich komórkach pozostają hipotezami (<Ch slug="bialka">rozdział</Ch>).
+
+Kolejne <T id="skrawki-seryjne">skrawki seryjne</T> z jednego bloku można ułożyć w stos i odtworzyć tkankę w trzech wymiarach. PASTE dopasowuje sąsiednie skrawki transportem optymalnym, który bierze pod uwagę podobieństwo ekspresji i odległości między punktami (Zeira i in. 2022).
+
+Panele metod obrazowych zawierają <T id="sonda-negatywna">sondy negatywne</T> i słowa kodowe nieprzypisane do żadnego genu. W MERFISH Chen i współpracownicy (2015) zostawili 10 ze 140 słów kodowych jako kontrolę. W danych Xenium sondy negatywne dały 0,026 % zliczeń (Janesick i in. 2023). Gen z liczbą cząsteczek bliską kontrolom nie został wykryty.
+
+## Jak to wygląda w danych
+
+- **Visium.** Macierz `filtered_feature_bc_matrix.h5` i folder `spatial/` z plikami `tissue_positions.csv`, `scalefactors_json.json`, `tissue_hires_image.png` i `tissue_lowres_image.png`. Kolumna `in_tissue` mówi, czy plamka leży pod tkanką. Visium HD zapisuje położenia w `tissue_positions.parquet`; dla kwadratów 2 µm ten plik ma około 11,2 miliona wierszy.
+- **Plamki poza tkanką.** Mają niezerowe zliczenia z RNA przesuniętego w bok.
+- **Suma UMI na punkt.** Zależy od tego, ile komórek i ile cytoplazmy leży nad punktem. Bez <T id="normalizacja">normalizacji</T> grupowanie punktów dzieli tkankę według gęstości komórek.
+- **Xenium.** `transcripts.parquet` z cząsteczkami i ich jakością `qv` w skali <T id="phred">Phred</T> (domyślny próg 20), `cells.parquet`, `cell_boundaries.parquet`, `nucleus_boundaries.parquet` i macierz komórki × geny. Cząsteczki leżące poza obrysami komórek nie trafiają do macierzy.
+- **Klastry plamek.** Grupy plamek o podobnym profilu wyznaczają obszary tkanki o podobnym składzie. Każdy taki obszar mieści kilka typów komórek.
+
+## Na co uważać
+
+- Nałóż punkty na zdjęcie, zanim zaczniesz analizę. Jeśli wzór nie pasuje do tkanki, sprawdź kolejność współrzędnych i kierunek osi y.
+- Licz odległości w mikrometrach. Promień sąsiedztwa podany w pikselach zmienia się razem z rozdzielczością zdjęcia.
+- Zero dla genu spoza panelu nic nie mówi o jego ekspresji. Normalizacja przez sumę zliczeń w panelu kilkuset genów zależy od tego, które geny do panelu wybrano.
+- Komórkę z markerami dwóch typów w danych obrazowych najpierw sprawdź na obrazie: czy cząsteczki drugiego typu leżą przy granicy z sąsiadem.
+- W metodach z wychwytem poli(A) policz w każdym punkcie udział odczytów z rRNA i z genów mitochondrialnych.
+- Sąsiednie skrawki przecinają komórki w innych miejscach. Porównuj je na poziomie obszarów tkanki.
+
+## Źródła
+
+<div class="sources">
+
+1. Ståhl P. L. i in. Visualization and analysis of gene expression in tissue sections by spatial transcriptomics. *Science* 353, 78–82 (2016). [doi:10.1126/science.aaf2403](https://doi.org/10.1126/science.aaf2403)
+2. 10x Genomics. Visium HD Spatial Applications Performance. Nota techniczna CG000686 Rev B (2025). [cdn.10xgenomics.com](https://cdn.10xgenomics.com/image/upload/v1758134784/support-documents/CG000686_VisiumHDSpatialApplicationsPerformance_TechnicalNote_RevB.pdf)
+3. Oliveira M. F. de i in. High-definition spatial transcriptomic profiling of immune cell populations in colorectal cancer. *Nature Genetics* 57, 1512–1523 (2025). [doi:10.1038/s41588-025-02193-3](https://doi.org/10.1038/s41588-025-02193-3)
+4. Rodriques S. G. i in. Slide-seq: A scalable technology for measuring genome-wide expression at high spatial resolution. *Science* 363, 1463–1467 (2019). [doi:10.1126/science.aaw1219](https://doi.org/10.1126/science.aaw1219)
+5. Stickels R. R. i in. Highly sensitive spatial transcriptomics at near-cellular resolution with Slide-seqV2. *Nature Biotechnology* 39, 313–319 (2021). [doi:10.1038/s41587-020-0739-1](https://doi.org/10.1038/s41587-020-0739-1)
+6. Chen A. i in. Spatiotemporal transcriptomic atlas of mouse organogenesis using DNA nanoball-patterned arrays. *Cell* 185, 1777–1792 (2022). [doi:10.1016/j.cell.2022.04.003](https://doi.org/10.1016/j.cell.2022.04.003)
+7. Schott M. i in. Open-ST: High-resolution spatial transcriptomics in 3D. *Cell* 187, 3953–3972 (2024). [doi:10.1016/j.cell.2024.05.055](https://doi.org/10.1016/j.cell.2024.05.055)
+8. Liu Y. i in. High-spatial-resolution multi-omics sequencing via deterministic barcoding in tissue. *Cell* 183, 1665–1681 (2020). [doi:10.1016/j.cell.2020.10.026](https://doi.org/10.1016/j.cell.2020.10.026)
+9. Raj A. i in. Imaging individual mRNA molecules using multiple singly labeled probes. *Nature Methods* 5, 877–879 (2008). [doi:10.1038/nmeth.1253](https://doi.org/10.1038/nmeth.1253)
+10. Chen K. H. i in. Spatially resolved, highly multiplexed RNA profiling in single cells. *Science* 348, aaa6090 (2015). [doi:10.1126/science.aaa6090](https://doi.org/10.1126/science.aaa6090)
+11. Janesick A. i in. High resolution mapping of the tumor microenvironment using integrated single-cell, spatial and in situ analysis. *Nature Communications* 14, 8353 (2023). [doi:10.1038/s41467-023-43458-x](https://doi.org/10.1038/s41467-023-43458-x)
+12. He S. i in. High-plex imaging of RNA and proteins at subcellular resolution in fixed tissue by spatial molecular imaging. *Nature Biotechnology* 40, 1794–1806 (2022). [doi:10.1038/s41587-022-01483-z](https://doi.org/10.1038/s41587-022-01483-z)
+13. Polański K. i in. Bin2cell reconstructs cells from high resolution Visium HD data. *Bioinformatics* 40, btae546 (2024). [doi:10.1093/bioinformatics/btae546](https://doi.org/10.1093/bioinformatics/btae546)
+14. Stringer C. i in. Cellpose: a generalist algorithm for cellular segmentation. *Nature Methods* 18, 100–106 (2021). [doi:10.1038/s41592-020-01018-x](https://doi.org/10.1038/s41592-020-01018-x)
+15. 10x Genomics. Xenium Onboard Analysis: Cell segmentation. Dokumentacja oprogramowania (2024). [10xgenomics.com](https://www.10xgenomics.com/support/software/xenium-onboard-analysis/latest/algorithms-overview/segmentation)
+16. Petukhov V. i in. Cell segmentation in imaging-based spatial transcriptomics. *Nature Biotechnology* 40, 345–354 (2022). [doi:10.1038/s41587-021-01044-w](https://doi.org/10.1038/s41587-021-01044-w)
+17. Jones D. C. i in. Cell simulation as cell segmentation. *Nature Methods* 22, 1331–1342 (2025). [doi:10.1038/s41592-025-02697-0](https://doi.org/10.1038/s41592-025-02697-0)
+18. 10x Genomics. Space Ranger: Spatial outputs. Dokumentacja oprogramowania. [10xgenomics.com](https://www.10xgenomics.com/support/software/space-ranger/latest/analysis/outputs/spatial-outputs)
+19. 10x Genomics. Xenium Onboard Analysis: Understanding outputs. Dokumentacja oprogramowania. [10xgenomics.com](https://www.10xgenomics.com/support/software/xenium-onboard-analysis/latest/analysis/xoa-output-understanding-outputs)
+20. Kleshchevnikov V. i in. Cell2location maps fine-grained cell types in spatial transcriptomics. *Nature Biotechnology* 40, 661–671 (2022). [doi:10.1038/s41587-021-01139-4](https://doi.org/10.1038/s41587-021-01139-4)
+21. Cable D. M. i in. Robust decomposition of cell type mixtures in spatial transcriptomics. *Nature Biotechnology* 40, 517–526 (2022). [doi:10.1038/s41587-021-00830-w](https://doi.org/10.1038/s41587-021-00830-w)
+22. Li B. i in. Benchmarking spatial and single-cell transcriptomics integration methods for transcript distribution prediction and cell type deconvolution. *Nature Methods* 19, 662–670 (2022). [doi:10.1038/s41592-022-01480-9](https://doi.org/10.1038/s41592-022-01480-9)
+23. Svensson V., Teichmann S. A., Stegle O. SpatialDE: identification of spatially variable genes. *Nature Methods* 15, 343–346 (2018). [doi:10.1038/nmeth.4636](https://doi.org/10.1038/nmeth.4636)
+24. Palla G. i in. Squidpy: a scalable framework for spatial omics analysis. *Nature Methods* 19, 171–178 (2022). [doi:10.1038/s41592-021-01358-2](https://doi.org/10.1038/s41592-021-01358-2)
+25. Schürch C. M. i in. Coordinated cellular neighborhoods orchestrate antitumoral immunity at the colorectal cancer invasive front. *Cell* 182, 1341–1359 (2020). [doi:10.1016/j.cell.2020.07.005](https://doi.org/10.1016/j.cell.2020.07.005)
+26. Zeira R. i in. Alignment and integration of spatial transcriptomics data. *Nature Methods* 19, 567–575 (2022). [doi:10.1038/s41592-022-01459-6](https://doi.org/10.1038/s41592-022-01459-6)
+27. Moses L., Pachter L. Museum of spatial transcriptomics. *Nature Methods* 19, 534–546 (2022). [doi:10.1038/s41592-022-01409-2](https://doi.org/10.1038/s41592-022-01409-2)
+28. Miller B. F. i in. Reference-free cell type deconvolution of multi-cellular pixel-resolution spatially resolved transcriptomics data. *Nature Communications* 13, 2339 (2022). [doi:10.1038/s41467-022-30033-z](https://doi.org/10.1038/s41467-022-30033-z)
+29. 10x Genomics. Introduction to Visium HD Downstream Analysis (2025). [10xgenomics.com](https://www.10xgenomics.com/analysis-guides/visium-hd-downstream-analysis)
+
+</div>

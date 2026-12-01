@@ -1,0 +1,115 @@
+---
+// Family tree of immune cells with RNA marker genes. Innate cells on the left,
+// adaptive (T and B lymphocytes) on the right. Markers mostly from the Azimuth
+// PBMC and bone marrow references; mregDC genes from Maier et al. 2020;
+// neutrophil genes from the 10x Genomics note CG000444.
+import { ink, arrowHead, cubic, type Pt } from '../../lib/sketch';
+import { cellGlyph, type CellKind } from '../../lib/komorki';
+import type { Shape } from '../../lib/shapes';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Typy komórek odpornościowych i ich geny markerowe' } = Astro.props;
+type Fam = { name: string; genes?: string; kind: CellKind; leaves: [string, string][] };
+const innate: Fam[] = [
+  { name: 'monocyty i makrofagi', kind: 'monocyte', leaves: [
+    ['monocyty klasyczne', 'CD14, LYZ, S100A8, VCAN'],
+    ['monocyty nieklasyczne', 'FCGR3A, MS4A7, CDKN1C'],
+    ['makrofagi (tkanki)', 'C1QA, C1QB, APOE'],
+  ] },
+  { name: 'komórki dendrytyczne', kind: 'dc', leaves: [
+    ['cDC1', 'CLEC9A, XCR1, CADM1'],
+    ['cDC2', 'CD1C, FCER1A, CLEC10A'],
+    ['pDC', 'LILRA4, IL3RA, SERPINF1'],
+    ['mregDC (stan, tkanki)', 'CCR7, CD40, CD274, CD200'],
+  ] },
+  { name: 'granulocyty', kind: 'neutrophil', leaves: [
+    ['neutrofile', 'FCGR3B, S100A8, S100A9'],
+    ['eozynofile, bazofile', 'CLC, HDC, MS4A2, CPA3'],
+  ] },
+  { name: 'komórki NK', kind: 'nk', leaves: [
+    ['NK CD56dim', 'GNLY, NKG7, GZMB, PRF1'],
+    ['NK CD56bright', 'NCAM1, XCL1, SPINK2'],
+  ] },
+];
+const adaptive: Fam[] = [
+  { name: 'limfocyty T', genes: 'CD3D, CD3E', kind: 'tcell', leaves: [
+    ['CD4 naiwne', 'CCR7, TCF7, LEF1'],
+    ['CD4 pamięci', 'IL7R, LTB'],
+    ['Treg', 'FOXP3, IL2RA, CTLA4'],
+    ['CD8 naiwne', 'CD8B, CCR7, LEF1'],
+    ['CD8 pamięci efektorowej', 'CCL5, GZMH, GZMK, NKG7'],
+    ['MAIT', 'SLC4A10, KLRB1, GZMK'],
+    ['T γδ', 'TRDC, TRGC1, TRDV2'],
+  ] },
+  { name: 'limfocyty B', genes: 'MS4A1, CD79A', kind: 'bcell', leaves: [
+    ['naiwne', 'IGHM, IGHD, TCL1A'],
+    ['pamięci', 'AIM2, BANK1'],
+    ['komórki plazmatyczne', 'MZB1, XBP1, TNFRSF17'],
+  ] },
+];
+const W = 860;
+const famH = 40;
+const leafH = 23;
+const famGap = 12;
+const top = 104;
+type Placed = { f: Fam; x: number; y: number; leafY: number[] };
+function place(fams: Fam[], x: number): Placed[] {
+  let y = top;
+  return fams.map((f) => {
+    const p: Placed = { f, x, y, leafY: [] };
+    let ly = y + famH - 4;
+    f.leaves.forEach(() => {
+      ly += leafH;
+      p.leafY.push(ly);
+    });
+    y = ly + famGap + 8;
+    return p;
+  });
+}
+const colL = 18;
+const colR = 448;
+const pl = [...place(innate, colL), ...place(adaptive, colR)];
+const H = Math.max(...pl.map((p) => p.leafY[p.leafY.length - 1])) + 20;
+const glyphs: Shape[] = [];
+const strokes: string[] = [];
+pl.forEach((p, i) => {
+  const gx = p.x + 18;
+  const gy = p.y + 14;
+  glyphs.push(...cellGlyph(p.f.kind, gx, gy, p.f.kind === 'dc' ? 12 : 14, `it-g${i}`));
+  const last = p.leafY[p.leafY.length - 1] - 4;
+  strokes.push(ink([[gx, gy + 18], [gx, last]], { size: 1.3, seed: `it-s${i}`, amp: 0.3, taper: 1 }));
+  p.leafY.forEach((ly, k) => strokes.push(ink([[gx, ly - 4], [gx + 22, ly - 4]], { size: 1.2, seed: `it-b${i}${k}`, amp: 0.2, taper: 1 })));
+});
+// root and the two branches
+const root: Pt = [W / 2, 30];
+const heads: string[] = [];
+for (const [x, seed] of [[colL + 18, 'it-rl'], [colR + 18, 'it-rr']] as [number, string][]) {
+  const pts = cubic([root[0] + (x < root[0] ? -40 : 40), root[1] + 8], [x + (x < root[0] ? 90 : -90), root[1] + 10], [x, 60], [x, top - 26], 30);
+  strokes.push(ink(pts, { size: 1.6, seed, amp: 0.5, taper: 2 }));
+  arrowHead(pts, 8).forEach((h, k) => heads.push(ink(h, { size: 1.4, seed: `${seed}h${k}`, amp: 0.1, taper: 1 })));
+}
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <text class="lbl-b" x={root[0]} y={root[1]} text-anchor="middle">leukocyty</text>
+  <text class="lbl-s" x={root[0]} y={root[1] + 15} text-anchor="middle" font-style="italic">PTPRC</text>
+  {strokes.map((d) => <path d={d} fill="var(--ink-3)" />)}
+  {heads.map((d) => <path d={d} fill="var(--ink-3)" />)}
+  <text class="hand" x={colL + 34} y={top - 36}>odporność wrodzona</text>
+  <text class="hand" x={colR + 34} y={top - 36}>odporność nabyta</text>
+  {glyphs.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  {pl.map((p) => (
+    <g>
+      <text class="lbl-b" x={p.x + 42} y={p.y + 14}>{p.f.name}</text>
+      {p.f.genes && <text class="lbl-s" x={p.x + 42} y={p.y + 29} font-style="italic">{p.f.genes}</text>}
+      {p.leafY.map((ly, k) => (
+        <g>
+          <text class="lbl" x={p.x + 46} y={ly}>{p.f.leaves[k][0]}</text>
+          <text class="lbl-s" x={p.x + 212} y={ly} font-style="italic">{p.f.leaves[k][1]}</text>
+        </g>
+      ))}
+    </g>
+  ))}
+</svg>

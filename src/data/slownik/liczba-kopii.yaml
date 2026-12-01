@@ -1,0 +1,47 @@
+# ---------- rozdział: Liczba kopii i klony ----------
+
+aneuploidia:
+  termin: "aneuploidia"
+  ang: "aneuploidy"
+  krotko: "Brak albo nadmiar całego chromosomu lub jego ramienia, np. trzy kopie chromosomu 21. Rzadka u zdrowych ludzi, częsta w nowotworach."
+  zobacz: [zmiana-liczby-kopii]
+
+amplifikacja-genu:
+  termin: "amplifikacja (genu)"
+  ang: "gene amplification"
+  krotko: "Wiele dodatkowych kopii krótkiego odcinka DNA, np. kilkanaście kopii genu ERBB2 w części raków piersi. Komórka ma wtedy dużo więcej RNA i białka tego genu."
+  zobacz: [zmiana-liczby-kopii]
+
+utrata-heterozygotycznosci:
+  termin: "utrata heterozygotyczności (LOH)"
+  ang: "loss of heterozygosity"
+  krotko: "Stan, w którym komórka ma w odcinku genomu allele tylko z jednego chromosomu pary. Może iść w parze z utratą kopii albo z podwojeniem pozostałej kopii (bez zmiany liczby kopii)."
+  zobacz: [heterozygota]
+
+udzial-allelu-b:
+  termin: "udział allelu B (BAF)"
+  ang: "B-allele frequency"
+  krotko: "Odsetek odczytów z jednym, umownie wybranym allelem (B) w miejscu, które w prawidłowym DNA osoby jest heterozygotyczne. Przy dwóch kopiach 0,5, przy trzech 1/3 albo 2/3."
+  zobacz: [udzial-allelu]
+
+czystosc-guza:
+  termin: "czystość guza"
+  ang: "tumour purity"
+  krotko: "Odsetek komórek nowotworu w próbce guza. Resztę stanowią komórki prawidłowe: odpornościowe, tkanki łącznej, naczyń."
+
+ploidia:
+  termin: "ploidia"
+  ang: "ploidy"
+  krotko: "Średnia liczba kopii genomu w komórce. Komórki ciała mają 2, komórki nowotworu często około 3 albo 4 po podwojeniu genomu."
+
+klon-zalozycielski:
+  termin: "klon założycielski"
+  ang: "founding clone, truncal clone"
+  krotko: "Pierwszy klon nowotworu. Jego zmiany ma każda komórka guza."
+  zobacz: [klon, podklon]
+
+podklon:
+  termin: "podklon"
+  ang: "subclone"
+  krotko: "Część komórek nowotworu, która ma dodatkowe zmiany ponad zmiany klonu założycielskiego."
+  zobacz: [klon]

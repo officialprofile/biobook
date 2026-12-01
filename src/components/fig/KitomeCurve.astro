@@ -1,0 +1,49 @@
+---
+// Simple model: every tube gets the same amount of DNA from the reagents, c.
+// With sample DNA x, the share of reads from reagent DNA is c / (c + x).
+// Points mark a ten-fold dilution series of the sample. No data.
+import { Pen, type Pt } from '../../lib/biblio';
+import { circle } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Udział odczytów z DNA odczynników w zależności od ilości DNA próbki (model)' } = Astro.props;
+const H = 300;
+const L = 90;
+const R = 620;
+const T = 24;
+const B = 236;
+const lo = -2;
+const hi = 4;
+const X = (ratio: number) => L + ((Math.log10(ratio) - lo) / (hi - lo)) * (R - L);
+const Y = (share: number) => B - share * (B - T);
+const f = (ratio: number) => 1 / (1 + ratio);
+const p = new Pen('kit');
+const curve: Pt[] = [];
+for (let e = lo; e <= hi + 1e-9; e += 0.05) curve.push([X(10 ** e), Y(f(10 ** e))]);
+p.line([[L, T - 6], [L, B], [R + 6, B]], 'var(--ink-2)', 1.4, { amp: 0.2, taper: 0.5 });
+p.line(curve, 'var(--accent)', 2.8, { amp: 0.4, taper: 1 });
+const dil = [10000, 1000, 100, 10, 1, 0.1];
+for (const d of dil) {
+  p.fill(circle(X(d), Y(f(d)), 5.5), 'var(--accent-soft)', { amp: 0.2, shift: [0.8, 0.8] });
+  p.outline(circle(X(d), Y(f(d)), 5.5), 1.3);
+}
+p.arrow([[X(1) + 70, Y(0.5) - 26], [X(1) + 30, Y(0.5) - 12], [X(1) + 9, Y(0.5) - 3]], 'var(--ink-2)', 1.3, 6);
+const xt = [0.01, 0.1, 1, 10, 100, 1000, 10000];
+const yt = [0, 0.25, 0.5, 0.75, 1];
+const pct = (v: number) => `${Math.round(v * 100)} %`;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {xt.map((u) => <line x1={X(u)} x2={X(u)} y1={T} y2={B} stroke="var(--rule)" stroke-width="1" />)}
+  {yt.map((v) => <line x1={L} x2={R} y1={Y(v)} y2={Y(v)} stroke="var(--rule)" stroke-width="1" />)}
+  {p.out.map((sh) => <path d={sh.d} fill={sh.fill} opacity={sh.op} />)}
+  {xt.map((u) => <text class="lbl-s" x={X(u)} y={B + 16} text-anchor="middle">{u.toLocaleString('pl-PL')}</text>)}
+  {yt.map((v) => <text class="lbl-s" x={L - 8} y={Y(v) + 4} text-anchor="end">{pct(v)}</text>)}
+  <text class="lbl-s" x={(L + R) / 2} y={B + 38} text-anchor="middle">DNA próbki / DNA z odczynników</text>
+  <text class="lbl-s" x="26" y={(T + B) / 2} text-anchor="middle" transform={`rotate(-90 26 ${(T + B) / 2})`}>odczyty z DNA odczynników</text>
+  <text class="hand" x={X(1) + 74} y={Y(0.5) - 26}>tyle samo DNA: połowa odczytów</text>
+  <text class="hand" x={X(1000)} y={Y(0.18)} text-anchor="middle">kolejne rozcieńczenia próbki</text>
+</svg>

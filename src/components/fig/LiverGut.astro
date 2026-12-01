@@ -1,0 +1,112 @@
+---
+// Two tissues with built-in spatial gradients. Left: a liver lobule, blood
+// flowing from the portal triads at the corners to the central vein; hepatocytes
+// change their genes along the way (zonation, landmark genes of Halpern et al. 2017,
+// mouse). Right: the small intestine, stem cells at the bottom of the crypt, cells
+// moving up the villus and shed at its tip.
+import { Pen, oval } from '../../lib/uklady';
+import { spline, rng, ellipse, type Pt } from '../../lib/sketch';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Zrazik wątroby i krypta z kosmkiem jelita' } = Astro.props;
+const W = 680;
+const H = 300;
+const p = new Pen('lg');
+const r = rng('livergut');
+const f = (v: number) => (Math.round(v * 10) / 10).toString();
+
+// ---------- liver lobule ----------
+const cx = 150;
+const cy = 140;
+const R = 104;
+const corner = (k: number): Pt => [cx + Math.cos((k * Math.PI) / 3) * R, cy + Math.sin((k * Math.PI) / 3) * R];
+const hex = [0, 1, 2, 3, 4, 5, 0].map(corner);
+p.fill(hex, 'var(--paper-deep)', undefined, [0, 0], 0.4);
+// hepatocyte plates along 12 rays, coloured by position
+const zone = (t: number) => (t > 0.66 ? 'var(--sage)' : t > 0.36 ? 'var(--oat)' : 'var(--clay)');
+for (let k = 0; k < 12; k++) {
+  const a = (k * Math.PI) / 6;
+  const maxd = k % 2 === 0 ? R - 18 : R * Math.cos(Math.PI / 6) - 8;
+  for (let d = 22; d <= maxd; d += 10.5) {
+    const t = d / (R - 18);
+    p.raw(`<circle cx="${f(cx + Math.cos(a) * d)}" cy="${f(cy + Math.sin(a) * d)}" r="${f(4.2 + t * 0.8)}" fill="${zone(t)}" stroke="var(--ink-2)" stroke-width=".6"/>`);
+  }
+}
+p.line(hex, 1.2, 'var(--ink-3)', 0.6, 1);
+// blood flow arrows on two rays
+[Math.PI / 6 + 0.26, (7 * Math.PI) / 6 + 0.26].forEach((a) => {
+  const from: Pt = [cx + Math.cos(a) * 88, cy + Math.sin(a) * 88];
+  const to: Pt = [cx + Math.cos(a) * 30, cy + Math.sin(a) * 30];
+  p.arrow([from, to], 1.4, 'var(--accent)', 7);
+});
+// central vein and portal triads
+p.shape(oval(cx, cy, 13, 13), 'var(--denim)', 1.6);
+for (let k = 0; k < 6; k++) {
+  const [x, y] = corner(k);
+  p.shape(oval(x, y, 7, 6), 'var(--denim)', 1.2);
+  p.shape(oval(x + 8, y - 5, 3.5, 3.5), 'var(--terra)', 0.9);
+  p.shape(oval(x + 7, y + 6, 3, 3), 'var(--mustard)', 0.9);
+}
+// labels: periportal corner and central vein
+const pc = corner(4);
+p.line(spline([[pc[0] - 10, 26], [pc[0] - 6, 34], [pc[0] - 2, pc[1] - 8]], false, 8), 1, 'var(--ink-3)', 0.3, 1);
+p.text(pc[0] - 14, 22, [{ t: 'przestrzeń wrotna', b: true }, '  ', { t: 'Ass1, Cyp2f2', i: true }], 'lbl');
+p.line(spline([[cx + 20, 266], [cx + 8, 210], [cx + 3, cy + 14]], false, 8), 1, 'var(--ink-3)', 0.3, 1);
+p.text(cx + 24, 280, [{ t: 'żyła centralna', b: true }, '  ', { t: 'Glul, Cyp2e1', i: true }], 'lbl', 'middle');
+
+// ---------- small intestine: villus and crypt ----------
+const vx = 396; // villus centre
+const base = 196;
+const outline: Pt[] = spline([[vx - 32, base], [vx - 30, 120], [vx - 26, 60], [vx, 34], [vx + 26, 60], [vx + 30, 120], [vx + 32, base]], false, 14);
+const crypt: Pt[] = spline([[vx + 72, base], [vx + 70, 232], [vx + 82, 262], [vx + 98, 262], [vx + 110, 232], [vx + 108, base]], false, 14);
+p.fill([[vx - 70, base], [vx + 150, base], [vx + 150, 284], [vx - 70, 284], [vx - 70, base]], 'var(--rose)', 0.55, [0, 0], 0.4);
+p.fill(outline, 'var(--rose)', 0.55, [0, 0], 0.4);
+p.fill(crypt, 'var(--paper)', undefined, [0, 0], 0.2);
+// epithelial cells along the outline, columnar, normal to the surface
+const lining = (pts: Pt[], seed: string, pick: (i: number, t: number) => string) => {
+  const step = 9.5;
+  let acc = 0;
+  let i = 0;
+  for (let k = 1; k < pts.length; k++) {
+    const [ax, ay] = pts[k - 1];
+    const [bx, by] = pts[k];
+    const d = Math.hypot(bx - ax, by - ay);
+    acc += d;
+    if (acc < step) continue;
+    acc = 0;
+    const ang = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
+    const t = k / (pts.length - 1);
+    const fill = pick(i++, t);
+    p.raw(`<ellipse cx="${f(bx)}" cy="${f(by)}" rx="4.6" ry="8.5" transform="rotate(${f(ang)} ${f(bx)} ${f(by)})" fill="${fill}" stroke="var(--ink-2)" stroke-width=".7"/>`);
+  }
+};
+lining(outline, 'v', (i) => (i % 7 === 3 ? 'var(--paper)' : 'var(--sky)'));
+lining(crypt, 'c', (i, t) => (t > 0.38 && t < 0.62 ? (i % 2 ? 'var(--mustard)' : 'var(--lav)') : t > 0.25 && t < 0.75 ? 'var(--lav)' : 'var(--sky)'));
+p.line(outline, 1.4, 'var(--ink)', 0.4, 2);
+p.line(crypt, 1.4, 'var(--ink)', 0.4, 2);
+p.line([[vx + 32, base], [vx + 72, base]], 1.4, 'var(--ink)', 0.3, 1);
+p.line([[vx + 108, base], [vx + 150, base]], 1.4, 'var(--ink)', 0.3, 1);
+p.line([[vx - 70, base], [vx - 32, base]], 1.4, 'var(--ink)', 0.3, 1);
+// a cell shed from the tip; movement up the villus
+p.raw(`<ellipse cx="${f(vx + 12)}" cy="18" rx="4.6" ry="8" transform="rotate(30 ${f(vx + 12)} 18)" fill="var(--sky)" stroke="var(--ink-2)" stroke-width=".7" opacity=".7"/>`);
+p.arrow(spline([[vx + 96, 226], [vx + 70, 212], [vx + 48, 170], [vx + 46, 110]], false, 10), 1.5, 'var(--accent)', 7);
+p.text(vx + 54, 150, '4–5 dni', 'hand', 'start', 'font-size="18"');
+p.text(vx, 222, 'kosmek', 'lbl-b', 'middle');
+p.text(vx + 90, 286, 'krypta', 'lbl-b', 'middle');
+// labels on the right
+const lab = (y: number, name: string, genes: string, to: Pt) => {
+  p.line(spline([[532, y - 4], [520, y - 4], [to[0] + 8, to[1]], to], false, 6), 1, 'var(--ink-3)', 0.3, 1);
+  p.text(536, y, { t: name, b: true }, 'lbl');
+  if (genes) p.text(536, y + 15, { t: genes, i: true }, 'lbl');
+};
+lab(72, 'enterocyt', 'Fabp1', [vx + 27, 70]);
+lab(112, 'komórka kubkowa', '', [vx + 31, 108]);
+lab(214, 'komórka Panetha', 'Lyz1', [vx + 85, 256]);
+lab(250, 'komórka macierzysta', 'Lgr5', [vx + 102, 248]);
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={p.out()} />
+</svg>

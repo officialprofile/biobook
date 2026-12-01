@@ -1,0 +1,110 @@
+---
+// Sketch of the human mtDNA tree: a handful of major haplogroups as a
+// cladogram (topology after PhyloTree, van Oven and Kayser 2009). Branch
+// lengths are not to scale. African L branches in one colour, branches that
+// left Africa (M and N from L3) in another; rCRS marked on H.
+import { ink, blob, roundRect, arrowHead, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Szkic drzewa haplogrup mtDNA' } = Astro.props;
+type Node = { name?: string; kids?: Node[]; out?: boolean; mark?: string };
+const tree: Node = {
+  kids: [
+    { name: 'L0' },
+    {
+      kids: [
+        { name: 'L1' },
+        {
+          kids: [
+            { name: 'L2' },
+            {
+              name: 'L3',
+              kids: [
+                { name: 'M', out: true, kids: [{ name: 'D', out: true }, { name: 'C', out: true }, { name: 'G', out: true }] },
+                {
+                  name: 'N',
+                  out: true,
+                  kids: [
+                    { name: 'A', out: true },
+                    { name: 'X', out: true },
+                    {
+                      name: 'R',
+                      out: true,
+                      kids: [
+                        { name: 'B', out: true },
+                        { name: 'F', out: true },
+                        { name: 'J', out: true },
+                        { name: 'T', out: true },
+                        { name: 'U', out: true, kids: [{ name: 'K', out: true }, { name: 'U5', out: true }] },
+                        { name: 'HV', out: true, kids: [{ name: 'V', out: true }, { name: 'H', out: true, mark: 'tu leży rCRS (H2a2a1)' }] },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+const p = new Pen('hg');
+const x0 = 30;
+const dx = 56;
+const top = 24;
+const rowH = 19;
+let row = 0;
+const leaves: { x: number; y: number; n: Node }[] = [];
+const inner: { x: number; y: number; n: Node }[] = [];
+const depthMax = (n: Node): number => (n.kids ? 1 + Math.max(...n.kids.map(depthMax)) : 0);
+const D = depthMax(tree);
+const xLeaf = x0 + D * dx;
+function layout(n: Node, depth: number): number {
+  const x = x0 + depth * dx;
+  if (!n.kids) {
+    const y = top + row++ * rowH;
+    leaves.push({ x: xLeaf, y, n });
+    return y;
+  }
+  const ys = n.kids.map((k) => layout(k, depth + 1));
+  const y = (ys[0] + ys[ys.length - 1]) / 2;
+  // vertical bar and horizontal branches to the children
+  p.line([[x, ys[0]], [x, ys[ys.length - 1]]], 'var(--ink)', 1.8, 0.4, 1);
+  n.kids.forEach((k, i) => {
+    const kx = k.kids ? x + dx : xLeaf;
+    p.line([[x, ys[i]], [kx, ys[i]]], k.out ? 'var(--terra)' : 'var(--ink)', k.out ? 2.2 : 1.8, 0.4, 1);
+  });
+  if (n.name) inner.push({ x, y, n });
+  return y;
+}
+const rootY = layout(tree, 0);
+p.line([[x0 - 20, rootY], [x0, rootY]], 'var(--ink)', 1.8, 0.4, 1);
+const H = top + row * rowH + 12;
+const labelW = 30;
+leaves.forEach((l) => p.fill(roundRect(l.x + 4, l.y - 9, labelW, 18, 5), l.n.out ? 'var(--clay)' : 'var(--sand)', 0.8, 0.4, [0, 0]));
+const hLeaf = leaves.find((l) => l.n.mark)!;
+const ra: Pt[] = [[34, rootY + 92], [22, rootY + 50], [x0 - 14, rootY + 6]];
+const rootArrow = [ink(ra, { size: 1.5, seed: 'hg-ra', amp: 0.4, taper: 2 }), ...arrowHead(ra, 8).map((h, i) => ink(h, { size: 1.4, seed: `hg-rah${i}`, amp: 0.1, taper: 1 }))];
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {leaves.map((l) => <text class="lbl-b" x={l.x + 4 + labelW / 2} y={l.y + 4.5} text-anchor="middle">{l.n.name}</text>)}
+  {inner.map((n) => (
+    <text class="lbl-s" x={n.x - 5} y={n.y - 5} text-anchor="end" stroke="var(--paper)" stroke-width="3" paint-order="stroke">{n.n.name}</text>
+  ))}
+  <text class="hand" x={hLeaf.x + labelW + 14} y={hLeaf.y + 6} fill="var(--accent)">{hLeaf.n.mark}</text>
+  <text class="hand" x="6" y={rootY + 112}>wspólna przodkini</text>
+  {rootArrow.map((d) => <path d={d} fill="var(--ink-2)" />)}
+  <g>
+    <path d={blob(roundRect(width - 170, top - 6, 22, 14, 4), { seed: 'hg-l1', amp: 0.3, shift: [0, 0] })} fill="var(--sand)" />
+    <text class="lbl-s" x={width - 142} y={top + 5}>gałęzie afrykańskie L</text>
+    <path d={blob(roundRect(width - 170, top + 18, 22, 14, 4), { seed: 'hg-l2', amp: 0.3, shift: [0, 0] })} fill="var(--clay)" />
+    <text class="lbl-s" x={width - 142} y={top + 29}>M i N: linie spoza Afryki</text>
+  </g>
+</svg>

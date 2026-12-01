@@ -1,0 +1,173 @@
+---
+lead: "Krew to najłatwiej dostępna tkanka człowieka i najczęściej badana metodami pojedynczych komórek. Sposób przygotowania próbki decyduje, które jej komórki trafią do danych, a najliczniejszy leukocyt, neutrofil, łatwo z nich znika."
+---
+import BloodSmear from '../../components/fig/BloodSmear.astro';
+import SampleTypes from '../../components/fig/SampleTypes.astro';
+import GranuleGenes from '../../components/fig/GranuleGenes.astro';
+
+W danych z <T id="pbmc">PBMC</T>, najczęściej badanych próbek krwi, prawie nie ma neutrofili, choć u zdrowego dorosłego stanowią 30–60 % <T id="leukocyt">leukocytów</T>. Usuwa je przygotowanie próbki. W nocie technicznej 10x Genomics leukocyty z całej krwi jednego dawcy trafiły do kropel bez wcześniejszego rozdzielania i <T id="neutrofil">neutrofile</T> stanowiły 83 % komórek.
+
+Nawet wtedy łatwo je zgubić. Neutrofil ma mało RNA, więc jego <T id="barkod-komorkowy">barkod</T> zbiera mniej cząsteczek niż barkody innych komórek. Program Cell Ranger z domyślnymi ustawieniami zaliczył większość neutrofili do <T id="pusta-kropla">pustych kropel</T>. Autorzy noty wymusili liczbę komórek i policzyli też odczyty z <T id="intron">intronów</T>, odcinków genu wycinanych z dojrzałego RNA. Mediana wykrytych <T id="gen">genów</T> na neutrofil wzrosła wtedy z 230 do 593.
+
+## Co pływa we krwi
+
+Dorosły człowiek ma 4–6 litrów krwi, około 8 % masy ciała. Odwirowana w probówce krew rozdziela się na warstwy. Na dnie leżą <T id="erytrocyt">erytrocyty</T>, a ich udział w objętości krwi to <T id="hematokryt">hematokryt</T>: u kobiet 37–47 %, u mężczyzn 42–52 %. Nad nimi leży cienki, białawy kożuszek z leukocytami, który zajmuje mniej niż 1 % objętości. Resztę wypełnia <T id="osocze">osocze</T>, woda z rozpuszczonymi białkami, solami i cukrem (Betts i in. 2022).
+
+Mężczyzna ma około 5,4 mln erytrocytów w mikrolitrze krwi, kobieta około 4,8 mln. Erytrocyt ma 7–8 µm średnicy, nie ma jądra, niesie około 300 mln cząsteczek <T id="hemoglobina">hemoglobiny</T> i żyje do 120 dni. Sender, Fuchs i Milo (2016) policzyli, że erytrocyty to 2,5 · 10¹³ z około 3 · 10¹³ komórek ciała, czyli ponad 80 %.
+
+<T id="plytka-krwi">Płytki krwi</T> mają 1–3 µm średnicy. Szpik wytwarza ich około 10¹¹ na dobę, a każda krąży 7–10 dni (Machlus i Italiano 2013). Biino i współpracownicy (2013) zaproponowali na podstawie badań 40 987 osób zakresy 141–362 tys. płytek w mikrolitrze dla dorosłych mężczyzn i 156–405 tys. dla kobiet.
+
+Leukocytów jest kilkaset razy mniej niż erytrocytów. Tabela podaje wartości z podręcznika klinicznego Harrisona; każde laboratorium szpitalne ma własne, podobne zakresy. Średnice pochodzą z podręcznika Betts i in. (2022).
+
+| Komórki | Średnio w µl | Zakres u 95 % zdrowych | Odsetek leukocytów | Średnica |
+|---|---|---|---|---|
+| neutrofile | 3650 | 1830–7250 | 30–60 % | 10–12 µm |
+| limfocyty | 2500 | 1500–4000 | 20–50 % | 6–14 µm |
+| monocyty | 430 | 200–950 | 2–10 % | 12–20 µm |
+| eozynofile | 150 | 0–700 | 0,3–5 % | 10–12 µm |
+| bazofile | 30 | 0–150 | 0,6–1,8 % | 8–10 µm |
+
+Kroplę krwi rozprowadza się cienko na szkiełku i barwi. Na takim <T id="rozmaz-krwi">rozmazie</T> komórki rozpoznaje się po kształcie jądra i kolorze ziarnistości. <T id="eozynofil">Eozynofile</T> mają ziarnistości barwiące się na pomarańczowo, z cząsteczkami toksycznymi dla pasożytów. <T id="bazofil">Bazofile</T> mają ciemnogranatowe ziarnistości z histaminą, która nasila stan zapalny, i heparyną, która hamuje krzepnięcie (Betts i in. 2022).
+
+<Figure caption="Komórki krwi narysowane w jednej skali, jak na rozmazie barwionym. Na jeden leukocyt przypada we krwi kilkaset erytrocytów.">
+  <BloodSmear />
+</Figure>
+
+Automatyczny analizator liczy komórki w mikrolitrze krwi i podaje odsetki typów leukocytów. Ten wynik to <T id="morfologia-krwi">morfologia krwi</T>. Rozróżnia neutrofile, limfocyty, monocyty, eozynofile i bazofile. <T id="limfocyt-t">Limfocyty T</T>, <T id="limfocyt-b">B</T> i <T id="komorka-nk">komórki NK</T> rozdziela dopiero pomiar białek albo RNA (<Ch slug="uklad-odpornosciowy">rozdział</Ch>).
+
+## Szpik kostny
+
+U dorosłego komórki krwi powstają w czerwonym <T id="szpik-kostny">szpiku</T> kości czaszki i miednicy, kręgów, mostka oraz górnych końców kości udowej i ramiennej (Betts i in. 2022). Drzewo typów, od <T id="hsc">krwiotwórczej komórki macierzystej</T> do dojrzałych komórek, opisuje <Ch slug="roznicowanie">rozdział</Ch> o różnicowaniu.
+
+Próbkę szpiku pobiera się igłą, zwykle z tylnego grzebienia kości biodrowej (Bain 2001). Zassany płyn to <T id="aspirat-szpiku">aspirat szpiku</T>: krew z domieszką komórek szpiku i drobnych grudek tkanki. Rozprowadza się go na szkiełku, barwi i liczy odsetki komórek, tak jak w rozmazie krwi.
+
+Szpik zdrowego człowieka wytwarza około 0,85 mld neutrofili na kilogram masy ciała na dobę, czyli około 60 mld przy wadze 70 kg (Dancey i in. 1976). <T id="megakariocyt">Megakariocyty</T>, z których odrywają się płytki, mają 50–100 µm średnicy, wiele kopii genomu w jednym jądrze i stanowią około 0,01 % komórek szpiku z jądrem (Machlus i Italiano 2013).
+
+Typy komórek szpiku różnią się ilością RNA. W atlasie szpiku Human Cell Atlas, z ponad 100 000 komórek ośmiu zdrowych dawców, komórki linii erytrocytów i megakariocytów miały średnio 1600–2100 wykrytych genów, a limfocyty T, B, komórki NK i neutrofile tylko 300–370 (Hay i in. 2018).
+
+## Próbki: co zostaje, co ginie
+
+Krew pobiera się do probówki z <T id="antykoagulant">antykoagulantem</T> (<Ch slug="od-organizmu-do-probowki">rozdział</Ch>). Dalej drogi się rozchodzą. Większość metod rozdziela komórki <T id="gradient-gestosci">wirowaniem w gradiencie gęstości</T>. Rozcieńczoną krew nawarstwia się na roztwór Ficoll o gęstości 1,077 g/ml i wiruje. Erytrocyty i granulocyty są gęstsze i opadają na dno, a komórki jednojądrzaste zostają na granicy warstw (Kleiveland 2015).
+
+- **Leukocyty z krwi pełnej.** Erytrocyty usuwa się <T id="liza">lizą</T>: bufor przez 10 minut w temperaturze pokojowej rozrywa erytrocyty, a leukocyty przeżywają. Zostają wszystkie leukocyty, łącznie z granulocytami, oraz część płytek. 10x Genomics zaleca przetworzyć krew do 2 godzin od pobrania i nie trzymać komórek na lodzie, bo w zimnie granulocyty pękają (protokół CG000392).
+- **PBMC.** Komórki z granicy warstw: 70–90 % limfocytów (wśród nich 70–85 % limfocytów T, 5–10 % B i 5–20 % komórek NK), 10–20 % <T id="monocyt">monocytów</T> i 1–2 % <T id="komorka-dendrytyczna">komórek dendrytycznych</T>. Kolejne płukania usuwają większość płytek (Kleiveland 2015). PBMC można poddać <T id="krioprezerwacja">krioprezerwacji</T> w ciekłym azocie i analizować później. U chorych na toczeń do warstwy PBMC trafiają też <T id="granulocyty-niskiej-gestosci">granulocyty o niskiej gęstości</T> (Carmona-Rivera i Kaplan 2013).
+- **BMMC.** <T id="bmmc">Komórki jednojądrzaste szpiku</T> oddziela się z aspiratu tym samym gradientem. Dojrzałe granulocyty w większości opadają, a zostają <T id="progenitor">progenitory</T>, prekursory erytrocytów, wczesne stadia limfocytów B, <T id="komorka-plazmatyczna">komórki plazmatyczne</T>, monocyty i limfocyty. Referencja szpiku programu Azimuth, zbudowana z 297 627 komórek 39 dawców, ma osobne typy m.in. dla progenitorów erytrocytów, megakariocytów, granulocytów i monocytów oraz dla stadiów pro-B i pre-B.
+- **Komórki CD34+.** Białko CD34 mają na powierzchni niedojrzałe komórki szpiku, w tym progenitory, a nie mają go dojrzałe granulocyty (Civin i in. 1984). <T id="sortowanie-magnetyczne">Sortowanie magnetyczne</T> z przeciwciałem przeciw CD34 wyławia te rzadkie komórki z BMMC (Krause i in. 1996). W danych zostają wtedy prawie same progenitory, a typy dojrzałe znikają.
+- **Krew pępowinowa.** <T id="krew-pepowinowa">Krew pępowinowa</T> zawiera tyle progenitorów, że wystarcza do przeszczepu szpiku (Broxmeyer i in. 1989). W tej samej pracy progenitory przetrwały w nieprzetworzonej krwi pępowinowej co najmniej 3 dni w 4 °C i w temperaturze pokojowej, ale nie w 37 °C. Erytrocyty noworodka niosą głównie <T id="hemoglobina-plodowa">hemoglobinę płodową</T> z genów <i>HBG1</i> i <i>HBG2</i> (Sankaran i Orkin 2013), a wśród komórek z jądrem są prekursory erytrocytów (Hermansen 2001).
+
+<Figure caption="Które komórki zostają w każdym rodzaju próbki.">
+  <SampleTypes />
+</Figure>
+
+## Erytrocyty i hemoglobina w danych
+
+Erytrocyt dojrzewa w szpiku z komórki z jądrem, <T id="erytroblast">erytroblastu</T>, który wypełnia się hemoglobiną, a na końcu wyrzuca jądro. Powstały <T id="retikulocyt">retikulocyt</T> wychodzi do krwi i przez 1–2 dni pozbywa się resztek RNA i rybosomów (Ovchynnikova i in. 2018). Retikulocyty to około 1–2 % erytrocytów krwi (Betts i in. 2022). Dojrzały erytrocyt nie ma już RNA, więc w danych RNA go nie widać.
+
+Retikulocyty widać, bo krwinek czerwonych jest tak dużo. W RNA z krwi pełnej transkrypty globin, białek hemoglobiny, stanowiły 52–76 % odczytów. Zestaw usuwający globiny odsłonił w tych samych próbkach 2112 genów, których wcześniej nie wykryto (Mastrokolias i in. 2012). Hemoglobina dorosłego składa się z łańcuchów α (geny <i>HBA1</i> i <i>HBA2</i>) i β (<i>HBB</i>), z niewielką domieszką δ (<i>HBD</i>). Referencja PBMC programu Azimuth rozpoznaje takie komórki, nazwane „Eryth”, po <i>HBD</i>, <i>HBM</i>, <i>AHSP</i>, <i>ALAS2</i> i <i>CA1</i>.
+
+Liza erytrocytów uwalnia RNA retikulocytów do zawiesiny. <i>HBB</i>, <i>HBA1</i> i <i>HBA2</i> trafiają wtedy do kropel wszystkich komórek jako <T id="rna-otoczenia">RNA otoczenia</T> (<Ch slug="komorki-i-tlo">rozdział</Ch>). W BMMC hemoglobinę wytwarzają też erytroblasty, i to naprawdę. Odróżnisz je po genach czynników transkrypcyjnych linii erytrocytów, <i>GATA1</i> i <i>KLF1</i>, które Azimuth podaje wśród markerów wczesnych erytroblastów, i po dużej liczbie wykrytych genów.
+
+## Granulopoeza: ziarnistości w kolejności
+
+<T id="granulopoeza">Granulopoeza</T>, wytwarzanie neutrofili, przechodzi przez sześć stadiów rozpoznawanych na rozmazie szpiku po kształcie jądra. <T id="mieloblast">Mieloblast</T> ma duże, okrągłe jądro i prawie nie ma ziarnistości. <T id="promielocyt">Promielocyt</T> wypełnia się pierwszymi ziarnistościami. <T id="mielocyt">Mielocyt</T> ma okrągłe jądro przesunięte na bok.
+
+<T id="metamielocyt">Metamielocyt</T> ma jądro wgniecione jak nerka. <T id="neutrofil-paleczkowaty">Neutrofil pałeczkowaty</T> ma jądro wydłużone w podkowę, a dojrzały neutrofil jądro podzielone na 2–5 płatów. Dzielą się tylko komórki do stadium mielocytu. Metamielocyty, neutrofile pałeczkowate i dojrzałe spędzają w szpiku już bez podziałów średnio 6,6 dnia, zanim wyjdą do krwi (Dancey i in. 1976).
+
+Neutrofil zabija bakterie zawartością <T id="ziarnistosci-neutrofila">ziarnistości</T>, pęcherzyków z enzymami i białkami bakteriobójczymi. Ziarnistości różnią się zawartością, a każde białko trafia do tej ziarnistości, która powstaje w chwili, gdy komórka je wytwarza (Borregaard 2010; Cowland i Borregaard 2016):
+
+- **Azurofilne, w promielocycie.** Mieloperoksydaza (<i>MPO</i>), która wytwarza z nadtlenku wodoru związki chloru niszczące bakterie, oraz <T id="proteaza">proteazy</T> tnące białka: elastaza (<i>ELANE</i>), proteinaza 3 (<i>PRTN3</i>) i azurocydyna (<i>AZU1</i>).
+- **Swoiste, w mielocycie i metamielocycie.** Laktoferyna (<i>LTF</i>), która odbiera bakteriom żelazo, katelicydyna (<i>CAMP</i>), z której powstaje peptyd dziurawiący błony bakterii, i lipokalina 2 (<i>LCN2</i>).
+- **Żelatynazowe, w neutrofilu pałeczkowatym.** Żelatynaza B (<i>MMP9</i>), która trawi białka między komórkami i pomaga neutrofilowi przejść przez ścianę naczynia.
+- **Pęcherzyki wydzielnicze, w dojrzałym neutrofilu.**
+
+Theilgaard-Mönch i współpracownicy (2005) zmierzyli RNA w komórkach szpiku posortowanych według stadium. Geny białek obronnych włączały się kolejno, grupa po grupie, a przejściu od promielocytu do mielocytu towarzyszył wyraźny spadek ekspresji genów podziału komórki. Gdy komórka przechodzi do następnego stadium, przestaje wytwarzać RNA poprzedniej grupy białek, a same białka zostają w ziarnistościach. Dojrzały neutrofil ma więc dużo białka MPO, a RNA genu <i>MPO</i> już prawie nie ma.
+
+<Figure caption="Uproszczony schemat. Stadia granulopoezy i okresy, w których komórka wytwarza RNA białek kolejnych ziarnistości; grubość pasma pokazuje ilość RNA.">
+  <GranuleGenes />
+</Figure>
+
+W danych ze szpiku linia neutrofili tworzy więc pasmo, wzdłuż którego geny włączają się i gasną falami (<Ch slug="roznicowanie">rozdział</Ch>). Ten sam gen opisuje jedno stadium: <i>MPO</i> wskazuje promielocyty, <i>LTF</i> mielocyty i metamielocyty. We krwi neutrofile z RNA <i>LTF</i>, <i>CAMP</i> i <i>LCN2</i> to więc komórki młodsze, niedawno uwolnione ze szpiku. Wśród dojrzałych neutrofili krwi Wigerblad i współpracownicy (2022) wyróżnili cztery powtarzalne stany, w tym jeden z wysoką ekspresją genów pobudzanych przez <T id="interferon">interferon</T>.
+
+## Dlaczego neutrofile giną w kroplach
+
+Kilka przyczyn działa naraz:
+
+- **Mało RNA.** Neutrofile należą do komórek z najmniejszą liczbą wykrytych genów (Hay i in. 2018). Przy medianie 230 genów popularny próg 200 genów na komórkę odrzuca dużą część z nich.
+- **Dużo RNaz.** Neutrofile zawierają dużo <T id="rnaza">RNaz</T>, enzymów tnących RNA, i innych związków hamujących reakcje w kropli (10x Genomics, CG000444).
+- **Kruchość.** Neutrofile szybko się rozkładają po pobraniu, a na lodzie pękają (10x Genomics, CG000392).
+- **Introny.** Dojrzewające granulocyty zostawiają w części transkryptów niewycięte introny (Wong i in. 2013). Takie <T id="zatrzymany-intron">zatrzymane introny</T> giną, gdy program liczy tylko odczyty z egzonów.
+- **Algorytm komórek.** Na <T id="wykres-rang-barkodow">wykresie rang barkodów</T> neutrofile tworzą drugie, niższe zagięcie, poniżej granicy, którą program wyznacza dla komórek bogatszych w RNA (10x Genomics, CG000444).
+
+Wigerblad i współpracownicy (2022) zwiększyli liczbę wykrytych neutrofili, zmieniając samą analizę danych, bez zmiany odczynników.
+
+## Płytki, megakariocyty, mastocyty i bazofile
+
+Płytka nie ma jądra, ale niesie RNA odziedziczone po megakariocycie (Rowley i in. 2011). W PBMC tworzy małe skupisko barkodów z <i>PPBP</i>, <i>PF4</i>, <i>NRGN</i>, <i>GNG11</i> i <i>TUBB1</i>; tak opisuje płytki referencja Azimuth. Płytki przyklejają się też do monocytów, co opisuje <Ch slug="uklad-odpornosciowy">rozdział</Ch> o układzie odpornościowym. Dojrzałe megakariocyty są tak rzadkie i duże, że w danych z BMMC widać zwykle tylko ich progenitory.
+
+<T id="mastocyt">Mastocyty</T> mają podobne do bazofilów ziarnistości z histaminą, ale osiadają w tkankach i pochodzą z innej linii komórek niż bazofile (Betts i in. 2022). Wspólny progenitor bazofilów, eozynofili i mastocytów w referencji szpiku Azimuth ma geny <i>HDC</i> (enzym wytwarzający histaminę), <i>MS4A2</i>, <i>CPA3</i>, <i>CLC</i> oraz <i>TPSAB1</i> i <i>TPSB2</i> (tryptazy, proteazy ziarnistości). Eozynofile i bazofile pojawiają się w danych z krwi pełnej; w nocie 10x „inne granulocyty” stanowiły 0,77 % komórek.
+
+## Wiek, płeć i pochodzenie
+
+- **Płeć.** Kobiety mają niższy hematokryt i mniej erytrocytów niż mężczyźni (Betts i in. 2022), ale więcej neutrofili i płytek (Bain 1996). Różnica w płytkach pojawia się po 14. roku życia (Biino i in. 2013).
+- **Wiek.** U osób starszych płytek jest mniej: w porównaniu z wczesnym dzieciństwem o 35 % u mężczyzn i o 25 % u kobiet (Biino i in. 2013).
+- **Pochodzenie.** Zdrowe osoby pochodzenia afrykańskiego mają mniej leukocytów, neutrofili i płytek niż osoby pochodzenia europejskiego (Bain 1996). Różnicę w neutrofilach wyjaśnia wariant rs2814778 w genie <i>ACKR1</i>, nazywany Duffy-null, częsty w Afryce Zachodniej (Reich i in. 2009).
+
+Zakres „normy” z laboratorium nie pasuje więc do każdej osoby, a porównania grup chorych i zdrowych trzeba dopasować pod względem płci, wieku i pochodzenia.
+
+## Morfologia a proporcje w danych
+
+Morfologia podaje liczby komórek w mikrolitrze krwi. scRNA-seq podaje tylko proporcje komórek, które przeszły przez wszystkie etapy: przygotowanie próbki, zamknięcie w kropli, rozpoznanie barkodu jako komórki i filtry jakości. Każdy etap zmienia proporcje inaczej dla każdego typu. W nocie 10x z krwi pełnej neutrofile stanowiły 83 %, limfocyty T 8 %, a limfocyty B 1 % komórek, choć w morfologii limfocyty to zwykle 20–50 % leukocytów. To jeden dawca, więc ta liczba nie mówi, w którą stronę zwykle przesuwają się proporcje. Pokazuje tylko, że proporcje z kropli i z morfologii potrafią się różnić o kilkadziesiąt punktów procentowych.
+
+Oetjen i współpracownicy (2018) zmierzyli szpik 20 zdrowych dawców jednocześnie scRNA-seq i <T id="cytometria-przeplywowa">cytometrią przepływową</T>. W scRNA-seq limfocytów T było więcej, a komórek NK mniej niż w cytometrii. Proporcje z danych jednokomórkowych porównuj więc między próbkami przygotowanymi tak samo, a nie z liczbami z morfologii.
+
+## Jak to wygląda w danych
+
+- **PBMC bez neutrofili.** Brak neutrofili w PBMC to skutek gradientu. Pojedyncze neutrofile w PBMC chorego mogą być granulocytami o niskiej gęstości.
+- **Drugie kolano.** W danych z krwi pełnej albo szpiku drugie, niższe zagięcie na wykresie rang barkodów to często neutrofile. Sprawdź <i>FCGR3B</i>, <i>S100A8</i> i <i>S100A9</i> w barkodach tuż pod granicą komórek.
+- **Hemoglobina wszędzie.** <i>HBB</i> i <i>HBA2</i> w każdym klastrze to RNA otoczenia z retikulocytów. Mała grupa barkodów prawie bez innych genów niż geny hemoglobiny to retikulocyty.
+- **Płytki.** Barkody z <i>PPBP</i> i <i>PF4</i> i małą liczbą genów to płytki, w szpiku także progenitory megakariocytów.
+- **Fala ziarnistości.** W szpiku pasmo neutrofili zaczyna się od <i>MPO</i>, <i>ELANE</i>, <i>AZU1</i> i <i>PRTN3</i> razem z genami podziału, przechodzi przez <i>LTF</i>, <i>CAMP</i> i <i>LCN2</i>, a kończy na <i>MMP9</i>.
+
+## Na co uważać
+
+- **Typ próbki decyduje o składzie.** Nie porównuj proporcji neutrofili ani monocytów między krwią pełną, PBMC i BMMC.
+- **Czas i temperatura.** Granulocyty potrzebują przetworzenia do 2 godzin od pobrania i temperatury pokojowej. Zapisz czas od pobrania dla każdej próbki.
+- **Filtry jakości.** Progi liczby genów ustawione pod limfocyty i monocyty odrzucają neutrofile. Ustal je osobno dla danych z granulocytami albo liczone razem z intronami.
+- **Białko a RNA.** Brak RNA <i>MPO</i> w dojrzałym neutrofilu nie znaczy, że komórka nie ma mieloperoksydazy; białko powstało kilka dni wcześniej.
+- **Proporcje to nie liczby bezwzględne.** scRNA-seq nie mówi, ile komórek danego typu jest w mikrolitrze krwi.
+
+## Źródła
+
+<div class="sources">
+
+1. 10x Genomics. Neutrophil Analysis in 10x Genomics Single Cell Gene Expression Assays. Nota techniczna CG000444, Rev A (2021). [cdn.10xgenomics.com](https://cdn.10xgenomics.com/image/upload/v1660261285/support-documents/CG000444_Neutrophil_Analysis_TN_RevA_.pdf)
+2. 10x Genomics. Isolation of Leukocytes, Bone Marrow and Peripheral Blood Mononuclear Cells for Single Cell RNA Sequencing. Protokół CG000392, Rev B (2024). [cdn.10xgenomics.com](https://cdn.10xgenomics.com/image/upload/v1723232870/support-documents/CG000392_Demonstrated_Protocol_Isolation_of-PBMC_SingleCellRNA_Sequencing_Rev_B.pdf)
+3. Betts J. G. i in. *Anatomy and Physiology*, wyd. 2. OpenStax, 2022. Rozdział 18. [openstax.org](https://openstax.org/books/anatomy-and-physiology-2e/pages/18-introduction)
+4. Kasper D. L. i in. (red.) *Harrison's Manual of Medicine*, wyd. 20. McGraw Hill, 2020. Tabela 64-1.
+5. Sender R., Fuchs S., Milo R. Revised estimates for the number of human and bacteria cells in the body. *PLOS Biology* 14, e1002533 (2016). [doi:10.1371/journal.pbio.1002533](https://doi.org/10.1371/journal.pbio.1002533)
+6. Biino G. i in. Age- and sex-related variations in platelet count in Italy: a proposal of reference ranges based on 40987 subjects' data. *PLoS ONE* 8, e54289 (2013). [doi:10.1371/journal.pone.0054289](https://doi.org/10.1371/journal.pone.0054289)
+7. Machlus K. R., Italiano J. E. The incredible journey: from megakaryocyte development to platelet formation. *Journal of Cell Biology* 201, 785–796 (2013). [doi:10.1083/jcb.201304054](https://doi.org/10.1083/jcb.201304054)
+8. Bain B. J. Bone marrow aspiration. *Journal of Clinical Pathology* 54, 657–663 (2001). [doi:10.1136/jcp.54.9.657](https://doi.org/10.1136/jcp.54.9.657)
+9. Dancey J. T., Deubelbeiss K. A., Harker L. A., Finch C. A. Neutrophil kinetics in man. *Journal of Clinical Investigation* 58, 705–715 (1976). [doi:10.1172/JCI108517](https://doi.org/10.1172/JCI108517)
+10. Hay S. B. i in. The Human Cell Atlas bone marrow single-cell interactive web portal. *Experimental Hematology* 68, 51–61 (2018). [doi:10.1016/j.exphem.2018.09.004](https://doi.org/10.1016/j.exphem.2018.09.004)
+11. Kleiveland C. R. Peripheral blood mononuclear cells. W: *The Impact of Food Bioactives on Health*, 161–167. Springer, 2015. [doi:10.1007/978-3-319-16104-4_15](https://doi.org/10.1007/978-3-319-16104-4_15)
+12. Carmona-Rivera C., Kaplan M. J. Low-density granulocytes: a distinct class of neutrophils in systemic autoimmunity. *Seminars in Immunopathology* 35, 455–463 (2013). [doi:10.1007/s00281-013-0375-7](https://doi.org/10.1007/s00281-013-0375-7)
+13. Azimuth. Referencje „Human – PBMC” i „Human – Bone Marrow”: typy komórek i ich markery. [azimuth.hubmapconsortium.org](https://azimuth.hubmapconsortium.org/references/)
+14. Civin C. I. i in. Antigenic analysis of hematopoiesis. III. A hematopoietic progenitor cell surface antigen defined by a monoclonal antibody raised against KG-1a cells. *Journal of Immunology* 133, 157–165 (1984). [doi:10.4049/jimmunol.133.1.157](https://doi.org/10.4049/jimmunol.133.1.157)
+15. Krause D. S., Fackler M. J., Civin C. I., May W. S. CD34: structure, biology, and clinical utility. *Blood* 87, 1–13 (1996). [doi:10.1182/blood.V87.1.1.bloodjournal8711](https://doi.org/10.1182/blood.V87.1.1.bloodjournal8711)
+16. Broxmeyer H. E. i in. Human umbilical cord blood as a potential source of transplantable hematopoietic stem/progenitor cells. *PNAS* 86, 3828–3832 (1989). [doi:10.1073/pnas.86.10.3828](https://doi.org/10.1073/pnas.86.10.3828)
+17. Sankaran V. G., Orkin S. H. The switch from fetal to adult hemoglobin. *Cold Spring Harbor Perspectives in Medicine* 3, a011643 (2013). [doi:10.1101/cshperspect.a011643](https://doi.org/10.1101/cshperspect.a011643)
+18. Hermansen M. C. Nucleated red blood cells in the fetus and newborn. *Archives of Disease in Childhood – Fetal and Neonatal Edition* 84, F211–F215 (2001). [doi:10.1136/fn.84.3.F211](https://doi.org/10.1136/fn.84.3.F211)
+19. Ovchynnikova E., Aglialoro F., von Lindern M., van den Akker E. The shape shifting story of reticulocyte maturation. *Frontiers in Physiology* 9, 829 (2018). [doi:10.3389/fphys.2018.00829](https://doi.org/10.3389/fphys.2018.00829)
+20. Mastrokolias A. i in. Increased sensitivity of next generation sequencing-based expression profiling after globin reduction in human blood RNA. *BMC Genomics* 13, 28 (2012). [doi:10.1186/1471-2164-13-28](https://doi.org/10.1186/1471-2164-13-28)
+21. Borregaard N. Neutrophils, from marrow to microbes. *Immunity* 33, 657–670 (2010). [doi:10.1016/j.immuni.2010.11.011](https://doi.org/10.1016/j.immuni.2010.11.011)
+22. Cowland J. B., Borregaard N. Granulopoiesis and granules of human neutrophils. *Immunological Reviews* 273, 11–28 (2016). [doi:10.1111/imr.12440](https://doi.org/10.1111/imr.12440)
+23. Theilgaard-Mönch K. i in. The transcriptional program of terminal granulocytic differentiation. *Blood* 105, 1785–1796 (2005). [doi:10.1182/blood-2004-08-3346](https://doi.org/10.1182/blood-2004-08-3346)
+24. Wigerblad G. i in. Single-cell analysis reveals the range of transcriptional states of circulating human neutrophils. *Journal of Immunology* 209, 772–782 (2022). [doi:10.4049/jimmunol.2200154](https://doi.org/10.4049/jimmunol.2200154)
+25. Wong J. J.-L. i in. Orchestrated intron retention regulates normal granulocyte differentiation. *Cell* 154, 583–595 (2013). [doi:10.1016/j.cell.2013.06.052](https://doi.org/10.1016/j.cell.2013.06.052)
+26. Rowley J. W. i in. Genome-wide RNA-seq analysis of human and mouse platelet transcriptomes. *Blood* 118, e101–e111 (2011). [doi:10.1182/blood-2011-03-339705](https://doi.org/10.1182/blood-2011-03-339705)
+27. Bain B. J. Ethnic and sex differences in the total and differential white cell count and platelet count. *Journal of Clinical Pathology* 49, 664–666 (1996). [doi:10.1136/jcp.49.8.664](https://doi.org/10.1136/jcp.49.8.664)
+28. Reich D. i in. Reduced neutrophil count in people of African descent is due to a regulatory variant in the Duffy antigen receptor for chemokines gene. *PLoS Genetics* 5, e1000360 (2009). [doi:10.1371/journal.pgen.1000360](https://doi.org/10.1371/journal.pgen.1000360)
+29. Oetjen K. A. i in. Human bone marrow assessment by single-cell RNA sequencing, mass cytometry, and flow cytometry. *JCI Insight* 3, e124928 (2018). [doi:10.1172/jci.insight.124928](https://doi.org/10.1172/jci.insight.124928)
+
+</div>

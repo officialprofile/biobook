@@ -1,0 +1,57 @@
+---
+// Chromosomes 3 and 17 from hg38 cytobands at the same scale: the whole p arm
+// of chromosome 3 marked as lost, and a short stretch of 17q12 around ERBB2
+// (38.7-40.7 Mb, schematic) marked as amplified.
+import { ink, type Pt } from '../../lib/sketch';
+import { chrom, ideogram, polyPath, centromere } from '../../lib/chromosome';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Zmiana ramienia i zmiana ogniskowa' } = Astro.props;
+const x0 = 46;
+const scale = (width - x0 - 20) / chrom('3').length;
+const thick = 26;
+const rows = [
+  { name: '3', y: 26, mark: { a: 0, b: centromere(chrom('3')), t: 'utrata ramienia 3p', fill: 'var(--denim)' } },
+  { name: '17', y: 126, mark: { a: 38.7, b: 40.7, t: 'amplifikacja odcinka z ERBB2', fill: 'var(--terra)' } },
+];
+const items = rows.map((r) => {
+  const c = chrom(r.name);
+  const g = ideogram(c, { scale, width: thick, x: r.y, y: x0, horizontal: true, seed: `avf-${r.name}` });
+  const a = x0 + r.mark.a * scale;
+  const b = Math.max(x0 + r.mark.b * scale, a + 4);
+  const yb = r.y + thick + 10;
+  return {
+    ...r,
+    clip: `avf-clip-${r.name}`,
+    outline: polyPath(g.outline),
+    ink: ink(g.outline, { size: 2.2, closed: true, seed: `avf-${r.name}`, amp: 0.6, taper: 3 }),
+    bands: g.bands.map((b2) => ({ d: polyPath(b2.pts), fill: b2.fill })),
+    br: ink([[a, yb - 4], [a, yb], [b, yb], [b, yb - 4]] as Pt[], { size: 2.6, seed: `avfm-${r.name}`, amp: 0.3, taper: 1 }),
+    lx: (a + b) / 2,
+    ly: yb + 22,
+    shade: r.mark.fill,
+    a,
+    b,
+  };
+});
+const H = 196;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <defs>{items.map((it) => <clipPath id={it.clip}><path d={it.outline} /></clipPath>)}</defs>
+  {items.map((it) => (
+    <g>
+      <g clip-path={`url(#${it.clip})`} transform="translate(1.6 1.2)">
+        {it.bands.map((b) => <path d={b.d} fill={b.fill} />)}
+        <rect x={it.a} y={it.y - 4} width={it.b - it.a} height={thick + 8} fill={it.shade} opacity="0.55" />
+      </g>
+      <path d={it.ink} fill="var(--ink)" />
+      <path d={it.br} fill={it.mark.fill} />
+      <text class="lbl-b" x={x0 - 14} y={it.y + thick / 2 + 5} text-anchor="end">{it.name}</text>
+      <text class="hand" x={it.lx} y={it.ly} text-anchor="middle" fill={it.mark.fill}>{it.mark.t}</text>
+    </g>
+  ))}
+</svg>

@@ -1,0 +1,77 @@
+---
+// Filter for the atlas of traps: shows only the cards (and their section
+// headings) for one data type. Cards carry data-types="rna sc ...".
+const options: [string, string][] = [
+  ['all', 'wszystkie'],
+  ['rna', 'RNA'],
+  ['atac', 'ATAC'],
+  ['sc', 'pojedyncze komórki'],
+  ['spatial', 'przestrzenne'],
+  ['dna', 'DNA'],
+];
+---
+<div class="widget trapfilter" data-widget="trapfilter">
+  <div class="controls" role="group" aria-label="Filtr kart według rodzaju danych">
+    {options.map(([k, t]) => <button type="button" data-type={k} aria-pressed={k === 'all' ? 'true' : 'false'}>{t}</button>)}
+    <output aria-live="polite" aria-atomic="true"></output>
+  </div>
+</div>
+
+<style>
+  .trapfilter .controls {
+    margin-top: 0;
+    align-items: center;
+  }
+</style>
+
+<script>
+  import { onVisible } from '../../lib/widget';
+
+  const plural = (n: number) => {
+    if (n === 1) return 'karta';
+    const d = n % 10;
+    const h = n % 100;
+    return d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'karty' : 'kart';
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-widget="trapfilter"]').forEach((el) => {
+    onVisible(el, () => {
+      const prose = el.closest('.prose') ?? document.body;
+      const out = el.querySelector('output') as HTMLOutputElement;
+      const buttons = [...el.querySelectorAll<HTMLButtonElement>('button[data-type]')];
+      const apply = (type: string) => {
+        let shown = 0;
+        // walk the column: a heading owns the cards that follow it
+        let head: HTMLElement | null = null;
+        let headCards = 0;
+        let headShown = 0;
+        const closeHead = () => {
+          if (head && headCards) head.style.display = headShown ? '' : 'none';
+        };
+        for (const child of [...prose.children] as HTMLElement[]) {
+          if (child.tagName === 'H2') {
+            closeHead();
+            head = child;
+            headCards = 0;
+            headShown = 0;
+            continue;
+          }
+          const card = child.matches('.trap') ? child : child.querySelector<HTMLElement>(':scope > .trap');
+          if (!card) continue;
+          const show = type === 'all' || (card.dataset.types ?? '').split(' ').includes(type);
+          child.style.display = show ? '' : 'none';
+          headCards += 1;
+          if (show) {
+            headShown += 1;
+            shown += 1;
+          }
+        }
+        closeHead();
+        buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.type === type ? 'true' : 'false'));
+        out.value = `${shown} ${plural(shown)}`;
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.type ?? 'all')));
+      apply('all');
+    });
+  });
+</script>

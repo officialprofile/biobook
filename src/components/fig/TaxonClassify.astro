@@ -1,0 +1,137 @@
+---
+// Classification pipeline for metagenomic reads (top row) and, enlarged, the
+// Kraken step: every k-mer of a read points at the lowest common ancestor of
+// the genomes that contain it; the read takes the leaf of the root-to-leaf
+// path with the most hits. Example read and counts are made up.
+import { Pen, type Pt } from '../../lib/biblio';
+import { circle, roundRect } from '../../lib/sketch';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Klasyfikacja odczytów: kolejne kroki i przypisanie odczytu do taksonu' } = Astro.props;
+const H = 386;
+const p = new Pen('txc');
+
+// ---- top row: five steps ----
+const steps = [
+  ['odczyty', 'FASTQ'],
+  ['usuń odczyty', 'gospodarza'],
+  ['kraken2: k-mery', '→ takson'],
+  ['Bracken:', 'udziały gatunków'],
+  ['sprawdź: pokrycie', 'genomu, BLAST'],
+];
+const bw = 110;
+const gap = (width - 24 - steps.length * bw) / (steps.length - 1);
+const bx = (k: number) => 12 + k * (bw + gap);
+const by = 22;
+const bh = 48;
+steps.forEach((_, k) => {
+  p.box(bx(k), by, bw, bh, k === 2 ? 'var(--accent-soft)' : 'var(--oat)', 6, 1.5);
+  if (k < steps.length - 1) p.arrow([[bx(k) + bw + 3, by + bh / 2], [bx(k + 1) - 3, by + bh / 2]], 'var(--ink-2)', 1.6, 7);
+});
+// zoom lines from step 3
+p.line([[bx(2) + 6, by + bh + 4], [24, 112]], 'var(--ink-3)', 1, { amp: 0.4, taper: 1 });
+p.line([[bx(2) + bw - 6, by + bh + 4], [width - 24, 112]], 'var(--ink-3)', 1, { amp: 0.4, taper: 1 });
+p.line(roundRect(14, 112, width - 28, H - 118, 10), 'var(--rule)', 1.4, { closed: true, amp: 0.4, taper: 1 });
+
+// ---- read and its k-mers ----
+const col: Record<string, string> = {
+  eco: 'var(--denim)',
+  shi: 'var(--plum)',
+  ent: 'var(--mustard)',
+  none: 'var(--slate)',
+};
+const hits = ['eco', 'eco', 'ent', 'eco', 'none', 'ent', 'eco', 'shi', 'eco'];
+const rx0 = 40;
+const rlen = 300;
+const readY = 162;
+p.box(rx0, readY - 7, rlen, 14, 'var(--c-cdna)', 3, 1.3);
+const kl = 92;
+const step = (rlen - kl) / (hits.length - 1);
+hits.forEach((h, i) => {
+  const y = readY + 22 + i * 11;
+  const x = rx0 + i * step;
+  p.line([[x, y], [x + kl, y]], col[h], 4.4, { amp: 0.2, taper: 0.5 });
+});
+// legend
+const legend: [string, string, string, string, string][] = [
+  ['eco', 'tylko w ', 'E. coli', '', ''],
+  ['ent', 'w ', 'E. coli', ' i ', 'Shigella'],
+  ['shi', 'tylko w ', 'S. flexneri', '', ''],
+  ['none', 'brak w bazie', '', '', ''],
+];
+const legY = 300;
+legend.forEach(([k], i) => {
+  const x = rx0 + (i % 2) * 160;
+  const y = legY + Math.floor(i / 2) * 20;
+  p.line([[x, y], [x + 22, y]], col[k], 4.4, { amp: 0.1, taper: 0.5 });
+});
+
+// ---- taxonomy tree ----
+const node = (x: number, y: number) => [x, y] as Pt;
+const T = {
+  root: node(512, 140),
+  ent: node(512, 194),
+  esc: node(452, 248),
+  shg: node(578, 248),
+  eco: node(452, 304),
+  sfl: node(578, 304),
+  hum: node(606, 194),
+};
+const edges: [Pt, Pt, boolean][] = [
+  [T.root, T.ent, true],
+  [T.ent, T.esc, true],
+  [T.esc, T.eco, true],
+  [T.ent, T.shg, false],
+  [T.shg, T.sfl, false],
+  [T.root, T.hum, false],
+];
+for (const [a, b, best] of edges) p.line([a, b], best ? 'var(--accent)' : 'var(--ink-3)', best ? 3 : 1.6, { amp: 0.3, taper: 1 });
+const counts: [Pt, string, number][] = [
+  [T.root, 'var(--paper)', 0],
+  [T.ent, col.ent, 2],
+  [T.esc, 'var(--paper)', 0],
+  [T.shg, 'var(--paper)', 0],
+  [T.eco, col.eco, 5],
+  [T.sfl, col.shi, 1],
+  [T.hum, 'var(--paper)', 0],
+];
+for (const [q, fill] of counts) {
+  p.fill(circle(q[0], q[1], 13), fill, { amp: 0.3, shift: [1, 1] });
+  p.outline(circle(q[0], q[1], 13), 1.4);
+}
+const labels: [Pt, string, string][] = [
+  [T.root, 'korzeń', 'end'],
+  [T.ent, 'Enterobacteriaceae', 'end'],
+  [T.esc, 'Escherichia', 'end'],
+  [T.shg, 'Shigella', 'start'],
+  [T.eco, 'E. coli', 'end'],
+  [T.sfl, 'S. flexneri', 'start'],
+  [T.hum, 'człowiek', 'start'],
+];
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {p.out.map((sh) => <path d={sh.d} fill={sh.fill} opacity={sh.op} />)}
+  <g class="lbl-s" text-anchor="middle">
+    {steps.map((st, k) => (
+      <>
+        <text x={bx(k) + bw / 2} y={by + 20}>{st[0]}</text>
+        <text x={bx(k) + bw / 2} y={by + 35}>{st[1]}</text>
+      </>
+    ))}
+  </g>
+  <text class="lbl-b" x={rx0} y={readY - 16}>jeden odczyt i jego k-mery</text>
+  {counts.map(([q, , n]) => <text class="lbl-b" x={q[0]} y={q[1] + 5} text-anchor="middle">{n}</text>)}
+  {labels.map(([q, t, a]) => (
+    <text class="lbl-s" x={q[0] + (a === 'end' ? -18 : 18)} y={q[1] + 4} text-anchor={a} font-style={t === 'korzeń' || t === 'człowiek' ? undefined : 'italic'}>{t}</text>
+  ))}
+  {legend.map(([, a, b, c, d], i) => (
+    <text class="lbl-s" x={rx0 + (i % 2) * 160 + 30} y={legY + Math.floor(i / 2) * 20 + 4}>{a}<tspan font-style="italic">{b}</tspan>{c}<tspan font-style="italic">{d}</tspan></text>
+  ))}
+  <text class="lbl-s" x="420" y="338">ścieżka do <tspan font-style="italic">E. coli</tspan>: 5 + 2 = 7</text>
+  <text class="lbl-s" x="420" y="354">ścieżka do <tspan font-style="italic">S. flexneri</tspan>: 1 + 2 = 3</text>
+  <text class="hand" x="420" y="375">odczyt → E. coli</text>
+</svg>

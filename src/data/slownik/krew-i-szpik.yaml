@@ -1,0 +1,108 @@
+# Hasła rozdziału „Krew i szpik”.
+
+hematokryt:
+  termin: "hematokryt"
+  ang: "hematocrit"
+  krotko: "Odsetek objętości krwi zajęty przez erytrocyty. U kobiet zwykle 37–47 %, u mężczyzn 42–52 %."
+
+osocze:
+  termin: "osocze"
+  ang: "plasma"
+  krotko: "Płynna część krwi: woda z rozpuszczonymi białkami, solami i cukrem, w której pływają komórki krwi."
+
+rozmaz-krwi:
+  termin: "rozmaz krwi"
+  ang: "blood smear"
+  krotko: "Cienka warstwa krwi rozprowadzona na szkiełku i wybarwiona. Pod mikroskopem rozpoznaje się na niej komórki po kształcie jądra i kolorze ziarnistości."
+
+morfologia-krwi:
+  termin: "morfologia krwi"
+  ang: "complete blood count (CBC)"
+  krotko: "Badanie, w którym analizator liczy erytrocyty, leukocyty i płytki w mikrolitrze krwi i podaje odsetki głównych typów leukocytów."
+
+bazofil:
+  termin: "bazofil"
+  ang: "basophil"
+  krotko: "Najrzadszy granulocyt krwi, z ciemnymi ziarnistościami zawierającymi histaminę. Nasila stan zapalny i reakcje alergiczne."
+
+mastocyt:
+  termin: "mastocyt (komórka tuczna)"
+  ang: "mast cell"
+  krotko: "Komórka tkanek z ziarnistościami pełnymi histaminy i tryptazy. Przypomina bazofil, ale pochodzi z innej linii i nie krąży we krwi."
+
+aspirat-szpiku:
+  termin: "aspirat szpiku"
+  ang: "bone marrow aspirate"
+  krotko: "Płynna próbka szpiku zassana igłą, zwykle z kości biodrowej: krew z komórkami szpiku i drobnymi grudkami tkanki."
+
+gradient-gestosci:
+  termin: "wirowanie w gradiencie gęstości"
+  ang: "density gradient centrifugation"
+  krotko: "Rozdzielanie komórek wirowaniem nad roztworem o ustalonej gęstości, np. Ficoll 1,077 g/ml. Gęstsze erytrocyty i granulocyty opadają, lżejsze komórki jednojądrzaste zostają nad roztworem."
+
+bmmc:
+  termin: "BMMC (komórki jednojądrzaste szpiku)"
+  ang: "bone marrow mononuclear cells"
+  krotko: "Komórki szpiku z warstwy nad roztworem Ficoll po wirowaniu: progenitory, prekursory erytrocytów, limfocyty i monocyty, bez większości dojrzałych granulocytów."
+  zobacz: [gradient-gestosci, pbmc]
+
+krew-pepowinowa:
+  termin: "krew pępowinowa"
+  ang: "umbilical cord blood"
+  krotko: "Krew płodu pobierana z pępowiny po porodzie. Ma dużo progenitorów krwi i służy też do przeszczepów."
+
+hemoglobina-plodowa:
+  termin: "hemoglobina płodowa (HbF)"
+  ang: "fetal hemoglobin"
+  krotko: "Hemoglobina płodu z łańcuchów kodowanych przez HBG1 i HBG2 zamiast HBB. Po urodzeniu zastępuje ją hemoglobina dorosłych."
+  zobacz: [hemoglobina]
+
+erytroblast:
+  termin: "erytroblast"
+  ang: "erythroblast"
+  krotko: "Prekursor erytrocytu w szpiku, jeszcze z jądrem. Wypełnia się hemoglobiną, a na końcu dojrzewania wyrzuca jądro."
+
+retikulocyt:
+  termin: "retikulocyt"
+  ang: "reticulocyte"
+  krotko: "Młody erytrocyt bez jądra, który przez 1–2 dni we krwi pozbywa się resztek RNA i rybosomów. Stanowi około 1–2 % erytrocytów."
+
+granulopoeza:
+  termin: "granulopoeza"
+  ang: "granulopoiesis"
+  krotko: "Wytwarzanie granulocytów w szpiku, od mieloblastu przez kolejne stadia do dojrzałego neutrofila."
+
+mieloblast:
+  termin: "mieloblast"
+  ang: "myeloblast"
+  krotko: "Pierwsze rozpoznawalne stadium granulopoezy: komórka z dużym, okrągłym jądrem, prawie bez ziarnistości."
+
+promielocyt:
+  termin: "promielocyt"
+  ang: "promyelocyte"
+  krotko: "Stadium granulopoezy po mieloblaście. Dzieli się i wytwarza ziarnistości azurofilne z mieloperoksydazą i elastazą."
+
+mielocyt:
+  termin: "mielocyt"
+  ang: "myelocyte"
+  krotko: "Stadium granulopoezy z okrągłym jądrem przesuniętym na bok. Ostatnie, które się dzieli; wytwarza ziarnistości swoiste z laktoferyną."
+
+metamielocyt:
+  termin: "metamielocyt"
+  ang: "metamyelocyte"
+  krotko: "Stadium granulopoezy z jądrem wgniecionym jak nerka. Już się nie dzieli."
+
+neutrofil-paleczkowaty:
+  termin: "neutrofil pałeczkowaty"
+  ang: "band neutrophil"
+  krotko: "Prawie dojrzały neutrofil z jądrem wydłużonym w podkowę, jeszcze bez podziału na płaty."
+
+ziarnistosci-neutrofila:
+  termin: "ziarnistości neutrofila"
+  ang: "neutrophil granules"
+  krotko: "Pęcherzyki w cytoplazmie neutrofila z enzymami i białkami bakteriobójczymi: azurofilne, swoiste, żelatynazowe i pęcherzyki wydzielnicze, powstające w kolejnych stadiach dojrzewania."
+
+granulocyty-niskiej-gestosci:
+  termin: "granulocyty o niskiej gęstości"
+  ang: "low-density granulocytes (LDG)"
+  krotko: "Granulocyty, które po wirowaniu w gradiencie gęstości zostają w warstwie PBMC zamiast opaść. Pojawiają się m.in. u chorych na toczeń."

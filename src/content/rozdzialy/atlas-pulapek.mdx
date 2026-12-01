@@ -1,0 +1,228 @@
+---
+lead: "Ten sam obraz danych może mieć kilka przyczyn. Każda karta oddziela to, co widać, od możliwego wyjaśnienia i podaje sprawdzenie, które pomaga je rozróżnić."
+---
+import TrapCard from '../../components/fig/TrapCard.astro';
+import TrapFilter from '../../components/widget/TrapFilter.astro';
+
+Wybierz rodzaj danych albo przejrzyj karty w kolejności od próbki do interpretacji. Odsyłacze pod kartami prowadzą do mechanizmów, przykładów i źródeł w odpowiednich rozdziałach. Przed zmianą filtrów zachowaj wyniki sprzed zmiany: pozwolą sprawdzić, które komórki, geny albo odczyty zniknęły i czy zmienił się wniosek.
+
+<TrapFilter />
+
+## Próbka
+
+<TrapCard title="Obcy gatunek w raporcie" icon="probka" types="dna rna sc spatial" ch="bakterie-i-wirusy zanieczyszczenia">
+
+- Objaw: część <T id="odczyt">odczytów</T> program przypisuje bakterii albo wirusowi.
+- Możliwe przyczyny: materiał tego organizmu w próbce, DNA z odczynników, domieszka innej próbki albo błędne <T id="mapowanie">mapowanie</T> podobnych sekwencji.
+- Sprawdzenie: obejrzyj dopasowania, porównaj je z genomem gospodarza i <T id="kontrola-negatywna">kontrolą negatywną</T> z tej samej serii. Rozproszone pokrycie genomu wspiera obecność materiału organizmu w danych DNA. W RNA odczyty mogą skupiać się na nielicznych aktywnych genach. Samo wykrycie sekwencji nie rozstrzyga, czy organizm był żywy ani czy zakażał badaną tkankę (Salter i in. 2014).
+
+</TrapCard>
+
+<TrapCard title="Próbka nie zgadza się z etykietą" icon="probka" types="dna rna atac sc" ch="zanieczyszczenia zmiennosc-genetyczna">
+
+- Objaw: dane odstają od pozostałych pomiarów tej samej osoby albo <T id="linia-komorkowa">linii komórkowej</T>.
+- Możliwe przyczyny: zamiana probówek, cudza linia, mieszanina próbek albo błąd w tabeli opisującej doświadczenie.
+- Sprawdzenie: porównaj <T id="genotyp">genotypy</T> w wielu informatywnych miejscach genomu. Ekspresja genów chromosomów płci może wskazać niespójność, ale sama nie potwierdza tożsamości. W nowotworach i liniach komórkowych uwzględnij utraty chromosomów oraz <T id="zmiana-liczby-kopii">zmiany liczby kopii</T> (Lee i in. 2017).
+
+</TrapCard>
+
+<TrapCard title="Z tkanki zniknął typ komórek" icon="probka" types="rna atac sc" ch="od-organizmu-do-probowki tkanki-w-praktyce">
+
+- Objaw: w zawiesinie jest mało komórek typu widocznego na skrawku tkanki.
+- Możliwe przyczyny: komórki pozostały w nierozłożonym fragmencie, pękły podczas <T id="dysocjacja">dysocjacji</T>, zatrzymały się na filtrze albo odpadły przy kontroli jakości.
+- Sprawdzenie: porównaj skład przed filtrowaniem i po nim, protokół przygotowania oraz obraz tkanki. Dane z całych komórek i z jąder mogą odzyskiwać inne proporcje typów. Udział typu w macierzy opisuje komórki, które przeszły cały pomiar.
+
+</TrapCard>
+
+## Biblioteka i odczyty
+
+<TrapCard title="Jeden odczyt z pary prawie się nie mapuje" icon="biblioteka" types="rna atac sc spatial" ch="biblioteka barkody-komorek">
+
+- Objaw: R1 i R2 mają bardzo różne długości, skład liter albo odsetki dopasowań do genomu.
+- Możliwe przyczyny: część odczytu zawiera <T id="barkod">barkod</T> i <T id="umi">UMI</T>. Taki odcinek służy do przypisania cząsteczki, więc nie musi pasować do genomu.
+- Sprawdzenie: odtwórz strukturę biblioteki z instrukcji konkretnego zestawu. W bibliotekach Chromium 3′ v4 R1 zawiera barkod i UMI, a R2 sekwencję cDNA. Wytnij pola zgodnie z protokołem, zachowując przypisanie obu odczytów do tej samej pary (10x Genomics, CG000732).
+
+</TrapCard>
+
+<TrapCard title="Adapter na końcu odczytu" icon="biblioteka" types="dna rna atac sc spatial" ch="biblioteka jakosc-i-fastq">
+
+- Objaw: wiele odczytów kończy się tym samym sztucznym ciągiem liter.
+- Możliwe przyczyny: <T id="insert">insert</T> jest krótszy niż odczyt i sekwenator doczytał do <T id="adapter">adaptera</T>. Biblioteka może też zawierać konstrukty z samych adapterów.
+- Sprawdzenie: porównaj sekwencję z adapterami zestawu i obejrzyj rozkład długości po przycięciu. Zachowaj statystyki odrzuconych par. Przycinanie nie naprawi biblioteki, w której prawie nie ma badanego materiału.
+
+</TrapCard>
+
+<TrapCard title="Dużo odczytów o identycznych pozycjach" icon="biblioteka" types="dna rna atac sc" ch="pcr-i-duplikaty referencja-i-deduplikacja">
+
+- Objaw: raport wskazuje dużo duplikatów.
+- Możliwe przyczyny: powielanie tej samej cząsteczki w <T id="pcr">PCR</T>, głębokie sekwencjonowanie małej biblioteki albo niezależne cząsteczki pochodzące z silnie wyrażanego genu.
+- Sprawdzenie: dobierz <T id="deduplikacja">deduplikację</T> do protokołu. W RNA z UMI uwzględnij UMI, barkod komórki i gen. W ATAC uwzględnij końce fragmentu i, dla pojedynczych komórek, barkod. Samo usuwanie identycznych pozycji w RNA bez UMI może zmniejszać zliczenia genów o wysokiej ekspresji.
+
+</TrapCard>
+
+<TrapCard title="Tylko kilka znaków jakości w FASTQ" icon="sekwenator" types="dna rna atac sc spatial" ch="jakosc-i-fastq illumina">
+
+- Objaw: w wierszach jakości powtarza się mały zestaw znaków, a rozkład ocen ma kilka ostrych szczytów.
+- Możliwe przyczyny: oprogramowanie sekwenatora zapisuje przedziały ocen <T id="phred">Phred</T> jako kilka wartości. Archiwum mogło też zastąpić pierwotne oceny uproszczonym zapisem.
+- Sprawdzenie: sprawdź instrument, wersję programu tworzącego FASTQ i sposób pobrania pliku. Porównaj jakość w kolejnych cyklach oraz raport przebiegu. Mała liczba różnych znaków sama nie świadczy o uszkodzonym pliku (Illumina, Quality Scores).
+
+</TrapCard>
+
+## Mapowanie i liczenie
+
+<TrapCard title="Odczyty pasują do genomu, ale nie do genów" icon="mapowanie" types="rna sc spatial" ch="mapowanie-i-liczenie referencja-i-deduplikacja">
+
+- Objaw: odsetek zmapowanych odczytów jest wysoki, a macierz genów zawiera niewiele zliczeń.
+- Możliwe przyczyny: niezgodne wydania genomu i <T id="adnotacja">adnotacji</T>, różne nazwy chromosomów, błędna orientacja <T id="biblioteka-niciowa">biblioteki niciowej</T> albo pominięcie <T id="intron">intronów</T> w danych z jąder.
+- Sprawdzenie: porównaj nazwy i długości sekwencji w pliku mapowania z referencją, a potem obejrzyj kilka genów w przeglądarce genomu. Sprawdź kategorię odrzuconych odczytów i ustawienia liczenia. Dodanie przedrostka `chr` nie przenosi współrzędnych między wydaniami genomu.
+
+</TrapCard>
+
+<TrapCard title="Przesunięcie o jedną zasadę" icon="mapowanie" types="dna rna atac" ch="dna-i-sekwencja genom-i-chromosomy">
+
+- Objaw: granice odcinka różnią się o jedną pozycję między plikiem a przeglądarką.
+- Możliwe przyczyny: pomieszanie współrzędnych liczonych od zera i od jedynki oraz przedziałów domkniętych i półotwartych.
+- Sprawdzenie: zapisz konwencję każdego formatu i sprawdź długość odcinka. Przykładowy przedział od 101 do 200 w zapisie od jedynki, z oboma końcami włącznie, ma 100 zasad; ten sam odcinek w BED to początek 100 i koniec 200. W konwersji zmienia się początek, a długość pozostaje taka sama (UCSC Genome Browser).
+
+</TrapCard>
+
+## Pojedyncze komórki
+
+<TrapCard title="Marker jednego typu w prawie wszystkich komórkach" icon="komorki" types="rna sc spatial" ch="komorki-i-tlo markery-i-geny-podstawowe">
+
+- Objaw: gen silnie wyrażany przez jeden typ pojawia się w małej liczbie cząsteczek także w innych typach.
+- Możliwe przyczyny: <T id="rna-otoczenia">RNA otoczenia</T> uwolnione z uszkodzonych komórek albo rzeczywista, słabsza <T id="ekspresja">ekspresja</T> tego genu.
+- Sprawdzenie: w danych kropelkowych porównaj sygnał z profilem <T id="pusta-kropla">pustych kropel</T> i sprawdź pozostałe markery danego typu. Oceń wynik korekty tła na całych profilach. Samo wyzerowanie wybranego genu we wszystkich „niewłaściwych” komórkach narzuca wynik analizy (Young i Behjati 2020).
+
+</TrapCard>
+
+<TrapCard title="Komórka z markerami dwóch typów" icon="komorki" types="rna atac sc" ch="komorki-i-tlo barkody-komorek">
+
+- Objaw: jeden barkod łączy rozbudowane programy ekspresji dwóch różnych typów.
+- Możliwe przyczyny: <T id="dublet">dublet</T>, RNA otoczenia albo rzeczywisty stan komórki. Sama duża liczba UMI nie rozstrzyga między nimi.
+- Sprawdzenie: zestaw ocenę dubletu z liczbą cząsteczek, markerami i udziałem tła. Jeśli dostępne, dołącz znaczniki próbek lub genotypy. Dublety podobnych komórek z tej samej próbki trudniej odróżnić od pojedynczych komórek na podstawie ekspresji (Wolock i in. 2019).
+
+</TrapCard>
+
+<TrapCard title="Wysoki udział RNA mitochondrialnego" icon="komorki" types="rna sc" ch="komorka komorki-i-tlo dna-mitochondrialne">
+
+- Objaw: duża część zliczeń pochodzi z genów kodowanych przez DNA mitochondrialne.
+- Możliwe przyczyny: utrata RNA z cytoplazmy uszkodzonej komórki albo właściwość danego typu komórek, tkanki i protokołu.
+- Sprawdzenie: obejrzyj jednocześnie udział mitochondrialny, całkowitą liczbę UMI i liczbę wykrytych genów, osobno dla próbek i typów. Sprawdź, jakie populacje usuwa wybrany próg. Dane z jąder wymagają innej oceny niż dane z całych komórek (OSCA, Quality Control).
+
+</TrapCard>
+
+<TrapCard title="Zero dla genu markerowego" icon="komorki" types="rna sc spatial" ch="markery-i-geny-podstawowe scrna-seq">
+
+- Objaw: komórka nie ma zliczeń genu oczekiwanego dla jej typu.
+- Możliwe przyczyny: mała liczba cząsteczek i losowe pominięcie ich podczas pomiaru, brak genu w panelu, inne oznaczenie genu albo rzeczywisty brak ekspresji.
+- Sprawdzenie: użyj zestawu <T id="gen-markerowy">genów markerowych</T> i obejrzyj ich wykrywalność w podobnych komórkach. Sprawdź identyfikatory oraz zakres pomiaru. Brak pojedynczego markera przy małej liczbie UMI daje słaby argument przeciw danej tożsamości.
+
+</TrapCard>
+
+## Klastry i porównania
+
+<TrapCard title="Nowa wyspa na UMAP" icon="analiza" types="rna atac sc" ch="scrna-seq cykl-komorkowy">
+
+- Objaw: kilka komórek tworzy oddzielną wyspę na <T id="umap">UMAP</T> albo nowy <T id="klaster">klaster</T> po zmianie parametrów.
+- Możliwe przyczyny: inny typ, stan cyklu komórkowego, stres, słaba jakość, dublety lub sposób budowy <T id="graf-sasiadow">grafu sąsiadów</T>.
+- Sprawdzenie: obejrzyj markery, miary jakości i pochodzenie komórek z poszczególnych próbek. Sprawdź trwałość grupy przy rozsądnych zmianach parametrów. Odległość wysp na UMAP nie mierzy czasu różnicowania ani odległości genetycznej.
+
+</TrapCard>
+
+<TrapCard title="Po integracji zniknęła różnica między grupami" icon="analiza" types="rna atac sc" ch="scrna-seq">
+
+- Objaw: próbki dobrze się mieszają, lecz zanika stan komórek obecny wcześniej tylko w jednej grupie.
+- Możliwe przyczyny: usunięty <T id="efekt-partii">efekt partii</T> albo nadmierna <T id="integracja">integracja</T>, która usunęła też różnicę biologiczną.
+- Sprawdzenie: porównaj markery i skład grup przed integracją i po niej, uwzględniając wyniki poszczególnych próbek (Luecken i in. 2022). Gdy wszystkie próbki jednej grupy przygotowano w innej partii niż wszystkie próbki drugiej, dane nie pozwalają wiarygodnie oddzielić obu przyczyn. Samo wymieszanie punktów tego problemu nie rozwiązuje.
+
+</TrapCard>
+
+<TrapCard title="Tysiące komórek, bardzo małe wartości p" icon="analiza" types="rna atac sc spatial" ch="scrna-seq markery-i-geny-podstawowe">
+
+- Objaw: test między warunkami znajduje mnóstwo różnic, choć każdy warunek reprezentuje niewiele osób albo zwierząt.
+- Możliwe przyczyny: <T id="pseudoreplikacja">pseudoreplikacja</T>, czyli potraktowanie zależnych pomiarów jako niezależnych powtórzeń. Komórki tej samej osoby dzielą jej genotyp, historię i sposób przygotowania próbki.
+- Sprawdzenie: określ <T id="replikat-biologiczny">replikat biologiczny</T> zgodnie z doświadczeniem. W porównaniu ekspresji między osobami użyj <T id="pseudobulk">pseudobulk</T> z surowych zliczeń dla każdego typu i każdej osoby albo modelu uwzględniającego zależność komórek. Pseudobulk nie zastępuje brakujących niezależnych próbek (Squair i in. 2021).
+
+</TrapCard>
+
+## Chromatyna i regulacja
+
+<TrapCard title="ATAC dzieli komórki według liczby fragmentów" icon="chromatyna" types="atac sc" ch="scatac-seq multiome">
+
+- Objaw: położenie komórek na mapie silnie odpowiada liczbie fragmentów, a jeden klaster ma wyraźnie słabsze miary jakości.
+- Możliwe przyczyny: różna głębokość pomiaru, uszkodzone jądra albo biologiczna różnica dostępności chromatyny.
+- Sprawdzenie: porównaj fragmenty, <T id="tss-enrichment">wzbogacenie przy TSS</T>, <T id="frip">udział fragmentów w pikach</T> i ich długości. Sprawdź zależność składowych od głębokości przed klastrowaniem. W multiome dobra jakość RNA nie gwarantuje dobrej jakości ATAC tej samej komórki.
+
+</TrapCard>
+
+<TrapCard title="Pik skorelowany z genem" icon="chromatyna" types="atac rna sc" ch="multiome scatac-seq">
+
+- Objaw: dostępność <T id="pik">piku</T> i ekspresja pobliskiego genu rosną w tych samych komórkach.
+- Możliwe przyczyny: pik zawiera <T id="enhancer">enhancer</T> regulujący ten gen albo oba pomiary odzwierciedlają wspólny typ komórki, stan lub głębokość pomiaru.
+- Sprawdzenie: oceń zależność wewnątrz typu komórek i w niezależnych próbkach. Uwzględnij inne geny w okolicy; najbliższy gen nie musi być celem. Przyczynową rolę odcinka bada się przez jego zmianę lub wyłączenie i pomiar skutków dla ekspresji (Fulco i in. 2019).
+
+</TrapCard>
+
+## Przestrzeń
+
+<TrapCard title="Punkty RNA mijają tkankę" icon="przestrzen" types="spatial" ch="histologia transkryptomika-przestrzenna">
+
+- Objaw: granice sygnału nie pokrywają się z obrazem, a znany obszar tkanki wypada w pustym miejscu.
+- Możliwe przyczyny: zamienione osie, odwrócona oś y, niewłaściwa skala albo pominięte przekształcenie <T id="rejestracja-obrazu">rejestracji obrazu</T>.
+- Sprawdzenie: nałóż współrzędne na obraz o tej samej rozdzielczości i sprawdź kilka charakterystycznych miejsc. Przelicz piksele na mikrometry przed porównywaniem odległości. Przesunięcie całego obrazu trzeba wykluczyć przed interpretacją RNA poza tkanką jako dyfuzji.
+
+</TrapCard>
+
+<TrapCard title="Mały punkt pomiaru uznany za komórkę" icon="przestrzen" types="spatial rna" ch="transkryptomika-przestrzenna">
+
+- Objaw: jeden punkt lub kwadrat ma markery kilku typów, a jedna duża komórka zajmuje kilka punktów.
+- Możliwe przyczyny: siatka pomiaru przecina komórki i ich granice. Zmniejszenie pól siatki zmniejsza obszar pomiaru, lecz samo nie ustala tożsamości komórki.
+- Sprawdzenie: porównaj pola z jądrami i obrysami komórek. <T id="dekonwolucja">Dekonwolucja</T> szacuje skład mieszaniny typów, a <T id="segmentacja-komorek">segmentacja</T> wyznacza granice komórek. Zapisz, czy kolumna macierzy oznacza pole siatki, mieszaninę czy wyznaczoną komórkę.
+
+</TrapCard>
+
+<TrapCard title="Markery sąsiada przypisane komórce" icon="przestrzen" types="spatial rna" ch="transkryptomika-przestrzenna histologia">
+
+- Objaw: komórka ma markery innego typu, a ich cząsteczki skupiają się przy granicy z sąsiadem.
+- Możliwe przyczyny: zbyt szeroki obrys komórki, połączenie dwóch jąder albo rzeczywista ekspresja tych genów.
+- Sprawdzenie: obejrzyj położenie pojedynczych cząsteczek razem z obrazem jąder i dostępnymi barwieniami granic. Porównaj przypisanie przy innych uzasadnionych ustawieniach segmentacji. Obrys utworzony przez rozszerzenie jądra jest przybliżeniem kształtu komórki (10x Genomics, Nucleus and Cell Segmentation Algorithms).
+
+</TrapCard>
+
+## Warianty i liczba kopii
+
+<TrapCard title="Pasy na mapie liczby kopii z RNA" icon="analiza" types="rna sc dna" ch="liczba-kopii">
+
+- Objaw: komórki mają wspólny pas podwyższonej lub obniżonej ekspresji genów sąsiadujących w genomie.
+- Możliwe przyczyny: zmiana liczby kopii albo różnica ekspresji między badanymi komórkami a wybraną referencją. Wielkość okna wygładzania zmienia widoczność krótkich zmian.
+- Sprawdzenie: obejrzyj wynik przy innej uzasadnionej referencji i wielkości okna. Porównaj z DNA albo informacją o allelach, jeśli są dostępne. Płaski profil względnej ekspresji nie wyklucza podwojenia całego genomu ani zmian poza rozdzielczością pomiaru.
+
+</TrapCard>
+
+<TrapCard title="Wariantu nie ma w RNA" icon="mapowanie" types="rna sc dna" ch="zmiennosc-genetyczna fuzje-i-mutacje">
+
+- Objaw: wariant wykryty w DNA nie pojawia się w odczytach RNA albo ma inny <T id="udzial-allelu">udział allelu</T>.
+- Możliwe przyczyny: brak odczytów obejmujących to miejsce, mała ekspresja genu, <T id="ekspresja-allelospecyficzna">nierówna ekspresja alleli</T>, pominięcie danego odcinka w RNA albo błędne dopasowanie.
+- Sprawdzenie: policz odczyty obejmujące dokładną pozycję, obejrzyj ich <T id="jakosc-mapowania">jakość mapowania</T> i położenie względem końców odczytów. Przy zerowym pokryciu genotyp pozostaje nieznany. Udział allelu w RNA opisuje odczytane transkrypty i może różnić się od udziału w DNA.
+
+</TrapCard>
+
+## Źródła
+
+<div class="sources">
+
+1. Salter S. J. i in. Reagent and laboratory contamination can critically impact sequence-based microbiome analyses. *BMC Biology* 12, 87 (2014). [doi:10.1186/s12915-014-0087-z](https://doi.org/10.1186/s12915-014-0087-z)
+2. Lee S. i in. NGSCheckMate: software for validating sample identity in next-generation sequencing studies within and across data types. *Nucleic Acids Research* 45, e103 (2017). [doi:10.1093/nar/gkx193](https://doi.org/10.1093/nar/gkx193)
+3. 10x Genomics. Chromium GEM-X Single Cell 3′ Reagent Kits v4, Cell Surface Protein, User Guide CG000732 Rev A (2024). [cdn.10xgenomics.com](https://cdn.10xgenomics.com/image/upload/v1710230668/support-documents/CG000732_ChromiumGEM-X_SingleCell3_ReagentKitsv4_CellSurfaceProtein_UserGuide_RevA.pdf)
+4. Illumina. BaseSpace Sequence Hub: Quality Scores. [help.basespace.illumina.com](https://help.basespace.illumina.com/files-used-by-basespace/quality-scores)
+5. UCSC Genome Browser. The UCSC Genome Browser Coordinate Counting Systems (2016). [genome-blog.soe.ucsc.edu](https://genome-blog.soe.ucsc.edu/blog/2016/12/12/the-ucsc-genome-browser-coordinate-counting-systems/)
+6. Young M. D., Behjati S. SoupX removes ambient RNA contamination from droplet-based single-cell RNA sequencing data. *GigaScience* 9, giaa151 (2020). [doi:10.1093/gigascience/giaa151](https://doi.org/10.1093/gigascience/giaa151)
+7. Wolock S. L., Lopez R., Klein A. M. Scrublet: computational identification of cell doublets in single-cell transcriptomic data. *Cell Systems* 8, 281–291 (2019). [doi:10.1016/j.cels.2018.11.005](https://doi.org/10.1016/j.cels.2018.11.005)
+8. OSCA. Quality Control. *Basics of Single-Cell Analysis with Bioconductor*, wydanie 3.19. [bioconductor.org](https://www.bioconductor.org/books/3.19/OSCA.basic/quality-control.html)
+9. Luecken M. D. i in. Benchmarking atlas-level data integration in single-cell genomics. *Nature Methods* 19, 41–50 (2022). [doi:10.1038/s41592-021-01336-8](https://doi.org/10.1038/s41592-021-01336-8)
+10. Squair J. W. i in. Confronting false discoveries in single-cell differential expression. *Nature Communications* 12, 5692 (2021). [doi:10.1038/s41467-021-25960-2](https://doi.org/10.1038/s41467-021-25960-2)
+11. Fulco C. P. i in. Activity-by-contact model of enhancer–promoter regulation from thousands of CRISPR perturbations. *Nature Genetics* 51, 1664–1669 (2019). [doi:10.1038/s41588-019-0538-0](https://doi.org/10.1038/s41588-019-0538-0)
+12. 10x Genomics. Nucleus and Cell Segmentation Algorithms, Xenium Onboard Analysis 2.0. [10xgenomics.com](https://www.10xgenomics.com/support/software/xenium-onboard-analysis/2.0/algorithms-overview/segmentation)
+
+</div>

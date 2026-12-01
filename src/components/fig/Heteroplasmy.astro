@@ -1,0 +1,87 @@
+---
+// Heteroplasmy, schematic: cells with 27 copies of mtDNA (dots inside nine
+// mitochondria), a growing share of which carry a variant; below, one cell
+// dividing, with copies shared out at random so the daughters differ.
+import { ink, blob, ellipse, rng, arrowHead, type Pt } from '../../lib/sketch';
+import { lumpy } from '../../lib/komorki';
+
+interface Props {
+  width?: number;
+  title?: string;
+}
+const { width = 680, title = 'Heteroplazmia w pojedynczych komórkach' } = Astro.props;
+const REF = 'var(--denim)';
+const ALT = 'var(--accent)';
+const N = 27;
+type Shape = { d: string; fill: string };
+const shapes: Shape[] = [];
+const dots: { x: number; y: number; fill: string }[] = [];
+function cell(cx: number, cy: number, nAlt: number, seed: string) {
+  const body = lumpy(cx, cy, 62, 54, `${seed}b`, 0.06, 10);
+  shapes.push({ d: blob(body, { seed: `${seed}bf`, amp: 0.6, shift: [1.5, 1.5] }), fill: 'var(--oat)' });
+  shapes.push({ d: ink(body, { size: 2, closed: true, seed: `${seed}bi`, amp: 0.5, taper: 2 }), fill: 'var(--ink)' });
+  const nuc = lumpy(cx, cy, 17, 15, `${seed}n`, 0.06, 8);
+  shapes.push({ d: blob(nuc, { seed: `${seed}nf`, amp: 0.4, shift: [1, 1] }), fill: 'var(--sand)' });
+  shapes.push({ d: ink(nuc, { size: 1.4, closed: true, seed: `${seed}ni`, amp: 0.3, taper: 1 }), fill: 'var(--ink-2)' });
+  const r = rng(`${seed}alt`);
+  const order = Array.from({ length: N }, (_, i) => i).sort(() => r() - 0.5);
+  const isAlt = new Set(order.slice(0, nAlt));
+  for (let m = 0; m < 9; m++) {
+    const a = (m / 9) * Math.PI * 2 + 0.3;
+    const mx = cx + Math.cos(a) * 38;
+    const my = cy + Math.sin(a) * 32;
+    const rot = a + Math.PI / 2;
+    const ov = ellipse(mx, my, 11, 6, { rot, n: 22 });
+    shapes.push({ d: blob(ov, { seed: `${seed}m${m}`, amp: 0.3, shift: [0.6, 0.6] }), fill: 'var(--rose)' });
+    shapes.push({ d: ink(ov, { size: 1.1, closed: true, seed: `${seed}mi${m}`, amp: 0.2, taper: 1 }), fill: 'var(--ink-2)' });
+    for (let k = 0; k < 3; k++) {
+      const t = (k - 1) * 6;
+      dots.push({ x: mx + Math.cos(rot) * t, y: my + Math.sin(rot) * t, fill: isAlt.has(m * 3 + k) ? ALT : REF });
+    }
+  }
+}
+const row1 = [
+  { n: 0, t: '0 %', s: 'homoplazmia' },
+  { n: 8, t: '30 %', s: 'heteroplazmia' },
+  { n: 19, t: '70 %', s: 'heteroplazmia' },
+  { n: 27, t: '100 %', s: 'homoplazmia' },
+];
+const y1 = 92;
+const xs = [88, 251, 414, 577];
+row1.forEach((c, i) => cell(xs[i], y1, c.n, `hp${i}`));
+// division: parent 13 of 27 copies with the variant; after replication 26 of 54 go 7 + 19
+const y2 = 300;
+cell(120, y2, 13, 'hpp');
+cell(420, y2 - 30, 7, 'hpd1');
+cell(577, y2 + 20, 19, 'hpd2');
+const arrows: string[] = [];
+for (const [k, to] of ([[0, [350, y2 - 30]], [1, [505, y2 + 26]]] as [number, Pt][])) {
+  const from: Pt = [194, y2 - 4 + k * 10];
+  const pts: Pt[] = [from, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + (k ? 18 : -12)], to];
+  arrows.push(ink(pts, { size: 1.8, seed: `hpa${k}`, amp: 0.4, taper: 2 }));
+  arrowHead(pts, 9).forEach((h, j) => arrows.push(ink(h, { size: 1.6, seed: `hpah${k}${j}`, amp: 0.1, taper: 1 })));
+}
+const H = 410;
+---
+<svg viewBox={`0 0 ${width} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {shapes.map((s) => <path d={s.d} fill={s.fill} />)}
+  {dots.map((d) => <circle cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r="2.6" fill={d.fill} />)}
+  {row1.map((c, i) => (
+    <g>
+      <text class="lbl-b" x={xs[i]} y={y1 + 78} text-anchor="middle">{c.t}</text>
+      <text class="lbl-s" x={xs[i]} y={y1 + 94} text-anchor="middle">{c.s}</text>
+    </g>
+  ))}
+  {arrows.map((d) => <path d={d} fill="var(--ink-2)" />)}
+  <text class="lbl-b" x="120" y={y2 + 78} text-anchor="middle">48 %</text>
+  <text class="lbl-b" x="420" y={y2 + 48} text-anchor="middle">26 %</text>
+  <text class="lbl-b" x="577" y={y2 + 98} text-anchor="middle">70 %</text>
+  <text class="hand" x="262" y={y2 + 70} text-anchor="middle">podział komórki</text>
+  <g>
+    <circle cx="30" cy="214" r="4" fill={REF} />
+    <text class="lbl-s" x="40" y="218">mtDNA bez wariantu</text>
+    <circle cx="30" cy="232" r="4" fill={ALT} />
+    <text class="lbl-s" x="40" y="236">mtDNA z wariantem</text>
+  </g>
+</svg>

@@ -1,0 +1,125 @@
+---
+lead: "Komórka, która się dzieli, jest w stresie albo umiera, zmienia naraz ekspresję setek genów. W danych z pojedynczych komórek takie programy łatwo wziąć za osobny typ komórek, a umierające komórki za komórki o innej biologii."
+---
+import CellCycleWheel from '../../components/fig/CellCycleWheel.astro';
+import CellDeath from '../../components/fig/CellDeath.astro';
+import CellCycleScores from '../../components/widget/CellCycleScores.astro';
+
+Macosko i współpracownicy (2015) zmierzyli pojedyncze komórki z hodowli dwóch linii, ludzkiej HEK i mysiej 3T3. Pierwsze składowe <T id="pca">PCA</T> wyznaczały w nich geny syntezy białek, kopiowania DNA i podziału komórki. W ludzkich komórkach 544 geny, a w mysich 668 zmieniały ekspresję wraz z postępem <T id="cykl-komorkowy">cyklu komórkowego</T>. W tkance dzielących się komórek jest zwykle mniej, ale tam, gdzie są, program podziału tworzy własny <T id="klaster">klaster</T> z komórek różnych typów (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>). Podobnie działają programy stresu i śmierci komórki.
+
+## Fazy cyklu
+
+Cykl komórkowy ma cztery fazy. W <T id="faza-g1">fazie G1</T> komórka rośnie i przygotowuje się do kopiowania DNA. W <T id="faza-s">fazie S</T> kopiuje cały genom; ten proces to <T id="replikacja">replikacja</T>.
+
+Po fazie S każdy chromosom składa się z dwóch identycznych <T id="chromatyda-siostrzana">chromatyd siostrzanych</T> (<Ch slug="genom-i-chromosomy">rozdział</Ch>). W <T id="faza-g2">fazie G2</T> komórka sprawdza skopiowane DNA i rośnie dalej. W fazie M zachodzi <T id="mitoza">mitoza</T>, rozdzielenie chromatyd do dwóch jąder, a potem <T id="cytokineza">cytokineza</T>, przecięcie komórki na dwie. Typowa komórka człowieka w hodowli dzieli się co około 24 godziny; G1 trwa w niej około 11 godzin, S około 8, G2 około 4, a M około godziny (Cooper 2000).
+
+Większość komórek dorosłego organizmu nie dzieli się. Wychodzą z cyklu w G1 do stanu spoczynku, <T id="faza-g0">fazy G0</T>. Część z nich, np. komórki macierzyste mięśnia albo limfocyty, wraca do cyklu po sygnale z zewnątrz (Cheung i Rando 2013). Inne, jak neurony, zostają w G0 na stałe.
+
+<Figure caption="Cykl komórkowy. Długości łuków odpowiadają typowemu cyklowi komórki człowieka w hodowli (24 godziny); fazę M powiększono. Czarne kreski to punkty kontrolne.">
+  <CellCycleWheel />
+</Figure>
+
+Przejście z fazy do fazy pilnują <T id="punkt-kontrolny">punkty kontrolne</T> (Hartwell i Weinert 1989). Przed wejściem w S komórka sprawdza, czy ma sygnały wzrostu i nieuszkodzone DNA. Przed mitozą sprawdza, czy DNA jest skopiowane w całości i bez błędów. W trakcie mitozy punkt kontrolny wrzeciona wstrzymuje rozdział chromatyd, dopóki każdy chromosom nie jest przyczepiony do <T id="wrzeciono">wrzeciona podziałowego</T>, układu włókien, które rozciągają chromatydy do biegunów komórki.
+
+Cyklem sterują <T id="cyklina">cykliny</T>, białka, których ilość rośnie i spada w kolejnych fazach, i kinazy zależne od cyklin (CDK), które działają tylko w parze z cykliną. Gdy DNA jest uszkodzone, białko <T id="p53">p53</T> (gen <i>TP53</i>) włącza gen <i>CDKN1A</i>, którego białko p21 hamuje CDK i zatrzymuje cykl. W nowotworach geny punktów kontrolnych, a najczęściej <i>TP53</i>, bywają zmutowane (<Ch slug="fuzje-i-mutacje">rozdział</Ch>).
+
+## Cykl w danych z pojedynczych komórek
+
+Tirosh i współpracownicy (2016) podali dwie listy genów: 43 geny fazy S, m.in. <i>PCNA</i>, <i>MCM2</i> i <i>TYMS</i>, oraz 54 geny faz G2 i M, m.in. <i>TOP2A</i>, <i>MKI67</i> i <i>CDK1</i>. Obie listy są wbudowane w Seurat jako `cc.genes`, a scanpy pozwala przekazać je do funkcji `score_genes_cell_cycle`. Dla każdej komórki liczy się dwie <T id="punktacja-zestawu-genow">punktacje</T>: średnią znormalizowaną ekspresję genów listy minus średnią ekspresję genów kontrolnych. Geny kontrolne losuje się z grup genów o podobnej średniej ekspresji w całym zbiorze. Jeśli obie punktacje są ujemne, program przypisuje etykietę G1; w przeciwnym razie wybiera fazę o wyższej punktacji. Etykieta G1 obejmuje także komórki w G0: ta reguła nie odróżnia ich od komórek przygotowujących się do podziału.
+
+Komórki w cyklu układają się na wykresie punktacji w pętlę. Z G1, blisko zera, przesuwają się w prawo, gdy rosną geny S, potem w górę, gdy rosną geny G2/M, a po podziale wracają do G1. Symulacja poniżej daje komórkom położenie w cyklu albo stan spoczynku, losuje zliczenia genów obu list i genów tła z rozkładu Poissona i liczy uproszczone punktacje ze średniej ekspresji pomniejszonej o tło. Długości faz są takie jak na rysunku wyżej; pozostałe parametry są poglądowe.
+
+<CellCycleScores />
+
+Przy 5000 <T id="umi">UMI</T> na komórkę pętla jest wyraźna, a przy 500 ramiona S i G2/M skracają się i zlewają z chmurą G1, więc reguła częściej się myli. Przy zerowym udziale komórek w cyklu punktacje to sam szum wokół zera i reguła przypisuje większość komórek do S albo G2/M. W prawdziwych danych też tak bywa. W publicznym zbiorze PBMC 3k (2638 komórek krwi po filtrach jakości) <i>MKI67</i> wykryto w 8 komórkach, a <i>TOP2A</i> w 5, ale reguła przypisała fazę S 285 komórkom, a G2/M 197, razem 18 % zbioru. Mediany obu punktacji wynoszą tu −0,06, więc większość komórek i tak trafia do G1. Ile komórek dostanie fałszywą fazę, zależy od tego, jak wypadną geny kontrolne.
+
+Seurat 5.6.0 ma też listę `cc.genes.updated.2019` z nazwami genów zmienionymi przez HGNC po 2016 roku: MLF1IP to dziś <i>CENPU</i>, FAM64A to <i>PIMREG</i>, a HN1 to <i>JPT1</i>. Ta sama aktualizacja zamieniła jednak trzy poprawne geny fazy S na inne: <i>MCM2</i> na <i>MCM7</i>, <i>RPA2</i> na <i>POLR1B</i> i <i>BRIP1</i> na <i>MRPL36</i>. W bazie HGNC „MCM2” to dawny symbol genu <i>MCM7</i>, a „RPA2” to alternatywna nazwa <i>POLR1B</i>, więc automatyczne odświeżenie nazw podmieniło geny. O nazwach genów i ich zmianach pisze więcej <Ch slug="mysz-i-czlowiek">rozdział</Ch>.
+
+### Usuwać cykl czy nie
+
+Gdy celem są typy komórek, cykl przeszkadza: dzielące się limfocyty T i dzielące się komórki B lądują we wspólnym klastrze. Seurat pozwala wtedy odjąć wpływ cyklu regresją: każdy gen modeluje się liniowo jako funkcję obu punktacji i do dalszej analizy bierze reszty. Buettner i współpracownicy (2015) po usunięciu zmienności związanej z cyklem znaleźli w limfocytach T podgrupy odpowiadające kolejnym etapom ich <T id="roznicowanie">różnicowania</T>, wcześniej ukryte.
+
+Gdy pytanie dotyczy wzrostu, regresja usuwa właśnie to, czego się szuka. W procesach różnicowania, np. w <T id="hematopoeza">hematopoezie</T>, komórki macierzyste spoczywają, a ich potomkowie intensywnie się dzielą. Twórcy Seurat proponują wtedy odjąć tylko różnicę punktacji S i G2/M: komórki w różnych fazach podziału zlewają się, a różnica między dzielącymi się i spoczynkowymi zostaje. Regresja zmienia też tylko macierz używaną do PCA i klastrów, a testy <T id="ekspresja-roznicowa">ekspresji różnicowej</T> liczy się na zliczeniach (<Ch slug="scrna-seq">rozdział</Ch>).
+
+### Położenie w cyklu zamiast fazy
+
+Fazy to podział ciągłego procesu na kawałki. Metoda tricycle (Zheng i in. 2022) rzutuje dane na układ współrzędnych wyznaczony raz z referencyjnego zbioru dzielących się komórek i podaje dla każdej komórki kąt od 0 do 2π, czyli położenie na kole cyklu. Według autorów sprawdza się dla różnych tkanek, gatunków i metod pomiaru. Starsza metoda cyclone (Scialdone i in. 2015) przypisuje fazę z par genów, których kolejność ekspresji zmienia się między fazami. RNA pokazuje jednak tylko część cyklu: Mahdessian i współpracownicy (2021) stwierdzili, że ilość większości białek zmieniających się w cyklu reguluje się po translacji, a nie przez cykliczne zmiany ich mRNA.
+
+## Stres
+
+Komórka w niekorzystnych warunkach włącza programy obronne, które w danych wyglądają jak nowy stan komórki.
+
+- **Szok cieplny.** W podwyższonej temperaturze białka tracą kształt i zlepiają się. Komórka szybko włącza geny <T id="bialka-szoku-cieplnego">białek szoku cieplnego</T>, takich jak HSP70 (geny <i>HSPA1A</i> i <i>HSPA1B</i>). Większość z nich to <T id="bialko-opiekuncze">białka opiekuńcze</T>, które pomagają innym białkom odzyskać kształt (Richter i in. 2010).
+- **Niedotlenienie.** Przy braku tlenu w komórce gromadzi się czynnik transkrypcyjny <T id="hif">HIF</T>, w normalnych warunkach szybko rozkładany. Włącza geny, które pozwalają przeżyć: <i>VEGFA</i> (sygnał do wzrostu naczyń), <i>SLC2A1</i> (przenośnik glukozy) i geny enzymów glikolizy (Semenza 2012). Taki program widać m.in. w niedotlenionym wnętrzu guzów.
+- **Niesfałdowane białka.** Gdy w <T id="retikulum-endoplazmatyczne">retikulum endoplazmatycznym</T> gromadzą się białka o złym kształcie, włącza się <T id="upr">odpowiedź na niesfałdowane białka</T> (UPR). Jeden z jej czujników, IRE1, wycina z mRNA genu <i>XBP1</i> krótki odcinek, a powstałe białko XBP1 włącza geny białek opiekuńczych retikulum, np. <i>HSPA5</i>. Gdy stres trwa długo, UPR włącza śmierć komórki (Walter i Ron 2011). Komórki, które wydzielają dużo białka, jak plazmocyty, mają te geny wysoko z natury.
+- **Stres dysocjacji.** Rozbijanie tkanki enzymami w 37 °C włącza <T id="geny-wczesnej-odpowiedzi">geny wczesnej odpowiedzi</T> (<i>FOS</i>, <i>JUN</i>, <i>EGR1</i>) i geny szoku cieplnego (<Ch slug="markery-i-geny-podstawowe">rozdział</Ch>). O'Flanagan i współpracownicy (2019) wyznaczyli zestaw 512 genów tej odpowiedzi, a Machado i współpracownicy (2021) znaleźli podobny program w wielu opublikowanych atlasach.
+
+Każdy taki program da się zmierzyć tą samą punktacją co cykl, z listą genów programu w miejsce list Tirosha.
+
+<T id="starzenie-komorkowe">Starzenie komórkowe</T> to trwałe zatrzymanie cyklu, po którym komórka żyje dalej, często powiększona, i wydziela czynniki zapalne (Hernandez-Segura i in. 2018). Klasyczne znaczniki to <i>CDKN2A</i> (białko p16) i <i>CDKN1A</i> (p21), ale <i>CDKN2A</i> ma tak mało RNA, że w danych często go nie widać. Dlatego Saul i współpracownicy (2022) zebrali z literatury zestaw SenMayo ze 125 genów, w większości (83) genów białek wydzielanych przez komórki starzejące się, i rozpoznawali takie komórki jego punktacją.
+
+## Śmierć komórki
+
+Komórki giną na kilka sposobów i każdy zostawia inne ślady.
+
+<T id="apoptoza">Apoptoza</T> to zaprogramowana śmierć, którą komórka przeprowadza sama (Kerr i in. 1972). Uruchamiają ją enzymy <T id="kaspaza">kaspazy</T>. Komórka się kurczy, chromatyna gęstnieje, a DNA zostaje pocięte między <T id="nukleosom">nukleosomami</T> na fragmenty o długościach wielokrotności jednego nukleosomu z łącznikiem (Wyllie 1980).
+
+Błona komórki tworzy pęcherzyki, a komórka rozpada się na otoczone błoną <T id="cialka-apoptotyczne">ciałka apoptotyczne</T>, które zjadają makrofagi. Sprawne usunięcie ciałek ogranicza wyciek zawartości i zwykle nie wywołuje zapalenia. Jeśli pozostałości nie zostaną usunięte, błony mogą później pęknąć (Galluzzi i in. 2018).
+
+<T id="martwica">Martwica</T> (nekroza) opisuje obraz śmierci z pękaniem błony i wyciekiem zawartości. Komórka i jej mitochondria często pęcznieją, a uwolnione cząsteczki pobudzają zapalenie. Taki obraz może wynikać z gwałtownego uszkodzenia albo z regulowanego programu komórki. <T id="ferroptoza">Ferroptoza</T> to jedna z regulowanych form śmierci: zależne od żelaza utlenianie lipidów niszczy błony, gdy komórce brakuje antyoksydacyjnej ochrony. Dixon i współpracownicy (2012) wywoływali ją związkiem erastyną, który odcina komórkę od cystyny potrzebnej do tej ochrony. Komitet nazewnictwa śmierci komórki rozróżnia formy śmierci według mechanizmu; sam obraz pod mikroskopem nie wystarcza do jego ustalenia (Galluzzi i in. 2018).
+
+<Figure caption="Apoptoza i martwica. W apoptozie zawartość komórki zostaje w ciałkach, w martwicy wycieka.">
+  <CellDeath />
+</Figure>
+
+W danych z pojedynczych komórek widać głównie skutki. Komórka z rozerwaną błoną traci RNA z cytoplazmy, a zatrzymuje RNA w <T id="mitochondrium">mitochondriach</T>. Ma przez to mało UMI, mało genów i wysoki <T id="odsetek-mitochondrialny">odsetek mitochondrialny</T> (Ilicic i in. 2016). Jak ustawić progi tych miar, opisuje <Ch slug="komorki-i-tlo">rozdział</Ch>, a czym różni się RNA cytoplazmy i jądra, <Ch slug="komorka">rozdział</Ch>. Typowy odsetek mitochondrialny zależy od gatunku i tkanki: Osorio i Cai (2021) stwierdzili, że w tkankach człowieka jest wyższy niż w tkankach myszy, a próg 5 % źle oddziela komórki zdrowe od uszkodzonych w 13 z 44 tkanek człowieka.
+
+## Jak to wygląda w danych
+
+- **Klaster z <i>MKI67</i> i <i>TOP2A</i>.** Dzielące się komórki kilku typów. Pokoloruj UMAP fazą albo punktacjami i sprawdź markery typów wewnątrz klastra.
+- **Pętla na mapie.** Komórki dzielące się często tworzą na <T id="umap">UMAP</T> pierścień albo pętlę. To kolejność faz cyklu, a nie <T id="trajektoria">trajektoria</T> różnicowania.
+- **Fazy S i G2/M w tkance, która się nie dzieli.** Jeśli markery podziału są prawie niewykrywalne, a reguła i tak przypisała fazy części komórek, to szum punktacji, jak w PBMC 3k.
+- **Klaster stresu.** <i>HSPA1A</i>, <i>FOS</i> i <i>JUN</i> wysoko w części komórek, w różnym stopniu w różnych próbkach, wskazują na przygotowanie próbki.
+- **Komórki umierające.** Mało UMI, mało genów, wysoki odsetek genów mitochondrialnych i brak własnych markerów.
+
+## Na co uważać
+
+- Sprawdź, ile genów z list cyklu znaleziono w twoich danych. Stare symbole (MLF1IP, FAM64A, HN1) nie pasują do nowych adnotacji, a lista `cc.genes.updated.2019` zawiera trzy podmienione geny.
+- Listy Tirosha są ludzkie. Dla myszy przelicz je przez tabelę ortologów (<Ch slug="mysz-i-czlowiek">rozdział</Ch>).
+- Nie usuwaj cyklu regresją, jeśli pytanie dotyczy wzrostu albo różnicowania. Jeśli już, odejmij różnicę S i G2/M.
+- Przed odrzuceniem komórek o wysokim odsetku mitochondrialnym sprawdź, czy nie są typem, który ma dużo mitochondriów z natury.
+
+## Źródła
+
+<div class="sources">
+
+1. Macosko E. Z. i in. Highly parallel genome-wide expression profiling of individual cells using nanoliter droplets. *Cell* 161, 1202–1214 (2015). [doi:10.1016/j.cell.2015.05.002](https://doi.org/10.1016/j.cell.2015.05.002)
+2. Cooper G. M. *The Cell: A Molecular Approach*, wyd. 2. Sinauer Associates, 2000. Rozdział „The eukaryotic cell cycle”. [ncbi.nlm.nih.gov/books/NBK9876](https://www.ncbi.nlm.nih.gov/books/NBK9876/)
+3. Alberts B. i in. *Molecular Biology of the Cell*, wyd. 7. W. W. Norton, 2022. Rozdziały 17 i 18.
+4. Cheung T. H., Rando T. A. Molecular regulation of stem cell quiescence. *Nature Reviews Molecular Cell Biology* 14, 329–340 (2013). [doi:10.1038/nrm3591](https://doi.org/10.1038/nrm3591)
+5. Hartwell L. H., Weinert T. A. Checkpoints: controls that ensure the order of cell cycle events. *Science* 246, 629–634 (1989). [doi:10.1126/science.2683079](https://doi.org/10.1126/science.2683079)
+6. Tirosh I. i in. Dissecting the multicellular ecosystem of metastatic melanoma by single-cell RNA-seq. *Science* 352, 189–196 (2016). [doi:10.1126/science.aad0501](https://doi.org/10.1126/science.aad0501)
+7. Hao Y. i in. Dictionary learning for integrative, multimodal and scalable single-cell analysis. *Nature Biotechnology* 42, 293–304 (2024). [doi:10.1038/s41587-023-01767-y](https://doi.org/10.1038/s41587-023-01767-y). Winieta Seurat o cyklu komórkowym: [satijalab.org/seurat/articles/cell_cycle_vignette](https://satijalab.org/seurat/articles/cell_cycle_vignette)
+8. Wolf F. A., Angerer P., Theis F. J. SCANPY: large-scale single-cell gene expression data analysis. *Genome Biology* 19, 15 (2018). [doi:10.1186/s13059-017-1382-0](https://doi.org/10.1186/s13059-017-1382-0)
+9. Seal R. L. i in. Genenames.org: the HGNC resources in 2023. *Nucleic Acids Research* 51, D1003–D1009 (2023). [doi:10.1093/nar/gkac888](https://doi.org/10.1093/nar/gkac888)
+10. Buettner F. i in. Computational analysis of cell-to-cell heterogeneity in single-cell RNA-sequencing data reveals hidden subpopulations of cells. *Nature Biotechnology* 33, 155–160 (2015). [doi:10.1038/nbt.3102](https://doi.org/10.1038/nbt.3102)
+11. Zheng S. C. i in. Universal prediction of cell-cycle position using transfer learning. *Genome Biology* 23, 41 (2022). [doi:10.1186/s13059-021-02581-y](https://doi.org/10.1186/s13059-021-02581-y)
+12. Scialdone A. i in. Computational assignment of cell-cycle stage from single-cell transcriptome data. *Methods* 85, 54–61 (2015). [doi:10.1016/j.ymeth.2015.06.021](https://doi.org/10.1016/j.ymeth.2015.06.021)
+13. Mahdessian D. i in. Spatiotemporal dissection of the cell cycle with single-cell proteogenomics. *Nature* 590, 649–654 (2021). [doi:10.1038/s41586-021-03232-9](https://doi.org/10.1038/s41586-021-03232-9)
+14. Richter K., Haslbeck M., Buchner J. The heat shock response: life on the verge of death. *Molecular Cell* 40, 253–266 (2010). [doi:10.1016/j.molcel.2010.10.006](https://doi.org/10.1016/j.molcel.2010.10.006)
+15. Semenza G. L. Hypoxia-inducible factors in physiology and medicine. *Cell* 148, 399–408 (2012). [doi:10.1016/j.cell.2012.01.021](https://doi.org/10.1016/j.cell.2012.01.021)
+16. Walter P., Ron D. The unfolded protein response: from stress pathway to homeostatic regulation. *Science* 334, 1081–1086 (2011). [doi:10.1126/science.1209038](https://doi.org/10.1126/science.1209038)
+17. O'Flanagan C. H. i in. Dissociation of solid tumor tissues with cold active protease for single-cell RNA-seq minimizes conserved collagenase-associated stress responses. *Genome Biology* 20, 210 (2019). [doi:10.1186/s13059-019-1830-0](https://doi.org/10.1186/s13059-019-1830-0)
+18. Machado L. i in. Tissue damage induces a conserved stress response that initiates quiescent muscle stem cell activation. *Cell Stem Cell* 28, 1125–1135 (2021). [doi:10.1016/j.stem.2021.01.017](https://doi.org/10.1016/j.stem.2021.01.017)
+19. Hernandez-Segura A., Nehme J., Demaria M. Hallmarks of cellular senescence. *Trends in Cell Biology* 28, 436–453 (2018). [doi:10.1016/j.tcb.2018.02.001](https://doi.org/10.1016/j.tcb.2018.02.001)
+20. Saul D. i in. A new gene set identifies senescent cells and predicts senescence-associated pathways across tissues. *Nature Communications* 13, 4827 (2022). [doi:10.1038/s41467-022-32552-1](https://doi.org/10.1038/s41467-022-32552-1)
+21. Kerr J. F. R., Wyllie A. H., Currie A. R. Apoptosis: a basic biological phenomenon with wide-ranging implications in tissue kinetics. *British Journal of Cancer* 26, 239–257 (1972). [doi:10.1038/bjc.1972.33](https://doi.org/10.1038/bjc.1972.33)
+22. Wyllie A. H. Glucocorticoid-induced thymocyte apoptosis is associated with endogenous endonuclease activation. *Nature* 284, 555–556 (1980). [doi:10.1038/284555a0](https://doi.org/10.1038/284555a0)
+23. Dixon S. J. i in. Ferroptosis: an iron-dependent form of nonapoptotic cell death. *Cell* 149, 1060–1072 (2012). [doi:10.1016/j.cell.2012.03.042](https://doi.org/10.1016/j.cell.2012.03.042)
+24. Galluzzi L. i in. Molecular mechanisms of cell death: recommendations of the Nomenclature Committee on Cell Death 2018. *Cell Death & Differentiation* 25, 486–541 (2018). [doi:10.1038/s41418-017-0012-4](https://doi.org/10.1038/s41418-017-0012-4)
+25. Ilicic T. i in. Classification of low quality cells from single-cell RNA-seq data. *Genome Biology* 17, 29 (2016). [doi:10.1186/s13059-016-0888-1](https://doi.org/10.1186/s13059-016-0888-1)
+26. Osorio D., Cai J. J. Systematic determination of the mitochondrial proportion in human and mice tissues for single-cell RNA-sequencing data quality control. *Bioinformatics* 37, 963–967 (2021). [doi:10.1093/bioinformatics/btaa751](https://doi.org/10.1093/bioinformatics/btaa751)
+
+Punktacje faz w PBMC 3k: zbiór 10x Genomics „3k PBMCs from a Healthy Donor” (licencja CC BY 4.0), filtry jakości jak w rozdziale o markerach, funkcja `score_genes_cell_cycle` pakietu scanpy 1.9.6 z listami `cc.genes` z Seurat 5.6.0 (40 z 43 genów S i 54 z 54 genów G2/M obecne w macierzy); skrypt `scripts/data/pbmc3k_cykl.py`.
+
+</div>

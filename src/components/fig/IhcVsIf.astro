@@ -1,0 +1,161 @@
+---
+// Immunohistochemistry versus immunofluorescence on the same stylised field:
+// a nest of tumour cells with lymphocytes around it. Top: how each method makes
+// the antibody visible. Both panels keep their colours in dark mode (a slide
+// under the microscope does not change with the page theme).
+import { Svg, scatter, cellPolys, pointInPoly, lumpy, roundBox, polyD, ellipse, spline, rng, ink, blob, type Pt } from '../../lib/tkanki';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Immunohistochemia i immunofluorescencja na tym samym polu' } = Astro.props;
+const W = 680;
+const H = 392;
+const PW = 310;
+const PH = 196;
+const PY = 150;
+const PX = [12, 358];
+const g = new Svg('ihc');
+const r = rng('ihc');
+
+// ---------- the field: same cells in both panels ----------
+const nest = spline(Array.from({ length: 10 }, (_, i) => {
+  const a = (i / 10) * Math.PI * 2;
+  return [128 + Math.cos(a) * 82 * (0.9 + r() * 0.2), 96 + Math.sin(a) * 60 * (0.88 + r() * 0.2)] as Pt;
+}), true, 8);
+const tumourPts = scatter(60, [30, 20, 230, 175], 21, 'ihc-t', (p) => pointInPoly(p, nest));
+// points just outside the nest bound the tumour cells (their own cells are not drawn)
+const pad: Pt[] = nest.filter((_, i) => i % 3 === 0).map(([x, y]) => [128 + (x - 128) * 1.12, 96 + (y - 96) * 1.14] as Pt);
+const polys = cellPolys([...tumourPts, ...pad], [0, 0, PW, PH], 0.9);
+const inNest = (p: Pt) => pointInPoly(p, nest);
+const lymph = [
+  ...scatter(22, [8, 8, PW - 8, PH - 8], 18, 'ihc-l', (p) => !inNest(p) && Math.hypot(p[0] - 128, p[1] - 96) > 70),
+  ...scatter(4, [70, 50, 190, 140], 30, 'ihc-li', (p) => inNest(p)),
+];
+const cd8 = lymph.map((_, i) => i % 5 !== 2 && i % 7 !== 3);
+const fibro = scatter(7, [8, 8, PW - 8, PH - 8], 30, 'ihc-f', (p) => !inNest(p) && lymph.every((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) > 12));
+
+const clips: string[] = [];
+// Shapes shared by both panels are defined once (in panel coordinates) and
+// reused with a different fill: tumour cytoplasm, tumour nuclei, CD8 rings.
+const cyto: string[] = [];
+const nuc: string[] = [];
+tumourPts.forEach((c, i) => {
+  const poly = polys[i];
+  if (!poly || !inNest(c)) return;
+  cyto.push(polyD(poly));
+  nuc.push(blob(lumpy(c[0], c[1], 6.4, 5.6, `ihc-n${i}`, 0.1, 8, r() * 3), { seed: `ihc-nb${i}`, amp: 0.3, shift: [0, 0] }));
+});
+const rings = lymph.filter((_, i) => cd8[i]).map((q, i) => ink(ellipse(q[0], q[1], 7, 6.6, { n: 20 }), { size: 2.6, seed: `ihc-r${i}`, amp: 0.3, taper: 0 }));
+clips.push(`<path id="ihc-cyto" d="${cyto.join('')}"/><path id="ihc-nuc" d="${nuc.join('')}"/><path id="ihc-ring" d="${rings.join('')}"/>`);
+function field(k: number, mode: 'ihc' | 'if') {
+  const ox = PX[k];
+  const T = (p: Pt): Pt => [ox + p[0], PY + p[1]];
+  const ihc = mode === 'ihc';
+  clips.push(`<clipPath id="ihc-c${k}"><rect x="${ox}" y="${PY}" width="${PW}" height="${PH}" rx="8"/></clipPath>`);
+  g.raw(`<g clip-path="url(#ihc-c${k})" style="color-scheme: light">`);
+  g.raw(`<rect x="${ox}" y="${PY}" width="${PW}" height="${PH}" fill="${ihc ? 'var(--he-slide)' : 'var(--ink)'}"/>`);
+  g.raw(`<use href="#ihc-cyto" x="${ox}" y="${PY}" fill="${ihc ? 'var(--slate)' : 'var(--sage)'}" opacity="${ihc ? 0.35 : 0.9}"/>`);
+  g.raw(`<use href="#ihc-nuc" x="${ox}" y="${PY}" fill="${ihc ? 'var(--he-hema-light)' : 'var(--sky)'}" opacity="${ihc ? 0.9 : 1}"/>`);
+  fibro.forEach((p, i) => {
+    const q = T(p);
+    g.ell(q[0], q[1], 7, 1.8, ihc ? 'var(--he-hema-light)' : 'var(--sky)', (i * 47) % 180, ihc ? 0.9 : 0.85);
+  });
+  lymph.forEach((p, i) => {
+    const q = T(p);
+    if (cd8[i] && ihc) g.ell(q[0], q[1], 7.4, 7, 'var(--accent)', 0, 0.85);
+    g.ell(q[0], q[1], 4.4, 4.2, ihc ? 'var(--he-hema)' : 'var(--sky)');
+  });
+  if (!ihc) g.raw(`<use href="#ihc-ring" x="${ox}" y="${PY}" fill="var(--mustard)"/>`);
+  g.raw('</g>');
+  g.outline(roundBox(ox, PY, PW, PH, 8), 'var(--ink)', 1.7, 0.5);
+}
+field(0, 'ihc');
+field(1, 'if');
+
+// ---------- detection schematics ----------
+function antibody(x: number, y: number, s: number, ang: number, col: string) {
+  // Y shape: stem from (x, y) along ang, two arms at the far end
+  const c = Math.cos(ang);
+  const sn = Math.sin(ang);
+  const P = (u: number, v: number): Pt => [x + u * c - v * sn, y + u * sn + v * c];
+  g.line([P(0, 0), P(14 * s, 0)], col, 3.4, 0.2, 1);
+  g.line([P(14 * s, 0), P(24 * s, -8 * s)], col, 3.4, 0.2, 1);
+  g.line([P(14 * s, 0), P(24 * s, 8 * s)], col, 3.4, 0.2, 1);
+  return { tipL: P(25 * s, -8.5 * s), tipR: P(25 * s, 8.5 * s), base: P(0, 0) };
+}
+function membrane(x0: number, x1: number, y: number) {
+  g.line([[x0, y], [x1, y]], 'var(--ink-2)', 2.4, 0.6, 2);
+  g.line([[x0, y + 5], [x1, y + 5]], 'var(--ink-2)', 2.4, 0.6, 2);
+}
+const MY = 112;
+// IHC chemistry: primary antibody on the antigen, secondary on the primary, enzyme makes DAB precipitate
+const AS = 1.45;
+{
+  const x = PX[0] + 64;
+  membrane(PX[0] + 10, PX[0] + 170, MY);
+  g.shape(lumpy(x, MY - 6, 10, 7.5, 'ag1', 0.15), 'var(--sage)', 1.4, 0.3);
+  antibody(x, MY - 13, AS, -Math.PI / 2, 'var(--denim)');
+  const yb = MY - 13 - 8 * AS;
+  antibody(x + 29 * AS, yb, AS * 0.95, Math.PI, 'var(--plum)');
+  g.shape(lumpy(x + 33 * AS, yb, 8.5, 7.5, 'hrp', 0.12), 'var(--mustard)', 1.3, 0.3);
+  for (const p of scatter(13, [x + 50, yb - 40, x + 96, yb - 6], 7.5, 'dab')) g.ell(p[0], p[1], 2.9, 2.7, 'var(--accent)');
+  g.text(x + 108, yb - 26, 'enzym zamienia DAB', 'lbl-s', 'start');
+  g.text(x + 108, yb - 12, 'w brązowy osad', 'lbl-s', 'start');
+  g.text(x - 34, MY + 24, 'antygen', 'lbl-s', 'start');
+  g.text(x - 14, yb - 34, 'przeciwciało', 'lbl-s', 'middle');
+}
+// IF chemistry: a fluorochrome on the antibody gives light of one colour
+{
+  const x = PX[1] + 64;
+  membrane(PX[1] + 10, PX[1] + 170, MY);
+  g.shape(lumpy(x, MY - 6, 10, 7.5, 'ag2', 0.15), 'var(--sage)', 1.4, 0.3);
+  antibody(x, MY - 13, AS, -Math.PI / 2, 'var(--denim)');
+  const fx = x + 16;
+  const fy = MY - 13 - 8 * AS;
+  g.line([[x + 1, fy], [fx - 6, fy]], 'var(--denim)', 2.2, 0.1, 0);
+  const star: Pt[] = Array.from({ length: 11 }, (_, i) => {
+    const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+    const rr = i % 2 ? 3.6 : 8.5;
+    return [fx + Math.cos(a) * rr, fy + Math.sin(a) * rr];
+  });
+  g.shape(star, 'var(--mustard)', 1.2, 0.2);
+  for (let k = 0; k < 3; k++) {
+    const a = -0.95 + k * 0.5;
+    const p0: Pt = [fx + Math.cos(a) * 13, fy + Math.sin(a) * 13];
+    const p1: Pt = [fx + Math.cos(a) * 40, fy + Math.sin(a) * 40];
+    const pts = Array.from({ length: 13 }, (_, i) => {
+      const t = i / 12;
+      const o = Math.sin(t * Math.PI * 4) * 2.4;
+      return [p0[0] + (p1[0] - p0[0]) * t - Math.sin(a) * o, p0[1] + (p1[1] - p0[1]) * t + Math.cos(a) * o] as Pt;
+    });
+    g.arrow(pts, 'var(--mustard)', 1.6, 6);
+  }
+  g.text(x + 108, fy - 26, 'fluorochrom świeci', 'lbl-s', 'start');
+  g.text(x + 108, fy - 12, 'w swoim kolorze', 'lbl-s', 'start');
+  g.text(x - 34, MY + 24, 'antygen', 'lbl-s', 'start');
+  g.text(x - 14, fy - 34, 'przeciwciało', 'lbl-s', 'middle');
+}
+g.text(PX[0] + 18, 18, 'immunohistochemia (IHC)', 'lbl-b', 'start');
+g.text(PX[1] + 18, 18, 'immunofluorescencja (IF)', 'lbl-b', 'start');
+
+// legends under the panels
+const key = (x: number, y: number, col: string, t: string, ring = false) => {
+  g.raw('<g style="color-scheme: light">');
+  if (ring) g.line(ellipse(x, y - 4, 5, 5, { n: 16 }), col, 2.4, 0.2, 0);
+  else g.ell(x, y - 4, 5.5, 5.5, col);
+  g.raw('</g>');
+  g.text(x + 11, y, t, 'lbl-s', 'start');
+};
+key(PX[0] + 8, PY + PH + 22, 'var(--accent)', 'CD8 (DAB)');
+key(PX[0] + 110, PY + PH + 22, 'var(--he-hema-light)', 'jądra (hematoksylina)');
+key(PX[1] + 8, PY + PH + 22, 'var(--sky)', 'jądra (DAPI)');
+key(PX[1] + 100, PY + PH + 22, 'var(--sage)', 'cytokeratyna');
+key(PX[1] + 198, PY + PH + 22, 'var(--mustard)', 'CD8', true);
+const body = g.html();
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <defs set:html={clips.join('')} />
+  <g set:html={body} />
+</svg>

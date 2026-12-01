@@ -1,0 +1,107 @@
+# Hasła rozdziału „Cykl komórkowy, stres, śmierć”.
+
+# ---------- fazy i kontrola cyklu ----------
+
+faza-g1:
+  termin: "faza G1"
+  ang: "G1 phase"
+  krotko: "Faza cyklu między podziałem a kopiowaniem DNA. Komórka rośnie i ma po dwie kopie każdego chromosomu."
+  zobacz: [cykl-komorkowy]
+
+faza-s:
+  termin: "faza S"
+  ang: "S phase"
+  krotko: "Faza cyklu, w której komórka kopiuje cały genom. Geny potrzebne do kopiowania DNA, np. PCNA, są wtedy najaktywniejsze."
+  zobacz: [replikacja]
+
+faza-g2:
+  termin: "faza G2"
+  ang: "G2 phase"
+  krotko: "Faza między skopiowaniem DNA a podziałem. Komórka ma podwojone chromosomy i sprawdza, czy kopie są kompletne."
+
+mitoza:
+  termin: "mitoza (faza M)"
+  ang: "mitosis"
+  krotko: "Podział jądra: chromatydy siostrzane każdego chromosomu rozchodzą się do dwóch jąder potomnych."
+  zobacz: [cytokineza, wrzeciono]
+
+cytokineza:
+  termin: "cytokineza"
+  ang: "cytokinesis"
+  krotko: "Przecięcie komórki na dwie po rozdzieleniu chromosomów, ostatni etap podziału."
+
+faza-g0:
+  termin: "faza G0 (spoczynek)"
+  ang: "G0, quiescence"
+  krotko: "Stan komórki, która wyszła z cyklu i się nie dzieli. Część komórek wraca z niego do podziałów, np. po sygnale z otoczenia."
+
+punkt-kontrolny:
+  termin: "punkt kontrolny"
+  ang: "cell cycle checkpoint"
+  krotko: "Miejsce w cyklu, w którym komórka wstrzymuje się, dopóki nie spełni warunku, np. nie naprawi uszkodzonego DNA."
+
+wrzeciono:
+  termin: "wrzeciono podziałowe"
+  ang: "mitotic spindle"
+  krotko: "Układ włókien białkowych, które przyczepiają się do chromosomów i rozciągają je do dwóch biegunów dzielącej się komórki."
+
+cyklina:
+  termin: "cyklina"
+  ang: "cyclin"
+  krotko: "Białko, którego ilość rośnie i spada w rytmie cyklu. W parze z kinazą CDK popycha komórkę do kolejnej fazy."
+
+p53:
+  termin: "p53"
+  ang: "p53 (TP53)"
+  krotko: "Białko kodowane przez gen TP53, które po uszkodzeniu DNA zatrzymuje cykl albo uruchamia śmierć komórki. Najczęściej zmutowany gen w nowotworach."
+
+punktacja-zestawu-genow:
+  termin: "punktacja zestawu genów"
+  ang: "gene set score, module score"
+  krotko: "Liczba dla każdej komórki: średnia ekspresja genów z listy minus średnia losowych genów o podobnej ekspresji. Funkcje AddModuleScore (Seurat) i score_genes (scanpy)."
+
+# ---------- stres i starzenie ----------
+
+bialko-opiekuncze:
+  termin: "białko opiekuńcze (chaperon)"
+  ang: "chaperone"
+  krotko: "Białko, które pomaga innym białkom przyjąć właściwy kształt i nie dopuszcza do ich zlepiania się."
+
+hif:
+  termin: "HIF"
+  ang: "hypoxia-inducible factor"
+  krotko: "Czynnik transkrypcyjny, który przy dostępie tlenu jest stale rozkładany, a przy jego braku gromadzi się i włącza geny przeżycia w niedotlenieniu."
+  zobacz: [niedotlenienie]
+
+upr:
+  termin: "odpowiedź na niesfałdowane białka (UPR)"
+  ang: "unfolded protein response"
+  krotko: "Program, który komórka włącza, gdy w retikulum endoplazmatycznym gromadzą się źle zwinięte białka. Charakterystyczny gen to XBP1."
+
+starzenie-komorkowe:
+  termin: "starzenie komórkowe"
+  ang: "cellular senescence"
+  krotko: "Trwałe zatrzymanie podziałów w komórce, która żyje dalej i wydziela czynniki zapalne."
+
+# ---------- śmierć komórki ----------
+
+apoptoza:
+  termin: "apoptoza"
+  ang: "apoptosis"
+  krotko: "Regulowana śmierć komórki: komórka się kurczy i rozpada na otoczone błoną ciałka. Ich sprawne usunięcie zwykle zapobiega wyciekowi zawartości i zapaleniu."
+  zobacz: [kaspaza, martwica]
+
+kaspaza:
+  termin: "kaspaza"
+  ang: "caspase"
+  krotko: "Enzym tnący białka, który uruchamia i przeprowadza apoptozę."
+
+cialka-apoptotyczne:
+  termin: "ciałka apoptotyczne"
+  ang: "apoptotic bodies"
+  krotko: "Otoczone błoną fragmenty komórki w apoptozie, które zjadają makrofagi."
+
+ferroptoza:
+  termin: "ferroptoza"
+  ang: "ferroptosis"
+  krotko: "Śmierć komórki zależna od żelaza, w której utlenione lipidy niszczą błony."

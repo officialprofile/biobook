@@ -1,0 +1,291 @@
+---
+// Simulated CNV inference from scRNA-seq, in the spirit of inferCNV. Genes are
+// placed along chromosomes 1-22 with the real density of protein-coding genes
+// (GENCODE v50, src/data/gene_density_hg38.json). Tumour cells carry an extra
+// copy of 1q, one copy of 3p and a focal amplification (6 copies) around ERBB2
+// on 17q12. UMI counts ~ Poisson; log-normalised expression minus the mean of
+// the reference cells, a moving average over a window of genes within each
+// chromosome, then each cell centred on its median.
+interface Props {
+  id?: string;
+}
+const { id = 'cnv-smooth' } = Astro.props;
+---
+<div class="widget cnvsmooth" data-widget="cnvsmooth" id={id}>
+  <svg viewBox="0 0 680 400" role="img" aria-label="Symulowany profil liczby kopii z RNA pojedynczych komórek"></svg>
+  <div class="controls">
+    <label>okno <input type="range" name="win" min="11" max="301" step="10" value="101" /><output>101&nbsp;genów</output></label>
+    <label>UMI na komórkę <input type="range" name="depth" min="0" max="6" step="1" value="3" /><output>3000</output></label>
+    <label>komórki nowotworu <input type="range" name="frac" min="10" max="90" step="10" value="50" /><output>50&nbsp;%</output></label>
+    <span class="refbtns">
+      <button type="button" name="ref" value="normal" aria-pressed="true">referencja: komórki prawidłowe</button>
+      <button type="button" name="ref" value="all" aria-pressed="false">referencja: wszystkie komórki</button>
+    </span>
+  </div>
+</div>
+
+<style>
+  .cnvsmooth svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .cnvsmooth .refbtns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+</style>
+
+<script>
+  import { onVisible, fmt, rand, gauss } from '../../lib/widget';
+  import { blob, roundRect, ink, type Pt } from '../../lib/sketch';
+  import dens from '../../data/gene_density_hg38.json';
+
+  const DEPTHS = [500, 1000, 2000, 3000, 5000, 10000, 20000];
+  const NCELL = 60;
+  const SCALE = 0.17; // share of protein-coding genes simulated as expressed
+  type Gene = { chr: number; pos: number; w: number; cn: number };
+
+  function makeGenes() {
+    const r = rand(17);
+    const genes: Gene[] = [];
+    dens.chromosomes.slice(0, 22).forEach((c, ci) => {
+      c.genes.forEach((n, b) => {
+        const k = Math.round(n * SCALE + (r() - 0.5));
+        for (let i = 0; i < k; i++) {
+          const pos = (b + r()) * dens.bin_mb;
+          if (pos > c.length) continue;
+          const name = c.name;
+          let cn = 2;
+          if (name === '1' && pos > c.cen) cn = 3;
+          if (name === '3' && pos < c.cen) cn = 1;
+          if (name === '17' && pos > 38.7 && pos < 40.7) cn = 6;
+          genes.push({ chr: ci, pos, w: Math.exp(gauss(r) * 1.1), cn });
+        }
+      });
+    });
+    genes.sort((a, b) => a.chr - b.chr || a.pos - b.pos);
+    const tot = genes.reduce((s, g) => s + g.w, 0);
+    genes.forEach((g) => (g.w /= tot));
+    return genes;
+  }
+
+  function poisson(lam: number, r: () => number) {
+    if (lam > 30) return Math.max(0, Math.round(lam + Math.sqrt(lam) * gauss(r)));
+    const L = Math.exp(-lam);
+    let k = 0;
+    let p = 1;
+    do {
+      k++;
+      p *= r();
+    } while (p > L);
+    return k - 1;
+  }
+
+  // log-normalised expression of every gene in every cell (tumour cells first)
+  function simulate(genes: Gene[], depth: number, nTum: number) {
+    const r = rand(depth * 7 + nTum * 131 + 5);
+    const G = genes.length;
+    const expr = new Float32Array(NCELL * G);
+    const meanCount = new Float32Array(G);
+    for (let c = 0; c < NCELL; c++) {
+      const tum = c < nTum;
+      const size = depth * Math.exp(gauss(r) * 0.25);
+      let z = 0;
+      for (let g = 0; g < G; g++) z += genes[g].w * (tum ? genes[g].cn / 2 : 1);
+      const counts = new Float32Array(G);
+      let total = 0;
+      for (let g = 0; g < G; g++) {
+        const lam = (size * genes[g].w * (tum ? genes[g].cn / 2 : 1)) / z;
+        const k = poisson(lam, r);
+        counts[g] = k;
+        total += k;
+        meanCount[g] += k / NCELL;
+      }
+      for (let g = 0; g < G; g++) expr[c * G + g] = Math.log2(1 + (counts[g] / Math.max(1, total)) * 1e4);
+    }
+    return { expr, meanCount };
+  }
+
+  function infer(genes: Gene[], sim: ReturnType<typeof simulate>, nTum: number, win: number, refAll: boolean) {
+    const G = genes.length;
+    const keep: number[] = [];
+    for (let g = 0; g < G; g++) if (sim.meanCount[g] >= 0.1) keep.push(g);
+    const K = keep.length;
+    const ref = new Float32Array(K);
+    const refCells = refAll ? Array.from({ length: NCELL }, (_, c) => c) : Array.from({ length: NCELL - nTum }, (_, i) => nTum + i);
+    keep.forEach((g, j) => {
+      let s = 0;
+      for (const c of refCells) s += sim.expr[c * G + g];
+      ref[j] = s / refCells.length;
+    });
+    const out = new Float32Array(NCELL * K);
+    const half = (win - 1) / 2;
+    // chromosome spans in kept-gene index
+    const spans: [number, number][] = [];
+    keep.forEach((g, j) => {
+      const ch = genes[g].chr;
+      if (!spans[ch]) spans[ch] = [j, j];
+      spans[ch][1] = j;
+    });
+    const row = new Float32Array(K);
+    const cum = new Float64Array(K + 1);
+    for (let c = 0; c < NCELL; c++) {
+      for (let j = 0; j < K; j++) row[j] = Math.max(-3, Math.min(3, sim.expr[c * G + keep[j]] - ref[j]));
+      cum[0] = 0;
+      for (let j = 0; j < K; j++) cum[j + 1] = cum[j] + row[j];
+      for (const sp of spans) {
+        if (!sp) continue;
+        const [a, b] = sp;
+        for (let j = a; j <= b; j++) {
+          const lo = Math.max(a, j - half);
+          const hi = Math.min(b, j + half);
+          out[c * K + j] = (cum[hi + 1] - cum[lo]) / (hi - lo + 1);
+        }
+      }
+      const sorted = Array.from(out.subarray(c * K, (c + 1) * K)).sort((x, y) => x - y);
+      const med = sorted[Math.floor(K / 2)];
+      for (let j = 0; j < K; j++) out[c * K + j] -= med;
+    }
+    return { out, K, keep, spans };
+  }
+
+  const LEVELS = [-0.5, -0.35, -0.22, -0.11, 0.11, 0.22, 0.35, 0.5];
+  function level(v: number) {
+    // -4..-1 loss, 1..4 gain, 0 neutral
+    if (v <= LEVELS[0]) return -4;
+    if (v <= LEVELS[1]) return -3;
+    if (v <= LEVELS[2]) return -2;
+    if (v <= LEVELS[3]) return -1;
+    if (v >= LEVELS[7]) return 4;
+    if (v >= LEVELS[6]) return 3;
+    if (v >= LEVELS[5]) return 2;
+    if (v >= LEVELS[4]) return 1;
+    return 0;
+  }
+
+  function draw(svg: SVGSVGElement, res: ReturnType<typeof infer>, nTum: number) {
+    const { out, K, spans } = res;
+    const left = 88;
+    const right = 670;
+    const top = 14;
+    const rh = 3;
+    const W = right - left;
+    const px = (j: number) => left + (j / K) * W;
+    const paths: Record<number, string> = {};
+    const cols = Math.round(W);
+    for (let c = 0; c < NCELL; c++) {
+      const y = top + c * rh;
+      let runStart = 0;
+      let runLev = 99;
+      for (let x = 0; x <= cols; x++) {
+        let lev = 0;
+        if (x < cols) {
+          const j0 = Math.floor((x / cols) * K);
+          const j1 = Math.max(j0 + 1, Math.floor(((x + 1) / cols) * K));
+          let s = 0;
+          for (let j = j0; j < j1; j++) s += out[c * K + j];
+          lev = level(s / (j1 - j0));
+        }
+        if (x === cols || lev !== runLev) {
+          if (runLev !== 99 && runLev !== 0 && x > runStart) paths[runLev] = (paths[runLev] ?? '') + `M${left + runStart} ${y}h${x - runStart}v${rh}h${-(x - runStart)}z`;
+          runStart = x;
+          runLev = lev;
+        }
+      }
+    }
+    const parts: string[] = [];
+    const hmBottom = top + NCELL * rh;
+    parts.push(`<rect x="${left}" y="${top}" width="${W}" height="${NCELL * rh}" fill="var(--paper)"/>`);
+    for (const [lv, d] of Object.entries(paths)) {
+      const l = +lv;
+      const fill = l < 0 ? 'var(--denim)' : 'var(--terra)';
+      parts.push(`<path d="${d}" fill="${fill}" opacity="${[0, 0.28, 0.5, 0.75, 1][Math.abs(l)]}"/>`);
+    }
+    // group bars on the left
+    parts.push(`<path d="${blob(roundRect(left - 12, top, 7, nTum * rh, 2), { seed: 'cg1', amp: 0.2, shift: [0, 0] })}" fill="var(--clay)"/>`);
+    parts.push(`<path d="${blob(roundRect(left - 12, top + nTum * rh, 7, (NCELL - nTum) * rh, 2), { seed: 'cg2', amp: 0.2, shift: [0, 0] })}" fill="var(--sage)"/>`);
+    if (nTum >= 12) parts.push(`<text class="lbl-s" x="${left - 16}" y="${top + (nTum * rh) / 2 + 4}" text-anchor="end">nowotwór</text>`);
+    if (NCELL - nTum >= 12) parts.push(`<text class="lbl-s" x="${left - 16}" y="${top + ((nTum + NCELL) * rh) / 2 + 4}" text-anchor="end">prawidłowe</text>`);
+    // chromosome boundaries and labels
+    spans.forEach((sp, ch) => {
+      if (!sp) return;
+      const x0 = px(sp[0]);
+      const x1 = px(sp[1] + 1);
+      parts.push(`<line x1="${x0}" x2="${x0}" y1="${top}" y2="${hmBottom + 6}" stroke="var(--ink-3)" stroke-width="0.8"/>`);
+      if (x1 - x0 > 11 || ch < 9) parts.push(`<text class="lbl-s" x="${(x0 + x1) / 2}" y="${hmBottom + 18}" text-anchor="middle" font-size="${x1 - x0 > 18 ? 11 : 9}">${ch + 1}</text>`);
+    });
+    parts.push(`<line x1="${right}" x2="${right}" y1="${top}" y2="${hmBottom + 6}" stroke="var(--ink-3)" stroke-width="0.8"/>`);
+    parts.push(`<text class="lbl-s" x="${left}" y="${hmBottom + 34}">chromosom (geny w kolejności położenia)</text>`);
+    // mean track of tumour and normal cells
+    const tTop = hmBottom + 56;
+    const tBot = tTop + 110;
+    const vmax = 0.6;
+    const Y = (v: number) => (tTop + tBot) / 2 - (Math.max(-vmax, Math.min(vmax, v)) / vmax) * ((tBot - tTop) / 2);
+    for (const v of [-0.5, 0, 0.5]) {
+      parts.push(`<line x1="${left}" x2="${right}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/>`);
+      parts.push(`<text class="lbl-s" x="${left - 8}" y="${Y(v) + 4}" text-anchor="end">${v > 0 ? '+' : ''}${fmt(v, 1)}</text>`);
+    }
+    const groups = [
+      { a: 0, b: nTum, line: 'var(--terra)', name: 'średnia komórek nowotworu' },
+      { a: nTum, b: NCELL, line: 'var(--moss)', name: 'średnia komórek prawidłowych' },
+    ];
+    groups.forEach((gr, k) => {
+      if (gr.b <= gr.a) return;
+      spans.forEach((sp, ch) => {
+        if (!sp) return;
+        const pts: Pt[] = [];
+        const step = Math.max(1, Math.floor((sp[1] - sp[0]) / 40));
+        for (let j = sp[0]; j <= sp[1]; j += step) {
+          let s = 0;
+          for (let c = gr.a; c < gr.b; c++) s += out[c * K + j];
+          pts.push([px(j + 0.5), Y(s / (gr.b - gr.a))]);
+        }
+        if (pts.length > 1) parts.push(`<path d="${ink(pts, { size: 1.8, seed: `cm${k}-${ch}`, amp: 0.1, taper: 0.5, vary: 0.1 })}" fill="${gr.line}"/>`);
+      });
+      const lx = left + k * 230;
+      parts.push(`<path d="${ink([[lx, tBot + 26], [lx + 22, tBot + 26]] as Pt[], { size: 2.4, seed: `cml${k}`, amp: 0.1, taper: 0.5 })}" fill="${gr.line}"/>`);
+      parts.push(`<text class="lbl-s" x="${lx + 28}" y="${tBot + 30}">${gr.name}</text>`);
+    });
+    parts.push(`<text class="lbl-s" x="14" y="${(tTop + tBot) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(tTop + tBot) / 2})">wygładzony log₂</text>`);
+    parts.push(`<text class="lbl-s" x="${right}" y="${tBot + 30}" text-anchor="end">${fmt(K)} genów po filtrze</text>`);
+    svg.innerHTML = parts.join('');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-widget="cnvsmooth"]').forEach((el) => {
+    onVisible(el, () => {
+      const svg = el.querySelector('svg') as SVGSVGElement;
+      const win = el.querySelector('input[name="win"]') as HTMLInputElement;
+      const depth = el.querySelector('input[name="depth"]') as HTMLInputElement;
+      const frac = el.querySelector('input[name="frac"]') as HTMLInputElement;
+      const refBtns = [...el.querySelectorAll<HTMLButtonElement>('button[name="ref"]')];
+      const genes = makeGenes();
+      let refAll = false;
+      let cacheKey = '';
+      let sim: ReturnType<typeof simulate> | null = null;
+      const run = () => {
+        const d = DEPTHS[+depth.value];
+        const nTum = Math.round((NCELL * +frac.value) / 100);
+        (win.nextElementSibling as HTMLOutputElement).value = `${win.value}\u00a0genów`;
+        (depth.nextElementSibling as HTMLOutputElement).value = fmt(d);
+        (frac.nextElementSibling as HTMLOutputElement).value = `${frac.value}\u00a0%`;
+        const key = `${d}:${nTum}`;
+        if (key !== cacheKey || !sim) {
+          sim = simulate(genes, d, nTum);
+          cacheKey = key;
+        }
+        draw(svg, infer(genes, sim, nTum, +win.value, refAll), nTum);
+      };
+      [win, depth, frac].forEach((i) => i.addEventListener('input', run));
+      refBtns.forEach((b) =>
+        b.addEventListener('click', () => {
+          refAll = b.value === 'all';
+          refBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          run();
+        }),
+      );
+      run();
+    });
+  });
+</script>

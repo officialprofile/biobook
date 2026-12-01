@@ -1,0 +1,83 @@
+---
+// Simulated ions of phosphatidylcholines PC 28:0 ... PC 40:2 as [M+H]+ and
+// [M+Na]+. Left: plain mass defect (m/z minus its integer part) against m/z;
+// every CH2 adds 0.0157, so a series climbs. Right: Kendrick mass defect on the
+// CH2 scale; members of one series share one value and lie on a flat line.
+import { ink, blob, circle, type Pt } from '../../lib/sketch';
+import { pc, ionMz, kmd, type Adduct } from '../../lib/msi';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Defekt masy i defekt masy Kendricka dla szeregów fosfatydylocholin' } = Astro.props;
+const W = 680;
+const H = 300;
+const PANEL = [
+  { L: 64, R: 318 },
+  { L: 404, R: 660 },
+];
+const T = 34;
+const B = 236;
+const MZ0 = 670;
+const MZ1 = 880;
+const ser: { a: Adduct; db: number; pts: { mz: number; md: number; k: number; c: number }[] }[] = [];
+for (const a of ['H', 'Na'] as Adduct[]) {
+  for (let db = 0; db <= 2; db++) {
+    const pts = [];
+    for (let c = 28; c <= 40; c++) {
+      const mz = ionMz(pc(c, db), a);
+      pts.push({ mz, md: mz - Math.floor(mz), k: kmd(mz), c });
+    }
+    ser.push({ a, db, pts });
+  }
+}
+const fill = (a: Adduct) => (a === 'H' ? 'var(--denim)' : 'var(--terra)');
+const mdRange = [0.45, 0.75];
+const kRange = [0.24, 0.33];
+const X = (k: number, mz: number) => PANEL[k].L + ((mz - MZ0) / (MZ1 - MZ0)) * (PANEL[k].R - PANEL[k].L);
+const Y = (k: number, v: number) => {
+  const [a, b] = k === 0 ? mdRange : kRange;
+  return B - ((v - a) / (b - a)) * (B - T);
+};
+const lines: { d: string; fill: string }[] = [];
+const dots: { d: string; fill: string }[] = [];
+ser.forEach((s, si) => {
+  for (const k of [0, 1]) {
+    const pts: Pt[] = s.pts.map((q) => [X(k, q.mz), Y(k, k === 0 ? q.md : q.k)]);
+    lines.push({ d: ink(pts, { size: 1.1, seed: `kmd-l${si}${k}`, amp: 0.2, taper: 1 }), fill: fill(s.a) });
+    pts.forEach((q, i) => dots.push({ d: blob(circle(q[0], q[1], 3, { n: 12 }), { seed: `kmd-d${si}${k}${i}`, amp: 0.3, shift: [0, 0] }), fill: fill(s.a) }));
+  }
+});
+const axes = PANEL.flatMap((pn, k) => [
+  ink([[pn.L, B], [pn.R, B]], { size: 1.4, seed: `kmd-ax${k}`, amp: 0.2, taper: 0.5 }),
+  ink([[pn.L, B], [pn.L, T]], { size: 1.4, seed: `kmd-ay${k}`, amp: 0.2, taper: 0.5 }),
+]);
+const xt = [700, 750, 800, 850];
+const yt = [[0.5, 0.6, 0.7], [0.25, 0.28, 0.31]];
+const fmt = (v: number, d: number) => v.toFixed(d).replace('.', ',');
+const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
+// labels for the series on the right panel: number of double bonds
+const ends = ser.map((s) => ({ x: X(1, s.pts[s.pts.length - 1].mz) + 8, y: Y(1, s.pts[s.pts.length - 1].k) + 4, t: `${s.db}`, fill: fill(s.a) }));
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {PANEL.map((pn, k) => yt[k].map((v) => <line x1={pn.L} x2={pn.R} y1={f1(Y(k, v))} y2={f1(Y(k, v))} stroke="var(--rule)" stroke-width="1" />))}
+  {lines.map((l) => <path d={l.d} fill={l.fill} opacity="0.7" />)}
+  {dots.map((d) => <path d={d.d} fill={d.fill} />)}
+  {axes.map((d) => <path d={d} fill="var(--ink)" />)}
+  {PANEL.map((pn, k) => (
+    <g>
+      {xt.map((v) => <><line x1={f1(X(k, v))} x2={f1(X(k, v))} y1={B} y2={B + 5} stroke="var(--ink-3)" /><text class="lbl-s" x={f1(X(k, v))} y={B + 18} text-anchor="middle">{v}</text></>)}
+      {yt[k].map((v) => <text class="lbl-s" x={pn.L - 6} y={f1(Y(k, v) + 4)} text-anchor="end">{fmt(v, 2)}</text>)}
+      <text class="lbl-s" x={(pn.L + pn.R) / 2} y={B + 36} text-anchor="middle">m/z</text>
+    </g>
+  ))}
+  <text class="lbl-b" x={PANEL[0].L} y="20">defekt masy</text>
+  <text class="lbl-b" x={PANEL[1].L} y="20">defekt masy Kendricka (CH₂)</text>
+  {ends.map((e) => <text class="lbl-s" x={f1(e.x)} y={f1(e.y)} fill={e.fill}>{e.t}</text>)}
+  <circle cx={PANEL[0].L + 8} cy={B + 54} r="4" fill="var(--denim)" />
+  <text class="lbl-s" x={PANEL[0].L + 18} y={B + 58}>[M+H]⁺</text>
+  <circle cx={PANEL[0].L + 88} cy={B + 54} r="4" fill="var(--terra)" />
+  <text class="lbl-s" x={PANEL[0].L + 98} y={B + 58}>[M+Na]⁺</text>
+  <text class="lbl-s" x={PANEL[1].L} y={B + 58}>liczby przy liniach: wiązania podwójne</text>
+</svg>

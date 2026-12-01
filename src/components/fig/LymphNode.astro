@@ -1,0 +1,142 @@
+---
+// Cross-section of a lymph node: capsule and subcapsular sinus, B-cell
+// follicles in the cortex (one with a germinal centre split into dark and
+// light zones), the T-cell paracortex with high endothelial venules, the
+// medulla with its cords, and the hilum with artery, vein and the efferent
+// lymphatic. A schematic after Murphy and Weaver (Janeway's Immunobiology).
+import { ink, blob, ellipse, circle, spline, arrowHead, rng, type Pt } from '../../lib/sketch';
+import { lumpy } from '../../lib/komorki';
+import type { Shape } from '../../lib/shapes';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Przekrój węzła chłonnego' } = Astro.props;
+const W = 860;
+const H = 430;
+const cx = 400;
+const cy = 220;
+const RX = 270;
+const RY = 168;
+// bean outline: an ellipse with a notch (the hilum) on the right
+const bean = (s: number): Pt[] =>
+  Array.from({ length: 121 }, (_, i) => {
+    const a = (i / 120) * Math.PI * 2;
+    const notch = 1 - 0.2 * Math.exp(-(Math.atan2(Math.sin(a), Math.cos(a)) ** 2) / 0.05);
+    return [cx + Math.cos(a) * RX * s * notch, cy + Math.sin(a) * RY * s * (0.98 + 0.02 * Math.cos(a))] as Pt;
+  });
+const back: Shape[] = [];
+const front: Shape[] = [];
+const lines: { d: string; fill: string }[] = [];
+const fillOut = (arr: Shape[], pts: Pt[], fill: string, seed: string, size = 1.4, op?: number) => {
+  arr.push({ d: blob(pts, { seed: `${seed}f`, amp: 0.6, shift: [1.5, 1.5] }), fill, op });
+  arr.push({ d: ink(pts, { size, closed: true, seed: `${seed}i`, amp: 0.5, taper: 2 }), fill: 'var(--ink)' });
+};
+const L = (pts: Pt[], seed: string, size = 1.3, fill = 'var(--ink-3)', head = false) => {
+  lines.push({ d: ink(pts, { size, seed, amp: 0.3, taper: 2 }), fill });
+  if (head) arrowHead(pts, 8).forEach((h, k) => lines.push({ d: ink(h, { size, seed: `${seed}h${k}`, amp: 0.1, taper: 1 }), fill }));
+};
+
+// node body, subcapsular sinus line, paracortex and medulla
+back.push({ d: blob(bean(1), { seed: 'ln-body', amp: 0.8, shift: [2, 2] }), fill: 'var(--oat)' });
+back.push({ d: blob(lumpy(cx - 30, cy + 4, 175, 112, 'ln-para', 0.05, 11), { seed: 'ln-paraf', amp: 0.8, shift: [1.5, 1.5] }), fill: 'var(--teal)', op: 0.55 });
+back.push({ d: blob(lumpy(cx + 150, cy, 82, 100, 'ln-med', 0.08, 9), { seed: 'ln-medf', amp: 0.8, shift: [1.5, 1.5] }), fill: 'var(--rose)', op: 0.8 });
+lines.push({ d: ink(bean(0.93), { size: 1.1, closed: true, seed: 'ln-sinus', amp: 0.5, taper: 2 }), fill: 'var(--ink-3)' });
+
+// follicles along the convex edge
+const fol: { a: number; r: number; gc: boolean }[] = [
+  { a: 1.95, r: 34, gc: false },
+  { a: 2.45, r: 48, gc: true },
+  { a: 3.0, r: 36, gc: false },
+  { a: 3.55, r: 34, gc: false },
+  { a: 4.1, r: 40, gc: false },
+  { a: 4.6, r: 32, gc: false },
+  { a: 1.45, r: 30, gc: false },
+  { a: 5.05, r: 28, gc: false },
+];
+const folPos = fol.map((f) => ({ ...f, x: cx + Math.cos(f.a) * (RX * 0.93 - f.r - 6), y: cy + Math.sin(f.a) * (RY * 0.93 - f.r - 6) }));
+folPos.forEach((f, i) => {
+  fillOut(front, lumpy(f.x, f.y, f.r, f.r * 0.92, `ln-f${i}`, 0.05), 'var(--sky)', `ln-f${i}`, 1.3);
+  if (f.gc) {
+    const gr = f.r * 0.7;
+    const gx = f.x + 6;
+    const gy = f.y + 4;
+    // dark zone (deeper, towards the paracortex) and light zone (towards the capsule)
+    const dark: Pt[] = [...ellipse(gx, gy, gr, gr * 0.92, { from: -0.9, sweep: Math.PI, n: 20 }), [gx + Math.cos(-0.9) * gr, gy + Math.sin(-0.9) * gr * 0.92]];
+    const light: Pt[] = [...ellipse(gx, gy, gr, gr * 0.92, { from: Math.PI - 0.9, sweep: Math.PI, n: 20 }), [gx + Math.cos(Math.PI - 0.9) * gr, gy + Math.sin(Math.PI - 0.9) * gr * 0.92]];
+    front.push({ d: blob(dark, { seed: 'ln-dz', amp: 0.4, shift: [1, 1] }), fill: 'var(--plum)' });
+    front.push({ d: blob(light, { seed: 'ln-lz', amp: 0.4, shift: [1, 1] }), fill: 'var(--lav)' });
+    lines.push({ d: ink(ellipse(gx, gy, gr, gr * 0.92, { n: 30 }), { size: 1.2, closed: true, seed: 'ln-gc', amp: 0.3, taper: 1 }), fill: 'var(--ink)' });
+  }
+});
+const gcF = folPos[1];
+
+// high endothelial venules in the paracortex
+const hev: Pt[] = [[cx - 40, cy - 30], [cx + 30, cy + 40], [cx - 80, cy + 50], [cx + 40, cy - 60]];
+hev.forEach((p, i) => {
+  front.push({ d: blob(circle(p[0], p[1], 9, { n: 18 }), { seed: `ln-h${i}`, amp: 0.3, shift: [0.8, 0.8] }), fill: 'var(--terra)' });
+  lines.push({ d: ink(circle(p[0], p[1], 9, { n: 18 }), { size: 2.4, closed: true, seed: `ln-hi${i}`, amp: 0.2, taper: 1 }), fill: 'var(--ink)' });
+  front.push({ d: blob(circle(p[0], p[1], 3.5, { n: 10 }), { seed: `ln-hl${i}`, amp: 0.1, shift: [0, 0] }), fill: 'var(--paper)' });
+});
+
+// medullary cords: wavy strands converging on the hilum
+const hil: Pt = [cx + RX * 0.8 + 6, cy];
+const rnd = rng('ln-cords');
+for (let k = 0; k < 6; k++) {
+  const a = -1.1 + k * 0.44;
+  const start: Pt = [cx + 95 + Math.cos(a) * 40, cy + Math.sin(a) * 95];
+  const pts = spline([start, [start[0] + 30, start[1] * 0.6 + cy * 0.4 + (rnd() - 0.5) * 10], [hil[0] - 18, cy + (start[1] - cy) * 0.25]], false, 10);
+  lines.push({ d: ink(pts, { size: 5.5, seed: `ln-cd${k}`, amp: 0.8, taper: 3, vary: 0.3 }), fill: 'var(--clay)' });
+}
+
+// afferent lymphatics on the convex side, efferent vessel at the hilum
+const aff = [2.2, 3.1, 4.0];
+aff.forEach((a, k) => {
+  const end: Pt = [cx + Math.cos(a) * RX * 1.0, cy + Math.sin(a) * RY * 1.0];
+  const start: Pt = [cx + Math.cos(a) * (RX + 70), cy + Math.sin(a) * (RY + 52)];
+  const pts = spline([start, [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2 + 6], end], false, 10);
+  lines.push({ d: ink(pts, { size: 5, seed: `ln-af${k}`, amp: 0.6, taper: 2 }), fill: 'var(--sky)' });
+  L(pts.map((p) => [p[0], p[1] - 9] as Pt), `ln-afa${k}`, 1.2, 'var(--ink-2)', true);
+});
+const effPts = spline([[hil[0] - 10, cy + 14], [hil[0] + 40, cy + 30], [hil[0] + 110, cy + 44]], false, 10);
+lines.push({ d: ink(effPts, { size: 6, seed: 'ln-eff', amp: 0.5, taper: 2 }), fill: 'var(--sky)' });
+L(effPts.map((p) => [p[0], p[1] + 11] as Pt), 'ln-effa', 1.2, 'var(--ink-2)', true);
+const art = spline([[hil[0] + 110, cy - 40], [hil[0] + 40, cy - 30], [hil[0] - 12, cy - 12]], false, 10);
+lines.push({ d: ink(art, { size: 5, seed: 'ln-art', amp: 0.4, taper: 2 }), fill: 'var(--terra)' });
+const vein = spline([[hil[0] - 12, cy], [hil[0] + 40, cy - 4], [hil[0] + 110, cy - 6]], false, 10);
+lines.push({ d: ink(vein, { size: 6, seed: 'ln-vein', amp: 0.4, taper: 2 }), fill: 'var(--denim)' });
+const outlineBean = ink(bean(1), { size: 2.6, closed: true, seed: 'ln-caps', amp: 0.7, taper: 2 });
+
+// label positions
+const gcLab: Pt = [gcF.x - 70, gcF.y - 78];
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {back.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  <path d={outlineBean} fill="var(--ink)" />
+  {front.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  {lines.map((l) => <path d={l.d} fill={l.fill} />)}
+
+  <path d={ink([[gcLab[0] + 40, gcLab[1] + 6], [gcF.x - 4, gcF.y - 30]], { size: 1.1, seed: 'ln-l1', amp: 0.2, taper: 1 })} fill="var(--ink-3)" />
+  <text class="lbl" x={gcLab[0]} y={gcLab[1]} text-anchor="middle">ośrodek rozmnażania</text>
+  <text class="lbl-s" x={gcLab[0]} y={gcLab[1] - 16} text-anchor="middle">strefa jasna i ciemna</text>
+  <path d={ink([[250, 32], [folPos[0].x - 6, folPos[0].y - 30]], { size: 1.1, seed: 'ln-l2', amp: 0.2, taper: 1 })} fill="var(--ink-3)" />
+  <text class="lbl" x="250" y="26" text-anchor="middle">grudka chłonna (limfocyty B)</text>
+  <path d={ink([[470, 26], [460, 58]], { size: 1.1, seed: 'ln-l3', amp: 0.2, taper: 1 })} fill="var(--ink-3)" />
+  <text class="lbl" x="470" y="20" text-anchor="middle">torebka i zatoka podtorebkowa</text>
+  <text class="lbl" x={cx - 30} y={cy + 6} text-anchor="middle">przykora</text>
+  <text class="lbl-s" x={cx - 30} y={cy + 22} text-anchor="middle">limfocyty T</text>
+  <path d={ink([[cx - 70, cy + 118], [hev[2][0] + 2, hev[2][1] + 12]], { size: 1.1, seed: 'ln-l4', amp: 0.2, taper: 1 })} fill="var(--ink-3)" />
+  <text class="lbl" x={cx - 70} y={cy + 134} text-anchor="middle">HEV: wejście limfocytów z krwi</text>
+  <text class="lbl" x={cx + 150} y={cy - 112} text-anchor="middle">rdzeń</text>
+  <path d={ink([[cx + 190, cy + 150], [cx + 160, cy + 76]], { size: 1.1, seed: 'ln-l5', amp: 0.2, taper: 1 })} fill="var(--ink-3)" />
+  <text class="lbl" x={cx + 190} y={cy + 166} text-anchor="middle">pasma rdzenne</text>
+  <text class="lbl-s" x={cx + 190} y={cy + 182} text-anchor="middle">komórki plazmatyczne</text>
+  <text class="lbl-s" x={hil[0] + 116} y={cy - 46}>tętnica</text>
+  <text class="lbl-s" x={hil[0] + 116} y={cy - 4}>żyła</text>
+  <text class="lbl-s" x={hil[0] + 116} y={cy + 48}>naczynie chłonne</text>
+  <text class="lbl-s" x={hil[0] + 116} y={cy + 62}>odprowadzające</text>
+  <text class="lbl-s" x="18" y={cy + 132}>naczynia chłonne</text>
+  <text class="lbl-s" x="18" y={cy + 146}>doprowadzające</text>
+  <text class="hand" x="18" y={cy + 176}>limfa z tkanek</text>
+</svg>

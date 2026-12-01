@@ -1,0 +1,127 @@
+# ---------- rozdział: Histologia: jak czytać skrawek ----------
+
+zasadochlonnosc:
+  termin: "zasadochłonność i kwasochłonność"
+  ang: "basophilia, eosinophilia"
+  krotko: "Struktury zasadochłonne (bogate w kwasy nukleinowe, np. jądra) barwią się hematoksyliną na fioletowo, kwasochłonne (bogate w białka) eozyną na różowo."
+  zobacz: [barwienie-he]
+
+nablonek:
+  termin: "nabłonek"
+  ang: "epithelium"
+  krotko: "Tkanka z ciasno ułożonych komórek, która pokrywa powierzchnie ciała, wyściela przewody i tworzy gruczoły. Z niej wywodzą się raki."
+
+gruczol:
+  termin: "gruczoł"
+  ang: "gland"
+  krotko: "Skupisko komórek nabłonka, które wydzielają substancje, np. śluz, enzymy albo mleko. Na skrawku: pierścień komórek wokół światła."
+  zobacz: [nablonek]
+
+tkanka-laczna:
+  termin: "tkanka łączna"
+  ang: "connective tissue"
+  krotko: "Tkanka z nielicznych komórek (głównie fibroblastów) i dużej ilości włókien kolagenu między nimi. Podtrzymuje narządy; należą do niej też tłuszcz, kość i chrząstka."
+  zobacz: [kolagen, fibroblast]
+
+zrab:
+  termin: "zrąb"
+  ang: "stroma"
+  krotko: "Tkanka łączna z naczyniami, która podtrzymuje narząd albo guz, w odróżnieniu od jego komórek właściwych."
+  zobacz: [tkanka-laczna]
+
+tkanka-miesniowa:
+  termin: "tkanka mięśniowa"
+  ang: "muscle tissue"
+  krotko: "Tkanka z komórek zdolnych do skurczu: mięsień szkieletowy (długie, prążkowane włókna), sercowy i gładki (wrzecionowate komórki w ścianach naczyń i jelit)."
+
+tkanka-nerwowa:
+  termin: "tkanka nerwowa"
+  ang: "nervous tissue"
+  krotko: "Tkanka z neuronów, które przewodzą sygnały, i wspierających je komórek glejowych."
+  zobacz: [glej, neuropil]
+
+glej:
+  termin: "glej (komórki glejowe)"
+  ang: "glia"
+  krotko: "Komórki tkanki nerwowej, które nie przewodzą sygnałów, ale odżywiają i osłaniają neurony. Na skrawku mają małe, ciemne jądra."
+
+neuropil:
+  termin: "neuropil"
+  ang: "neuropil"
+  krotko: "Gęsta sieć wypustek neuronów i komórek glejowych między ciałami komórek. W H&E wygląda jak różowe, drobnowłókniste tło."
+
+eozynofil:
+  termin: "eozynofil"
+  ang: "eosinophil"
+  krotko: "Leukocyt z dwupłatowym jądrem i dużymi, jaskrawoczerwonymi w H&E ziarnistościami. Bierze udział w alergii i obronie przed pasożytami."
+
+komorka-plazmatyczna:
+  termin: "komórka plazmatyczna"
+  ang: "plasma cell"
+  krotko: "Dojrzały limfocyt B, który wytwarza duże ilości przeciwciał. Ma jądro przesunięte na bok i fioletową od rybosomów cytoplazmę."
+  zobacz: [limfocyt-b]
+
+srodblonek:
+  termin: "śródbłonek"
+  ang: "endothelium"
+  krotko: "Jedna warstwa płaskich komórek wyściełająca wnętrze naczyń krwionośnych i chłonnych."
+
+grudka-chlonna:
+  termin: "grudka chłonna"
+  ang: "lymphoid follicle"
+  krotko: "Okrągłe skupisko limfocytów, głównie B, często z jaśniejszym środkiem, w którym limfocyty się namnażają. Leży w węzłach chłonnych, śledzionie, jelicie i w guzach."
+
+martwica:
+  termin: "martwica"
+  ang: "necrosis"
+  krotko: "Obumarcie fragmentu tkanki, np. z braku tlenu. Na skrawku: różowa, bezpostaciowa masa bez jąder albo z ich okruchami."
+
+stosunek-jadrowo-cytoplazmatyczny:
+  termin: "stosunek jądrowo-cytoplazmatyczny"
+  ang: "nuclear-to-cytoplasmic ratio, N:C"
+  krotko: "Wielkość jądra względem cytoplazmy komórki. Wysoki stosunek, czyli duże jądro przy małej cytoplazmie, to jedna z cech komórek nowotworu."
+
+naciek-zapalny:
+  termin: "naciek zapalny"
+  ang: "inflammatory (immune) infiltrate"
+  krotko: "Komórki odpornościowe, najczęściej limfocyty, które weszły do tkanki, np. do zrębu guza albo między jego komórki."
+
+immunohistochemia:
+  termin: "immunohistochemia (IHC)"
+  ang: "immunohistochemistry"
+  krotko: "Barwienie skrawka przeciwciałem połączonym z enzymem, który odkłada w miejscu białka barwny osad, zwykle brązowy z DAB. Ogląda się ją w zwykłym mikroskopie."
+  zobacz: [immunobarwienie, chromogen]
+
+chromogen:
+  termin: "chromogen"
+  ang: "chromogen"
+  krotko: "Bezbarwny związek, który enzym zamienia w barwny osad. W immunohistochemii najczęściej DAB (diaminobenzydyna), dający brązowy kolor."
+
+immunofluorescencja:
+  termin: "immunofluorescencja (IF)"
+  ang: "immunofluorescence"
+  krotko: "Barwienie przeciwciałami z fluorochromami. Każde białko świeci na czarnym tle innym kolorem, więc na jednym skrawku widać kilka białek naraz."
+  zobacz: [immunobarwienie, fluorochrom]
+
+
+wsi:
+  termin: "obraz całego szkiełka (WSI)"
+  ang: "whole-slide image"
+  krotko: "Cyfrowe zdjęcie całego szkiełka w pełnej rozdzielczości, sklejone przez skaner z tysięcy pól. Zajmuje od setek megabajtów do kilku gigabajtów."
+
+ome-tiff:
+  termin: "OME-TIFF"
+  ang: "Open Microscopy Environment TIFF"
+  krotko: "Otwarty format obrazów mikroskopowych: plik TIFF z metadanymi w XML, m.in. rozmiarem piksela i nazwami kanałów. Może zawierać piramidę rozdzielczości."
+  zobacz: [piramida-obrazu]
+
+piramida-obrazu:
+  termin: "piramida obrazu"
+  ang: "image pyramid, multi-resolution image"
+  krotko: "Ten sam obraz zapisany w kilku coraz mniejszych rozdzielczościach, każda pocięta na kafelki. Przeglądarka pobiera tylko widoczne kafelki."
+
+dekonwolucja-barwnikow:
+  termin: "dekonwolucja barwników"
+  ang: "colour (stain) deconvolution"
+  krotko: "Rozłożenie obrazu RGB na osobne kanały najwyżej trzech barwników, np. hematoksyliny i eozyny albo hematoksyliny i DAB, na podstawie ich znanych kolorów w gęstości optycznej."
+

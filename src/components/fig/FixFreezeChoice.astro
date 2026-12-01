@@ -1,0 +1,53 @@
+---
+// Decision path for keeping a sample until it can be measured: fresh, frozen
+// living cells, fixed cells, FFPE block or snap-frozen tissue. A simplification:
+// real choices also depend on the method and the tissue (see the chapter text).
+import { Svg, textBox, type Pt } from '../../lib/tkanki';
+import { rozdzialPoSlugu } from '../../data/spis.mjs';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Jak przechować próbkę: uproszczona ścieżka decyzji' } = Astro.props;
+const W = 680;
+const g = new Svg('ff');
+const QX = 12;
+const QW = 276;
+const LX = 358;
+const LW = 312;
+const BH = 50;
+const ROW = 78;
+const y = (i: number) => 10 + i * ROW;
+const qs: [string, string][] = [
+  ['Próbka trafi do pomiaru', 'w ciągu kilku godzin?'],
+  ['Będą potrzebne żywe komórki', '(sortowanie, białka powierzchni)?'],
+  ['Masz już zawiesinę', 'pojedynczych komórek?'],
+  ['Tkanka ma trafić', 'do diagnostyki patologa?'],
+];
+const ffpe = rozdzialPoSlugu['ffpe'].nr;
+const leaves: [string, string][] = [
+  ['świeże komórki lub jądra', 'najmniej zmian, liczy się czas'],
+  ['zamrożenie komórek w DMSO', 'część typów nie przeżyje rozmrożenia'],
+  ['utrwalenie metanolem lub formaldehydem', 'formaldehyd: metody z sondami'],
+  [`blok FFPE (rozdział ${ffpe})`, 'RNA pocięte, metody z sondami'],
+];
+qs.forEach((q, i) => {
+  textBox(g, QX, y(i), QW, BH, q, 'var(--paper-deep)');
+  textBox(g, LX, y(i), LW, BH, leaves[i], 'var(--sage)', 1);
+  const a: Pt = [QX + QW + 4, y(i) + BH / 2];
+  const b: Pt = [LX - 6, y(i) + BH / 2];
+  g.arrow([a, [(a[0] + b[0]) / 2, a[1] - 4], b], 'var(--ink-2)', 1.6, 7);
+  g.text((a[0] + b[0]) / 2, a[1] - 10, 'tak', 'hand', 'middle');
+  const c: Pt = [QX + 60, y(i) + BH + 3];
+  const d: Pt = [QX + 60, y(i + 1) - 5];
+  g.arrow([c, [c[0] + 3, (c[1] + d[1]) / 2], d], 'var(--ink-2)', 1.6, 7);
+  g.text(QX + 76, (c[1] + d[1]) / 2 + 6, 'nie', 'hand', 'start');
+});
+textBox(g, QX, y(4), QW + 60, BH, ['zamrożenie tkanki w ciekłym azocie', 'potem jądra albo skrawki mrożone'], 'var(--sky)', 1);
+const H = y(4) + BH + 10;
+const body = g.html();
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={body} />
+</svg>

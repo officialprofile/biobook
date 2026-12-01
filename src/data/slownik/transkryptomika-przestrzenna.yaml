@@ -1,0 +1,92 @@
+# Hasła rozdziału „Transkryptomika przestrzenna”.
+
+plamka:
+  termin: "plamka (punkt pomiaru)"
+  ang: "spot"
+  krotko: "Okrągłe pole szkiełka z jednym barkodem przestrzennym, na które schodzi RNA z tkanki leżącej nad nim. W Visium ma średnicę 55 µm i obejmuje fragmenty wielu komórek."
+  zobacz: [barkod-przestrzenny]
+
+barkod-przestrzenny:
+  termin: "barkod przestrzenny"
+  ang: "spatial barcode"
+  krotko: "Barkod przypisany do miejsca na szkiełku, a nie do komórki. Odczyt z takim barkodem trafia do znanego punktu skrawka."
+  zobacz: [barkod, plamka]
+
+dnb:
+  termin: "kulka DNA (DNB)"
+  ang: "DNA nanoball"
+  krotko: "Kłębek DNA z wielu kopii jednej sekwencji, powstały przez powielanie kolistej matrycy. Kulki leżą w regularnych dołkach komory sekwencyjnej; Stereo-seq używa ich jako punktów z barkodami."
+  zobacz: [amplifikacja-rca, konkatemer]
+
+dyfuzja-boczna:
+  termin: "dyfuzja boczna"
+  ang: "lateral diffusion"
+  krotko: "Przesunięcie RNA w bok, gdy schodzi z tkanki na szkiełko z barkodami. Część cząsteczek komórki trafia do sąsiednich punktów pomiaru albo poza obrys tkanki."
+
+in-situ:
+  termin: "in situ"
+  ang: "in situ"
+  krotko: "Łacińskie „w miejscu”: pomiar w nienaruszonej tkance lub komórce, bez wyciągania z niej cząsteczek."
+
+fish:
+  termin: "FISH (fluorescencyjna hybrydyzacja in situ)"
+  ang: "fluorescence in situ hybridization"
+  krotko: "Barwienie, w którym świecące sondy przyłączają się do wybranego RNA lub DNA w utrwalonej komórce. Pod mikroskopem widać, gdzie leżą cząsteczki."
+  dlugo: "W wersji jednocząsteczkowej (smFISH) do jednego rodzaju mRNA przyłącza się kilkadziesiąt krótkich sond, każda z jednym barwnikiem. Razem dają punkt na tyle jasny, że każdą cząsteczkę widać osobno i można je policzyć."
+  zobacz: [sonda, hybrydyzacja]
+
+slowo-kodowe:
+  termin: "słowo kodowe"
+  ang: "codeword, barcode"
+  krotko: "Ciąg zer i jedynek przypisany genowi w metodach obrazowych: mówi, w których rundach obrazowania cząsteczki tego genu świecą. Słowa różnią się w kilku pozycjach, więc pojedynczy błąd da się wykryć."
+
+sonda-klodkowa:
+  termin: "sonda kłódkowa"
+  ang: "padlock probe"
+  krotko: "Sonda, której oba końce przyłączają się do RNA tuż obok siebie. Ligaza zamyka ją w pierścień, a pierścień służy za matrycę do powielenia w miejscu."
+  zobacz: [ligaza, amplifikacja-rca]
+
+panel-genow:
+  termin: "panel genów"
+  ang: "gene panel"
+  krotko: "Lista genów, dla których zaprojektowano sondy. Metoda sondowa mierzy tylko je; gen spoza panelu ma w danych zero, niezależnie od ekspresji."
+
+segmentacja-komorek:
+  termin: "segmentacja komórek"
+  ang: "cell segmentation"
+  krotko: "Wyznaczanie granic pojedynczych komórek na obrazie tkanki. Zwykle zaczyna się od obrysu jąder, które potem się poszerza."
+
+dapi:
+  termin: "DAPI"
+  ang: "DAPI (4′,6-diamidino-2-phenylindole)"
+  krotko: "Barwnik, który wiąże DNA i w świetle ultrafioletowym świeci na niebiesko. Na obrazie fluorescencyjnym pokazuje jądra komórek."
+
+rejestracja-obrazu:
+  termin: "rejestracja obrazu"
+  ang: "image registration"
+  krotko: "Dopasowanie dwóch obrazów albo obrazu i zbioru punktów tak, żeby te same miejsca tkanki miały te same współrzędne. Wynikiem jest przekształcenie: przesunięcie, obrót, skala, czasem odkształcenie."
+
+dekonwolucja:
+  termin: "dekonwolucja (punktów pomiaru)"
+  ang: "deconvolution"
+  krotko: "Rozłożenie profilu RNA z punktu, który obejmuje kilka komórek, na udziały typów komórek. Wiele metod korzysta z referencji, czyli profili typów z danych jednokomórkowych; inne uczą się profili z samych mieszanin."
+
+gen-zmienny-przestrzennie:
+  termin: "gen zmienny przestrzennie"
+  ang: "spatially variable gene"
+  krotko: "Gen, którego ekspresja zależy od położenia w tkance: punkty leżące blisko siebie mają podobne wartości częściej, niż wynikałoby z przypadku."
+
+nisza-komorkowa:
+  termin: "nisza komórkowa"
+  ang: "cellular niche, neighborhood"
+  krotko: "Powtarzający się w tkance zestaw typów komórek leżących obok siebie, np. limfocyty T przy komórkach nowotworu. W danych wyznacza się ją z typów sąsiadów każdej komórki."
+
+skrawki-seryjne:
+  termin: "skrawki seryjne"
+  ang: "serial sections"
+  krotko: "Kolejne skrawki ścięte z tego samego bloku tkanki. Leżą kilka mikrometrów od siebie, więc pokazują podobny układ tkanki, ale przecinają komórki w innych miejscach."
+
+sonda-negatywna:
+  termin: "sonda negatywna"
+  ang: "negative control probe"
+  krotko: "Sonda o sekwencji, której nie ma w badanym genomie. Jej zliczenia mierzą fałszywe sygnały metody i służą za poziom tła dla prawdziwych genów."

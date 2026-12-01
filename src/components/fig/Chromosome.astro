@@ -40,7 +40,6 @@ const outline = polyPath(g.outline);
 const inkD = ink(g.outline, { size: 2.6, closed: true, seed: `chrom-${name}`, amp: 0.8, taper: 3 });
 const bands = g.bands.map((b) => ({ d: polyPath(b.pts), fill: b.fill }));
 const cenX = x0 + centromere(c) * scale;
-const yMid = top + thick / 2;
 const yBot = top + thick;
 let H = yBot + 22;
 const notes: { d: string; head: string[]; tx: number; ty: number; text: string; anchor: string }[] = [];

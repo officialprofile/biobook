@@ -1,0 +1,149 @@
+---
+lead: "Po drodze z hodowli na sekwenator do każdej próbki trafia trochę obcego DNA albo RNA: bakterie z hodowli, komórki innej linii, DNA z odczynników, cząsteczki z sąsiedniej probówki. Im mniej materiału ma sama próbka, tym większą część odczytów zajmuje ta domieszka."
+---
+import ContaminationSources from '../../components/fig/ContaminationSources.astro';
+import KitomeCurve from '../../components/fig/KitomeCurve.astro';
+import ContaminationScreen from '../../components/fig/ContaminationScreen.astro';
+
+Salter i współpracownicy (2014) rozcieńczali czystą hodowlę bakterii *Salmonella bongori* dziesięciokrotnie, od około 10⁸ do 10³ komórek, i z każdego rozcieńczenia izolowali i <T id="sekwencjonowanie">sekwencjonowali</T> DNA. W nierozcieńczonej próbce <T id="odczyt">odczyty</T> pokazały tylko *S. bongori*. W danych z całego DNA przy około 10⁴ komórek większość odczytów pochodziła już z bakterii, które wniosły zestawy do izolacji i inne odczynniki, a skład tej domieszki zależał od zestawu i od jego serii. Obce sekwencje są w każdej <T id="biblioteka">bibliotece</T>. Liczy się, ile ich jest, skąd pochodzą i czy zmieniają wnioski.
+
+## Skąd się biorą
+
+Obce DNA i RNA dochodzi na każdym etapie, od hodowli do analizy.
+
+<Figure caption="Etapy, na których do próbki trafiają obce sekwencje, i najczęstsze źródła na każdym z nich.">
+  <ContaminationSources />
+</Figure>
+
+## Mykoplazmy w hodowli
+
+<T id="mykoplazma">Mykoplazmy</T> to bakterie o średnicy 0,3–0,8 µm. Przechodzą przez typowe filtry, nie mącą pożywki, a bez ściany komórkowej są odporne na penicylinę (Olarerin-George i Hogenesch 2015). Jak często zakażają hodowle i jak wyglądają ich odczyty w archiwach RNA-seq, opisuje <Ch slug="od-organizmu-do-probowki">rozdział</Ch>. Według przeglądu Drexlera i Uphoffa (2002) zakażonych było 28 % z 440 linii badanych w niemieckiej kolekcji DSMZ, głównie linii białaczek i chłoniaków. Sześć gatunków odpowiada za 90–95 % zakażeń: *M. fermentans*, *M. hyorhinis*, *M. hominis*, *M. orale*, *M. arginini* i *Acholeplasma laidlawii*. W raporcie programu do klasyfikacji część z nich ma dziś nowe nazwy rodzajów (<Ch slug="bakterie-i-wirusy">rozdział</Ch>).
+
+Genomy mykoplazm są małe: w rekordach NCBI od 665 tys. <T id="para-zasad">par zasad</T> (*M. hominis* ATCC 23114) do 1,5 mln (*A. laidlawii* PG-8A). W danych DNA odczyty z zakażonej hodowli rozkładają się po całym takim genomie, w danych RNA skupiają się na genach rRNA. Mykoplazmy zmieniają też komórki gospodarza: *M. orale* zużywa argininę z pożywki, a enzymy *M. hyorhinis* rozkładają DNA komórek. W jednym zbiorze danych z pojedynczych komórek 61 genów gospodarza zmieniało <T id="ekspresja">ekspresję</T> razem z liczbą odczytów mykoplazm (Olarerin-George i Hogenesch 2015).
+
+W laboratorium hodowle sprawdza się trzema metodami: <T id="pcr">PCR</T> na fragment DNA mykoplazm, barwieniem DNA i hodowlą na podłożu stałym i płynnym. Young i współpracownicy (2010) zalecają łączyć dwie z nich. Wynik PCR jest po dniu, hodowli po 3–4 tygodniach.
+
+## Cudza linia komórkowa
+
+<T id="linia-komorkowa">Linia komórkowa</T> w butelce bywa inną linią niż na etykiecie. Gartler (1968) znalazł cechy genetyczne HeLa w liniach opisanych jako inne nowotwory. Pierwsza lista ICLAC, międzynarodowego komitetu do spraw uwierzytelniania linii komórkowych, liczyła w 2010 roku 360 linii o błędnej tożsamości. HeLa zastąpiła 106 z nich, a w 9 % przypadków linię zastąpiły komórki innego gatunku (Capes-Davis i in. 2010). Wersja 14 rejestru z lutego 2026 roku obejmuje 608 linii, w tym 560 bez znanego prawdziwego źródła. Horbach i Halffman (2017) doliczyli się 32 755 artykułów opisujących badania na takich liniach.
+
+Linie człowieka uwierzytelnia się <T id="profil-str">profilem STR</T>, czyli długościami <T id="powtorzenie-tandemowe">powtórzeń tandemowych</T> w kilkunastu miejscach genomu, w których ludzie się różnią. Standard ATCC ASN-0002 opiera się na ośmiu podstawowych miejscach STR i genie amelogeniny, którego kopie na chromosomach X i Y różnią się długością. Capes-Davis i współpracownicy (2013) porównali 2279 profili z czterech banków komórek. Linie spokrewnione miały co najmniej 80 % zgodności, niespokrewnione poniżej 50 %. Profil swojej hodowli porównuje się z bazą Cellosaurus narzędziem CLASTR (Robin i in. 2020).
+
+Z danych sekwencjonowania tożsamość sprawdza się <T id="genotyp">genotypem</T> w znanych miejscach zmiennych. NGSCheckMate porównuje udziały alleli w takich miejscach i działa również na danych RNA-seq, przy pokryciu od 0,5× (Lee i in. 2017). Dwie próbki tej samej linii albo osoby mają zgodne genotypy, a mieszanina dwóch linii daje udziały alleli inne niż 0, 0,5 i 1 (<Ch slug="zmiennosc-genetyczna">rozdział</Ch>). Część pomyłek wychodzi już na płci (<Ch slug="genom-i-chromosomy">rozdział</Ch>): HeLa pochodzi od kobiety, więc odczyty z genów chromosomu Y wykluczają czystą HeLa.
+
+Komórki innego gatunku zdarzają się też celowo. Guz człowieka przeszczepiony myszy, <T id="ksenoprzeszczep">ksenoprzeszczep</T>, zarasta tkanką myszy, więc część odczytów pochodzi z myszy. Xenome dzieli odczyty na pasujące do człowieka, do myszy, do obu i do żadnego; nawet w czystej próbce jednego gatunku spora część trafia do klasy „oba” i nie rozkłada się równo po genach (Conway i in. 2012).
+
+## Domieszki między próbkami
+
+Minich i współpracownicy (2019) rozłożyli na płytce próbki z różnymi, nietypowymi bakteriami i szukali ich DNA w innych dołkach. Przeciek między dołkami zdarzał się głównie przy izolacji DNA, rzadziej przy przygotowaniu biblioteki, a odczyty przypisane do złego barkodu były pomijalne. Trafiał najczęściej do sąsiednich dołków, sporadycznie do oddalonych nawet o 10, i najbardziej szkodził próbkom z małą ilością DNA. Metody izolacji na płytkach dawały więcej przecieków, metody w osobnych probówkach więcej DNA z odczynników. Autorzy radzą losować układ próbek na płytce i przetwarzać razem próbki o podobnej ilości materiału.
+
+Na sekwenatorze odczyty przechodzą między bibliotekami jednej puli przez <T id="przeskakiwanie-indeksow">przeskakiwanie indeksów</T> (<Ch slug="biblioteka">rozdział</Ch>, <Ch slug="illumina">rozdział</Ch>). W próbce A pojawiają się wtedy w małej ilości odczyty charakterystyczne dla próbki B z tego samego przebiegu. Zdarza się też zamiana całych próbek. Toker i współpracownicy (2016) porównali opisaną płeć dawców z ekspresją genów zależnych od płci w publicznych zbiorach transkryptomów człowieka i w 46 % zbiorów znaleźli próbki z niezgodną płcią.
+
+W danych zostają też dodane celowo sekwencje. Biblioteka kontrolna <T id="phix">PhiX</T> nie ma indeksu i zwykle trafia do odczytów nieprzypisanych (<Ch slug="illumina">rozdział</Ch>), ale część jej odczytów ląduje w próbkach. Mukherjee i współpracownicy (2015) przejrzeli ponad 18 tys. genomów drobnoustrojów w bazie IMG i w ponad tysiącu znaleźli fragmenty PhiX. Odczyty <T id="spike-in">kontroli dodanych</T>, np. ERCC (<Ch slug="referencja-i-deduplikacja">rozdział</Ch>), trafią do niezmapowanych, jeśli ich sekwencji nie dopisano do referencji.
+
+## DNA z odczynników
+
+Zestawy do izolacji, enzymy i woda zawierają śladowe ilości DNA bakterii. Laurence i współpracownicy (2014) znaleźli odczyty obcych gatunków we wszystkich 57 przebiegach projektu 1000 Genomów, które przejrzeli. Najczęstszym rodzajem był *Bradyrhizobium*, a wiele znalezionych bakterii znano wcześniej z instalacji wody ultraczystej. W rozcieńczeniach Saltera i współpracowników ilość bakteryjnego DNA przestała spadać na poziomie około 500 kopii genu 16S rRNA na mikrolitr: tyle wnosiły same odczynniki.
+
+Ilość DNA z odczynników jest w przybliżeniu stała w każdej probówce, więc jego udział w odczytach zależy od tego, ile DNA wniosła próbka.
+
+<Figure caption="Uproszczony model: w każdej probówce tyle samo DNA z odczynników. Punkty to kolejne dziesięciokrotne rozcieńczenia próbki.">
+  <KitomeCurve />
+</Figure>
+
+Na tej zależności opiera się pakiet decontam (Davis i in. 2018). Metoda częstości uznaje za zanieczyszczenie sekwencję, której udział rośnie, gdy maleje stężenie DNA w próbce. Metoda występowania szuka sekwencji częstszych w <T id="kontrola-negatywna">kontrolach negatywnych</T> niż w próbkach. Nie każdy takson z kontroli pochodzi jednak z odczynników: część trafia do niej z sąsiednich dołków, więc automatyczne usuwanie wszystkiego, co jest w kontroli, wyrzuca też prawdziwe bakterie innych próbek (Minich i in. 2019).
+
+DNA z odczynników rozstrzygnęło spór o bakterie w łożysku. de Goffau i współpracownicy (2019) zbadali łożyska z ciąż prawidłowych i powikłanych. W większości próbek nie było śladu bakterii, a prawie wszystkie sygnały pochodziły z odczynników albo z kontaktu z bakteriami podczas porodu. Wyjątkiem był *Streptococcus agalactiae*, wykryty w około 5 % próbek pobranych przed porodem.
+
+Skład tła zmienia się w czasie. W laboratorium badającym dawne DNA skład 144 kontroli negatywnych zbieranych przez 5 lat zmieniał się z osobą, miesiącem i porą roku (Weyrich i in. 2019), więc kontrolę trzeba przygotować z każdą serią izolacji. Kontrola dobrze łapie częste zanieczyszczenia, gorzej rzadkie, które trafiają do równolegle przygotowanych próbek w różnych ilościach. Lusk (2014) pokazał, że samo zanieczyszczenie wyjaśnia wszystkie obserwacje, na których oparto twierdzenie o całych genach z pożywienia krążących we krwi człowieka.
+
+## Człowiek i mysz nie na swoim miejscu
+
+Człowiek pracujący w laboratorium zostawia DNA na wszystkim, czego dotyka. Longo i współpracownicy (2011) szukali w bazach genomów zwierząt, roślin i bakterii sekwencji <T id="element-alu">elementu Alu</T> AluY, obecnego tylko u naczelnych, i znaleźli DNA człowieka w 492 z 2749 przejrzanych zbiorów danych. Kryukov i Imanishi (2016) znaleźli fragmenty DNA człowieka w 154 z 45 735 złożonych genomów. Zdarza się też odwrotnie: ostatnie około 18 tys. par zasad jednego z odcinków alternatywnych chromosomu 10 w GRCh38 (NT_187580) pochodzi z bakterii *Acidithiobacillus thiooxidans* (Steinegger i Salzberg 2020).
+
+Najgłośniejszy przykład mysiego DNA w próbkach człowieka to wirus XMRV, opisany w raku prostaty i u osób z zespołem przewlekłego zmęczenia. Paprotka i współpracownicy (2011) wykazali, że XMRV powstał z połączenia dwóch wirusów myszy w czasie, gdy ludzki guz prostaty przeszczepiano kolejnym myszom. Jego obecność w próbkach pacjentów była zanieczyszczeniem. Robinson i współpracownicy (2010) znaleźli DNA myszy w 21,5 % próbek raka prostaty bez XMRV; wykrywali je czułym testem na powtórzenia IAP, obecne w genomie myszy w bardzo wielu kopiach.
+
+## Jak szukać
+
+Przegląd zaczyna się od próbki odczytów i kilku szybkich narzędzi, a każdy kandydat wymaga potem potwierdzenia.
+
+<Figure caption="Przegląd na próbce odczytów, potem trzy sprawdzenia każdego kandydata.">
+  <ContaminationScreen />
+</Figure>
+
+- **FastQ Screen** (Wingett i Andrews 2018) losuje domyślnie 100 tys. odczytów i <T id="mapowanie">mapuje</T> je bowtie2 na wybrane genomy, np. człowieka, myszy, *E. coli*, PhiX, mykoplazm, rRNA i wektorów. Raport oddziela odczyty pasujące tylko do jednego genomu od pasujących do kilku. Obcą sekwencję zdradzają odczyty, które pasują wyłącznie do nieoczekiwanego genomu.
+- **kraken2** z bazą zawierającą genom gospodarza przegląda wszystkie gałęzie drzewa organizmów naraz (<Ch slug="bakterie-i-wirusy">rozdział</Ch>).
+- **Panele <T id="k-mer">k-merów</T>** sprawdzają bez mapowania, czy w odczytach są słowa z wybranych sekwencji. Mash Screen szacuje, jaką część genomu z bazy zawierają odczyty (Ondov i in. 2019). Mały panel z rRNA, mtDNA, PhiX i genomami mykoplazm daje odpowiedź w kilka minut.
+
+Kandydata potwierdzają trzy sprawdzenia:
+
+1. **Pokrycie genomu.** Zmapuj odczyty bowtie2 na pełny genom podejrzanego organizmu (Langmead i Salzberg 2012). Odczyty skupione w kilku miejscach to zwykle rRNA, powtórzenia albo odcinki podobne do DNA człowieka. Organizm obecny w próbce daje odczyty w całym genomie.
+2. **BLAST.** Sprawdź próbkę odczytów w bazie nt programem BLAST (Camacho i in. 2009). Olarerin-George i Hogenesch (2015) zmapowali odczyty tysięcy próbek na genomy mykoplazm i z 1 280 951 trafionych odczytów tylko 37 % pasowało w BLAST najlepiej do mykoplazm.
+3. **Kontrola negatywna.** Porównaj z kontrolą z tej samej serii. Sekwencja z odczynników jest w kontroli także, zwykle w większym udziale niż w próbkach.
+
+## Jak o tym pisać
+
+Eisenhofer i współpracownicy (2019) zebrali minimum w liście kontrolnej RIDE: opisz, jak ograniczano i oceniano zanieczyszczenia, dołącz i zsekwencjonuj kontrole negatywne, określ poziom zanieczyszczenia i sprawdź, czy zmienia wyniki. W raporcie z danych warto podać:
+
+- ile odczytów i jaki ich odsetek przypisano obcemu organizmowi, jakim programem i z jaką wersją bazy;
+- jak to potwierdzono (pokrycie genomu, BLAST) i co pokazała kontrola negatywna;
+- co z tego wynika dla analizy, na przykład czy obce odczyty zmieniają zliczenia genów gospodarza;
+- czego dane nie pokazują: DNA bakterii w bibliotece nie dowodzi zakażenia ani żywych bakterii.
+
+Nazwę gatunku podaje się po potwierdzeniu; przed nim lepiej pisać o odczytach przypisanych do rodzaju albo rodziny. Sygnał powtarzalny w niezależnych doświadczeniach i zmienny między warunkami też może pochodzić z zanieczyszczenia (Lusk 2014).
+
+## Jak to wygląda w danych
+
+- **Udział obcego DNA rośnie, gdy maleje ilość materiału.** Typowy obraz DNA z odczynników; te same taksony są w kontrolach negatywnych.
+- **Obcy organizm tylko w sąsiednich dołkach.** Przeciek między próbkami podczas izolacji albo przygotowania biblioteki.
+- **Odczyty rRNA mykoplazm w kilku próbkach z jednej hodowli.** Zakażona hodowla, a nie przypadkowa domieszka.
+- **Genotyp albo płeć niezgodna z opisem próbki.** Zamiana próbek albo inna linia komórkowa.
+- **Odczyty myszy w próbce człowieka.** Ksenoprzeszczep albo zanieczyszczenie mysim DNA w laboratorium.
+- **Odczyty skupione na kilku krótkich odcinkach obcego genomu.** Zwykle fałszywe trafienie, nie organizm.
+
+## Na co uważać
+
+- Przygotuj kontrolę negatywną z każdą serią izolacji i zsekwencjonuj ją razem z próbkami.
+- Sprawdzaj hodowle na mykoplazmy dwiema metodami, a tożsamość linii profilem STR albo genotypem z danych.
+- Losuj układ próbek na płytce, żeby przecieki nie układały się zgodnie z badanymi grupami.
+- Przy małej ilości materiału zakładaj, że duża część obcych odczytów pochodzi z odczynników.
+- Nie wnioskuj o zakażeniu z kilku odczytów ani bez potwierdzenia pokryciem genomu.
+- Zapisz wersje baz i programów użytych do przeglądu.
+
+## Źródła
+
+<div class="sources">
+
+1. Salter S. J. i in. Reagent and laboratory contamination can critically impact sequence-based microbiome analyses. *BMC Biology* 12, 87 (2014). [doi:10.1186/s12915-014-0087-z](https://doi.org/10.1186/s12915-014-0087-z)
+2. Olarerin-George A. O., Hogenesch J. B. Assessing the prevalence of mycoplasma contamination in cell culture via a survey of NCBI's RNA-seq archive. *Nucleic Acids Research* 43, 2535–2542 (2015). [doi:10.1093/nar/gkv136](https://doi.org/10.1093/nar/gkv136)
+3. Drexler H. G., Uphoff C. C. Mycoplasma contamination of cell cultures: incidence, sources, effects, detection, elimination, prevention. *Cytotechnology* 39, 75–90 (2002). [doi:10.1023/A:1022913015916](https://doi.org/10.1023/A:1022913015916)
+4. Young L. i in. Detection of Mycoplasma in cell cultures. *Nature Protocols* 5, 929–934 (2010). [doi:10.1038/nprot.2010.43](https://doi.org/10.1038/nprot.2010.43)
+5. Gartler S. M. Apparent HeLa cell contamination of human heteroploid cell lines. *Nature* 217, 750–751 (1968). [doi:10.1038/217750a0](https://doi.org/10.1038/217750a0)
+6. Capes-Davis A. i in. Check your cultures! A list of cross-contaminated or misidentified cell lines. *International Journal of Cancer* 127, 1–8 (2010). [doi:10.1002/ijc.25242](https://doi.org/10.1002/ijc.25242)
+7. ICLAC. Register of Misidentified Cell Lines, wersja 14 (15 lutego 2026). [iclac.org](https://iclac.org/databases/cross-contaminations/)
+8. Horbach S. P. J. M., Halffman W. The ghosts of HeLa: how cell line misidentification contaminates the scientific literature. *PLOS ONE* 12, e0186281 (2017). [doi:10.1371/journal.pone.0186281](https://doi.org/10.1371/journal.pone.0186281)
+9. Capes-Davis A. i in. Match criteria for human cell line authentication: where do we draw the line? *International Journal of Cancer* 132, 2510–2519 (2013). [doi:10.1002/ijc.27931](https://doi.org/10.1002/ijc.27931)
+10. Robin T., Capes-Davis A., Bairoch A. CLASTR: the Cellosaurus STR similarity search tool. *International Journal of Cancer* 146, 1299–1306 (2020). [doi:10.1002/ijc.32639](https://doi.org/10.1002/ijc.32639)
+11. Lee S. i in. NGSCheckMate: software for validating sample identity in next-generation sequencing studies within and across data types. *Nucleic Acids Research* 45, e103 (2017). [doi:10.1093/nar/gkx193](https://doi.org/10.1093/nar/gkx193)
+12. Conway T. i in. Xenome: a tool for classifying reads from xenograft samples. *Bioinformatics* 28, i172–i178 (2012). [doi:10.1093/bioinformatics/bts236](https://doi.org/10.1093/bioinformatics/bts236)
+13. Minich J. J. i in. Quantifying and understanding well-to-well contamination in microbiome research. *mSystems* 4, e00186-19 (2019). [doi:10.1128/mSystems.00186-19](https://doi.org/10.1128/mSystems.00186-19)
+14. Toker L., Feng M., Pavlidis P. Whose sample is it anyway? Widespread misannotation of samples in transcriptomics studies. *F1000Research* 5, 2103 (2016). [doi:10.12688/f1000research.9471.2](https://doi.org/10.12688/f1000research.9471.2)
+15. Mukherjee S. i in. Large-scale contamination of microbial isolate genomes by Illumina PhiX control. *Standards in Genomic Sciences* 10, 18 (2015). [doi:10.1186/1944-3277-10-18](https://doi.org/10.1186/1944-3277-10-18)
+16. Laurence M., Hatzis C., Brash D. E. Common contaminants in next-generation sequencing that hinder discovery of low-abundance microbes. *PLOS ONE* 9, e97876 (2014). [doi:10.1371/journal.pone.0097876](https://doi.org/10.1371/journal.pone.0097876)
+17. Davis N. M. i in. Simple statistical identification and removal of contaminant sequences in marker-gene and metagenomics data. *Microbiome* 6, 226 (2018). [doi:10.1186/s40168-018-0605-2](https://doi.org/10.1186/s40168-018-0605-2)
+18. de Goffau M. C. i in. Human placenta has no microbiome but can contain potential pathogens. *Nature* 572, 329–334 (2019). [doi:10.1038/s41586-019-1451-5](https://doi.org/10.1038/s41586-019-1451-5)
+19. Weyrich L. S. i in. Laboratory contamination over time during low-biomass sample analysis. *Molecular Ecology Resources* 19, 982–996 (2019). [doi:10.1111/1755-0998.13011](https://doi.org/10.1111/1755-0998.13011)
+20. Lusk R. W. Diverse and widespread contamination evident in the unmapped depths of high throughput sequencing data. *PLOS ONE* 9, e110808 (2014). [doi:10.1371/journal.pone.0110808](https://doi.org/10.1371/journal.pone.0110808)
+21. Longo M. S., O'Neill M. J., O'Neill R. J. Abundant human DNA contamination identified in non-primate genome databases. *PLOS ONE* 6, e16410 (2011). [doi:10.1371/journal.pone.0016410](https://doi.org/10.1371/journal.pone.0016410)
+22. Kryukov K., Imanishi T. Human contamination in public genome assemblies. *PLOS ONE* 11, e0162424 (2016). [doi:10.1371/journal.pone.0162424](https://doi.org/10.1371/journal.pone.0162424)
+23. Steinegger M., Salzberg S. L. Terminating contamination: large-scale search identifies more than 2,000,000 contaminated entries in GenBank. *Genome Biology* 21, 115 (2020). [doi:10.1186/s13059-020-02023-1](https://doi.org/10.1186/s13059-020-02023-1)
+24. Paprotka T. i in. Recombinant origin of the retrovirus XMRV. *Science* 333, 97–101 (2011). [doi:10.1126/science.1205292](https://doi.org/10.1126/science.1205292)
+25. Robinson M. J. i in. Mouse DNA contamination in human tissue tested for XMRV. *Retrovirology* 7, 108 (2010). [doi:10.1186/1742-4690-7-108](https://doi.org/10.1186/1742-4690-7-108)
+26. Wingett S. W., Andrews S. FastQ Screen: a tool for multi-genome mapping and quality control. *F1000Research* 7, 1338 (2018). [doi:10.12688/f1000research.15931.2](https://doi.org/10.12688/f1000research.15931.2)
+27. Ondov B. D. i in. Mash Screen: high-throughput sequence containment estimation for genome discovery. *Genome Biology* 20, 232 (2019). [doi:10.1186/s13059-019-1841-x](https://doi.org/10.1186/s13059-019-1841-x)
+28. Langmead B., Salzberg S. L. Fast gapped-read alignment with Bowtie 2. *Nature Methods* 9, 357–359 (2012). [doi:10.1038/nmeth.1923](https://doi.org/10.1038/nmeth.1923)
+29. Camacho C. i in. BLAST+: architecture and applications. *BMC Bioinformatics* 10, 421 (2009). [doi:10.1186/1471-2105-10-421](https://doi.org/10.1186/1471-2105-10-421)
+30. Eisenhofer R. i in. Contamination in low microbial biomass microbiome studies: issues and recommendations. *Trends in Microbiology* 27, 105–117 (2019). [doi:10.1016/j.tim.2018.11.003](https://doi.org/10.1016/j.tim.2018.11.003)
+31. NCBI GenBank: NC_013511.1 (*Metamycoplasma hominis* ATCC 23114), NC_010163.1 (*Acholeplasma laidlawii* PG-8A). [ncbi.nlm.nih.gov/nuccore](https://www.ncbi.nlm.nih.gov/nuccore/)
+
+</div>

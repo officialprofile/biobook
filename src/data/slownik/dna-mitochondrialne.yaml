@@ -1,0 +1,36 @@
+# ---------- rozdział: DNA mitochondrialne ----------
+
+rcrs:
+  termin: "rCRS"
+  ang: "revised Cambridge Reference Sequence"
+  krotko: "Referencyjna sekwencja mtDNA człowieka (NC_012920.1, 16 569 pz), poprawiona w 1999 roku wersja pierwszej sekwencji z 1981. W GRCh38 to chrM."
+  zobacz: [mtdna]
+
+petla-d:
+  termin: "region kontrolny (pętla D)"
+  ang: "control region, D-loop"
+  krotko: "Odcinek mtDNA bez genów, w pozycjach 16024–576. Zaczyna się w nim kopiowanie jednej z nici i przepisywanie obu nici."
+  zobacz: [mtdna]
+
+haplogrupa:
+  termin: "haplogrupa mtDNA"
+  ang: "mtDNA haplogroup"
+  krotko: "Grupa mtDNA, które dzielą zestaw wariantów odziedziczony po wspólnej przodkini w linii matek. Nazwy to litery i cyfry, np. H2a2a1."
+  zobacz: [mtdna]
+
+homoplazmia:
+  termin: "homoplazmia"
+  ang: "homoplasmy"
+  krotko: "Stan, w którym wszystkie kopie mtDNA w komórce mają ten sam allel w danym miejscu."
+  zobacz: [heteroplazmia]
+
+waskie-gardlo-mtdna:
+  termin: "wąskie gardło mtDNA"
+  ang: "mtDNA bottleneck"
+  krotko: "Zmniejszenie liczby kopii mtDNA w komórkach, z których powstają komórki jajowe. Przez nie dzieci matki z heteroplazmią mogą mieć bardzo różne udziały wariantu."
+  zobacz: [heteroplazmia]
+
+modyfikacja-rna:
+  termin: "modyfikacja RNA"
+  ang: "RNA modification"
+  krotko: "Grupa chemiczna dołączona do nukleotydu w gotowym RNA, np. metylowa. Część modyfikacji sprawia, że odwrotna transkryptaza wstawia złą literę, co w odczytach wygląda jak wariant."

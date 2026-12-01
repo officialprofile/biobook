@@ -1,0 +1,94 @@
+---
+// Main cell types of the brain with marker genes: an excitatory (pyramidal)
+// neuron whose axon is wrapped in myelin by an oligodendrocyte, an inhibitory
+// interneuron, an astrocyte touching a capillary, an OPC and a microglial cell.
+import { Pen, callouts, lump, oval, starCell } from '../../lib/uklady';
+import { spline, type Pt } from '../../lib/sketch';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Główne typy komórek mózgu i ich geny markerowe' } = Astro.props;
+const W = 680;
+const H = 262;
+const p = new Pen('br');
+const cell = 'var(--oat)';
+
+// capillary with a few red cells
+p.fill([[28, 14], [52, 14], [52, 250], [28, 250], [28, 14]], 'var(--rose)', 0.8);
+p.line([[28, 12], [29, 250]], 1.6);
+p.line([[52, 12], [51, 250]], 1.6);
+[40, 96, 170, 222].forEach((y) => p.shape(oval(40, y, 7, 11), 'var(--terra)', 1));
+p.text(40, 262, 'naczynie', 'lbl-s', 'middle');
+
+// astrocyte: star with an endfoot on the capillary
+starCell(120, 118, 11, 8, 30, 'astro', 0.3).forEach((arm) => p.line(arm, 3.2, 'var(--sage)', 0.4, 4));
+p.line(spline([[112, 114], [86, 106], [64, 100]], false, 8), 3.4, 'var(--sage)', 0.3, 3);
+p.shape(oval(60, 100, 6, 13), 'var(--sage)', 1.2);
+p.shape(lump(120, 118, 12, 11, 'astro-b'), 'var(--sage)', 1.6);
+
+// excitatory pyramidal neuron
+const sx = 220;
+const sy = 150;
+p.line([[sx, sy - 12], [sx + 1, 28]], 3, 'var(--ink-2)', 0.6, 4);
+p.line(spline([[sx, 70], [sx - 18, 52], [sx - 30, 34]], false, 8), 1.8, 'var(--ink-2)', 0.5, 3);
+p.line(spline([[sx, 50], [sx + 14, 38], [sx + 20, 24]], false, 8), 1.8, 'var(--ink-2)', 0.5, 3);
+p.line(spline([[sx, 96], [sx - 22, 86], [sx - 36, 80]], false, 8), 1.8, 'var(--ink-2)', 0.5, 3);
+p.line(spline([[sx - 8, sy + 6], [sx - 26, sy + 20], [sx - 36, sy + 36]], false, 8), 1.8, 'var(--ink-2)', 0.5, 3);
+p.line(spline([[sx + 8, sy + 6], [sx + 22, sy + 24], [sx + 26, sy + 40]], false, 8), 1.8, 'var(--ink-2)', 0.5, 3);
+// axon: down, then to the right under the myelin
+const axon: Pt[] = spline([[sx, sy + 10], [sx + 2, sy + 44], [sx + 30, sy + 64], [sx + 90, sy + 66], [460, sy + 64]], false, 10);
+p.line(axon, 1.8, 'var(--ink)', 0.3, 1);
+p.shape([[sx - 14, sy + 10], [sx + 14, sy + 10], [sx + 2, sy - 18], [sx - 14, sy + 10]], 'var(--clay)', 1.8);
+
+// myelin sheaths on the axon and the oligodendrocyte that makes them
+const ay = sy + 65;
+const sheaths = [[262, 312], [322, 372], [382, 432], [442, 470]];
+sheaths.forEach(([a, b]) => p.shape([...spline([[a, ay - 6], [(a + b) / 2, ay - 8], [b, ay - 6]], false, 6), [b + 3, ay], ...spline([[b, ay + 6], [(a + b) / 2, ay + 8], [a, ay + 6]], false, 6), [a - 3, ay], [a, ay - 6]], 'var(--lav)', 1.3));
+const ox = 352;
+const oy = 160;
+[287, 347, 407].forEach((x, i) => p.line(spline([[ox + (i - 1) * 6, oy + 8], [(ox + x) / 2, oy + 30], [x, ay - 8]], false, 8), 2, 'var(--plum)', 0.4, 2));
+p.shape(lump(ox, oy, 11, 10, 'oligo'), 'var(--plum)', 1.6);
+
+// inhibitory interneuron
+const ix = 300;
+const iy = 66;
+starCell(ix, iy, 9, 6, 22, 'inter', 0.5).forEach((arm) => p.line(arm, 1.8, 'var(--ink-2)', 0.4, 3));
+p.shape(lump(ix, iy, 10, 10, 'inter-b'), 'var(--denim)', 1.6);
+
+// microglia: small body, many fine branches
+const mx = 410;
+const my = 74;
+starCell(mx, my, 6, 7, 24, 'micro', 0.7).forEach((arm) => {
+  p.line(arm, 1.4, 'var(--ink-2)', 0.5, 3);
+  const e = arm[arm.length - 1];
+  const q = arm[Math.floor(arm.length * 0.6)];
+  p.line([q, [e[0] + (e[1] - q[1]) * 0.4, e[1] - (e[0] - q[0]) * 0.4]], 1, 'var(--ink-2)', 0.3, 2);
+});
+p.shape(lump(mx, my, 7, 5, 'micro-b', 0.1, 9, 0.5), 'var(--mustard)', 1.4);
+
+// OPC: small cell with a few thin processes
+const qx = 446;
+const qy = 140;
+starCell(qx, qy, 6, 4, 16, 'opc', 0.4).forEach((arm) => p.line(arm, 1.3, 'var(--ink-2)', 0.4, 3));
+p.shape(lump(qx, qy, 7, 6, 'opc-b'), 'var(--lav)', 1.3);
+
+callouts(
+  p,
+  [
+    { y: 34, name: 'neuron pobudzający', genes: 'SLC17A7', to: [sx + 6, 40] },
+    { y: 70, name: 'neuron hamujący', genes: 'GAD1, GAD2', to: [ix + 11, iy - 2] },
+    { y: 106, name: 'mikroglej', genes: 'P2RY12, TMEM119', to: [mx + 9, my + 4] },
+    { y: 142, name: 'OPC', genes: 'PDGFRA', to: [qx + 8, qy] },
+    { y: 178, name: 'oligodendrocyt', genes: 'MBP, PLP1', to: [ox + 12, oy + 2] },
+    { y: 214, name: 'mielina', to: [462, ay - 6] },
+  ],
+  492,
+);
+p.text(118, 196, { t: 'astrocyt', b: true }, 'lbl', 'middle');
+p.text(118, 212, { t: 'AQP4, GFAP', i: true }, 'lbl', 'middle');
+---
+<svg viewBox={`0 0 ${W} ${H + 6}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={p.out()} />
+</svg>

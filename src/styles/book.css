@@ -121,10 +121,6 @@ a:hover {
   }
 }
 
-.menu {
-  position: relative;
-}
-
 .menu > summary {
   list-style: none;
   white-space: nowrap;
@@ -146,10 +142,11 @@ a:hover {
 }
 
 .menu[open] > .toc {
+  /* Anchor to the header so the panel fits even when its button is offset. */
   position: absolute;
   top: calc(100% + 0.5rem);
-  left: 0;
-  width: min(22rem, 90vw);
+  left: 0.9rem;
+  width: min(22rem, calc(100vw - 1.8rem));
   max-height: 75vh;
   overflow: auto;
   padding: 1rem 1.1rem;

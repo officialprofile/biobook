@@ -1,0 +1,85 @@
+---
+// Which cells each kind of blood or marrow preparation keeps: a dot matrix,
+// rows = cell kinds (with a small glyph), columns = preparations. Values follow
+// the text of the chapter (Kleiveland 2015; 10x CG000392; Civin et al. 1984;
+// Broxmeyer et al. 1989; Hermansen 2001).
+import { ink, blob, circle, ellipse, type Pt } from '../../lib/sketch';
+import { cellGlyph, type CellKind } from '../../lib/komorki';
+import { erythroblast } from '../../lib/krew';
+import type { Shape } from '../../lib/shapes';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Które komórki zostają w każdym rodzaju próbki' } = Astro.props;
+const W = 860;
+const cols = [
+  ['krew pełna', 'po lizie erytrocytów'],
+  ['PBMC', 'gradient Ficoll'],
+  ['BMMC', 'gradient, szpik'],
+  ['komórki CD34+', 'kulki z BMMC'],
+  ['krew pępowinowa', 'gradient Ficoll'],
+];
+// 2 = zostają, 1 = część albo nieliczne, 0 = usunięte albo brak
+type Row = { name: string; kind?: CellKind; ery?: boolean; v: number[] };
+const rows: Row[] = [
+  { name: 'erytrocyty', kind: 'erythrocyte', v: [1, 1, 1, 0, 1] },
+  { name: 'płytki krwi', kind: 'platelets', v: [1, 1, 1, 0, 1] },
+  { name: 'granulocyty', kind: 'neutrophil', v: [2, 0, 0, 0, 0] },
+  { name: 'monocyty', kind: 'monocyte', v: [2, 2, 2, 0, 2] },
+  { name: 'limfocyty', kind: 'bcell', v: [2, 2, 2, 0, 2] },
+  { name: 'komórki dendrytyczne', kind: 'dc', v: [2, 2, 2, 0, 2] },
+  { name: 'progenitory CD34+', kind: 'stem', v: [1, 1, 2, 2, 2] },
+  { name: 'erytroblasty', ery: true, v: [0, 0, 2, 0, 1] },
+];
+const top = 62;
+const rowH = 40;
+const xGlyph = 34;
+const xName = 62;
+const xc0 = 330;
+const dxc = 122;
+const H = top + rows.length * rowH + 62;
+const glyphs: Shape[] = [];
+rows.forEach((r, i) => {
+  const y = top + i * rowH + rowH / 2;
+  if (r.ery) glyphs.push(...erythroblast(xGlyph, y, 13, `st-g${i}`));
+  else glyphs.push(...cellGlyph(r.kind!, xGlyph, y, r.kind === 'platelets' ? 20 : r.kind === 'dc' ? 12 : 14, `st-g${i}`));
+});
+// one mark: full disc, half disc, or empty ring
+function mark(v: number, x: number, y: number, seed: string): Shape[] {
+  const R = 9;
+  const out: Shape[] = [];
+  if (v === 2) out.push({ d: blob(circle(x, y, R, { n: 22 }), { seed: `${seed}f`, amp: 0.4, shift: [1, 1] }), fill: 'var(--accent)' });
+  if (v === 1) {
+    const half: Pt[] = [...ellipse(x, y, R, R, { from: Math.PI / 2, sweep: Math.PI, n: 14 }), [x, y + R]];
+    out.push({ d: blob(half, { seed: `${seed}h`, amp: 0.3, shift: [1, 1] }), fill: 'var(--accent)' });
+  }
+  out.push({ d: ink(circle(x, y, R, { n: 22 }), { size: 1.5, closed: true, seed: `${seed}o`, amp: 0.3, taper: 1 }), fill: v ? 'var(--ink)' : 'var(--ink-3)' });
+  return out;
+}
+const marks: Shape[] = [];
+rows.forEach((r, i) => r.v.forEach((v, j) => marks.push(...mark(v, xc0 + j * dxc, top + i * rowH + rowH / 2, `st-m${i}-${j}`))));
+const rules = rows.slice(1).map((_, i) => top + (i + 1) * rowH);
+const yLeg = H - 24;
+const legend = [
+  { v: 2, t: 'zostają' },
+  { v: 1, t: 'część albo nieliczne' },
+  { v: 0, t: 'usunięte albo brak' },
+];
+const legX = [xc0 - 12, xc0 + 110, xc0 + 300];
+legend.forEach((l, k) => marks.push(...mark(l.v, legX[k], yLeg, `st-l${k}`)));
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {rules.map((y) => <line x1={xName - 40} x2={W - 14} y1={y} y2={y} stroke="var(--rule)" stroke-width="1" />)}
+  {cols.map((c, j) => (
+    <g>
+      <text class="lbl-b" x={xc0 + j * dxc} y={top - 30} text-anchor="middle">{c[0]}</text>
+      <text class="lbl-s" x={xc0 + j * dxc} y={top - 14} text-anchor="middle">{c[1]}</text>
+    </g>
+  ))}
+  {glyphs.map((p) => <path d={p.d} fill={p.fill} opacity={p.op} />)}
+  {rows.map((r, i) => <text class="lbl" x={xName} y={top + i * rowH + rowH / 2 + 4.5}>{r.name}</text>)}
+  {marks.map((p) => <path d={p.d} fill={p.fill} />)}
+  {legend.map((l, k) => <text class="lbl-s" x={legX[k] + 16} y={yLeg + 4}>{l.t}</text>)}
+</svg>

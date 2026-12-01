@@ -1,0 +1,153 @@
+# Hasła rozdziału „Obrazowanie spektrometrią mas”.
+
+msi:
+  termin: "obrazowanie spektrometrią mas (MSI)"
+  ang: "mass spectrometry imaging"
+  krotko: "Pomiar widma mas w każdym punkcie siatki na skrawku tkanki. Z widm składa się mapy rozmieszczenia cząsteczek bez znakowania ich z góry."
+  zobacz: [spektrometria-mas, obraz-jonowy]
+
+mz:
+  termin: "m/z (stosunek masy do ładunku)"
+  ang: "mass-to-charge ratio"
+  krotko: "Wielkość, którą mierzy spektrometr: masa jonu w daltonach podzielona przez liczbę ładunków. Dla jonu z jednym ładunkiem m/z to po prostu jego masa."
+
+dalton:
+  termin: "dalton (Da)"
+  ang: "dalton, unified atomic mass unit"
+  krotko: "Jednostka masy cząsteczek: 1/12 masy atomu węgla-12, mniej więcej masa protonu. Fosfolipid waży kilkaset Da, białko kilkadziesiąt tysięcy."
+
+widmo-mas:
+  termin: "widmo mas"
+  ang: "mass spectrum"
+  krotko: "Wykres natężenia sygnału od m/z: dla każdej wartości m/z, ile jonów o takim m/z dotarło do detektora."
+  zobacz: [mz, pik-widma]
+
+pik-widma:
+  termin: "pik (w widmie mas)"
+  ang: "peak"
+  krotko: "Wąski szczyt w widmie mas w miejscu m/z jednego rodzaju jonów. Jego szerokość zależy od rozdzielczości przyrządu."
+
+maldi:
+  termin: "MALDI"
+  ang: "matrix-assisted laser desorption/ionization"
+  krotko: "Jonizacja laserem z pomocą matrycy: krótki impuls lasera odparowuje kryształki matrycy razem z cząsteczkami z tkanki i nadaje im ładunek. Większość cząsteczek zostaje w całości."
+  zobacz: [matryca-maldi]
+
+matryca-maldi:
+  termin: "matryca (MALDI)"
+  ang: "MALDI matrix"
+  krotko: "Mały związek organiczny natryskiwany na skrawek, np. kwas 2,5-dihydroksybenzoesowy (DHB). Pochłania światło lasera i przekazuje ładunek cząsteczkom z tkanki."
+
+desi:
+  termin: "DESI"
+  ang: "desorption electrospray ionization"
+  krotko: "Jonizacja strumieniem naładowanych kropelek rozpuszczalnika, który zmywa cząsteczki z powierzchni skrawka w powietrzu, bez matrycy i bez próżni."
+
+sims:
+  termin: "SIMS (spektrometria mas jonów wtórnych)"
+  ang: "secondary ion mass spectrometry"
+  krotko: "Jonizacja wiązką jonów pierwotnych, która wybija z wierzchniej warstwy próbki jony wtórne. Wiązkę da się skupić poniżej mikrometra, ale rozbija ona wiele cząsteczek na fragmenty."
+
+analizator-tof:
+  termin: "analizator czasu przelotu (TOF)"
+  ang: "time-of-flight analyzer"
+  krotko: "Rura, w której jony przyspieszone tym samym napięciem lecą do detektora. Lżejsze lecą szybciej; z czasu przelotu oblicza się m/z."
+
+rozdzielczosc-masowa:
+  termin: "rozdzielczość (zdolność rozdzielcza) w spektrometrii mas"
+  ang: "resolving power"
+  krotko: "Stosunek m/z do szerokości piku w połowie jego wysokości (R = m/Δm). Przy R = 20 000 pik przy m/z 800 ma szerokość 0,04."
+  zobacz: [dokladnosc-masy]
+
+dokladnosc-masy:
+  termin: "dokładność masy (ppm)"
+  ang: "mass accuracy"
+  krotko: "Różnica między zmierzonym a teoretycznym m/z, wyrażona w milionowych częściach (ppm). Przy m/z 800 1 ppm to 0,0008."
+
+polarnosc-jonow:
+  termin: "polarność (tryb dodatni i ujemny)"
+  ang: "ion polarity, ionization mode"
+  krotko: "Ustawienie spektrometru, który w jednym pomiarze zbiera tylko jony dodatnie albo tylko ujemne. Różne klasy cząsteczek widać w różnych trybach."
+
+addukt:
+  termin: "addukt"
+  ang: "adduct ion"
+  krotko: "Jon powstały przez przyłączenie do cząsteczki innego jonu, np. protonu ([M+H]⁺), sodu ([M+Na]⁺) albo potasu ([M+K]⁺). Ta sama cząsteczka daje kilka adduktów o różnych m/z."
+
+masa-monoizotopowa:
+  termin: "masa monoizotopowa"
+  ang: "monoisotopic mass"
+  krotko: "Masa cząsteczki zbudowanej wyłącznie z najczęstszych izotopów pierwiastków (¹²C, ¹H, ¹⁴N, ¹⁶O). Odpowiada pierwszemu pikowi w grupie izotopowej."
+  zobacz: [wzor-izotopowy]
+
+wzor-izotopowy:
+  termin: "wzór izotopowy"
+  ang: "isotope pattern"
+  krotko: "Grupa pików jednej cząsteczki odległych o około 1 Da: M, M+1, M+2. Wysokość M+1 rośnie z liczbą atomów węgla, bo około 1,1 % węgla to ¹³C."
+
+jony-izobaryczne:
+  termin: "jony izobaryczne"
+  ang: "isobaric ions"
+  krotko: "Jony o różnych wzorach i prawie tej samej masie, np. różniące się o kilka tysięcznych daltona. Rozróżnia je tylko pomiar o wysokiej rozdzielczości."
+
+fragment-jonu:
+  termin: "fragment (jon fragmentacyjny)"
+  ang: "fragment ion"
+  krotko: "Kawałek cząsteczki, który oderwał się w czasie jonizacji albo w zderzeniu. Ma mniejsze m/z niż cała cząsteczka i często pochodzi z wielu różnych cząsteczek jednej klasy."
+
+fosfatydylocholina:
+  termin: "fosfatydylocholina (PC)"
+  ang: "phosphatidylcholine"
+  krotko: "Najczęstszy fosfolipid błon komórek zwierząt: glicerol z dwoma łańcuchami kwasów tłuszczowych i główką z choliną. Cholina w główce ma stały ładunek dodatni."
+  dlugo: "Zapis sumaryczny PC 34:1 podaje łączną liczbę atomów węgla w obu łańcuchach (34) i łączną liczbę wiązań podwójnych (1). Ten sam zapis pasuje do kilku cząsteczek, np. z łańcuchami 16:0 i 18:1 albo 18:0 i 16:1. PE (fosfatydyloetanoloamina), PI, PS i SM (sfingomielina) to inne klasy o innych główkach."
+
+zapis-sumaryczny-lipidu:
+  termin: "zapis sumaryczny lipidu"
+  ang: "sum composition notation"
+  krotko: "Nazwa lipidu na poziomie, który daje sama masa: klasa, łączna liczba węgli i wiązań podwójnych w łańcuchach, np. PC 34:1. Nie mówi, jakie łańcuchy są w cząsteczce."
+  zobacz: [fosfatydylocholina]
+
+metabolit:
+  termin: "metabolit"
+  ang: "metabolite"
+  krotko: "Mała cząsteczka powstająca albo zużywana w przemianach w komórce: cukier, aminokwas, nukleotyd, kwas organiczny. Jest wielokrotnie lżejsza od białka."
+
+obraz-jonowy:
+  termin: "obraz jonowy"
+  ang: "ion image"
+  krotko: "Mapa natężenia jednego piku w kolejnych pikselach skrawka: suma sygnału w wąskim oknie m/z wokół wybranej wartości."
+
+tic:
+  termin: "TIC (całkowite natężenie jonów)"
+  ang: "total ion count"
+  krotko: "Suma natężeń wszystkich jonów w widmie jednego piksela. Normalizacja przez TIC dzieli każde widmo przez tę sumę."
+
+czas-martwy:
+  termin: "czas martwy detektora"
+  ang: "detector dead time"
+  krotko: "Krótki czas po zarejestrowaniu jonu, w którym detektor nie liczy następnych. Gdy jonów jednego rodzaju przychodzi dużo naraz, część ginie i pik wychodzi za niski."
+
+kalibracja-masy:
+  termin: "kalibracja masy"
+  ang: "mass calibration"
+  krotko: "Przeliczenie zmierzonej wielkości (np. czasu przelotu) na m/z na podstawie jonów o znanej masie. Kalibrację powtarza się, bo m/z przesuwa się w czasie pomiaru."
+
+adnotacja-jonow:
+  termin: "adnotacja (pików)"
+  ang: "annotation"
+  krotko: "Przypisanie pikowi kandydata: wzoru sumarycznego i adduktu, które dają to m/z w zadanej tolerancji ppm. Jeden pik pasuje często do kilku cząsteczek."
+
+defekt-masy-kendricka:
+  termin: "defekt masy Kendricka"
+  ang: "Kendrick mass defect"
+  krotko: "Część ułamkowa masy w skali, w której grupa CH₂ waży dokładnie 14. Cząsteczki różniące się tylko liczbą grup CH₂ mają wtedy ten sam defekt i układają się na poziomej linii."
+
+ms-ms:
+  termin: "MS/MS (tandemowa spektrometria mas)"
+  ang: "tandem mass spectrometry"
+  krotko: "Pomiar w dwóch krokach: spektrometr wybiera jony o jednym m/z, rozbija je zderzeniami i mierzy masy fragmentów. Fragmenty zdradzają budowę cząsteczki."
+
+imzml:
+  termin: "imzML"
+  ang: "imzML"
+  krotko: "Otwarty format plików obrazowania spektrometrią mas: plik XML z opisem pomiaru i pozycjami pikseli oraz plik binarny .ibd z wartościami m/z i natężeniami."
