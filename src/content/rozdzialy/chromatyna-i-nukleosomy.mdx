@@ -2,6 +2,10 @@
 lead: "DNA w jądrze jest nawinięte na białka jak nitka na szpulki. Odsłonięte odcinki pokazują, które geny komórka może włączyć, i właśnie je mierzy ATAC-seq."
 ---
 
+import AtacTagmentation from '../../components/fig/AtacTagmentation.astro';
+import AtacToReads from '../../components/fig/AtacToReads.astro';
+import TnCutZoom from '../../components/fig/TnCutZoom.astro';
+
 Dwa metry DNA z jednej komórki mieszczą się w jądrze o średnicy kilku mikrometrów, bo są nawinięte na białka. DNA razem z tymi białkami to <T id="chromatyna">chromatyna</T>. Sposób nawinięcia nie jest wszędzie taki sam: w jednych miejscach DNA jest ciasno upakowane i niedostępne, w innych odsłonięte. Każdy typ komórki włącza inny zestaw <T id="gen">genów</T>, a gen da się włączyć tylko wtedy, gdy białka, które nim sterują, dotrą do jego DNA. Dlatego z mapy odsłoniętych miejsc można odczytać, jakim typem komórki jest dana komórka.
 
 ## Nukleosom: szpulka z ośmiu białek
@@ -41,13 +45,47 @@ Znaczniki zostawia się też na samym DNA. <T id="metylacja-dna">Metylacja DNA</
 
 ## Jak zmierzyć dostępność: Tn5 i ATAC-seq
 
-Najczęściej używaną metodą pomiaru otwartej chromatyny jest <T id="atac-seq">ATAC-seq</T>. Wykorzystuje <T id="tn5">transpozazę Tn5</T>, enzym, który jednocześnie przecina DNA i dokleja do obu powstałych końców krótkie <T id="adapter">adaptery</T>, potrzebne do <T id="sekwencjonowanie">sekwencjonowania</T>. Ten jednoczesny proces nazywa się <T id="tagmentacja">tagmentacją</T>. Tn5 jest dużym białkiem i prawie nie dociera do DNA nawiniętego na nukleosomy, więc tnie głównie w DNA łącznikowym i w odcinkach bez nukleosomów.
+Najczęściej używaną metodą pomiaru otwartej chromatyny jest <T id="atac-seq">ATAC-seq</T>. Wykorzystuje <T id="tn5">transpozazę Tn5</T>, enzym bakteryjny, który przecina DNA i w tym samym ruchu dokleja coś do obu powstałych końców. Ten jednoczesny proces to <T id="tagmentacja">tagmentacja</T>. Tn5 jest dużym białkiem i prawie nie dociera do DNA nawiniętego na nukleosomy, więc tnie głównie w DNA łącznikowym i w odcinkach bez nukleosomów.
 
 <Figure caption="Te same miejsca co wyżej, ze wskazanymi miejscami, w których Tn5 może przeciąć DNA.">
   <ChromatinFiber tn5 labels={false} />
 </Figure>
 
-Każdy fragment DNA, który trafia do sekwencjonowania, leży między dwoma sąsiednimi cięciami. Jego długość zależy więc od tego, co leżało między cięciami. Dwa cięcia w tym samym odcinku bez nukleosomów dają fragment krótszy niż 100 par zasad. Cięcia po obu stronach jednego nukleosomu dają fragment około 150–300 par zasad: 147 par zasad nawiniętych na nukleosom i kawałki DNA łącznikowego. Fragment obejmujący dwa nukleosomy jest około dwa razy dłuższy.
+Tn5 tnie DNA w jądrze komórki; odczyty powstają dopiero później, w sekwenatorze. Doklejane kawałki to <T id="adapter">adaptery</T>, krótkie odcinki DNA o znanej sekwencji, potrzebne później do <T id="sekwencjonowanie">sekwencjonowania</T>. Fragment to kawałek DNA między dwoma sąsiednimi cięciami. <T id="odczyt">Odczyt</T> to sekwencja jednego końca takiego fragmentu, a para odczytów, R1 i R2, opisuje jeden fragment.
+
+### Co dzieje się w probówce
+
+<Figure caption="Kroki 1–3: Tn5 z adapterami tnie DNA w jądrze, a dalej przechodzą tylko fragmenty z dwoma różnymi adapterami.">
+  <AtacTagmentation />
+</Figure>
+
+1. **Transpozom.** Tn5 działa jako para cząsteczek. Każda trzyma krótki, dwuniciowy adapter, a cała para to <T id="transpozom">transpozom</T>. Koniec adaptera przylegający do białka to 19-literowa <T id="sekwencja-me">sekwencja ME</T>, którą Tn5 rozpoznaje. Dalsza część to Ad1 albo Ad2, czyli miejsce, do którego później przyłączą się <T id="primer">primery</T>. To, która połówka dostanie Ad1, a która Ad2, jest losowe.
+2. **Cięcie.** Jądra trzyma się z transpozomem około 30 minut w 37 °C. Tn5 przyłącza się do odsłoniętego DNA, przecina obie nici i do każdego z dwóch nowych końców dokleja jeden z adapterów. Jedno cięcie daje więc dwa końce: prawy koniec kawałka DNA po lewej stronie cięcia i lewy koniec kawałka po prawej. Po reakcji Tn5 pozostaje przyczepiona do DNA, więc DNA się oczyszcza, a białko odpada.
+3. **Fragmenty.** W probówce są teraz kawałki DNA między sąsiednimi cięciami, każdy z adapterem na obu końcach. Dalej przechodzą tylko te, które mają na końcach dwa różne adaptery: Ad1 z jednej strony i Ad2 z drugiej. Przy losowym rozłożeniu adapterów to mniej więcej połowa fragmentów. Fragmentów Ad1–Ad1 i Ad2–Ad2 nie da się powielić tak, żeby sekwenator mógł je przeczytać. Bardzo długie fragmenty, rzędu tysięcy par zasad, gorzej się powielają i słabiej się sekwencjonują, więc w danych prawie ich nie ma.
+
+### Od fragmentu do odczytu
+
+<Figure caption="Kroki 4–6: PCR, odczyt z obu końców i położenie fragmentu w genomie.">
+  <AtacToReads />
+</Figure>
+
+4. **PCR.** Primery przyłączają się do Ad1 i Ad2 i dokładają indeksy próbki (i5, i7) oraz sekwencje P5 i P7, którymi cząsteczka przyczepia się do komory sekwenatora. Reakcja zaczyna się od kilku minut w 72 °C: polimeraza wypełnia wtedy luki, które zostawiła Tn5 (rysunek niżej). Budowę takiej cząsteczki opisuje <Ch slug="biblioteka">rozdział</Ch>.
+5. **Sekwencjonowanie.** Sekwenator czyta każdą cząsteczkę z obu końców. Primer odczytu R1 przyłącza się do Ad1 razem z ME, więc pierwsza litera R1 to pierwsza zasada DNA z jądra tuż za miejscem cięcia. R2 zaczyna się tak samo, tuż za drugim cięciem. Gdy fragment jest krótszy niż odczyt, sekwenator dochodzi do adaptera z drugiego końca i czyta go dalej. Taką końcówkę przycina się przed mapowaniem (<Ch slug="jakosc-i-fastq">rozdział</Ch>).
+6. **Mapowanie.** Program mapujący umieszcza parę odczytów w genomie: R1 na jednej nici, R2 na drugiej, skierowane ku sobie. Początek każdego odczytu wskazuje jedno miejsce cięcia, a odcinek między nimi to fragment. Narzędzia zapisują go jako jeden wiersz pliku fragmentów: chromosom, początek, koniec, a w danych z pojedynczych komórek także barkod komórki (<Ch slug="scatac-seq">rozdział</Ch>).
+
+### Jedno cięcie z bliska
+
+<Figure caption="Jedno cięcie Tn5 litera po literze. Żółte tło: 9 par zasad między miejscami cięcia obu nici. Litery w kolorze akcentu dobudowała polimeraza.">
+  <TnCutZoom />
+</Figure>
+
+Tn5 nie tnie obu nici w tym samym miejscu. Przecina górną nić w jednym miejscu, a dolną 9 par zasad dalej, i dokleja adapter do końca 5′ każdej z przeciętych nici (część B rysunku). Każdy z dwóch kawałków zostaje z 9 literami bez pary. W pierwszym kroku PCR polimeraza dobudowuje brakujące litery, więc te same 9 par zasad znajdują się na końcu obu sąsiednich fragmentów (część C). To <T id="duplikacja-9pz">duplikacja 9 par zasad</T>.
+
+Skutek widać w danych. Odczyt z prawego fragmentu (na nici plus) zaczyna się na pierwszej z tych 9 pozycji, a odczyt z lewego fragmentu (na nici minus) na ostatniej, choć oba pochodzą z jednego cięcia. Środek cięcia leży pośrodku. Narzędzia do ATAC przesuwają więc początek odczytu na nici plus o 4 pozycje w prawo, a początek odczytu na nici minus o 4 pozycje w lewo, i oba wskazują ten sam środek (część D). W formacie BED pozycje liczy się od zera, a koniec przedziału leży za ostatnią zasadą (<Ch slug="genom-i-chromosomy">rozdział</Ch>), więc te same przesunięcia zapisuje się jako +4 i −5. Dla długości fragmentów i dla pików ta różnica nie ma znaczenia. Ma za to znaczenie przy szukaniu <T id="slad-bialka">śladów białek na DNA</T>, gdzie liczy się każda pozycja.
+
+### Długość fragmentu
+
+Długość fragmentu zależy od tego, co leżało między dwoma cięciami. Dwa cięcia w tym samym odcinku bez nukleosomów dają fragment krótszy niż 100 par zasad. Cięcia po obu stronach jednego nukleosomu dają fragment około 150–300 par zasad: 147 par zasad nawiniętych na nukleosom i kawałki DNA łącznikowego. Fragment obejmujący dwa nukleosomy jest około dwa razy dłuższy.
 
 Sprawdź to na symulacji. Program rozkłada nukleosomy wzdłuż 400 000 par zasad DNA, a Tn5 tnie prawie wyłącznie odsłonięte DNA. Histogram zbiera długości fragmentów między kolejnymi cięciami. Zmień gęstość cięć i udział otwartej chromatyny i zobacz, które szczyty rosną.
 
@@ -76,7 +114,7 @@ W pojedynczej komórce każde miejsce genomu występuje tylko w dwóch kopiach. 
 
 ## Na co uważać
 
-- Tn5 przecina obie nici DNA w miejscach odległych o 9 par zasad. Narzędzia do ATAC przesuwają więc pozycje odczytów (o +4 na nici plus i −5 na nici minus), żeby wskazać środek miejsca cięcia. Sprawdź, czy twoje narzędzie już to zrobiło, zanim zrobisz to drugi raz.
+- Przesunięcie +4/−5 (część D rysunku z jednym cięciem) robi zwykle narzędzie, które tworzy plik fragmentów; Cell Ranger ATAC zapisuje fragmenty już przesunięte. Sprawdź, czy twoje dane już je mają, zanim przesuniesz je drugi raz.
 - Otwarty promotor oznacza, że gen można włączyć. Czy rzeczywiście działa, pokaże dopiero <T id="ekspresja">ekspresja</T>, czyli ilość jego RNA.
 - Metody mierzące modyfikacje histonów, takie jak CUT&Tag, też używają Tn5. Tam Tn5 jest połączona z białkiem, które wiąże <T id="przeciwcialo">przeciwciało</T> rozpoznające jeden konkretny znacznik. Fragmenty mają podobny rozkład długości, ale sygnał pochodzi z miejsc z tym znacznikiem.
 
@@ -89,10 +127,13 @@ W pojedynczej komórce każde miejsce genomu występuje tylko w dwóch kopiach. 
 3. Ou H. D. i in. ChromEMT: visualizing 3D chromatin structure and compaction in interphase and mitotic cells. *Science* 357, eaag0025 (2017). [doi:10.1126/science.aag0025](https://doi.org/10.1126/science.aag0025)
 4. Deaton A. M., Bird A. CpG islands and the regulation of transcription. *Genes & Development* 25, 1010–1022 (2011). [doi:10.1101/gad.2037511](https://doi.org/10.1101/gad.2037511)
 5. Buenrostro J. D. i in. Transposition of native chromatin for fast and sensitive epigenomic profiling of open chromatin, DNA-binding proteins and nucleosome position. *Nature Methods* 10, 1213–1218 (2013). [doi:10.1038/nmeth.2688](https://doi.org/10.1038/nmeth.2688)
-6. Corces M. R. i in. An improved ATAC-seq protocol reduces background and enables interrogation of frozen tissues. *Nature Methods* 14, 959–962 (2017). [doi:10.1038/nmeth.4396](https://doi.org/10.1038/nmeth.4396)
-7. Amemiya H. M., Kundaje A., Boyle A. P. The ENCODE Blacklist: identification of problematic regions of the genome. *Scientific Reports* 9, 9354 (2019). [doi:10.1038/s41598-019-45839-z](https://doi.org/10.1038/s41598-019-45839-z)
-8. ENCODE. ATAC-seq data standards and processing pipeline. [encodeproject.org/atac-seq](https://www.encodeproject.org/atac-seq/)
-9. Kaya-Okur H. S. i in. CUT&Tag for efficient epigenomic profiling of small samples and single cells. *Nature Communications* 10, 1930 (2019). [doi:10.1038/s41467-019-09982-5](https://doi.org/10.1038/s41467-019-09982-5)
-10. Dane: 10x Genomics, *PBMC from a healthy donor - granulocytes removed through cell sorting (3k)*, Cell Ranger ARC 2.0.0, licencja CC BY 4.0.
+6. Buenrostro J. D., Wu B., Chang H. Y., Greenleaf W. J. ATAC-seq: a method for assaying chromatin accessibility genome-wide. *Current Protocols in Molecular Biology* 109, 21.29.1–21.29.9 (2015). [doi:10.1002/0471142727.mb2129s109](https://doi.org/10.1002/0471142727.mb2129s109)
+7. Goryshin I. Y., Reznikoff W. S. Tn5 in vitro transposition. *Journal of Biological Chemistry* 273, 7367–7374 (1998). [doi:10.1074/jbc.273.13.7367](https://doi.org/10.1074/jbc.273.13.7367)
+8. Adey A. i in. Rapid, low-input, low-bias construction of shotgun fragment libraries by high-density in vitro transposition. *Genome Biology* 11, R119 (2010). [doi:10.1186/gb-2010-11-12-r119](https://doi.org/10.1186/gb-2010-11-12-r119)
+9. Corces M. R. i in. An improved ATAC-seq protocol reduces background and enables interrogation of frozen tissues. *Nature Methods* 14, 959–962 (2017). [doi:10.1038/nmeth.4396](https://doi.org/10.1038/nmeth.4396)
+10. Amemiya H. M., Kundaje A., Boyle A. P. The ENCODE Blacklist: identification of problematic regions of the genome. *Scientific Reports* 9, 9354 (2019). [doi:10.1038/s41598-019-45839-z](https://doi.org/10.1038/s41598-019-45839-z)
+11. ENCODE. ATAC-seq data standards and processing pipeline. [encodeproject.org/atac-seq](https://www.encodeproject.org/atac-seq/)
+12. Kaya-Okur H. S. i in. CUT&Tag for efficient epigenomic profiling of small samples and single cells. *Nature Communications* 10, 1930 (2019). [doi:10.1038/s41467-019-09982-5](https://doi.org/10.1038/s41467-019-09982-5)
+13. Dane: 10x Genomics, *PBMC from a healthy donor - granulocytes removed through cell sorting (3k)*, Cell Ranger ARC 2.0.0, licencja CC BY 4.0.
 
 </div>

@@ -1,0 +1,124 @@
+---
+// ATAC-seq in the tube, steps 1-3: the Tn5 transposome carries two adapters,
+// it cuts accessible DNA and joins an adapter to both new ends, and only
+// fragments with two different adapters (Ad1 + Ad2) can go on to PCR.
+import { ink, blob, roundRect, arrowHead, type Pt } from '../../lib/sketch';
+import { nucleosomeGlyph, proteinBlob, type Shape } from '../../lib/shapes';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Tagmentacja w ATAC-seq: od transpozomu do fragmentów' } = Astro.props;
+const W = 680;
+const H = 520;
+const sh: Shape[] = [];
+const txt: { x: number; y: number; t: string; cls: string; anchor?: string; fill?: string }[] = [];
+const box = (x: number, y: number, w: number, h: number, fill: string, seed: string) => {
+  const r = roundRect(x, y, w, h, Math.min(4, h / 2));
+  sh.push({ d: blob(r, { seed: `${seed}f`, amp: 0.3, shift: [0.8, 0.8] }), fill });
+  sh.push({ d: ink(r, { size: 1.2, closed: true, seed: `${seed}i`, amp: 0.25, taper: 0.5 }), fill: 'var(--ink)' });
+};
+const line = (pts: Pt[], seed: string, size = 1.6, fill = 'var(--ink-2)') => sh.push({ d: ink(pts, { size, seed, amp: 0.4, taper: 1.5 }), fill });
+const arrow = (pts: Pt[], seed: string) => {
+  line(pts, seed, 1.6);
+  arrowHead(pts, 8).forEach((h, i) => line(h, `${seed}h${i}`, 1.5));
+};
+const step = (n: number, y: number, t1: string, t2: string) => {
+  const c: Pt = [14, y - 5];
+  sh.push({ d: blob(roundRect(c[0] - 11, c[1] - 11, 22, 22, 11), { seed: `st${n}`, amp: 0.3, shift: [0, 0] }), fill: 'var(--accent-soft)' });
+  txt.push({ x: c[0], y: c[1] + 5, t: String(n), cls: 'lbl-b', anchor: 'middle' });
+  txt.push({ x: 34, y, t: t1, cls: 'lbl-b' });
+  txt.push({ x: 34, y: y + 16, t: t2, cls: 'lbl-s' });
+};
+// adapter stub: Ad + ME, drawn from x outwards in direction dir (+1 right, -1 left)
+const stub = (x: number, y: number, dir: 1 | -1, ad: 'Ad1' | 'Ad2', seed: string, h = 9, scale = 1) => {
+  const me = 12 * scale;
+  const a = 22 * scale;
+  const meX = dir > 0 ? x : x - me;
+  const adX = dir > 0 ? x + me : x - me - a;
+  box(meX, y - h / 2, me, h, 'var(--c-me)', `${seed}m`);
+  box(adX, y - h / 2, a, h, ad === 'Ad1' ? 'var(--c-ad1)' : 'var(--c-ad2)', `${seed}a`);
+};
+
+// ---- step 1: transposome
+const y1 = 52;
+step(1, 34, 'Transpozom', 'Tn5 z dwoma adapterami');
+const tx = 430;
+sh.push(...proteinBlob(tx - 17, y1, 20, 'tnA', 'var(--sage)'));
+sh.push(...proteinBlob(tx + 17, y1, 20, 'tnB', 'var(--sage)'));
+stub(tx - 36, y1, -1, 'Ad1', 's1a', 12, 1.6);
+stub(tx + 36, y1, 1, 'Ad2', 's1b', 12, 1.6);
+txt.push({ x: tx - 36 - 9.6, y: y1 + 26, t: 'ME', cls: 'lbl-s', anchor: 'middle' });
+txt.push({ x: tx - 36 - 19.2 - 17.6, y: y1 + 26, t: 'Ad1', cls: 'lbl-s', anchor: 'middle' });
+txt.push({ x: tx + 36 + 9.6, y: y1 + 26, t: 'ME', cls: 'lbl-s', anchor: 'middle' });
+txt.push({ x: tx + 36 + 19.2 + 17.6, y: y1 + 26, t: 'Ad2', cls: 'lbl-s', anchor: 'middle' });
+txt.push({ x: tx, y: y1 + 44, t: 'każda połówka niesie losowo Ad1 albo Ad2', cls: 'hand', anchor: 'middle' });
+
+// ---- step 2: cutting in the nucleus
+const y2a = 150;
+const y2b = 232;
+step(2, 132, 'Cięcie w jądrze', 'jedno cięcie, dwa nowe końce');
+const x0 = 190;
+const x1 = 664;
+const cuts = [
+  { x: 262, left: 'Ad2' as const, right: 'Ad1' as const },
+  { x: 432, left: 'Ad1' as const, right: 'Ad2' as const },
+  { x: 586, left: 'Ad1' as const, right: 'Ad1' as const },
+];
+const nucs = [335, 362, 505];
+line([[x0, y2a], [x1, y2a]], 'dna-a', 2.6, 'var(--denim)');
+nucs.forEach((x, i) => sh.push(...nucleosomeGlyph(x, y2a, 1, `n2a${i}`)));
+cuts.forEach((c, i) => {
+  sh.push(...proteinBlob(c.x - 7, y2a - 15, 8, `tc${i}a`, 'var(--sage)'));
+  sh.push(...proteinBlob(c.x + 7, y2a - 15, 8, `tc${i}b`, 'var(--sage)'));
+});
+txt.push({ x: x0, y: y2a + 30, t: 'Tn5 siada na odsłoniętym DNA', cls: 'hand' });
+arrow([[620, y2a + 22], [620, y2b - 22]], 'ar2');
+// after: pieces with adapters at both new ends
+const gap = 44;
+let start = x0;
+const pieces: [number, number][] = [];
+cuts.forEach((c) => {
+  pieces.push([start, c.x - gap / 2]);
+  start = c.x + gap / 2;
+});
+pieces.push([start, x1]);
+pieces.forEach(([a, b], i) => line([[a, y2b], [b, y2b]], `dna-b${i}`, 2.6, 'var(--denim)'));
+nucs.forEach((x, i) => sh.push(...nucleosomeGlyph(x, y2b, 1, `n2b${i}`)));
+cuts.forEach((c, i) => {
+  stub(c.x - gap / 2, y2b, 1, c.left, `s2l${i}`, 7, 0.55);
+  stub(c.x + gap / 2, y2b, -1, c.right, `s2r${i}`, 7, 0.55);
+});
+txt.push({ x: x0, y: y2b + 30, t: 'adapter doklejony do każdego nowego końca DNA', cls: 'hand' });
+
+// ---- step 3: fragments
+step(3, 300, 'Fragmenty', 'DNA między dwoma cięciami');
+const fx = 190;
+const rows = [
+  { y: 330, l: 'Ad1' as const, r: 'Ad2' as const, len: 130, ok: 'yes', t: 'Ad1 + Ad2: przechodzi dalej (około połowy)' },
+  { y: 372, l: 'Ad1' as const, r: 'Ad1' as const, len: 130, ok: 'no', t: 'Ad1 + Ad1: PCR go nie powieli (około 1/4)' },
+  { y: 414, l: 'Ad2' as const, r: 'Ad2' as const, len: 130, ok: 'no', t: 'Ad2 + Ad2: też odpada (około 1/4)' },
+  { y: 470, l: 'Ad1' as const, r: 'Ad2' as const, len: 200, ok: 'weak', t: 'bardzo długi: słabo się powiela' },
+];
+rows.forEach((r, i) => {
+  const ins0 = fx + 34;
+  box(fx, r.y - 6, 22, 12, r.l === 'Ad1' ? 'var(--c-ad1)' : 'var(--c-ad2)', `f${i}l`);
+  box(fx + 22, r.y - 6, 12, 12, 'var(--c-me)', `f${i}lm`);
+  box(ins0, r.y - 6, r.len, 12, 'var(--c-cdna)', `f${i}i`);
+  box(ins0 + r.len, r.y - 6, 12, 12, 'var(--c-me)', `f${i}rm`);
+  box(ins0 + r.len + 12, r.y - 6, 22, 12, r.r === 'Ad1' ? 'var(--c-ad1)' : 'var(--c-ad2)', `f${i}r`);
+  const mx = ins0 + r.len + 50;
+  if (r.ok === 'yes') line([[mx, r.y], [mx + 5, r.y + 6], [mx + 15, r.y - 8]], `ok${i}`, 2.4, 'var(--moss)');
+  else if (r.ok === 'no') {
+    line([[mx, r.y - 7], [mx + 13, r.y + 7]], `x${i}a`, 2.2, 'var(--accent)');
+    line([[mx + 13, r.y - 7], [mx, r.y + 7]], `x${i}b`, 2.2, 'var(--accent)');
+  } else line([[mx, r.y], [mx + 14, r.y]], `w${i}`, 2.2, 'var(--mustard)');
+  txt.push({ x: mx + 24, y: r.y + 4, t: r.t, cls: 'lbl-s' });
+});
+txt.push({ x: fx + 34 + 65, y: 448, t: 'insert (DNA z jądra)', cls: 'lbl-s', anchor: 'middle' });
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {sh.map((s) => <path d={s.d} fill={s.fill} />)}
+  {txt.map((t) => <text class={t.cls} x={t.x} y={t.y} text-anchor={t.anchor} fill={t.fill}>{t.t}</text>)}
+</svg>

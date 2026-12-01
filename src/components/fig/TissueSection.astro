@@ -114,7 +114,7 @@ const notes = labels
     <g>
       <path d={n.line} fill="var(--ink)" />
       {n.head.map((d) => <path d={d} fill="var(--ink)" />)}
-      <text class="hand" x={n.tx} y={n.ty} text-anchor="middle" fill="var(--ink)">{n.t}</text>
+      <text class="hand" x={n.tx} y={n.ty} text-anchor="middle" fill="var(--ink)" stroke="var(--paper)" stroke-width="4" stroke-linejoin="round" paint-order="stroke">{n.t}</text>
     </g>
   ))}
 </svg>

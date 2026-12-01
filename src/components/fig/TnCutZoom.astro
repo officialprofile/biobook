@@ -1,0 +1,127 @@
+---
+// One Tn5 insertion at the level of letters. Tn5 cuts the upper and the lower
+// strand 9 bp apart and joins an adapter (ME) to the 5' end of each strand.
+// Each piece is left with 9 unpaired bases; filling them in copies the same
+// 9 bp onto the end of both neighbouring fragments. The reads from the two
+// fragments start 8 bp apart and both point at the same centre after the
+// usual +4 / -4 shift (+4 / -5 in 0-based BED coordinates).
+import { ink, blob, roundRect, arrowHead, type Pt } from '../../lib/sketch';
+import { ntText } from '../../lib/palette';
+import { complement } from '../../lib/seq';
+import type { Shape } from '../../lib/shapes';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Jedno cięcie Tn5 na poziomie liter' } = Astro.props;
+const top = 'GACTTCATGAGCTCAGGCAT'; // positions 1-20; Tn5 target = 8-16
+const bot = complement(top);
+const T0 = 8;
+const T1 = 16;
+const cw = 16;
+const x0 = 64;
+const W = 680;
+const H = 540;
+const X = (col: number) => x0 + (col - 0.5) * cw; // centre of a 1-based column
+const sh: Shape[] = [];
+const txt: { x: number; y: number; t: string; cls: string; anchor?: string; fill?: string; w?: number }[] = [];
+const line = (pts: Pt[], seed: string, size = 1.5, fill = 'var(--ink-2)') => sh.push({ d: ink(pts, { size, seed, amp: 0.3, taper: 1 }), fill });
+const band = (c0: number, c1: number, y0: number, y1: number, seed: string, fill = 'var(--marker)') =>
+  sh.push({ d: blob(roundRect(x0 + (c0 - 1) * cw - 1, y0, (c1 - c0 + 1) * cw + 2, y1 - y0, 5), { seed, amp: 0.5, shift: [0, 0] }), fill });
+const me = (col: number, y: number, seed: string) => {
+  const r = roundRect(x0 + (col - 1) * cw + 1, y - 13, 2 * cw - 2, 17, 4);
+  sh.push({ d: blob(r, { seed: `${seed}f`, amp: 0.3, shift: [0.6, 0.6] }), fill: 'var(--c-me)' });
+  sh.push({ d: ink(r, { size: 1.1, closed: true, seed: `${seed}i`, amp: 0.2, taper: 0.5 }), fill: 'var(--ink)' });
+  txt.push({ x: x0 + col * cw, y: y + 0, t: 'ME', cls: 'lbl-s', anchor: 'middle', fill: 'var(--ink)' });
+};
+// letters: from genome column c0..c1 of a strand, drawn at shifted columns
+const letters = (seq: string, c0: number, c1: number, y: number, shift = 0, color?: string) => {
+  for (let c = c0; c <= c1; c++) txt.push({ x: X(c + shift), y, t: seq[c - 1], cls: 'mono', anchor: 'middle', fill: color ?? ntText[seq[c - 1]], w: 600 });
+};
+const dots = (c0: number, c1: number, y: number, shift = 0) => {
+  for (let c = c0; c <= c1; c++) txt.push({ x: X(c + shift), y: y - 3, t: '·', cls: 'lbl', anchor: 'middle', fill: 'var(--ink-3)' });
+};
+const ends = (y1: number, y2: number, cL: number, cR: number) => {
+  txt.push({ x: X(cL) - 14, y: y1, t: '5′', cls: 'lbl-s', anchor: 'end' });
+  txt.push({ x: X(cL) - 14, y: y2, t: '3′', cls: 'lbl-s', anchor: 'end' });
+  txt.push({ x: X(cR) + 14, y: y1, t: '3′', cls: 'lbl-s' });
+  txt.push({ x: X(cR) + 14, y: y2, t: '5′', cls: 'lbl-s' });
+};
+// panel title and subtitle sit above the two rows of letters
+const panel = (y: number, a: string, b: string) => {
+  txt.push({ x: 0, y: y - 40, t: a, cls: 'lbl-b' });
+  txt.push({ x: 0, y: y - 25, t: b, cls: 'lbl-s' });
+};
+
+// ---- A: before the cut
+const yA = 56;
+panel(yA, 'A. Przed cięciem', 'dwie nici, 20 par zasad');
+band(T0, T1, yA - 16, yA + 30, 'bandA');
+letters(top, 1, 20, yA);
+letters(bot, 1, 20, yA + 22);
+ends(yA, yA + 22, 1, 20);
+// cut marks: upper strand between 7|8 (above), lower strand between 16|17 (below)
+const cutTop = x0 + (T0 - 1) * cw;
+const cutBot = x0 + T1 * cw;
+line([[cutTop, yA - 22], [cutTop, yA + 6]], 'cA1', 2.2, 'var(--accent)');
+line([[cutBot, yA + 10], [cutBot, yA + 36]], 'cA2', 2.2, 'var(--accent)');
+txt.push({ x: X(T0 + 4), y: yA + 50, t: 'Tn5 tnie obie nici, 9 par zasad od siebie', cls: 'hand', anchor: 'middle' });
+
+// ---- B: after the cut, adapters joined, pieces pulled apart
+const S = 12; // the right-hand piece is drawn 12 columns further right
+const yB = 168;
+panel(yB, 'B. Po cięciu', 'adapter na końcu 5′ każdej nici');
+letters(top, 1, T0 - 1, yB); // left piece, upper strand 1-7
+dots(T0, T1, yB); // unpaired: no upper strand here yet
+letters(bot, 1, T1, yB + 22); // left piece, lower strand 1-16
+me(T1 + 1, yB + 22, 'meB1'); // adapter on the 5' end of the lower strand
+me(T0 + S - 2, yB, 'meB2'); // adapter on the 5' end of the upper strand (right piece)
+letters(top, T0, 20, yB, S); // right piece, upper strand 8-20
+dots(T0, T1, yB + 22, S);
+letters(bot, T1 + 1, 20, yB + 22, S);
+txt.push({ x: X(T0 + 4), y: yB + 46, t: 'naprzeciw 9 wolnych miejsc', cls: 'hand', anchor: 'middle' });
+txt.push({ x: X(T0 + 4 + S), y: yB + 46, t: 'i tu też', cls: 'hand', anchor: 'middle' });
+
+// ---- C: gaps filled by polymerase
+const yC = 280;
+panel(yC, 'C. Po wypełnieniu luk', 'polimeraza dobudowuje brakujące litery');
+band(T0, T1, yC - 16, yC + 30, 'bandC1');
+band(T0 + S, T1 + S, yC - 16, yC + 30, 'bandC2');
+letters(top, 1, T0 - 1, yC);
+letters(top, T0, T1, yC, 0, 'var(--accent)');
+letters(bot, 1, T1, yC + 22);
+me(T1 + 1, yC + 22, 'meC1');
+me(T0 + S - 2, yC, 'meC2');
+letters(top, T0, 20, yC, S);
+letters(bot, T0, T1, yC + 22, S, 'var(--accent)');
+letters(bot, T1 + 1, 20, yC + 22, S);
+txt.push({ x: X(T0 + S / 2 + 4), y: yC + 52, t: 'te same 9 par zasad na końcu obu fragmentów', cls: 'hand', anchor: 'middle' });
+
+// ---- D: reads on the genome and the centre of the cut
+const yD = 400;
+panel(yD, 'D. Odczyty w genomie', 'pozycje liczone od 1');
+const gy = yD + 6;
+line([[X(1) - 8, gy], [X(20) + 8, gy]], 'gD', 2.6, 'var(--denim)');
+for (const c of [1, T0, 12, T1, 20]) {
+  line([[X(c), gy - 4], [X(c), gy + 4]], `tD${c}`, 1.2, 'var(--ink-3)');
+  txt.push({ x: X(c), y: gy + 20, t: String(c), cls: 'lbl-s', anchor: 'middle', fill: c === 12 ? 'var(--accent)' : undefined });
+}
+const rPlus: Pt[] = [[X(T0) - cw / 2, gy - 18], [X(T0) + 5 * cw, gy - 18]];
+const rMinus: Pt[] = [[X(T1) + cw / 2, gy + 34], [X(T1) - 5 * cw, gy + 34]];
+for (const [pts, k] of [[rPlus, 'p'], [rMinus, 'm']] as const) {
+  line(pts, `r${k}`, 2.2, 'var(--accent)');
+  arrowHead(pts, 8).forEach((h, i) => line(h, `r${k}h${i}`, 2, 'var(--accent)'));
+}
+txt.push({ x: X(T0) + 5 * cw + 10, y: gy - 14, t: 'odczyt z prawego fragmentu, nić plus: zaczyna się w 8', cls: 'lbl-s' });
+txt.push({ x: X(T1) + cw / 2 + 10, y: gy + 38, t: 'odczyt z lewego fragmentu, nić minus: zaczyna się w 16', cls: 'lbl-s' });
+line([[X(12), gy - 30], [X(12), gy + 8]], 'centre', 2.2, 'var(--accent)');
+txt.push({ x: X(12), y: gy - 34, t: 'środek cięcia', cls: 'hand', anchor: 'middle', fill: 'var(--accent)' });
+txt.push({ x: 0, y: yD + 80, t: '8 + 4 = 12 i 16 − 4 = 12: oba odczyty wskazują ten sam środek.', cls: 'lbl' });
+txt.push({ x: 0, y: yD + 100, t: 'W pliku BED pozycje liczy się od 0, a koniec leży za ostatnią zasadą, więc te same', cls: 'lbl-s' });
+txt.push({ x: 0, y: yD + 115, t: 'przesunięcia zapisuje się jako +4 dla początku na nici plus i −5 dla końca na nici minus.', cls: 'lbl-s' });
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {sh.map((s) => <path d={s.d} fill={s.fill} />)}
+  {txt.map((t) => <text class={t.cls} x={t.x} y={t.y} text-anchor={t.anchor} fill={t.fill} font-size={t.cls === 'mono' ? 15 : undefined} font-weight={t.w}>{t.t}</text>)}
+</svg>

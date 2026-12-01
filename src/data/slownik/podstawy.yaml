@@ -550,3 +550,18 @@ przeciwcialo:
   termin: "przeciwciało"
   ang: "antibody"
   krotko: "Białko w kształcie litery Y, wytwarzane przez limfocyty B, które bardzo wybiórczo wiąże jedną cząsteczkę docelową (antygen). W laboratorium służy do wykrywania lub wyłapywania tej cząsteczki, np. białka na powierzchni komórki albo histonu z konkretnym znacznikiem."
+
+transpozom:
+  termin: "transpozom"
+  ang: "transposome"
+  krotko: "Para cząsteczek transpozazy Tn5, z których każda trzyma jeden adapter. W ten sposób Tn5 trafia do DNA, gotowa przeciąć je i dokleić adaptery."
+
+duplikacja-9pz:
+  termin: "duplikacja 9 pz przy cięciu Tn5"
+  ang: "9-bp target-site duplication"
+  krotko: "Tn5 przecina dwie nici 9 par zasad od siebie, więc po wypełnieniu luk te same 9 par zasad znajdują się na końcu obu sąsiednich fragmentów."
+
+slad-bialka:
+  termin: "ślad białka na DNA (footprinting)"
+  ang: "footprinting"
+  krotko: "Kilkanaście par zasad, w których białko przyłączone do DNA, np. czynnik transkrypcyjny, zasłania je przed Tn5. W otwartej chromatynie widać tam spadek liczby cięć."

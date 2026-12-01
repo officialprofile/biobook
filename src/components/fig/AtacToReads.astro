@@ -1,0 +1,107 @@
+---
+// ATAC-seq steps 4-5: PCR adds indexes and the flow-cell sequences P5/P7, the
+// sequencer reads the fragment from both ends inwards (R1, R2), and after
+// mapping the 5' ends of the two reads mark the two Tn5 cut sites. The
+// fragment is the stretch between them.
+import { ink, blob, roundRect, arrowHead, type Pt } from '../../lib/sketch';
+import type { Shape } from '../../lib/shapes';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Od fragmentu do pary odczytów i pozycji cięć w genomie' } = Astro.props;
+const W = 680;
+const H = 430;
+const sh: Shape[] = [];
+const txt: { x: number; y: number; t: string; cls: string; anchor?: string; fill?: string }[] = [];
+const box = (x: number, y: number, w: number, h: number, fill: string, seed: string) => {
+  const r = roundRect(x, y, w, h, Math.min(4, h / 2));
+  sh.push({ d: blob(r, { seed: `${seed}f`, amp: 0.3, shift: [0.8, 0.8] }), fill });
+  sh.push({ d: ink(r, { size: 1.2, closed: true, seed: `${seed}i`, amp: 0.25, taper: 0.5 }), fill: 'var(--ink)' });
+};
+const line = (pts: Pt[], seed: string, size = 1.6, fill = 'var(--ink-2)') => sh.push({ d: ink(pts, { size, seed, amp: 0.4, taper: 1.5 }), fill });
+const arrow = (pts: Pt[], seed: string, size = 1.8, fill = 'var(--ink)') => {
+  line(pts, seed, size, fill);
+  arrowHead(pts, 9).forEach((h, i) => line(h, `${seed}h${i}`, size * 0.9, fill));
+};
+const step = (n: number, y: number, t1: string, t2: string) => {
+  const c: Pt = [14, y - 5];
+  sh.push({ d: blob(roundRect(c[0] - 11, c[1] - 11, 22, 22, 11), { seed: `rt${n}`, amp: 0.3, shift: [0, 0] }), fill: 'var(--accent-soft)' });
+  txt.push({ x: c[0], y: c[1] + 5, t: String(n), cls: 'lbl-b', anchor: 'middle' });
+  txt.push({ x: 34, y, t: t1, cls: 'lbl-b' });
+  txt.push({ x: 34, y: y + 16, t: t2, cls: 'lbl-s' });
+};
+
+// ---- step 4: PCR
+step(4, 34, 'PCR', 'dokleja indeksy, P5 i P7');
+const segs = [
+  { w: 30, fill: 'var(--c-p5p7)', t: 'P5' },
+  { w: 18, fill: 'var(--c-index)', t: 'i5' },
+  { w: 30, fill: 'var(--c-ad1)', t: 'Ad1' },
+  { w: 16, fill: 'var(--c-me)', t: 'ME' },
+  { w: 150, fill: 'var(--c-cdna)', t: 'insert' },
+  { w: 16, fill: 'var(--c-me)', t: 'ME' },
+  { w: 30, fill: 'var(--c-ad2)', t: 'Ad2' },
+  { w: 18, fill: 'var(--c-index)', t: 'i7' },
+  { w: 30, fill: 'var(--c-p5p7)', t: 'P7' },
+];
+let x = 210;
+const yMol = 58;
+segs.forEach((s, i) => {
+  box(x, yMol - 8, s.w, 16, s.fill, `m${i}`);
+  txt.push({ x: x + s.w / 2, y: yMol + 24, t: s.t, cls: 'lbl-s', anchor: 'middle' });
+  x += s.w;
+});
+txt.push({ x: 210, y: yMol - 16, t: 'sekwencje do przyczepienia do komory i rozpoznania próbki', cls: 'hand' });
+
+// ---- step 5: sequencing and mapping
+step(5, 128, 'Sekwencjonowanie', 'R1 i R2 czytają od końców');
+const yM = 150;
+const molX = 210;
+const insX = molX + 46;
+const insW = 340;
+box(molX, yM - 8, 30, 16, 'var(--c-ad1)', 'r5a');
+box(molX + 30, yM - 8, 16, 16, 'var(--c-me)', 'r5b');
+box(insX, yM - 8, insW, 16, 'var(--c-cdna)', 'r5c');
+box(insX + insW, yM - 8, 16, 16, 'var(--c-me)', 'r5d');
+box(insX + insW + 16, yM - 8, 30, 16, 'var(--c-ad2)', 'r5e');
+const r1: Pt[] = [[insX + 2, yM - 20], [insX + 120, yM - 20]];
+const r2: Pt[] = [[insX + insW - 2, yM + 20], [insX + insW - 120, yM + 20]];
+arrow(r1, 'r1', 2.2, 'var(--accent)');
+arrow(r2, 'r2', 2.2, 'var(--accent)');
+txt.push({ x: insX + 60, y: yM - 28, t: 'R1', cls: 'lbl-b', anchor: 'middle', fill: 'var(--accent)' });
+txt.push({ x: insX + insW - 60, y: yM + 40, t: 'R2', cls: 'lbl-b', anchor: 'middle', fill: 'var(--accent)' });
+txt.push({ x: insX + insW / 2, y: yM + 4, t: 'pierwsza litera odczytu = pierwsza zasada DNA za adapterem', cls: 'lbl-s', anchor: 'middle' });
+
+// genome with the mapped pair
+step(6, 244, 'Mapowanie', 'para odczytów = jeden fragment');
+const yG = 300;
+const gx0 = 190;
+const gx1 = 664;
+line([[gx0, yG], [gx1, yG]], 'genome', 3, 'var(--denim)');
+txt.push({ x: gx1, y: yG + 48, t: 'genom referencyjny', cls: 'lbl-s', anchor: 'end' });
+const cutL = insX;
+const cutR = insX + insW;
+// mapped reads: R1 on the plus strand above, R2 on the minus strand below
+arrow([[cutL, yG - 16], [cutL + 118, yG - 16]], 'mr1', 2.2, 'var(--accent)');
+arrow([[cutR, yG + 16], [cutR - 118, yG + 16]], 'mr2', 2.2, 'var(--accent)');
+txt.push({ x: cutL + 130, y: yG - 12, t: 'R1 na nici plus', cls: 'lbl-s' });
+txt.push({ x: cutR - 130, y: yG + 20, t: 'R2 na nici minus', cls: 'lbl-s', anchor: 'end' });
+// dashed connectors from the read starts in the molecule to the genome
+for (const [cx, k] of [[cutL, 'l'], [cutR, 'r']] as const) {
+  for (let y = yM + 30; y < yG - 24; y += 10) line([[cx, y], [cx, y + 5]], `dc${k}${y}`, 1.2, 'var(--ink-3)');
+  line([[cx, yG - 30], [cx, yG + 30]], `cut${k}`, 2.4, 'var(--ink)');
+}
+txt.push({ x: cutL - 6, y: yG + 46, t: 'miejsce cięcia', cls: 'hand', anchor: 'end' });
+txt.push({ x: cutR + 6, y: yG - 36, t: 'miejsce cięcia', cls: 'hand' });
+// fragment bracket
+const yb = yG + 62;
+line([[cutL, yb - 6], [cutL, yb], [cutR, yb], [cutR, yb - 6]], 'brk', 1.8, 'var(--ink-2)');
+txt.push({ x: (cutL + cutR) / 2, y: yb + 20, t: 'fragment: od początku R1 do początku R2', cls: 'lbl', anchor: 'middle' });
+txt.push({ x: (cutL + cutR) / 2, y: yb + 38, t: 'jeden wiersz w pliku fragmentów: chromosom, początek, koniec, barkod', cls: 'lbl-s', anchor: 'middle' });
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {sh.map((s) => <path d={s.d} fill={s.fill} />)}
+  {txt.map((t) => <text class={t.cls} x={t.x} y={t.y} text-anchor={t.anchor} fill={t.fill}>{t.t}</text>)}
+</svg>
