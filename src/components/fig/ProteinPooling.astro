@@ -1,0 +1,58 @@
+---
+// Small, invented per-residue embeddings; their displayed mean is computed.
+import { Pen } from '../../lib/uklady';
+import { roundRect } from '../../lib/sketch';
+import { POOLING_ROWS, POOLED_EMBEDDING } from '../../lib/protein-language-demo';
+const p = new Pen('protein-pooling');
+const title = 'Średnia z czterech embeddingów aminokwasów; tokeny specjalne i dopełnienie są pomijane';
+const fmt = (n: number) => n.toLocaleString('pl-PL', { maximumFractionDigits: 2 });
+const description = `Fikcyjne wektory: ${POOLING_ROWS.map((row) => `${row.residue}: ${row.values.map(fmt).join('; ')}`).join('. ')}. Średnia: ${POOLED_EMBEDDING.map(fmt).join('; ')}. Wektor średni nie ma osobnych wierszy dla pozycji.`;
+const color = (n: number) => n < 0 ? 'var(--plum)' : n > 0 ? 'var(--teal)' : 'var(--paper-deep)';
+const cell = (x: number, y: number, value: number, w = 48) => {
+  p.shape(roundRect(x, y, w, 34, 4), color(value), 0.8, 'var(--ink-3)', 0.2, value === 0 ? 1 : 0.3 + Math.min(Math.abs(value), 2) * 0.3);
+  p.text(x + w / 2, y + 23, fmt(value), 'mono', 'middle', 'font-size="16" fill="var(--ink)"');
+};
+const x0 = 112;
+const columnWidth = 48;
+p.text(208, 27, 'wektory pozycji', 'lbl-b', 'middle', 'font-size="17"');
+p.text(208, 48, 'cztery wymiary', 'lbl-s', 'middle', 'font-size="13"');
+for (let column = 0; column < 4; column++) p.text(x0 + column * columnWidth + 24, 72, `d${column + 1}`, 'lbl-s', 'middle', 'font-size="13"');
+
+const omitted = (y: number, label: string) => {
+  p.text(92, y + 23, label, 'mono', 'end', 'font-size="14" fill="var(--ink-2)"');
+  for (let column = 0; column < 4; column++) {
+    const x = x0 + column * columnWidth;
+    p.shape(roundRect(x, y, 48, 34, 4), 'var(--paper-deep)', 0.6, 'var(--rule)', 0.2);
+    p.text(x + 24, y + 23, '·', 'mono', 'middle', 'font-size="16" fill="var(--ink-3)"');
+  }
+  p.text(318, y + 23, 'pomijamy', 'lbl-s', 'start', 'font-size="12"');
+};
+omitted(87, '<cls>');
+POOLING_ROWS.forEach((row, i) => {
+  const y = 131 + i * 44;
+  p.text(92, y + 23, `${i + 1}  ${row.residue}`, 'mono', 'end', 'font-size="15" fill="var(--ink)"');
+  row.values.forEach((value, column) => cell(x0 + column * columnWidth, y, value));
+});
+omitted(307, '<eos>');
+omitted(351, '<pad>');
+
+p.arrow([[318, 214], [394, 214]], 1.5, 'var(--ink-2)', 7);
+p.text(356, 193, 'średnia', 'lbl-s', 'middle', 'font-size="13"');
+p.text(356, 239, 'po wierszach', 'lbl-s', 'middle', 'font-size="12"');
+p.text(528, 134, 'wektor całego białka', 'lbl-b', 'middle', 'font-size="17"');
+for (let column = 0; column < 4; column++) p.text(408 + column * 60 + 28, 180, `d${column + 1}`, 'lbl-s', 'middle', 'font-size="13"');
+POOLED_EMBEDDING.forEach((value, column) => cell(408 + column * 60, 196, value, 56));
+p.text(528, 265, '(1 + 0 + 2 − 1) / 4 = 0,5', 'mono', 'middle', 'font-size="13" fill="var(--ink-2)"');
+p.text(528, 286, 'pierwszy wymiar', 'lbl-s', 'middle', 'font-size="13"');
+p.text(528, 334, 'w wyniku nie ma już', 'lbl', 'middle', 'font-size="15"');
+p.text(528, 356, 'osobnego wiersza dla A', 'lbl', 'middle', 'font-size="15"');
+
+p.text(18, 426, 'wartość:', 'lbl-s', 'start', 'font-size="13"');
+[-1, 0, 1, 2].forEach((value, i) => cell(87 + i * 64, 403, value));
+p.text(378, 426, 'liczby i kolory są przykładowe', 'lbl-s', 'start', 'font-size="13"');
+---
+<svg viewBox="0 0 680 454" data-figure="protein-pooling" role="img" aria-label={`${title}. ${description}`}>
+  <title>{title}</title>
+  <desc>{description}</desc>
+  <g set:html={p.out()} />
+</svg>

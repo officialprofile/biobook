@@ -170,4 +170,49 @@ wskazań, 5 pominięć, 965 poprawnych odrzuceń) jest przykładem rachunkowym.
 Publikacje i dokumentacje modeli są wymienione w źródłach poszczególnych rozdziałów.
 Do napisania części X nie pobierano wag modeli ani danych do ich treningu.
 
+Rozbudowane wizualizacje części X korzystają z autorskich przykładów dydaktycznych:
+
+- `EmbeddingAngle` i `src/lib/ai-visuals.ts` obliczają wektory jednostkowe `(1, 0)`
+  oraz `(cos θ, sin θ)`, ich podobieństwo `cos θ` i odległość `√(2 − 2 cos θ)`.
+  Kąt zmienia się od 0° do 180°. Rysunek nie przedstawia komórek ani wyuczonych embeddingów.
+- `VaeDistribution` i `src/lib/vae-demo.ts` porównują rozkłady normalne `N(μ, σ²)`
+  oraz `N(0, 1)`. Suwaki mają zakresy `μ ∈ [−2, 2]`, `σ ∈ [0,3; 1,5]`,
+  a początkowe wartości wynoszą 0,8 i 0,6. Gęstości są próbkowane w 201 punktach
+  na odcinku `[−7, 7]`; KL jest obliczana analitycznie jako
+  `(μ² + σ² − 1 − ln σ²) / 2`, zgodnie z przykładem gaussowskim VAE
+  [Kingmy i Wellinga](https://arxiv.org/abs/1312.6114). Nie trenowano enkodera.
+- `CountReconstruction` zestawia wymyślone obserwacje
+  `[[0,5,1,0],[2,4,0,1],[0,1,6,2]]` z umownymi średnimi modelu
+  `[[2.4,4.6,0.8,0.4],[1.7,3.8,0.5,1.2],[0.6,1.4,5.1,1.9]]`.
+  G1–G4 i K1–K3 są fikcyjnymi etykietami. Prawa macierz nie jest wynikiem scVI.
+- `ContrastivePairs` oblicza macierz kosinusów różnic kątów dla czterech
+  fikcyjnych par RNA–ATAC: kąty RNA to `[0,20,90,170]°`, ATAC `[4,17,93,167]°`.
+  Tożsamość par A–D wyznacza przekątną; kolory kodują obliczone podobieństwa.
+- `MaskedProtein` i `src/lib/protein-language-demo.ts` używają fragmentu `MKAGSV`
+  i ręcznie dobranych rozkładów trzech liter oraz zbiorczej grupy pozostałych 17.
+  Każdy rozkład sumuje się do 1; strata to ujemny logarytm prawdopodobieństwa
+  ukrytej litery. Są to przykłady maskowania, bez wyników uruchomienia ESM.
+  `ProteinPooling` uśrednia macierz `[[1,0,-1,2],[0,2,1,-1],[2,0,0,1],[-1,2,0,2]]`
+  do wektora `[0.5,1,0,1]`, pomijając tokeny techniczne. Objaśnienia korzystają
+  z pracy Rivesa i współpracowników oraz dokumentacji ESM wskazanych w rozdziale.
+- `StructureConfidence` i `src/lib/structure-demo.ts` wykorzystują powyższy
+  przykład pLDDT 95/40/95 dla odcinków długości 100/20/100. Macierz PAE dla pozycji
+  `[1,25,50,75,100,110,121,145,170,195,220]` zawiera 0 na przekątnej,
+  2 Å wewnątrz domen i 18 Å między domenami oraz przy łączniku.
+  Profil i macierz pozostają stałe podczas obrotu umownej domeny B.
+  Geometria i oceny są wymyślone; zmiana kąta nie oblicza błędu predykcji.
+- `DiffusionSteps` przedstawia 12 ręcznie rozmieszczonych punktów i cztery poziomy
+  dodanego zaburzenia: `1, 0.65, 0.3, 0`. Wszystkie współrzędne są zapisane
+  w komponencie. Jest to schemat odszumiania i późniejszego doboru sekwencji,
+  bez wyników RFdiffusion lub ProteinMPNN i bez symulacji fizycznego zwijania.
+- `DecisionThreshold` używa 1000 fikcyjnych obiektów. Grupy zapisane jako
+  `(ocena, liczba rzadkich, liczba częstych)` to `(0.1,0,950)`, `(0.3,0,15)`,
+  `(0.4,5,0)`, `(0.6,0,10)`, `(0.7,10,0)`, `(0.8,0,5)`, `(0.9,5,0)`.
+  Wskazanie klasy rzadkiej wymaga oceny większej lub równej progowi;
+  próg 0,5 odtwarza macierz pomyłek z tekstu. Dane i rachunki są w `ai-visuals.ts`.
+- `CalibrationReliability` pokazuje osobny przykład: po 100 fikcyjnych predykcji
+  przy pewności 0,6, 0,7, 0,8 i 0,9. Pierwsza seria ma odpowiednio 60, 70, 80 i 90
+  poprawnych odpowiedzi, druga 40, 45, 50 i 55. Punkty pochodzą z `ai-visuals.ts`;
+  linie między nimi jedynie ułatwiają śledzenie serii.
+
 Żadne liczby ani rysunki nie pochodzą z wyników laboratorium autora.

@@ -3,6 +3,7 @@ lead: "RNA i ATAC tej samej komórki mają inne kolumny, a sekwencja białka i o
 math: true
 ---
 import ContrastiveTemperature from '../../components/widget/ContrastiveTemperature.astro';
+import ContrastivePairs from '../../components/fig/ContrastivePairs.astro';
 
 W pomiarze <T id="multiome">multiome</T> można szukać profilu RNA odpowiadającego wybranemu profilowi <T id="scatac-seq">ATAC</T>. Pierwszy zapisuje zliczenia dla genów, drugi dostępność odcinków <T id="chromatyna">chromatyny</T>. Nie mają wspólnych kolumn, które można po prostu od siebie odjąć. Dwa modele mogą jednak przeliczyć je na wektory tej samej długości i nauczyć się, które wektory powinny być podobne.
 
@@ -20,6 +21,12 @@ W pomiarze <T id="multiome">multiome</T> można szukać profilu RNA odpowiadają
 | Uczenie podobieństwa funkcji | Obiekty o potwierdzonej wspólnej funkcji | Obiekty o rozróżnianych funkcjach |
 
 Ostatni wiersz wymaga dodatkowej wiedzy o funkcji. Wcześniejsze mogą korzystać z tożsamości obiektu lub powiązań w bazie. To różne cele: odtworzenie pary pomiarów jednej komórki wymaga rozróżniania także dwóch podobnych komórek tego samego typu. Wyszukiwanie komórek tego samego typu powinno natomiast akceptować więcej niż jednego poprawnego partnera. Przed treningiem zapisz, które z tych znaczeń podobieństwa ma obowiązywać.
+
+Macierz poniżej pokazuje cztery fikcyjne pary RNA–ATAC. Litera wskazuje tożsamość komórki, więc pozytywy leżą na przekątnej. Kolory i liczby opisują podobieństwa policzone z wymyślonych wektorów jednostkowych. Pomiary komórek A i B są podobne również poza przekątną. W zadaniu odnajdywania konkretnej komórki konkurują ze sobą, choć przy porównywaniu typów komórek taka bliskość mogłaby być pożądana.
+
+<Figure caption="Tożsamość pary i podobieństwo. Dane ilustracyjne.">
+  <ContrastivePairs />
+</Figure>
 
 ## Dwa wejścia, wspólne miejsce porównania
 

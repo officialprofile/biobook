@@ -2,6 +2,8 @@
 lead: "Model językowy białek uczy się przewidywać aminokwasy na podstawie ich otoczenia w sekwencji. Powstałe reprezentacje można wykorzystać do porównywania białek, oceny wariantów i przewidywania struktury, ale każde z tych zadań wymaga innego odczytania wyniku."
 math: true
 ---
+import MaskedProtein from '../../components/widget/MaskedProtein.astro';
+import ProteinPooling from '../../components/fig/ProteinPooling.astro';
 
 Zamiana jednej litery w sekwencji może zmienić działanie <T id="bialko">białka</T>, choć reszta łańcucha pozostaje identyczna. Do oceny tej zmiany przydaje się informacja o tym, jakie <T id="aminokwas">aminokwasy</T> zwykle występują w podobnym otoczeniu. <T id="model-jezykowy-bialek">Model językowy białek</T>, ang. *protein language model* lub pLM, uczy się takich zależności z dużych zbiorów sekwencji. Zasada uczenia przypomina uzupełnianie brakujących znaków; biologiczne znaczenie wyniku trzeba sprawdzić w zadaniu, do którego model ma być użyty.
 
@@ -18,6 +20,10 @@ cel:           A
 
 To schemat zadania, bez wyniku uruchomienia ESM. Podczas treningu model porównuje przewidywany rozkład aminokwasów z ukrytą literą. Sekwencje naturalnych białek zawierają ślady ograniczeń związanych z budową, działaniem i ewolucją. Dlatego reprezentacje wyuczone na takim zadaniu mogą pomagać w przewidywaniu cech biologicznych, choć sam cel treningowy nie mierzy tych cech bezpośrednio (Rives i in. 2021).
 
+Suwak poniżej przesuwa maskę po tym samym fikcyjnym fragmencie. Znak `?` zastępuje ukrytą literę. Słupki przedstawiają ręcznie dobrane prawdopodobieństwa: trzy litery osobno i sumę dla pozostałych 17 standardowych aminokwasów. Zielony słupek oznacza literę rzeczywiście ukrytą. Dla pozycji 2 i 3 największe prawdopodobieństwo otrzymuje inna litera. Strata wynosi $-\ln p$ dla poprawnej odpowiedzi i rośnie, gdy jej prawdopodobieństwo maleje. To ilustracja zadania, bez uruchamiania ESM ani trenowania sieci.
+
+<MaskedProtein />
+
 ## Co robi transformer
 
 <T id="transformer">Transformer</T> przetwarza reprezentacje tokenów w kolejnych warstwach. Jego <T id="mechanizm-uwagi">mechanizm uwagi</T> oblicza, jak połączyć informacje z różnych pozycji. Aminokwas na początku sekwencji może dzięki temu korzystać z informacji o odcinku położonym daleko w zapisie. W białku odległe pozycje sekwencji mogą znajdować się blisko siebie po zwinięciu (Vaswani i in. 2017).
@@ -33,6 +39,12 @@ $$
 $$
 
 Średnią należy liczyć po rzeczywistych aminokwasach, z wyłączeniem dopełnienia i tokenów początku lub końca. Dokumentacja ESM pokazuje takie pominięcie tokenów specjalnych. Przy przetwarzaniu wielu sekwencji razem dopełnienie wyrównuje ich długości; maska dopełnienia wskazuje modelowi, które pozycje pominąć. Jest to inna rola niż maska celowo ukrywająca aminokwas w zadaniu treningowym.
+
+<Figure caption="Uśrednienie fikcyjnej macierzy embeddingów czterech aminokwasów.">
+  <ProteinPooling />
+</Figure>
+
+Na rysunku każdy wiersz aminokwasu ma cztery współrzędne, a kolory kodują ich znak i wielkość. Średnia wynosi $(0{,}5,1,0,1)$. Wiersze tokenów technicznych nie wchodzą do rachunku. Zamiana miejscami już obliczonych wierszy nie zmieni średniej. Zamiana aminokwasów przed podaniem sekwencji do enkodera może natomiast zmienić same wektory, ponieważ zależą od kontekstu.
 
 Uśrednienie usuwa informację o tym, z której pozycji pochodzi każdy wektor. Krótki fragment istotny dla zadania może mieć mały udział w średniej z długiego białka. Dlatego porównanie sposobów agregacji wykonuje się na <T id="zbior-walidacyjny">zbiorze walidacyjnym</T>. Dla zadania dotyczącego miejsca w sekwencji rozsądniejszym wejściem może być wektor tego miejsca lub jego otoczenia. Wybór warstwy także jest częścią procedury: reprezentacje z różnych warstw nie muszą działać tak samo.
 

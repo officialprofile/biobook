@@ -1,0 +1,79 @@
+---
+import { Pen } from '../../lib/uklady';
+import { circle } from '../../lib/sketch';
+import { vectorAtAngle } from '../../lib/ai-visuals';
+const initialAngle = 60;
+const initial = vectorAtAngle(initialAngle);
+const p = new Pen('embedding-angle');
+p.line(circle(220, 170, 120), 1.2, 'var(--ink-3)', 0.3);
+p.line([[72,170],[367,170]],1.2,'var(--rule)',0.1);
+p.line([[220,24],[220,315]],1.2,'var(--rule)',0.1);
+p.text(374,175,'z₁','lbl', 'start', 'font-size="16"');
+p.text(227,25,'z₂','lbl', 'start', 'font-size="16"');
+p.text(342,194,'1','lbl-s','middle','font-size="14"');
+p.text(100,194,'−1','lbl-s','middle','font-size="14"');
+p.text(210,192,'0','lbl-s','end','font-size="14"');
+p.text(205,55,'1','lbl-s','end','font-size="14"');
+const a = new Pen('embedding-a');
+a.arrow([[220,170],[340,170]],4,'var(--teal)',11);
+const b = new Pen('embedding-b');
+b.arrow([[220,170],[340,170]],2.8,'var(--clay)',11);
+const fmt = (n: number) => (Math.abs(n) < 1e-10 ? 0 : n).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
+---
+<div class="widget angles" data-widget="embedding-angle">
+  <div class="controls">
+    <label>kąt między wektorami <input name="angle" type="range" min="0" max="180" step="1" value={initialAngle} /><output>{initialAngle}°</output></label>
+  </div>
+  <div class="legend"><span><i class="a"></i>a = (1; 0)</span><span><i class="b"></i>b, wektor obracany</span></div>
+  <svg viewBox="0 0 440 335" role="img" aria-label="Dwa wektory jednostkowe na okręgu. Przerywana linia pokazuje rzut wektora b na oś pierwszą.">
+    <title>Podobieństwo kosinusowe wektorów jednostkowych</title>
+    <g set:html={p.out()} />
+    <line data-projection x1={220 + 120 * initial.cosine} y1={170 - 120 * initial.sine} x2={220 + 120 * initial.cosine} y2="170" stroke="var(--ink-2)" stroke-dasharray="5 5" />
+    <g set:html={a.out()} />
+    <g data-vector transform={`rotate(${-initialAngle} 220 170)`} set:html={b.out()} />
+  </svg>
+  <dl aria-live="polite" aria-atomic="true">
+    <div><dt>wektor b</dt><dd><output data-result="coordinates">({fmt(initial.cosine)}; {fmt(initial.sine)})</output></dd></div>
+    <div><dt>podobieństwo cos</dt><dd><output data-result="cosine">{fmt(initial.cosine)}</output></dd></div>
+    <div><dt>odległość euklidesowa</dt><dd><output data-result="distance">{fmt(initial.distance)}</output></dd></div>
+  </dl>
+</div>
+<style>
+  .angles .controls { margin-top: 0; }
+  .angles .controls label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; width: 100%; max-width: 36rem; }
+  .angles .controls input { min-width: 0; width: 100%; }
+  .angles svg { display: block; min-width: 0; width: 100%; max-width: 30rem; height: auto; margin: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font: .9rem var(--font-sans); margin-top: 1.2rem; }
+  .legend span { display: inline-flex; gap: .5rem; align-items: center; }
+  .legend i { width: 1.2rem; height: .3rem; display: inline-block; }
+  .legend .a { background: var(--teal); }
+  .legend .b { background: var(--clay); }
+  .angles dl { display: flex; flex-wrap: wrap; gap: .8rem 2rem; margin: 0; font-family: var(--font-sans); }
+  .angles dt { font-size: .85rem; color: var(--ink-2); }
+  .angles dd { margin: .25rem 0 0; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+</style>
+<script>
+  import { onVisible, fmt } from '../../lib/widget';
+  import { vectorAtAngle } from '../../lib/ai-visuals';
+  document.querySelectorAll<HTMLElement>('[data-widget="embedding-angle"]').forEach(el => {
+    onVisible(el, () => {
+      const input = el.querySelector<HTMLInputElement>('input')!;
+      const run = () => {
+        const angle = +input.value;
+        const result = vectorAtAngle(angle);
+        const number = (n: number) => fmt(Math.abs(n) < 1e-10 ? 0 : n, 2);
+        (input.nextElementSibling as HTMLOutputElement).value = `${angle}°`;
+        el.querySelector('[data-vector]')!.setAttribute('transform',`rotate(${-angle} 220 170)`);
+        const projection = el.querySelector('[data-projection]')!;
+        projection.setAttribute('x1',`${220+120*result.cosine}`);
+        projection.setAttribute('x2',`${220+120*result.cosine}`);
+        projection.setAttribute('y1',`${170-120*result.sine}`);
+        el.querySelector<HTMLOutputElement>('[data-result="coordinates"]')!.value = `(${number(result.cosine)}; ${number(result.sine)})`;
+        el.querySelector<HTMLOutputElement>('[data-result="cosine"]')!.value = number(result.cosine);
+        el.querySelector<HTMLOutputElement>('[data-result="distance"]')!.value = number(result.distance);
+      };
+      input.addEventListener('input',run);
+      run();
+    });
+  });
+</script>

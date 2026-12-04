@@ -1,0 +1,109 @@
+---
+import { MASKED_SEQUENCE, maskedProteinExample } from '../../lib/protein-language-demo';
+import { blob, ink, roundRect } from '../../lib/sketch';
+const initialPosition = 3;
+const initial = maskedProteinExample(initialPosition);
+const tokenPoints = roundRect(2, 2, 58, 46, 8);
+const tokenFill = blob(tokenPoints, { seed: 'protein-token-fill', amp: 0.5, shift: [0.5, 0.5] });
+const tokenLine = ink(tokenPoints, { seed: 'protein-token-line', size: 1.3, amp: 0.4, closed: true });
+const bar = (i: number) => blob(roundRect(0, 3, 592, 14, 3), { seed: `masked-protein-bar-${i}`, amp: 0.5, shift: [0, 0] });
+const pct = (n: number) => `${(100 * n).toLocaleString('pl-PL', { maximumFractionDigits: 1 })}%`;
+---
+<div class="widget masked-protein" data-widget="masked-protein">
+  <div class="controls">
+    <label>pozycja maski <input type="range" name="position" min="1" max={MASKED_SEQUENCE.length} step="1" value={initialPosition} /><output>{initialPosition}</output></label>
+  </div>
+  <ol class="sequence" aria-label="Przykładowa sekwencja wejściowa; znak zapytania oznacza ukryty aminokwas">
+    {[...MASKED_SEQUENCE].map((letter, i) => (
+      <li class="token" data-token={i + 1} data-masked={i + 1 === initialPosition ? 'true' : 'false'} aria-label={`Pozycja ${i + 1}: ${i + 1 === initialPosition ? 'maska' : letter}`}>
+        <small>{i + 1}</small>
+        <div class="token-letter">
+          <svg viewBox="0 0 64 52" aria-hidden="true"><path class="token-fill" d={tokenFill} /><path d={tokenLine} fill="var(--ink-3)" /></svg>
+          <span data-letter>{i + 1 === initialPosition ? '?' : letter}</span>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div class="readout" aria-live="polite" aria-atomic="true">
+    <p>ukryta litera: <output data-target>{initial.target}</output> <span>najbardziej prawdopodobna: <output data-best>{initial.best}</output></span></p>
+    <dl class="candidates">
+      {initial.candidates.map((candidate, i) => (
+        <div class="candidate">
+          <dt><span data-candidate-label={i}>{candidate.label}</span>{i === 0 && <small> · cel</small>}</dt>
+          <dd>
+            <output data-probability={i}>{pct(candidate.probability)}</output>
+            <svg viewBox="0 0 600 20" preserveAspectRatio="none" aria-hidden="true">
+              <path d={bar(i)} transform="translate(4 0)" fill="var(--rule)" opacity="0.35" />
+              <path data-bar={i} d={bar(i)} transform={`translate(4 0) scale(${candidate.probability} 1)`} fill={i === 0 ? 'var(--sage)' : i === 3 ? 'var(--slate)' : 'var(--sky)'} />
+            </svg>
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p class="loss">strata dla ukrytej litery −ln p: <output data-mask-loss>{initial.loss.toLocaleString('pl-PL', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</output></p>
+  </div>
+</div>
+
+<style>
+  .masked-protein .controls { margin-top: 0; }
+  .masked-protein .controls label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.6rem; width: 100%; max-width: 32rem; }
+  .masked-protein .controls input { width: 100%; min-width: 0; }
+  .masked-protein svg { min-width: 0; max-width: 100%; }
+  .sequence { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; max-width: 30rem; padding: 0; margin: 1rem 0 1.2rem; list-style: none; }
+  .sequence .token { margin: 0; text-align: center; }
+  .token small { font-family: var(--font-sans); font-size: 0.72rem; color: var(--ink-2); }
+  .token-letter { position: relative; margin-top: 0.15rem; display: grid; place-items: center; aspect-ratio: 64 / 52; }
+  .token-letter svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .token-letter span { position: relative; font-family: var(--font-mono); font-size: clamp(1.05rem, 3vw, 1.5rem); line-height: 1; }
+  .token-fill { fill: var(--paper); }
+  .token[data-masked='true'] .token-fill { fill: var(--oat); }
+  .token[data-masked='true'] span { font-weight: 600; }
+  .readout { font-family: var(--font-sans); font-size: 0.9rem; }
+  .readout p { margin: 0; }
+  .readout p > span { display: inline-block; margin-left: 1.2rem; }
+  .masked-protein output { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .readout p output { font-weight: 600; }
+  .candidates { margin: 0.85rem 0 0; }
+  .candidate { position: relative; display: flex; justify-content: space-between; gap: 0.7rem; margin: 0.65rem 0; padding-bottom: 1.1rem; }
+  .candidate dt { min-width: 0; }
+  .candidate dt small { color: var(--ink-2); }
+  .candidate dd { margin: 0; }
+  .candidate svg { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 1.1rem; }
+  .readout .loss { margin-top: 1rem; }
+  @media (max-width: 460px) {
+    .readout p > span { display: block; margin: 0.25rem 0 0; }
+    .sequence { gap: 0.3rem; }
+  }
+</style>
+
+<script>
+  import { MASKED_SEQUENCE, maskedProteinExample } from '../../lib/protein-language-demo';
+  import { onVisible, fmt } from '../../lib/widget';
+  document.querySelectorAll<HTMLElement>('[data-widget="masked-protein"]').forEach((el) => {
+    onVisible(el, () => {
+      const input = el.querySelector<HTMLInputElement>('[name="position"]')!;
+      const run = () => {
+        const position = +input.value;
+        const example = maskedProteinExample(position);
+        (input.nextElementSibling as HTMLOutputElement).value = String(position);
+        el.querySelectorAll<HTMLElement>('[data-token]').forEach((token) => {
+          const index = +token.dataset.token!;
+          const masked = index === position;
+          token.dataset.masked = String(masked);
+          token.querySelector<HTMLElement>('[data-letter]')!.textContent = masked ? '?' : MASKED_SEQUENCE[index - 1];
+          token.setAttribute('aria-label', `Pozycja ${index}: ${masked ? 'maska' : MASKED_SEQUENCE[index - 1]}`);
+        });
+        el.querySelector<HTMLOutputElement>('[data-target]')!.value = example.target;
+        el.querySelector<HTMLOutputElement>('[data-best]')!.value = example.best;
+        example.candidates.forEach((candidate, i) => {
+          el.querySelector<HTMLElement>(`[data-candidate-label="${i}"]`)!.textContent = candidate.label;
+          el.querySelector<HTMLOutputElement>(`[data-probability="${i}"]`)!.value = `${fmt(candidate.probability * 100)}%`;
+          el.querySelector<SVGPathElement>(`[data-bar="${i}"]`)!.setAttribute('transform', `translate(4 0) scale(${candidate.probability} 1)`);
+        });
+        el.querySelector<HTMLOutputElement>('[data-mask-loss]')!.value = fmt(example.loss, 3);
+      };
+      input.addEventListener('input', run);
+      run();
+    });
+  });
+</script>

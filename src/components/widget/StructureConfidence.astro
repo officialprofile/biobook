@@ -1,0 +1,155 @@
+---
+import { Pen } from '../../lib/uklady';
+import { roundRect, ellipse, spline, ink, type Pt } from '../../lib/sketch';
+import { STRUCTURE_SEGMENTS, DEMO_PAE, DEMO_MEAN_PLDDT, domainBState } from '../../lib/structure-demo';
+
+const initialAngle = 20;
+const initial = domainBState(initialAngle);
+const fixed = new Pen('confidence-domain-a');
+const moving = new Pen('confidence-domain-b');
+
+fixed.shape(ellipse(65, 128, 42, 31, { rot: -0.2 }), 'var(--denim)', 1.5);
+fixed.line(spline([[30, 133], [42, 108], [62, 111], [51, 135], [72, 147], [90, 123]]), 2.2, 'var(--paper)', 0.3);
+fixed.line(spline([[101, 128], [116, 117], [137, 140], [151, 129], [160, 128]]), 4, 'var(--clay)', 0.5);
+fixed.fill(ellipse(160, 128, 3, 3), 'var(--ink-2)', undefined, [0, 0]);
+moving.line(spline([[0, 0], [15, -7], [27, 8], [39, 1]]), 4, 'var(--clay)', 0.4);
+moving.shape(ellipse(75, 0, 40, 30, { rot: 0.25 }), 'var(--denim)', 1.5);
+moving.line(spline([[44, 5], [53, -18], [72, -14], [61, 8], [86, 18], [104, -5]]), 2.2, 'var(--paper)', 0.3);
+
+const pae = new Pen('confidence-pae');
+const cell = 20;
+const mx = 52;
+const my = 39;
+const paeColor = (value: number) => value === 0 ? 'var(--paper-deep)' : value === 2 ? 'var(--sage)' : 'var(--clay)';
+DEMO_PAE.forEach((row, i) => row.forEach((value, j) => {
+  pae.fill(roundRect(mx + j * cell + 0.7, my + i * cell + 0.7, cell - 1.4, cell - 1.4, 2), paeColor(value), undefined, [0, 0], 0.15);
+}));
+pae.line([[mx, my], [mx + 220, my], [mx + 220, my + 220], [mx, my + 220], [mx, my]], 1.2, 'var(--ink-3)', 0.2);
+for (const boundary of [5, 6]) {
+  pae.line([[mx + boundary * cell, my], [mx + boundary * cell, my + 220]], 1.1, 'var(--paper)', 0.2);
+  pae.line([[mx, my + boundary * cell], [mx + 220, my + boundary * cell]], 1.1, 'var(--paper)', 0.2);
+}
+const groupedLabels = [{ name: 'A', centre: 50 }, { name: 'Ł', centre: 110 }, { name: 'B', centre: 170 }];
+
+const profile = new Pen('confidence-profile');
+const x0 = 48;
+const x1 = 324;
+const y0 = 146;
+const y = (value: number) => y0 - value * 1.05;
+const x = (position: number) => x0 + position / 220 * (x1 - x0);
+for (const tick of [0, 50, 100]) profile.line([[x0, y(tick)], [x1, y(tick)]], 0.8, 'var(--rule)', 0.1);
+let start = 0;
+for (const segment of STRUCTURE_SEGMENTS) {
+  const end = start + segment.length;
+  const color = segment.name === 'Ł' ? 'var(--clay)' : 'var(--denim)';
+  profile.fill(roundRect(x(start), y(segment.plddt), x(end) - x(start), y0 - y(segment.plddt), 2), color, 0.38, [0, 0], 0.15);
+  profile.line([[x(start), y(segment.plddt)], [x(end), y(segment.plddt)]], 3, color, 0.15);
+  start = end;
+}
+const connectors: Pt[][] = [
+  [[x(100), y(95)], [x(100), y(40)]],
+  [[x(120), y(40)], [x(120), y(95)]],
+];
+const connectorPaths = connectors.map((points, i) => ink(points, { size: 1.8, seed: `profile-join-${i}`, amp: 0.1 }));
+---
+<div class="widget structure-confidence" data-widget="structure-confidence">
+  <div class="controls">
+    <label>obrót domeny B <input type="range" name="angle" min="-60" max="60" step="5" value={initialAngle} /><output aria-live="polite">{initialAngle}°</output></label>
+  </div>
+  <div class="confidence-panels">
+    <div class="confidence-panel">
+      <p class="panel-title">Położenie domen</p>
+      <svg class="domain-geometry" viewBox="0 0 320 260" role="img" aria-label="Syntetyczny schemat dwóch domen. Domena A jest stała; suwak obraca domenę B, zachowując jej kształt.">
+        <title>Umowne domeny A i B z ruchomym łącznikiem</title>
+        <g set:html={fixed.out()} />
+        <g data-domain-b transform={initial.transform} set:html={moving.out()} />
+        <text class="lbl-b" x="65" y="133" text-anchor="middle" font-size="18">A</text>
+        <text class="lbl-b" data-domain-b-label x={initial.labelX} y={initial.labelY} text-anchor="middle" font-size="18">B</text>
+      </svg>
+      <div class="legend">
+        <span><i class="high-confidence"></i>domeny: pLDDT 95</span>
+        <span><i class="low-confidence"></i>łącznik: pLDDT 40</span>
+      </div>
+    </div>
+    <div class="confidence-panel">
+      <p class="panel-title">PAE [Å] · 11 wybranych pozycji</p>
+      <svg class="pae-matrix" viewBox="0 0 320 294" role="img" aria-label="Syntetyczna macierz PAE dla jedenastu wybranych pozycji: kolumny oznaczają pozycję ocenianą, wiersze pozycję odniesienia; 0 na przekątnej, 2 angstremy wewnątrz domen oraz 18 między domenami i dla łącznika. Macierz pozostaje stała.">
+        <title>Małe PAE wewnątrz domen, duże między nimi</title>
+        <g data-pae-matrix set:html={pae.out()} />
+        {groupedLabels.map(({ name, centre }) => (
+          <>
+            <text class="lbl-b" x={mx + centre} y="25" text-anchor="middle" font-size="15">{name}</text>
+            <text class="lbl-b" x="34" y={my + centre + 5} text-anchor="middle" font-size="15">{name}</text>
+          </>
+        ))}
+        <text class="lbl-s" x="162" y="281" text-anchor="middle" font-size="12">pozycja oceniana</text>
+        <text class="lbl-s" x="14" y="149" transform="rotate(-90 14 149)" text-anchor="middle" font-size="12">pozycja odniesienia</text>
+      </svg>
+      <div class="legend pae-legend">
+        <span><i class="self-pae"></i>0 Å</span>
+        <span><i class="low-pae"></i>2 Å</span>
+        <span><i class="high-pae"></i>18 Å</span>
+      </div>
+    </div>
+    <div class="confidence-panel profile-panel">
+      <p class="panel-title">Profil pLDDT · średnia <output data-mean-plddt>{DEMO_MEAN_PLDDT}</output></p>
+      <svg class="plddt-profile" viewBox="0 0 350 192" role="img" aria-label="Stały syntetyczny profil pLDDT: pozycje 1–100 i 121–220 mają wartość 95, łącznik 101–120 wartość 40. Średnia wynosi 90.">
+        <title>Wysoka średnia pLDDT ukrywa niepewny łącznik</title>
+        <g data-plddt-profile set:html={profile.out()} />
+        {connectorPaths.map((d) => <path d={d} fill="var(--ink-2)" />)}
+        {[0, 50, 100].map((value) => <text class="lbl-s" x="38" y={y(value) + 4} text-anchor="end" font-size="12">{value}</text>)}
+        {[1, 100, 120, 220].map((position) => <text class="lbl-s" x={x(position)} y="164" text-anchor="middle" font-size="11">{position}</text>)}
+        <text class="lbl-s" x="186" y="185" text-anchor="middle" font-size="12">pozycja w sekwencji</text>
+        <text class="lbl-b" x={x(50)} y="22" text-anchor="middle" font-size="14">A</text>
+        <text class="lbl-b" x={x(110)} y="22" text-anchor="middle" font-size="14">Ł</text>
+        <text class="lbl-b" x={x(170)} y="22" text-anchor="middle" font-size="14">B</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<style>
+  .structure-confidence .controls { margin-top: 0; }
+  .structure-confidence .controls label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.6rem; width: 100%; max-width: 32rem; }
+  .structure-confidence .controls input { width: 100%; min-width: 0; }
+  .structure-confidence output { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .confidence-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1rem; }
+  .confidence-panel { min-width: 0; }
+  .panel-title { margin: 0 0 0.4rem; font-family: var(--font-sans); font-size: 0.9rem; font-weight: 600; }
+  .structure-confidence svg { display: block; width: 100%; min-width: 0; height: auto; max-width: 25rem; margin: 0 auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; font-family: var(--font-sans); font-size: 0.8rem; }
+  .legend span { display: inline-flex; gap: 0.35rem; align-items: center; }
+  .legend i { width: 0.9rem; height: 0.65rem; display: inline-block; border: 1px solid var(--ink-3); border-radius: 2px; }
+  .high-confidence { background: var(--denim); }
+  .low-confidence, .high-pae { background: var(--clay); }
+  .low-pae { background: var(--sage); }
+  .self-pae { background: var(--paper-deep); }
+  .pae-legend { justify-content: center; }
+  .profile-panel { grid-column: 1 / -1; }
+  @media (max-width: 640px) {
+    .confidence-panels { grid-template-columns: 1fr; }
+    .profile-panel { grid-column: auto; }
+  }
+</style>
+
+<script>
+  import { onVisible, fmt } from '../../lib/widget';
+  import { domainBState } from '../../lib/structure-demo';
+  document.querySelectorAll<HTMLElement>('[data-widget="structure-confidence"]').forEach((el) => {
+    onVisible(el, () => {
+      const input = el.querySelector<HTMLInputElement>('[name="angle"]')!;
+      const group = el.querySelector<SVGGElement>('[data-domain-b]')!;
+      const label = el.querySelector<SVGTextElement>('[data-domain-b-label]')!;
+      const run = () => {
+        const angle = +input.value;
+        const state = domainBState(angle);
+        group.setAttribute('transform', state.transform);
+        label.setAttribute('x', String(state.labelX));
+        label.setAttribute('y', String(state.labelY));
+        (input.nextElementSibling as HTMLOutputElement).value = `${fmt(angle)}°`;
+      };
+      input.addEventListener('input', run);
+      run();
+    });
+  });
+</script>

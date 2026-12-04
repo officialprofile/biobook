@@ -1,0 +1,33 @@
+---
+import { Pen } from '../../lib/uklady';
+import { roundRect } from '../../lib/sketch';
+// Cosines of invented unit vectors, not embeddings from a biological model.
+const rna = [0, 20, 90, 170];
+const atac = [4, 17, 93, 167];
+const names = ['A','B','C','D'];
+const p = new Pen('contrastive-pairs');
+const x0 = 174, y0 = 82, step = 76;
+const color = (value: number) => `color-mix(in srgb, var(${value >= 0 ? '--teal' : '--clay'}) ${Math.round(Math.abs(value)*70)}%, var(--paper))`;
+p.text(326, 26, 'pomiary ATAC', 'lbl-b','middle','font-size="17"');
+p.text(63, 117, 'RNA', 'lbl-b','middle','font-size="17"');
+names.forEach((name, i) => {
+  p.text(x0+(i+.5)*step,64,name,'lbl-b','middle','font-size="17"');
+  p.text(145,y0+(i+.5)*step+6,name,'lbl-b','middle','font-size="17"');
+});
+const values = rna.map(angle => atac.map(other => Math.cos((angle-other)*Math.PI/180)));
+values.forEach((row,i) => row.forEach((value,j) => {
+  const x = x0+j*step, y=y0+i*step;
+  p.shape(roundRect(x+3,y+3,step-6,step-6,5),color(value),i===j ? 2.4 : .7,i===j ? 'var(--ink)' : 'var(--rule)',.25);
+  p.text(x+step/2,y+step/2+6,value.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2}),'lbl','middle','font-size="17"');
+}));
+p.text(326,414,'ciemna ramka: para tej samej komórki','lbl','middle','font-size="15"');
+[-1,-.5,0,.5,1].forEach((value,i) => {
+  p.fill(roundRect(174+i*61,442,61,15,2),color(value),undefined,[0,0],.1);
+  p.text(204+i*61,480,`${value}`.replace('.',','),'lbl-s','middle','font-size="13"');
+});
+p.text(326,512,'podobieństwo kosinusowe','lbl','middle','font-size="15"');
+---
+<svg viewBox="0 0 640 535" role="img" aria-label="Macierz podobieństw czterech fikcyjnych par RNA i ATAC. Na przekątnej leżą prawdziwe pary. Poza przekątną pomiary A i B także mają wysokie podobieństwo około 0,96.">
+  <title>Tożsamość pary a podobieństwo reprezentacji</title>
+  <g set:html={p.out()} />
+</svg>

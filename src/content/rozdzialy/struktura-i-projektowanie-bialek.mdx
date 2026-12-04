@@ -2,6 +2,8 @@
 lead: "Przewidywanie struktury zaczyna się od sekwencji, a projektowanie może zaczynać się od pożądanego kształtu. Współrzędne, ocena pewności i przewidywana funkcja odpowiadają na różne pytania. Trzeba je sprawdzać osobno."
 ---
 import ProteinModelTasks from '../../components/fig/ProteinModelTasks.astro';
+import StructureConfidence from '../../components/widget/StructureConfidence.astro';
+import DiffusionSteps from '../../components/fig/DiffusionSteps.astro';
 
 Dwa modele mogą narysować podobny kształt <T id="bialko">białka</T> i jednocześnie dawać różne informacje o jego wiarygodności. Nawet pewny lokalnie model nie rozstrzyga, czy białko wiąże danego partnera, działa w określonych warunkach albo zmienia kształt podczas reakcji. Na początku analizy trzeba ustalić wynik, którego potrzebujemy: geometrię znanej sekwencji, wzajemne ułożenie składników kompleksu czy propozycję nowej sekwencji.
 
@@ -49,6 +51,12 @@ To wskazówki do interpretacji, nie ostre granice między prawdą i błędem. W 
 
 Jeżeli PAE jest małe wewnątrz domeny A i wewnątrz domeny B, lecz duże między nimi, model może dobrze opisywać obie domeny i słabo określać ich wzajemną orientację. Obrót jednej domeny względem drugiej zmieni kształt całego białka, nie naruszając lokalnej geometrii domen. PAE uzupełnia więc lokalny wynik pLDDT ([EMBL-EBI, interpretacja PAE](https://www.ebi.ac.uk/training/online/courses/alphafold/inputs-and-outputs/evaluating-alphafolds-predicted-structures-using-confidence-scores/pae-a-measure-of-global-confidence-in-alphafold-predictions/)).
 
+Suwak poniżej obraca domenę B w umownym schemacie dwóch domen. Ich kształty, profil pLDDT i macierz PAE pozostają stałe. Przykład pokazuje kilka ustawień, których sam wysoki lokalny wynik nie rozróżnia. Kolor niebieski odpowiada pLDDT 95, a kolor łącznika 40, zgodnie z wcześniejszym rachunkiem średniej 90. Litera Ł oznacza łącznik. Wszystkie kształty i wartości są wymyślone; zmiana kąta nie uruchamia predykcji ani nie przelicza PAE.
+
+<StructureConfidence />
+
+Macierz pokazuje 11 wybranych pozycji: pięć z domeny A, jedną z łącznika i pięć z domeny B. Wiersz wskazuje pozycję odniesienia, kolumna pozycję ocenianą, zgodnie z konwencją [AlphaFold DB](https://alphafold.ebi.ac.uk/faq). Umowne wartości 2 Å wewnątrz domen i 18 Å między nimi ilustrują różnicę między pewnością lokalną a pewnością wzajemnego ustawienia. Rzeczywista macierz może mieć bardziej złożony wzór. Do jego interpretacji potrzebny jest również podział białka na fragmenty i łańcuchy.
+
 Przy kompleksie obejrzyj również obszary macierzy łączące różne łańcuchy. Pewna struktura każdego łańcucha osobno nie wystarcza do ustalenia ich kontaktu. Niskie przewidywane błędy są oceną modelu; pomiar wiązania odpowiada na dodatkowe pytanie o rzeczywiste oddziaływanie w danych warunkach.
 
 ## Kompleksy i AlphaFold 3
@@ -70,6 +78,12 @@ ProteinMPNN uczy się zależności między geometrią szkieletu a aminokwasami w
 </Figure>
 
 <T id="model-dyfuzyjny">Model dyfuzyjny</T> uczy się odwracać proces dodawania szumu. RFdiffusion z pracy Watsona i współpracowników (2023) stosuje tę zasadę do geometrii szkieletu białka. Przy generowaniu zaczyna od zaszumionego układu i stopniowo tworzy strukturę, opcjonalnie zgodną z narzuconymi warunkami geometrycznymi. Kolejne kroki algorytmu nie przedstawiają fizycznego przebiegu zwijania białka.
+
+Na rysunku ten sam łańcuch 12 punktów ma coraz mniejsze, ręcznie dobrane zaburzenia względem jednego wymyślonego kształtu. Wszystkie cztery etapy przygotowano na potrzeby ilustracji. Zachowana liczba i kolejność punktów pozwalają śledzić zmianę geometrii. Dobór aminokwasów do otrzymanego szkieletu jest osobnym zadaniem.
+
+<Figure caption="Schemat odszumiania i późniejszego doboru sekwencji.">
+  <DiffusionSteps />
+</Figure>
 
 Do otrzymanego szkieletu można następnie zaproponować sekwencje przez ProteinMPNN i przewidzieć ich struktury innym modelem. Oryginalny RFdiffusion zapisuje generowane pozycje w pliku strukturalnym jako glicyny. Jest to zapis pomocniczy: dobór sekwencji do wygenerowanego szkieletu stanowi osobny etap ([dokumentacja RFdiffusion](https://github.com/RosettaCommons/RFdiffusion)). ESM3 oferuje inny sposób łączenia generowania sekwencji i danych strukturalnych, opisany w <Ch slug="modele-jezykowe-bialek">rozdziale</Ch> o modelach językowych.
 

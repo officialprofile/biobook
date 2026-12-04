@@ -1,0 +1,67 @@
+---
+// Invented matrices: the right-hand values are illustrative model means,
+// not the result of fitting scVI or recovering the original molecule counts.
+import { Pen } from '../../lib/uklady';
+import { roundRect } from '../../lib/sketch';
+const observed = [[0, 5, 1, 0], [2, 4, 0, 1], [0, 1, 6, 2]];
+const expected = [[2.4, 4.6, 0.8, 0.4], [1.7, 3.8, 0.5, 1.2], [0.6, 1.4, 5.1, 1.9]];
+const color = (v: number) => `color-mix(in srgb, var(--teal) ${Math.round((v / 6) * 70)}%, var(--paper))`;
+const fmt = (v: number, digits: number) => v.toLocaleString('pl-PL', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const panels = [
+  { title: 'obserwowane zliczenia', subtitle: 'liczby całkowite', values: observed, digits: 0 },
+  { title: 'umowne średnie modelu', subtitle: 'wartości oczekiwane zliczeń', values: expected, digits: 1 },
+].map((panel, k) => {
+  const pen = new Pen(`count-reconstruction-${k}`);
+  const x0 = 62;
+  const y0 = 42;
+  const cellW = 60;
+  const cellH = 43;
+  for (let j = 0; j < 4; j++) pen.text(x0 + (j + 0.5) * cellW, 27, `G${j + 1}`, 'lbl', 'middle', 'font-size="16"');
+  panel.values.forEach((row, i) => {
+    pen.text(x0 - 12, y0 + (i + 0.5) * cellH + 6, `K${i + 1}`, 'lbl', 'end', 'font-size="16"');
+    row.forEach((v, j) => {
+      const x = x0 + j * cellW;
+      const y = y0 + i * cellH;
+      pen.shape(roundRect(x + 2, y + 2, cellW - 4, cellH - 4, 4), color(v), i === 0 && j === 0 ? 2.8 : 0.8, i === 0 && j === 0 ? 'var(--accent)' : 'var(--rule)', 0.3);
+      pen.text(x + cellW / 2, y + cellH / 2 + 6, fmt(v, panel.digits), 'lbl-b', 'middle', 'font-size="17" fill="var(--ink)"');
+    });
+  });
+  const description = panel.values.map((row, i) => `K${i + 1}: ${row.map((v) => fmt(v, panel.digits)).join('; ')}`).join('. ');
+  return { ...panel, svg: pen.out(), description };
+});
+const scale = new Pen('reconstruction-scale');
+for (let i = 0; i <= 6; i++) {
+  scale.shape(roundRect(14 + i * 36, 3, 30, 18, 3), color(i), 0.6, 'var(--rule)', 0.2);
+  scale.text(29 + i * 36, 41, String(i), 'lbl', 'middle', 'font-size="15"');
+}
+---
+<div class="reconstruction">
+  <div class="matrices">
+    {panels.map((panel) => (
+      <div class="matrix">
+        <p class="matrix-title">{panel.title}<span>{panel.subtitle}</span></p>
+        <svg viewBox="0 0 330 185" role="img" aria-label={`${panel.title}. Cztery umowne geny G1–G4 i trzy umowne komórki K1–K3. ${panel.description}`}>
+          <title>{panel.title}</title>
+          <g set:html={panel.svg} />
+        </svg>
+      </div>
+    ))}
+  </div>
+  <div class="key">
+    <div><span class="highlight"></span>K1, G1: 0 → 2,4</div>
+    <div class="scale"><span>wspólna skala wartości</span><svg viewBox="0 0 260 48" role="img" aria-label="Wspólna skala koloru od 0 do 6"><g set:html={scale.out()} /></svg></div>
+  </div>
+</div>
+
+<style>
+  .reconstruction { max-width: 48rem; }
+  .matrices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
+  .matrix-title { margin: 0; font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; text-align: center; }
+  .matrix-title span { display: block; margin-top: 0.15rem; color: var(--ink-2); font-size: 0.82rem; font-weight: 400; }
+  .reconstruction svg { display: block; width: 100%; min-width: 0; max-width: 24rem; height: auto; margin: 0.4rem auto 0; }
+  .key { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 2rem; margin-top: 0.6rem; font-family: var(--font-sans); font-size: 0.85rem; }
+  .highlight { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.45rem; border: 2px solid var(--accent); border-radius: 3px; vertical-align: middle; }
+  .scale { text-align: center; }
+  .scale svg { width: 16rem; max-width: 100%; margin-top: 0.3rem; }
+  @media (max-width: 640px) { .matrices { grid-template-columns: 1fr; gap: 1rem; } }
+</style>

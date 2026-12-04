@@ -1,0 +1,78 @@
+---
+import { ink } from '../../lib/sketch';
+import { normalCurve, normalKl, VAE_PLOT } from '../../lib/vae-demo';
+const mean = 0.8;
+const sigma = 0.6;
+const p = VAE_PLOT;
+const prior = normalCurve(0, 1);
+const posterior = normalCurve(mean, sigma);
+const curveInk = (points: [number, number][]) => ink(points, { size: 2.4, amp: 0.16, seed: 'vae-posterior', taper: 0 });
+const axis = ink([[p.x0, p.y0], [p.x0, p.y1], [p.x1, p.y1]], { size: 1.3, amp: 0.15, seed: 'vae-axes', taper: 0 });
+const fmt = (n: number, digits = 1) => n.toLocaleString('pl-PL', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+---
+<div class="widget vae-distribution" data-widget="vae-distribution">
+  <div class="controls">
+    <label>średnia μ <input type="range" name="mean" min="-2" max="2" step="0.1" value={mean} /><output>{fmt(mean)}</output></label>
+    <label>odchylenie σ <input type="range" name="sigma" min="0.3" max="1.5" step="0.1" value={sigma} /><output>{fmt(sigma)}</output></label>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span><i class="prior"></i>p(z): μ = 0, σ = 1</span>
+    <span><i class="posterior"></i>q(z|x): ustawienia suwaków</span>
+  </div>
+  <svg class="density-plot" viewBox={`0 0 ${p.width} ${p.height}`} role="img" aria-label={`Gęstości normalne: p ma średnią 0 i odchylenie 1, q ma średnią ${fmt(mean)} i odchylenie ${fmt(sigma)}.`}>
+    <title>Rozkład enkodera q(z|x) i rozkład a priori p(z)</title>
+    {[0.5, 1, 1.5].map((v) => <line x1={p.x0} x2={p.x1} y1={p.y1 - (v / p.peak) * (p.y1 - p.y0)} y2={p.y1 - (v / p.peak) * (p.y1 - p.y0)} stroke="var(--rule)" stroke-dasharray="3 4" />)}
+    <path d={prior.area} fill="var(--plum)" opacity="0.14" />
+    <path data-q-area d={posterior.area} fill="var(--teal)" opacity="0.16" />
+    <path d={prior.line} fill="none" stroke="var(--plum)" stroke-width="2.1" stroke-dasharray="7 5" />
+    <path data-q-curve d={curveInk(posterior.points)} fill="var(--teal)" />
+    <path d={axis} fill="var(--ink-2)" />
+    {[-6, -3, 0, 3, 6].map((v) => {
+      const x = p.x0 + ((v + p.limit) / (2 * p.limit)) * (p.x1 - p.x0);
+      return <g><line x1={x} x2={x} y1={p.y1} y2={p.y1 + 5} stroke="var(--ink-2)" /><text class="lbl" font-size="16" x={x} y={p.y1 + 23} text-anchor="middle">{v}</text></g>;
+    })}
+    {[0, 0.5, 1, 1.5].map((v) => <text class="lbl" font-size="16" x={p.x0 - 8} y={p.y1 - (v / p.peak) * (p.y1 - p.y0) + 5} text-anchor="end">{fmt(v)}</text>)}
+    <text class="lbl" font-size="16" x="8" y="17">gęstość</text>
+    <text class="lbl" font-size="16" x={(p.x0 + p.x1) / 2} y="283" text-anchor="middle">wartość zmiennej z</text>
+  </svg>
+  <p class="kl" aria-live="polite" aria-atomic="true">D<sub>KL</sub>(q ‖ p) = <output data-kl>{fmt(normalKl(mean, sigma), 3)}</output></p>
+</div>
+
+<style>
+  .vae-distribution .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; gap: 0.7rem 1.4rem; }
+  .vae-distribution .controls label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.55rem; min-width: 0; }
+  .vae-distribution .controls input { width: 100%; min-width: 0; }
+  .vae-distribution .controls output { min-width: 3ch; text-align: right; }
+  .vae-distribution .density-plot { display: block; width: 100%; min-width: 0; max-width: 44rem; height: auto; margin: 0.6rem auto 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin-top: 1rem; font-family: var(--font-sans); font-size: 0.85rem; }
+  .legend span { display: inline-flex; gap: 0.5rem; align-items: center; }
+  .legend i { width: 1.9rem; height: 0; display: inline-block; border-top: 3px solid var(--teal); }
+  .legend .prior { border-top-color: var(--plum); border-top-style: dashed; }
+  .kl { margin: 0.3rem 0 0; font-family: var(--font-sans); font-size: 1.05rem; text-align: center; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) { .vae-distribution .controls { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { ink } from '../../lib/sketch';
+  import { onVisible, fmt } from '../../lib/widget';
+  import { normalCurve, normalKl } from '../../lib/vae-demo';
+  document.querySelectorAll<HTMLElement>('[data-widget="vae-distribution"]').forEach((el) => {
+    onVisible(el, () => {
+      const meanInput = el.querySelector<HTMLInputElement>('[name="mean"]')!;
+      const sigmaInput = el.querySelector<HTMLInputElement>('[name="sigma"]')!;
+      const run = () => {
+        const mean = +meanInput.value;
+        const sigma = +sigmaInput.value;
+        const curve = normalCurve(mean, sigma);
+        (meanInput.nextElementSibling as HTMLOutputElement).value = fmt(mean, 1);
+        (sigmaInput.nextElementSibling as HTMLOutputElement).value = fmt(sigma, 1);
+        el.querySelector('[data-q-area]')!.setAttribute('d', curve.area);
+        el.querySelector('[data-q-curve]')!.setAttribute('d', ink(curve.points, { size: 2.4, amp: 0.16, seed: 'vae-posterior', taper: 0 }));
+        el.querySelector<HTMLOutputElement>('[data-kl]')!.value = fmt(normalKl(mean, sigma), 3);
+        el.querySelector('.density-plot')!.setAttribute('aria-label', `Gęstości normalne: p ma średnią 0 i odchylenie 1, q ma średnią ${fmt(mean, 1)} i odchylenie ${fmt(sigma, 1)}.`);
+      };
+      [meanInput, sigmaInput].forEach((input) => input.addEventListener('input', run));
+      run();
+    });
+  });
+</script>

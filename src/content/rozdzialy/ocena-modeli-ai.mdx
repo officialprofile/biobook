@@ -2,6 +2,8 @@
 lead: "Dobry wynik zależy od tego, co odłożono do testu. Nowa komórka znanego dawcy, nowe białko z poznanej rodziny i zupełnie nowa rodzina białek to trzy różne sprawdziany. Ocena modelu powinna odpowiadać sytuacji, w której później użyjemy jego predykcji."
 ---
 import GroupedSplit from '../../components/fig/GroupedSplit.astro';
+import DecisionThreshold from '../../components/widget/DecisionThreshold.astro';
+import CalibrationReliability from '../../components/fig/CalibrationReliability.astro';
 
 Model rozpoznaje typy komórek w zbiorze, z którego pochodziły przykłady treningowe. Wynik może pogorszyć się po zmianie laboratorium, metody pomiaru albo tkanki. To <T id="zmiana-rozkladu">zmiana rozkładu danych</T>. Jej znaczenie zależy od zadania: przypisywanie etykiet kolejnym komórkom z tej samej próbki wymaga innego testu niż zastosowanie modelu do nowego dawcy.
 
@@ -70,11 +72,21 @@ Załóżmy, że inny model zaznaczył 30 obiektów jako rzadkie: 15 poprawnie i 
 
 Obie metody mają tę samą ogólną poprawność, lecz tylko druga znajduje część rzadkich obiektów. Zmiana progu zmieni liczbę trafień i fałszywych wskazań. Podaj więc macierz pomyłek i wynik przy progu wybranym na walidacji, a przy rankingu kandydatów także jakość listy o długości odpowiadającej planowanemu zastosowaniu.
 
+Suwak zmienia próg na stałym, wymyślonym zestawie ocen tych 1000 obiektów. Model wskazuje klasę rzadką, gdy ocena jest większa lub równa progowi. Dla progu 0,50 otrzymujemy liczby z tabeli. Podniesienie progu do 1 usuwa wszystkie wskazania: ogólna poprawność nadal wynosi 98%, a czułość spada do zera. Kreska w polu precyzji oznacza wtedy brak wskazań, dla których można ją policzyć. Oceny są liczbami przykładowymi; nie zakładamy, że są skalibrowanymi prawdopodobieństwami.
+
+<DecisionThreshold />
+
 Dla wyników ciągłych korelacja rang Spearmana opisuje kolejność, a błąd bezwzględny różnicę wartości. Predykcje stale zawyżone mogą zachowywać poprawny ranking. W badaniach wariantów białek rozdzielaj też rodzaje pomiarów: stabilność, wiązanie i aktywność są różnymi właściwościami. ProteinGym udostępnia zestawy eksperymentalne i procedury oceny dla wielu takich zadań (Notin i in. 2023). Średnia z wielu doświadczeń powinna być uzupełniona wynikami dla poszczególnych białek i rodzajów pomiaru.
 
 ## Pewność, kalibracja i liczba niezależnych próbek
 
 Wysoki wynik klasyfikatora nie musi być prawdopodobieństwem poprawnej odpowiedzi. <T id="kalibracja-modelu">Kalibracja prawdopodobieństw</T> sprawdza ich zgodność z częstością zdarzeń. W grupie predykcji z pewnością przypisanej klasy bliską 0,8 oczekujemy około 80% trafień, jeśli model jest dobrze skalibrowany w tej populacji. Metody kalibracji, w tym skalowanie temperaturą opisane przez Guo i współpracowników (2017), dobiera się na odrębnych danych, a ocenia na teście. To zastosowanie temperatury różni się od jej roli w funkcji straty uczenia kontrastowego (<Ch slug="uczenie-kontrastowe">rozdział</Ch>).
+
+Na wykresie każda kropka lub kwadrat oznacza 100 fikcyjnych predykcji o tej samej pewności przypisanej klasy. Kropki leżą na przekątnej: deklarowana pewność zgadza się z odsetkiem trafień. Kwadraty leżą niżej: np. przy pewności 80% poprawnych jest tylko 50 ze 100 odpowiedzi. Linie łączą punkty dla czytelności; nie pokazują dodatkowych pomiarów między nimi. Jest to osobny przykład liczbowy, niezwiązany z suwakiem progu powyżej.
+
+<Figure caption="Kalibracja pewności. Dwie wymyślone serie predykcji.">
+  <CalibrationReliability />
+</Figure>
 
 Przedziały niepewności powinny uwzględniać zależność obserwacji. Losowanie pojedynczych komórek do kolejnych prób bootstrapowych przy kilku dawcach nie odtwarza zmienności populacji dawców. Dla pytania o nowych dawców resampluje się odpowiednie niezależne jednostki, zachowując strukturę pomiarów. <T id="pseudoreplikacja">Pseudoreplikacja</T> może dać wąski przedział mimo małej liczby niezależnych próbek (<Ch slug="atlas-pulapek">rozdział</Ch>).
 

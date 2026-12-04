@@ -1,0 +1,58 @@
+---
+import { decisionAtThreshold } from '../../lib/ai-visuals';
+const initial = decisionAtThreshold(0.5);
+const percent = (v: number | null) => v === null ? '—' : `${(v * 100).toLocaleString('pl-PL', {minimumFractionDigits:1, maximumFractionDigits:1})}%`;
+---
+<div class="widget decision" data-widget="decision-threshold">
+  <div class="controls">
+    <label>próg wskazania <input name="threshold" type="range" min="0" max="1" step="0.05" value="0.5" /><output>0,50</output></label>
+  </div>
+  <table class="decision-matrix" aria-label="Macierz pomyłek dla 1000 fikcyjnych obiektów" aria-live="polite">
+    <thead><tr><th scope="col">Wynik modelu</th><th scope="col">Rzeczywiście rzadka</th><th scope="col">Rzeczywiście częsta</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Wskazana rzadka</th><td class="correct"><output data-count="tp">{initial.tp}</output><span>trafienia</span></td><td class="wrong"><output data-count="fp">{initial.fp}</output><span>fałszywe wskazania</span></td></tr>
+      <tr><th scope="row">Wskazana częsta</th><td class="wrong"><output data-count="fn">{initial.fn}</output><span>pominięcia</span></td><td class="correct"><output data-count="tn">{initial.tn}</output><span>poprawne odrzucenia</span></td></tr>
+    </tbody>
+  </table>
+  <dl aria-live="polite" aria-atomic="true">
+    <div><dt>czułość klasy rzadkiej</dt><dd><output data-metric="recall">{percent(initial.recall)}</output></dd></div>
+    <div><dt>precyzja jej wskazań</dt><dd><output data-metric="precision">{percent(initial.precision)}</output></dd></div>
+    <div><dt>ogólna poprawność</dt><dd><output data-metric="accuracy">{percent(initial.accuracy)}</output></dd></div>
+  </dl>
+</div>
+<style>
+  .decision .controls { margin-top: 0; }
+  .decision .controls label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; width: 100%; max-width: 32rem; }
+  .decision .controls input { width: 100%; min-width: 0; }
+  .decision .decision-matrix { display: table; table-layout: fixed; border-collapse: separate; border-spacing: 5px; width: 100%; margin: 1.2rem 0; font-family: var(--font-sans); }
+  .decision-matrix th { font-size: .85rem; font-weight: 500; text-align: center; padding: .3rem; border: 0; overflow-wrap: anywhere; }
+  .decision-matrix th:first-child { width: 26%; text-align: left; }
+  .decision-matrix td { text-align: center; padding: .7rem .3rem; border: 1px solid var(--rule); border-radius: 7px; }
+  .decision-matrix .correct { background: color-mix(in srgb, var(--sage) 30%, var(--paper)); }
+  .decision-matrix .wrong { background: color-mix(in srgb, var(--clay) 28%, var(--paper)); }
+  .decision-matrix output { display: block; font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+  .decision-matrix td span { display: block; margin-top: .35rem; font-size: .8rem; line-height: 1.3; }
+  .decision dl { display: flex; flex-wrap: wrap; gap: .8rem 2rem; margin: 0; font-family: var(--font-sans); }
+  .decision dt { font-size: .85rem; color: var(--ink-2); }
+  .decision dd { margin: .2rem 0 0; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+</style>
+<script>
+  import { onVisible, fmt } from '../../lib/widget';
+  import { decisionAtThreshold } from '../../lib/ai-visuals';
+  document.querySelectorAll<HTMLElement>('[data-widget="decision-threshold"]').forEach(el => {
+    onVisible(el, () => {
+      const input = el.querySelector<HTMLInputElement>('input')!;
+      const run = () => {
+        const result = decisionAtThreshold(+input.value);
+        (input.nextElementSibling as HTMLOutputElement).value = fmt(+input.value, 2);
+        for (const field of ['tp','fp','tn','fn'] as const) el.querySelector<HTMLOutputElement>(`[data-count="${field}"]`)!.value = fmt(result[field]);
+        for (const field of ['precision','recall','accuracy'] as const) {
+          const value = result[field];
+          el.querySelector<HTMLOutputElement>(`[data-metric="${field}"]`)!.value = value === null ? '—' : `${fmt(value*100,1)}%`;
+        }
+      };
+      input.addEventListener('input',run);
+      run();
+    });
+  });
+</script>

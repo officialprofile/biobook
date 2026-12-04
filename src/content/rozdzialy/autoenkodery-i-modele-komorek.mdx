@@ -3,6 +3,8 @@ lead: "Autoenkoder uczy się odtwarzać wejściowy profil z krótszego opisu. W 
 math: true
 ---
 import AutoencoderFlow from '../../components/fig/AutoencoderFlow.astro';
+import VaeDistribution from '../../components/widget/VaeDistribution.astro';
+import CountReconstruction from '../../components/fig/CountReconstruction.astro';
 
 ## Rekonstrukcja jako zadanie uczenia
 
@@ -32,6 +34,12 @@ $$
 
 Pierwsza część wymaga, by dekoder przypisywał obserwowanemu profilowi wysokie prawdopodobieństwo. Średnią liczy się po wartościach $z$ z rozkładu enkodera. Druga część, <T id="dywergencja-kl">dywergencja KL</T>, ogranicza odejście tego rozkładu od przyjętego $p(z)$. Parametry $\phi$ należą do enkodera, a $\theta$ do modelu obserwacji. Rozkład z enkodera daje modelowy opis niepewności reprezentacji; jego szerokość nie obejmuje automatycznie wszystkich błędów doświadczenia ani błędnych założeń modelu.
 
+Poniższy przykład pokazuje jedną zmienną $z$. Rozkład $p(z)$ jest normalny o średniej 0 i odchyleniu standardowym 1, a suwaki zmieniają średnią $\mu$ i odchylenie $\sigma$ rozkładu $q(z\mid x)$. Krzywe są obliczone z gęstości rozkładu normalnego. Wyświetlana dywergencja wynosi dokładnie $D_{\mathrm{KL}}=\tfrac12(\mu^2+\sigma^2-1-\ln\sigma^2)$. Wartości ustawień są przykładowe; nie pochodzą z enkodera wytrenowanego na komórkach.
+
+<VaeDistribution />
+
+Przesuń średnią, a potem zmień szerokość rozkładu. KL wynosi zero przy $\mu=0$ i $\sigma=1$, gdy oba rozkłady są identyczne; rośnie zarówno po nadmiernym zwężeniu, jak i poszerzeniu $q$. Wykres pokazuje gęstość, nie prawdopodobieństwo pojedynczego punktu: pole pod każdą pełną krzywą wynosi 1. Ten rachunek izoluje składnik KL. Nie przedstawia rekonstrukcji ani uczenia całego VAE, więc samo zmniejszanie widocznej liczby nie wybiera najlepszej reprezentacji danych.
+
 W zwykłym autoenkoderze dekoder może zwracać pojedynczy wektor. W VAE zwraca parametry rozkładu obserwacji. Dla obrazu i dla zliczeń RNA potrzebne są inne założenia o tym rozkładzie. Dobry wynik rekonstrukcji jednego rodzaju danych nie gwarantuje dobrego modelu drugiego.
 
 ## scVI modeluje zliczenia RNA
@@ -54,6 +62,12 @@ Do modelu zliczeń podaje się nieujemne, nieprzekształcone zliczenia po kontro
 ## Wygładzona ekspresja i zera
 
 Dekoder może przypisywać dodatnią średnią genu także komórce z obserwowanym zerem. Rozważmy wymyślony przykład: wejściowe zliczenie genu wynosi 0, a średnia rozkładu przewidywanego przez model 2,4. Ta liczba powstała z parametrów modelu i informacji o podobnych profilach. Nie oznacza, że w komórce przed eksperymentem znajdowały się dokładnie dwie albo trzy cząsteczki.
+
+<Figure caption="Zliczenia i oczekiwane wartości rekonstrukcji. Wszystkie liczby są wymyślone.">
+  <CountReconstruction />
+</Figure>
+
+Kolory obu macierzy mają tę samą skalę. Ramka wyróżnia komórkę K1 i gen G1: obserwowane 0 oraz umowną średnią 2,4. G1–G4 i K1–K3 są etykietami przykładu. Prawa macierz pokazuje, jak może wyglądać wynik modelu zliczeń; nie jest rezultatem uruchomienia scVI ani tabelą odzyskanych cząsteczek.
 
 Wynik dekodera może być użyteczny do porównywania przewidywanych profili, ale trzeba zachować obok oryginalną macierz oraz opis skali wyjścia. W scVI można uzyskać zarówno względne częstości, jak i wartości przeskalowane do ustalonej wielkości biblioteki. Nie wolno traktować ich zamiennie w kolejnych obliczeniach. Zaokrąglenie takich wartości do liczb całkowitych nie przywraca oryginalnego pomiaru.
 

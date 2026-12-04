@@ -1,0 +1,33 @@
+---
+// Four illustrative noise levels of the same twelve points, not RFdiffusion
+// output and not a trajectory of physical protein folding.
+import { Pen } from '../../lib/uklady';
+import { ellipse, roundRect, spline, type Pt } from '../../lib/sketch';
+const p = new Pen('diffusion-steps');
+const title = 'Schemat zmniejszania zaburzenia geometrii i osobnego doboru sekwencji przez ProteinMPNN';
+const target: Pt[] = [[-42, -2], [-35, -22], [-13, -28], [0, -9], [-18, 4], [-28, 23], [-2, 28], [25, 15], [15, -4], [29, -24], [43, -8], [40, 20]];
+const noise: Pt[] = [[-9, 29], [29, 11], [-20, 8], [31, -15], [-20, -32], [26, 13], [-25, -19], [27, 22], [-31, 26], [-16, -24], [17, 15], [-20, -21]];
+const levels = [1, 0.65, 0.3, 0];
+const labels = ['duże zaburzenie', 'mniejsze', 'mniejsze', 'szkielet'];
+const colors = ['var(--slate)', 'var(--plum)', 'var(--teal)', 'var(--denim)'];
+levels.forEach((level, i) => {
+  const cx = 80 + i * 170;
+  const pts: Pt[] = target.map(([x, y], k) => [cx + x + level * noise[k][0], 85 + y + level * noise[k][1]]);
+  p.line(spline(pts, false, 8), 2.3, colors[i], 0.45, 1);
+  pts.forEach(([x, y]) => p.shape(ellipse(x, y, 2.7, 2.7, { n: 9 }), colors[i], 0.8, 'var(--ink-2)', 0.1));
+  p.text(cx, 24, `${i + 1}`, 'lbl-b', 'middle', 'font-size="17"');
+  p.text(cx, 150, labels[i], 'lbl', 'middle', 'font-size="14"');
+  if (i < 3) p.arrow([[cx + 78, 84], [cx + 94, 84]], 1.7, 'var(--ink-3)', 6);
+});
+p.arrow([[590, 167], [590, 216], [448, 216]], 1.6);
+p.shape(roundRect(258, 190, 178, 52, 9), 'var(--sage)', 1.5);
+p.text(347, 221, 'ProteinMPNN', 'lbl-b', 'middle', 'font-size="17"');
+p.arrow([[246, 216], [206, 216]], 1.6);
+p.text(110, 204, 'sekwencja', 'lbl', 'middle', 'font-size="15"');
+p.text(110, 230, 'M K A …', 'mono', 'middle', 'font-size="18" fill="var(--ink)"');
+p.text(347, 271, 'osobny dobór aminokwasów do szkieletu', 'lbl-s', 'middle', 'font-size="13"');
+---
+<svg viewBox="0 0 680 292" role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={p.out()} />
+</svg>
