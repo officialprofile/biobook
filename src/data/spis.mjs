@@ -12,6 +12,7 @@ export const czesci = [
   { n: 'VII', tytul: 'Układy i tkanki w danych' },
   { n: 'VIII', tytul: 'Drobnoustroje i zanieczyszczenia' },
   { n: 'IX', tytul: 'Atlas pułapek' },
+  { n: 'X', tytul: 'AI i metody obliczeniowe w biologii' },
 ];
 
 export const rozdzialy = [
@@ -56,6 +57,12 @@ export const rozdzialy = [
   { czesc: 'VIII', slug: 'bakterie-i-wirusy', tytul: 'Bakterie i wirusy w danych' },
   { czesc: 'VIII', slug: 'zanieczyszczenia', tytul: 'Zanieczyszczenia laboratoryjne' },
   { czesc: 'IX', slug: 'atlas-pulapek', tytul: 'Atlas pułapek' },
+  { czesc: 'X', slug: 'reprezentacje-i-uczenie', tytul: 'Od danych biologicznych do modelu AI' },
+  { czesc: 'X', slug: 'autoenkodery-i-modele-komorek', tytul: 'Autoenkodery i modele komórek' },
+  { czesc: 'X', slug: 'uczenie-kontrastowe', tytul: 'Uczenie kontrastowe i łączenie pomiarów' },
+  { czesc: 'X', slug: 'modele-jezykowe-bialek', tytul: 'Modele językowe białek i ESM' },
+  { czesc: 'X', slug: 'struktura-i-projektowanie-bialek', tytul: 'Struktura i projektowanie białek' },
+  { czesc: 'X', slug: 'ocena-modeli-ai', tytul: 'Jak oceniać modele AI w biologii' },
 ].map((r, i) => ({ ...r, nr: i + 1 }));
 
 export const dodatki = [

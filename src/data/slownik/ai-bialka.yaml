@@ -1,0 +1,77 @@
+transformer:
+  termin: "transformer"
+  ang: "transformer"
+  krotko: "Architektura sieci, w której mechanizm uwagi łączy informacje z różnych pozycji wejścia. Kolejne warstwy przekształcają reprezentacje tokenów, uwzględniając ich kontekst."
+  zobacz: [mechanizm-uwagi, token]
+
+mechanizm-uwagi:
+  termin: "mechanizm uwagi"
+  ang: "attention mechanism"
+  krotko: "Operacja obliczająca ważoną sumę reprezentacji innych pozycji. Wagi zależą od danych i parametrów modelu; sama wysoka waga nie dowodzi biologicznego oddziaływania ani przyczynowości."
+  zobacz: [transformer, embedding]
+
+maskowany-model-jezykowy:
+  termin: "maskowany model językowy"
+  ang: "masked language model"
+  krotko: "Model uczony przewidywania ukrytych tokenów z dostępnego kontekstu. W modelu białkowym ukrytym tokenem może być aminokwas w określonym miejscu sekwencji."
+  zobacz: [token, uczenie-samonadzorowane]
+
+model-jezykowy-bialek:
+  termin: "model językowy białek"
+  ang: "protein language model, pLM"
+  krotko: "Model uczony statystycznych zależności w sekwencjach białek, np. przez przewidywanie ukrytych aminokwasów. Jego reprezentacje mogą służyć dalszym zadaniom, takim jak ocena wariantów lub przewidywanie struktury."
+  zobacz: [maskowany-model-jezykowy, embedding]
+
+pooling:
+  termin: "pooling"
+  ang: "pooling"
+  krotko: "Agregacja wielu wektorów w jeden, np. uśrednienie reprezentacji wszystkich aminokwasów białka. Pozwala uzyskać stały wymiar opisu, lecz usuwa część informacji o poszczególnych pozycjach."
+  zobacz: [embedding]
+
+zero-shot:
+  termin: "zero-shot"
+  ang: "zero-shot prediction"
+  krotko: "Użycie wcześniej wyuczonego modelu do zadania bez uczenia na etykietach tego zadania. Nie oznacza braku wcześniejszego treningu ani gwarancji, że dane testowe nie występowały w danych treningowych."
+  zobacz: [uczenie-samonadzorowane, przeciek-danych]
+
+msa:
+  termin: "wielokrotne dopasowanie sekwencji"
+  ang: "multiple sequence alignment, MSA"
+  krotko: "Ułożenie wielu sekwencji w kolumny odpowiadających sobie pozycji, z lukami tam, gdzie potrzeba. Pozwala badać zachowanie aminokwasów i współzmienność pozycji w spokrewnionych białkach."
+  zobacz: [aminokwas]
+
+plddt:
+  termin: "pLDDT"
+  ang: "predicted local distance difference test"
+  krotko: "Przewidywana jakość lokalnej geometrii modelu struktury, zwykle na skali 0–100. AlphaFold 2 podaje ją dla reszt aminokwasowych; wysoki wynik nie rozstrzyga o wzajemnym położeniu domen ani o funkcji białka."
+  zobacz: [pae, domena-bialkowa]
+
+pae:
+  termin: "PAE"
+  ang: "predicted aligned error"
+  krotko: "Przewidywany błąd położenia jednej części struktury po dopasowaniu modelu do rzeczywistej struktury na innej części. Macierz PAE pomaga ocenić pewność wzajemnego ustawienia domen lub łańcuchów; mniejszy błąd oznacza większą pewność."
+  zobacz: [plddt, domena-bialkowa]
+
+inverse-folding:
+  termin: "projektowanie sekwencji do struktury"
+  ang: "inverse folding"
+  krotko: "Zadanie znalezienia sekwencji aminokwasów zgodnej z zadanym szkieletem przestrzennym białka. Wiele sekwencji może pasować do podobnego szkieletu; zgodność obliczeniowa wymaga sprawdzenia doświadczalnego."
+  zobacz: [zwijanie-bialka, model-jezykowy-bialek]
+
+model-dyfuzyjny:
+  termin: "model dyfuzyjny"
+  ang: "diffusion model"
+  krotko: "Model generatywny uczony odwracania procesu dodawania szumu. Podczas generowania kolejne kroki odszumiania tworzą próbkę, np. szkielet białka; kroki te nie są trajektorią fizycznego zwijania białka."
+  zobacz: [inverse-folding]
+
+domena-bialkowa:
+  termin: "domena białkowa"
+  ang: "protein domain"
+  krotko: "Wyróżniona część białka o charakterystycznej budowie i często odrębnej funkcji. Białko może zawierać kilka domen połączonych ruchomymi odcinkami."
+  zobacz: [bialko, pae]
+
+nieuporzadkowanie-bialka:
+  termin: "nieuporządkowanie białka"
+  ang: "intrinsic protein disorder"
+  krotko: "Stan, w którym całe białko lub jego fragment nie przyjmuje jednego trwałego kształtu w danych warunkach. Taki fragment może pełnić funkcję i porządkować się po związaniu partnera."
+  zobacz: [bialko, plddt]

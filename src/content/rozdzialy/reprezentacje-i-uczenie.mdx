@@ -1,0 +1,96 @@
+---
+lead: "Model może dostać sekwencję białka, zliczenia RNA albo fragment obrazu. Sposób zapisania wejścia i zadanie uczenia określają, jakie zależności model ma szansę wykorzystać. Ten sam wektor może pomagać rozpoznawać typ komórki i jednocześnie przechowywać informację o laboratorium."
+math: true
+---
+import RepresentationFlow from '../../components/fig/RepresentationFlow.astro';
+
+Dwie komórki mają podobne profile RNA. Mogą należeć do tego samego typu, reagować na ten sam sygnał albo pochodzić z tej samej partii przygotowania. Algorytm szukający podobieństw nie dostaje automatycznie informacji, która z tych przyczyn nas interesuje. Trzeba określić zadanie, przygotować odpowiednie dane i sprawdzić wynik na przykładach odpowiadających przyszłemu zastosowaniu.
+
+W tej części książki AI oznacza modele uczone na danych biologicznych: reprezentacje komórek, sekwencji i obrazów, przewidywanie właściwości oraz generowanie kandydatów do dalszego badania. Jedno zadanie może wymagać etykiet z doświadczenia, inne zasłonięcia części znanego wejścia. Rozmiar sieci i liczba przykładów nie zastępują określenia, co ma być wynikiem.
+
+## Co jest jednym przykładem
+
+| Dane wejściowe | Jedna obserwacja | Przykładowy wynik | Co trzeba zachować obok danych |
+| --- | --- | --- | --- |
+| Sekwencja białka | Łańcuch aminokwasów | Aktywność zmierzona w określonym doświadczeniu | Identyfikator sekwencji, warunki pomiaru, pokrewieństwo z innymi białkami |
+| Sekwencja DNA | Odcinek genomu | Sygnał określonego pomiaru regulacji | Genom, współrzędne, nić, tkanka i metoda pomiaru |
+| Zliczenia RNA | Komórka | Typ komórki lub reprezentacja jej stanu | Dawca, próbka, partia, identyfikatory genów |
+| Obraz tkanki | Wycinek obrazu | Typ tkanki albo granice komórek | Preparat, dawca, powiększenie, rozmiar piksela |
+
+Przykład w tabeli nie zawsze jest niezależną obserwacją biologiczną. Tysiące komórek jednego dawcy współdzielą jego cechy, a sąsiednie fragmenty obrazu pochodzą z tego samego preparatu. To rozróżnienie wróci przy podziale na trening i test (<Ch slug="ocena-modeli-ai">rozdział</Ch>).
+
+W danych sekwencyjnych <T id="token">token</T> jest jednostką wejścia modelu: może odpowiadać aminokwasowi, pojedynczej zasadzie albo kilku zasadom. Dla modelu ekspresji genów token może identyfikować gen, a dodatkowa liczba jego ekspresję. Kolejność genów w takim zapisie nie musi oznaczać ich kolejności na chromosomie. Zasady przygotowania wejścia należą do konkretnego modelu.
+
+## Od cech do wyuczonej reprezentacji
+
+Prosty model może używać ręcznie dobranych cech, np. długości białka i udziału poszczególnych aminokwasów. Taki opis pomija kolejność reszt. Dwie różne sekwencje mogą mieć identyczny skład, choć ich właściwości się różnią.
+
+<T id="siec-neuronowa">Sieć neuronowa</T> składa się z kolejnych przekształceń liczb. W typowej warstwie model mnoży wejście przez macierz wag, dodaje przesunięcie i stosuje funkcję nieliniową. Uczenie zmienia te parametry tak, aby zmniejszyć zadany błąd. Wiele warstw pozwala składać proste przekształcenia w bardziej złożoną zależność. Samo nazwanie warstwy „neuronem” nie oznacza, że model odtwarza pracę komórki nerwowej.
+
+<T id="enkoder">Enkoder</T> przekształca wejście $x$ w reprezentację $z=f_\theta(x)$, gdzie $\theta$ oznacza jego wyuczone parametry. Taki wektor często nazywa się <T id="embedding">embeddingiem</T>. Kolejna część modelu może przewidywać z niego etykietę lub wartość liczbową. Reprezentację można również wykorzystać do wyszukiwania podobnych obiektów. Uczenie reprezentacji opisują Bengio i współpracownicy (2013).
+
+<Figure caption="Enkoder i predykcja typu komórki. Schemat bez danych pomiarowych.">
+  <RepresentationFlow />
+</Figure>
+
+Na schemacie wejściem jest wektor zliczeń RNA. Enkoder tworzy krótszy wektor, a część odpowiedzialna za klasyfikację przypisuje prawdopodobieństwa typom komórek. Są to osobne etapy obliczeń. Enkoder można uczyć razem z klasyfikatorem albo przygotować wcześniej, używając innego zadania. W drugim przypadku trzeba sprawdzić, czy utrwalił cechy przydatne do klasyfikacji.
+
+<T id="pca">PCA</T>, znane z <Ch slug="scrna-seq">rozdziału</Ch>, także daje reprezentację o mniejszej liczbie wymiarów. Jego osie zachowują możliwie dużo wariancji przy założeniu liniowego przekształcenia. Sieć może realizować przekształcenia nieliniowe i uczyć się według innego kryterium. Lepsze dopasowanie na treningu trzeba jednak oddzielić od lepszego działania na nowych próbkach.
+
+## Skąd bierze się sygnał uczenia
+
+<T id="funkcja-straty">Funkcja straty</T> określa, za co model jest karany. Podczas uczenia program oblicza, jak zmiana parametrów wpłynęłaby na tę stratę, i aktualizuje je. Dla tego samego wejścia różne cele mogą dawać różne reprezentacje.
+
+W <T id="uczenie-nadzorowane">uczeniu nadzorowanym</T> wejściu towarzyszy zadany wynik: typ komórki, granica obiektu w obrazie albo pomiar aktywności białka. Etykieta również ma pochodzenie. Typ komórki może wynikać z oceny eksperta, sortowania lub wcześniejszego algorytmu. Model uczony na etykietach innego programu może dobrze odtwarzać jego reguły i błędy.
+
+W <T id="uczenie-samonadzorowane">uczeniu samonadzorowanym</T> cel tworzy się z danych. Po zasłonięciu aminokwasu w znanej sekwencji model ma przewidzieć ukrytą literę. Nie potrzeba osobnego pomiaru funkcji białka dla każdej sekwencji. Wykorzystanie modelu do przewidywania funkcji będzie późniejszym zadaniem, wymagającym własnej oceny.
+
+| Cel uczenia | Co porównuje funkcja straty | Co można potem wykorzystać |
+| --- | --- | --- |
+| Przewidywanie etykiety | Predykcję i dostarczoną etykietę | Klasyfikator oraz jego reprezentację |
+| Rekonstrukcja | Odtworzone dane lub ich rozkład i obserwację | Reprezentację ukrytą, model zmienności danych |
+| Uzupełnianie maski | Przewidywaną i rzeczywistą zawartość zasłoniętych pozycji | Reprezentacje zależne od kontekstu |
+| Uczenie kontrastowe | Dopasowanie wskazanych par względem innych kandydatów | Reprezentacje do porównywania i wyszukiwania |
+
+<T id="autoenkoder">Autoenkodery</T> rozwija <Ch slug="autoenkodery-i-modele-komorek">rozdział</Ch>, a <T id="uczenie-kontrastowe">uczenie kontrastowe</T> i znaczenie par <Ch slug="uczenie-kontrastowe">rozdział</Ch>. Model może łączyć kilka funkcji straty. Nazwa architektury nie wystarcza wtedy do ustalenia, czego faktycznie uczono.
+
+## Co znaczy podobieństwo embeddingów
+
+Rozważmy trzy wymyślone wektory: $a=(1,0)$, $b=(0{,}8,0{,}6)$ oraz $c=(0,1)$. Wszystkie mają długość 1. Ich podobieństwo kosinusowe, czyli iloczyn skalarny po podzieleniu przez długości wektorów, wynosi odpowiednio $0{,}8$ dla $a,b$ oraz $0$ dla $a,c$. W tej reprezentacji $a$ jest więc bliższe $b$ niż $c$. Liczby służą wyłącznie pokazaniu rachunku.
+
+Biologiczna interpretacja takiej bliskości zależy od danych i celu uczenia. Sąsiedztwo może odzwierciedlać rodzinę białek, typ komórki, wspólny fragment sekwencji lub <T id="efekt-partii">efekt partii</T>. Trzeba sprawdzić, czy odpowiada pytaniu, dla którego używamy wektorów.
+
+Pojedyncza współrzędna embeddingu nie musi mieć nazwy biologicznej. Obrót wszystkich wektorów zachowuje ich odległości, a zmienia wartości na poszczególnych osiach. Z tego powodu „wymiar 7” nie staje się automatycznie poziomem aktywności określonego szlaku. Również odrębne grupy na <T id="umap">UMAP</T> nie stanowią samodzielnego testu jakości modelu; dwuwymiarowy obraz jest dodatkowym przekształceniem reprezentacji.
+
+## Korzystanie z wcześniej nauczonego modelu
+
+Wstępne uczenie pozwala wykorzystać duży zbiór sekwencji lub komórek przed rozwiązaniem konkretnego zadania. <T id="model-fundacyjny">Model fundacyjny</T> przygotowuje się z myślą o wielu późniejszych zastosowaniach. Każde z nich wymaga jednak sprawdzenia zakresu danych i użyteczności reprezentacji.
+
+| Sposób użycia | Co jest uczone na danych nowego zadania |
+| --- | --- |
+| Zamrożony enkoder i wyszukiwanie podobieństw | Parametry enkodera pozostają stałe; wybór sposobu porównania może wymagać walidacji |
+| Zamrożony enkoder i nowy klasyfikator | Klasyfikator na gotowych embeddingach |
+| Dostrajanie | Część albo wszystkie parametry wcześniejszego modelu i ewentualny nowy klasyfikator |
+
+<T id="dostrajanie-modelu">Dostrajanie modelu</T> może przystosować reprezentację do nowego zadania, ale przy niewielu niezależnych przykładach zwiększa możliwość zapamiętania przypadkowych zależności. Zamrożone wagi ograniczają liczbę uczonych parametrów. Nie eliminują błędów danych ani przecieku wynikającego z użycia tych samych obiektów podczas wcześniejszego treningu.
+
+<T id="model-jezykowy-bialek">Modele językowe białek</T>, w tym ESM, wykorzystują sekwencje aminokwasów (<Ch slug="modele-jezykowe-bialek">rozdział</Ch>). Nucleotide Transformer uczy reprezentacji sekwencji DNA przez maskowanie; jego autorzy badali późniejsze dostrajanie do zadań genomowych (Dalla-Torre i in. 2025). Enformer przewiduje sygnały pomiarów ekspresji i regulacji z odcinka DNA i korzysta z danych eksperymentalnych jako celów uczenia (Avsec i in. 2021). Model sekwencji DNA i model macierzy RNA otrzymują inne informacje o komórce. Sama sekwencja nie podaje bieżącego stanu każdego pomiaru w dowolnej tkance.
+
+## Przygotowanie wejścia należy do modelu
+
+Model oczekuje określonej kolejności cech, sposobu normalizacji i słownika tokenów. Zamiana kolejności genów w macierzy bez odpowiedniej zmiany identyfikatorów przypisuje wartości do innych genów. Podanie danych po logarytmowaniu modelowi oczekującemu zliczeń zmienia znaczenie liczb. Sekwencja przekraczająca limit wejścia może zostać przycięta przez użyty kod; wynik dotyczy wtedy tylko zachowanego fragmentu.
+
+Zapisuj więc razem wersję wag, sposób przygotowania danych, listę cech i regułę tworzenia embeddingu. W tabeli wynikowej zachowaj identyfikator wejścia, tak aby każdą predykcję dało się połączyć z oryginalnym pomiarem. Dobór progu, klasyfikatora i parametrów porównania wykonuj na <T id="zbior-walidacyjny">zbiorze walidacyjnym</T>. Końcową procedurę ocenia się na odłożonym <T id="zbior-testowy">zbiorze testowym</T>, opisanym w <Ch slug="ocena-modeli-ai">rozdziale</Ch>.
+
+## Źródła
+
+<div class="sources">
+
+1. Bengio Y., Courville A., Vincent P. Representation Learning: A Review and New Perspectives. *IEEE Transactions on Pattern Analysis and Machine Intelligence* 35, 1798–1828 (2013). [doi:10.1109/TPAMI.2013.50](https://doi.org/10.1109/TPAMI.2013.50), [tekst autorów](https://arxiv.org/abs/1206.5538).
+2. Walsh I. i in. DOME: recommendations for supervised machine learning validation in biology. *Nature Methods* 18, 1122–1127 (2021). [doi:10.1038/s41592-021-01205-4](https://doi.org/10.1038/s41592-021-01205-4).
+3. Rives A. i in. Biological structure and function emerge from scaling unsupervised learning to 250 million protein sequences. *PNAS* 118, e2016239118 (2021). [doi:10.1073/pnas.2016239118](https://doi.org/10.1073/pnas.2016239118).
+4. Dalla-Torre H. i in. Nucleotide Transformer: building and evaluating robust foundation models for human genomics. *Nature Methods* 22, 287–297 (2025). [doi:10.1038/s41592-024-02523-z](https://doi.org/10.1038/s41592-024-02523-z).
+5. Avsec Ž. i in. Effective gene expression prediction from sequence by integrating long-range interactions. *Nature Methods* 18, 1196–1203 (2021). [doi:10.1038/s41592-021-01252-x](https://doi.org/10.1038/s41592-021-01252-x).
+6. scikit-learn. [Common pitfalls: przygotowanie danych i przeciek](https://scikit-learn.org/stable/common_pitfalls.html).
+
+</div>

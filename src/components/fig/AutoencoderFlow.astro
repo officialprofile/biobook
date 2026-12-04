@@ -1,0 +1,39 @@
+---
+// Schematic only: the drawn vector entries are symbols, not fitted model output.
+import { roundRect, circle, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+const pen = new Pen('autoencoder-flow');
+const layers = [
+  { x: 52, ys: [73, 99, 125, 151, 177], color: 'var(--teal)' },
+  { x: 340, ys: [99, 125, 151], color: 'var(--clay)' },
+  { x: 628, ys: [73, 99, 125, 151, 177], color: 'var(--teal)' },
+];
+for (const layer of layers) {
+  for (const y of layer.ys) pen.shape(circle(layer.x, y, 9), layer.color, 1.4, 0.4, 0.7);
+}
+const encode: Pt[] = [[128, 62], [264, 102], [264, 148], [128, 188], [128, 62]];
+const decode: Pt[] = [[416, 102], [552, 62], [552, 188], [416, 148], [416, 102]];
+pen.shape(encode, 'var(--oat)', 1.6, 0.6);
+pen.shape(decode, 'var(--oat)', 1.6, 0.6);
+for (const [a, b] of [[74, 116], [277, 319], [361, 403], [565, 607]]) {
+  pen.arrow([[a, 125], [b, 125]], 'var(--ink-2)', 1.5, 7);
+}
+pen.fill(roundRect(266, 205, 148, 32, 6), 'var(--paper-deep)', 1, 0.5, [0, 0]);
+pen.arrow([[54, 194], [54, 266], [626, 266], [626, 194]], 'var(--ink-3)', 1.2, 7);
+---
+<svg viewBox="0 0 680 306" role="img" aria-label="Enkoder zamienia wektor wejściowy w krótszą reprezentację z; dekoder rekonstruuje wejście. Funkcja straty porównuje wejście z rekonstrukcją.">
+  <title>Autoenkoder: wejście, reprezentacja i rekonstrukcja</title>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <text class="lbl-b" x="52" y="34" text-anchor="middle">wejście</text>
+  <text class="lbl" x="52" y="54" text-anchor="middle">x</text>
+  <text class="lbl-b" x="192" y="121" text-anchor="middle">enkoder</text>
+  <text class="lbl" x="192" y="143" text-anchor="middle">f(x)</text>
+  <text class="lbl-b" x="340" y="60" text-anchor="middle">z</text>
+  <text class="lbl-s" x="340" y="226" text-anchor="middle">wąskie gardło</text>
+  <text class="lbl-b" x="488" y="121" text-anchor="middle">dekoder</text>
+  <text class="lbl" x="488" y="143" text-anchor="middle">g(z)</text>
+  <text class="lbl-b" x="628" y="34" text-anchor="middle">wynik</text>
+  <text class="lbl" x="628" y="54" text-anchor="middle">x̂</text>
+  <text class="lbl-s" x="340" y="291" text-anchor="middle">funkcja straty porównuje x i x̂</text>
+</svg>

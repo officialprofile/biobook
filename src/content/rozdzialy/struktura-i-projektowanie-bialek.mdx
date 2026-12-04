@@ -1,0 +1,103 @@
+---
+lead: "Przewidywanie struktury zaczyna się od sekwencji, a projektowanie może zaczynać się od pożądanego kształtu. Współrzędne, ocena pewności i przewidywana funkcja odpowiadają na różne pytania. Trzeba je sprawdzać osobno."
+---
+import ProteinModelTasks from '../../components/fig/ProteinModelTasks.astro';
+
+Dwa modele mogą narysować podobny kształt <T id="bialko">białka</T> i jednocześnie dawać różne informacje o jego wiarygodności. Nawet pewny lokalnie model nie rozstrzyga, czy białko wiąże danego partnera, działa w określonych warunkach albo zmienia kształt podczas reakcji. Na początku analizy trzeba ustalić wynik, którego potrzebujemy: geometrię znanej sekwencji, wzajemne ułożenie składników kompleksu czy propozycję nowej sekwencji.
+
+## Sekwencja, struktura i funkcja
+
+Sekwencja podaje kolejność <T id="aminokwas">aminokwasów</T>. Struktura opisuje położenie atomów w określonym stanie. Funkcja wymaga dodatkowo kontekstu: partnerów, otoczenia i warunków pomiaru. Białko może mieć kilka <T id="domena-bialkowa">domen</T>, części o charakterystycznej budowie, połączonych ruchomymi fragmentami. Poprawne przewidzenie każdej domeny nie gwarantuje poprawnego ustawienia ich względem siebie.
+
+W <Ch slug="bialka">rozdziale</Ch> opisano <T id="zwijanie-bialka">zwijanie białka</T> i <T id="modyfikacja-potranslacyjna">modyfikacje potranslacyjne</T>. Dla modelu obliczeniowego trzeba osobno ustalić, czy wejście uwzględnia takie modyfikacje, inne łańcuchy i <T id="ligand">ligandy</T>, czyli wiązane cząsteczki. Pominięcie składnika może zmienić zadanie. Struktura samego łańcucha oraz struktura jego kompleksu nie muszą przedstawiać tego samego stanu.
+
+## AlphaFold 2 i ESMFold korzystają z innych wejść
+
+AlphaFold 2, opisany przez Jumpera i współpracowników (2021), łączy informacje o sekwencji z <T id="msa">wielokrotnym dopasowaniem sekwencji</T>, ang. MSA, oraz może korzystać ze szablonów strukturalnych. MSA układa spokrewnione sekwencje w kolumny odpowiadających sobie pozycji. Pokazuje, które aminokwasy są zachowane i jak pozycje zmieniają się wspólnie. Takie zależności dostarczają wskazówek o ograniczeniach strukturalnych. Liczba i różnorodność znalezionych sekwencji zależą od białka i przeszukiwanych baz.
+
+ESMFold z pracy Lina i współpracowników (2023) korzysta z reprezentacji <T id="model-jezykowy-bialek">modelu językowego białek</T> ESM-2 i modułu przewidującego strukturę. Dla nowej sekwencji nie wymaga tworzenia MSA. Koszt wyszukania podobnych sekwencji znika z tego etapu, ale model nadal opiera się na informacjach przyswojonych podczas wcześniejszego treningu. Brak wejściowego MSA nie jest dowodem niezależności od pokrewieństwa z białkami treningowymi.
+
+| Pytanie | AlphaFold 2 | ESMFold z 2023 roku |
+| --- | --- | --- |
+| Skąd pochodzi informacja o rodzinie białka? | Z wyszukanych dopasowań oraz wcześniejszego uczenia | Z reprezentacji modelu wyuczonego na sekwencjach |
+| Czy dla nowego białka tworzy się MSA? | Zwykle tak, w standardowym przebiegu | Nie jest wymagane |
+| Co trzeba zachować obok wyniku? | Sekwencję, MSA, szablony, wersje baz i ustawienia | Sekwencję, wersję wag i ustawienia |
+| Co sprawdza się w wyniku? | Geometrię i miary pewności | Geometrię i miary pewności |
+
+Prędkość i trafność porównuje się dla tego samego zadania oraz podobnych zasobów obliczeniowych. Zysk czasu przy ograniczeniu wyszukiwania sekwencji nie oznacza poprawy dokładności dla każdego białka. Przy porównywaniu wyników sprawdź też, czy oba przebiegi otrzymały tę samą sekwencję i tak samo potraktowały jej długość.
+
+## pLDDT opisuje pewność lokalną
+
+<T id="plddt">pLDDT</T> jest przewidywaną jakością lokalnej geometrii. W AlphaFold 2 wartość jest przypisana do reszty aminokwasowej i ma skalę 0–100. Wynik 90 nie oznacza 90-procentowego prawdopodobieństwa, że całe białko jest poprawne. Oficjalna dokumentacja AlphaFold Database podaje orientacyjne przedziały:
+
+| pLDDT | Interpretacja dla lokalnego fragmentu modelu AF2 |
+| --- | --- |
+| Powyżej 90 | Bardzo wysoka przewidywana jakość |
+| 70–90 | Zwykle dobrze przewidziany szkielet |
+| 50–70 | Niska pewność |
+| Poniżej 50 | Współrzędne wymagają szczególnej ostrożności; fragment może być nieuporządkowany |
+
+To wskazówki do interpretacji, nie ostre granice między prawdą i błędem. W plikach PDB z AlphaFold Database pLDDT bywa zapisane w polu `B-factor`. Fizyczny parametr o tej nazwie w strukturze eksperymentalnej ma inne znaczenie; odczytujący program musi znać pochodzenie pliku ([dokumentacja AlphaFold Database](https://alphafold.ebi.ac.uk/faq)).
+
+<T id="nieuporzadkowanie-bialka">Nieuporządkowane fragmenty białek</T> nie przyjmują jednego trwałego kształtu w danych warunkach. Mogą nadal pełnić funkcję, a po związaniu partnera przyjąć bardziej określoną strukturę. Niskie pLDDT może wskazywać taki fragment, ale również brak informacji wystarczającej do trafnej predykcji. Sama niska ocena nie dowodzi braku funkcji ani nie uzasadnia usunięcia fragmentu z dalszego badania (Tunyasuvunakool i in. 2021).
+
+Średnia po całym łańcuchu ukrywa lokalne problemy. W wymyślonym przykładzie dwie domeny po 100 aminokwasów mają wszędzie pLDDT 95, a łącznik długości 20 aminokwasów ma 40. Średnia wynosi 90, choć geometria łącznika pozostaje niepewna. To rachunek poglądowy, bez rzeczywistej predykcji.
+
+## PAE ocenia wzajemne ustawienie części
+
+<T id="pae">PAE</T>, ang. *predicted aligned error*, jest macierzą przewidywanego błędu położenia. Każde pole szacuje błąd jednej pozycji, jaki pozostałby po dopasowaniu modelu do prawdziwej struktury w układzie związanym z inną pozycją. Sieć przewiduje ten błąd bez dostępu do rzeczywistej struktury badanego białka. Wartości podaje się w angstremach, Å; 1 Å = 0,1 nm. Niskie PAE oznacza większą pewność wzajemnego ustawienia. Sposób przypisania pozycji do osi trzeba odczytać z opisu wykresu.
+
+Jeżeli PAE jest małe wewnątrz domeny A i wewnątrz domeny B, lecz duże między nimi, model może dobrze opisywać obie domeny i słabo określać ich wzajemną orientację. Obrót jednej domeny względem drugiej zmieni kształt całego białka, nie naruszając lokalnej geometrii domen. PAE uzupełnia więc lokalny wynik pLDDT ([EMBL-EBI, interpretacja PAE](https://www.ebi.ac.uk/training/online/courses/alphafold/inputs-and-outputs/evaluating-alphafolds-predicted-structures-using-confidence-scores/pae-a-measure-of-global-confidence-in-alphafold-predictions/)).
+
+Przy kompleksie obejrzyj również obszary macierzy łączące różne łańcuchy. Pewna struktura każdego łańcucha osobno nie wystarcza do ustalenia ich kontaktu. Niskie przewidywane błędy są oceną modelu; pomiar wiązania odpowiada na dodatkowe pytanie o rzeczywiste oddziaływanie w danych warunkach.
+
+## Kompleksy i AlphaFold 3
+
+AlphaFold 3 z pracy Abramsona i współpracowników (2024) rozszerza przewidywanie na układy zawierające białka, DNA, RNA, ligandy, jony i określone modyfikacje. Wykorzystuje moduł dyfuzyjny do tworzenia współrzędnych atomów. Trzeba dostarczyć właściwy skład układu, w tym liczbę kopii składników. Inny skład wejścia jest inną hipotezą strukturalną.
+
+Wyniki AF3 obejmują m.in. pLDDT dla atomów i PAE dla par tokenów. Nie należy zakładać, że każda tablica ma jeden element na aminokwas: sposób tokenizacji zależy od składnika. Oficjalny opis plików wyjściowych podaje mapowanie indeksów na atomy, tokeny i łańcuchy ([dokumentacja AF3](https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md)).
+
+Geometria kompleksu nie daje automatycznie stałej powinowactwa ani informacji, jak często kompleks powstaje w komórce. Predykcja przedstawia proponowany stan, bez pełnego opisu ruchu cząsteczek i populacji różnych stanów. Przy ocenie biologicznej potrzebne są informacje o warunkach pomiaru i dostępności partnerów.
+
+## Od struktury do sekwencji
+
+<T id="inverse-folding">Projektowanie sekwencji do struktury</T>, ang. *inverse folding*, zaczyna się od zadanego szkieletu białka. Model szuka sekwencji aminokwasów zgodnych z tą geometrią. To zadanie może mieć wiele rozwiązań: podobny kształt mogą przyjmować różne sekwencje.
+
+ProteinMPNN uczy się zależności między geometrią szkieletu a aminokwasami w jego otoczeniu. Pozwala generować sekwencje, zachowując wskazane pozycje albo powiązania między łańcuchami. Badania Dauparasa i współpracowników (2022) obejmowały również doświadczalne sprawdzanie wybranych projektów. Sama ocena sekwencji przez model mówi o jej zgodności z wyuczonym rozkładem warunkowanym strukturą; nie jest pomiarem rozpuszczalności ani funkcji każdego nowego projektu.
+
+<Figure caption="Trzy zadania modelowania białek. Schemat bez danych pomiarowych.">
+  <ProteinModelTasks />
+</Figure>
+
+<T id="model-dyfuzyjny">Model dyfuzyjny</T> uczy się odwracać proces dodawania szumu. RFdiffusion z pracy Watsona i współpracowników (2023) stosuje tę zasadę do geometrii szkieletu białka. Przy generowaniu zaczyna od zaszumionego układu i stopniowo tworzy strukturę, opcjonalnie zgodną z narzuconymi warunkami geometrycznymi. Kolejne kroki algorytmu nie przedstawiają fizycznego przebiegu zwijania białka.
+
+Do otrzymanego szkieletu można następnie zaproponować sekwencje przez ProteinMPNN i przewidzieć ich struktury innym modelem. Oryginalny RFdiffusion zapisuje generowane pozycje w pliku strukturalnym jako glicyny. Jest to zapis pomocniczy: dobór sekwencji do wygenerowanego szkieletu stanowi osobny etap ([dokumentacja RFdiffusion](https://github.com/RosettaCommons/RFdiffusion)). ESM3 oferuje inny sposób łączenia generowania sekwencji i danych strukturalnych, opisany w <Ch slug="modele-jezykowe-bialek">rozdziale</Ch> o modelach językowych.
+
+## Jak ocenić projekt obliczeniowy
+
+Przebieg analizy powinien pozostawiać osobny wynik każdego etapu:
+
+1. Zapisz warunki projektu: geometrię, zachowywane fragmenty, długość i skład układu.
+2. Zachowaj wszystkie wygenerowane szkielety i sekwencje wraz z wersjami modeli oraz ustawieniami losowania.
+3. Przewidź struktury kandydatów i porównaj je z zamierzoną geometrią, osobno oglądając regiony o niskiej pewności.
+4. Oceń różnorodność kandydatów. Wiele prawie identycznych sekwencji daje mniej niezależnych hipotez niż różne rozwiązania.
+5. Zapisz kryteria wyboru oraz liczby kandydatów przechodzących kolejne filtry. Doświadczalnie sprawdź właściwość, która była celem projektu.
+
+Zgodność generatora i predyktora jest użytecznym filtrem, ale oba modele mogą dzielić dane treningowe lub podobne błędy. Wielokrotne wybieranie projektów pod jedną punktację może prowadzić do dopasowania do jej słabych stron. Pomocne są różne sposoby oceny: kontrola geometrii, odległość od znanych sekwencji, porównanie niezależnych modeli oraz pomiar doświadczalny. Zasady oceny modeli rozwija <Ch slug="ocena-modeli-ai">rozdział</Ch>.
+
+W raporcie rozdziel wynik obliczeniowy od potwierdzenia, że otrzymane białko istnieje w oczekiwanej postaci i wykazuje mierzoną funkcję. Zachowaj też projekty odrzucone oraz nieudane pomiary: bez mianownika liczba udanych przykładów nie pozwala obliczyć skuteczności całej procedury.
+
+## Źródła
+
+<div class="sources">
+
+1. Jumper J. i in. Highly accurate protein structure prediction with AlphaFold. *Nature* 596, 583–589 (2021). [doi:10.1038/s41586-021-03819-2](https://doi.org/10.1038/s41586-021-03819-2).
+2. Lin Z. i in. Model ESMFold i reprezentacje ESM-2. *Science* 379, 1123–1130 (2023). [doi:10.1126/science.ade2574](https://doi.org/10.1126/science.ade2574).
+3. AlphaFold Database. [Pewność predykcji, pLDDT i pliki strukturalne](https://alphafold.ebi.ac.uk/faq). EMBL-EBI. [PAE i wzajemne ustawienie domen](https://www.ebi.ac.uk/training/online/courses/alphafold/inputs-and-outputs/evaluating-alphafolds-predicted-structures-using-confidence-scores/pae-a-measure-of-global-confidence-in-alphafold-predictions/).
+4. Tunyasuvunakool K. i in. Highly accurate protein structure prediction for the human proteome. *Nature* 596, 590–596 (2021). [doi:10.1038/s41586-021-03828-1](https://doi.org/10.1038/s41586-021-03828-1).
+5. Abramson J. i in. Accurate structure prediction of biomolecular interactions with AlphaFold 3. *Nature* 630, 493–500 (2024). [doi:10.1038/s41586-024-07487-w](https://doi.org/10.1038/s41586-024-07487-w). [Opis plików wynikowych AF3](https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md).
+6. Dauparas J. i in. Robust deep learning-based protein sequence design using ProteinMPNN. *Science* 378, 49–56 (2022). [doi:10.1126/science.add2187](https://doi.org/10.1126/science.add2187), [kod autorów](https://github.com/dauparas/ProteinMPNN).
+7. Watson J. L. i in. De novo design of protein structure and function with RFdiffusion. *Nature* 620, 1089–1100 (2023). [doi:10.1038/s41586-023-06415-8](https://doi.org/10.1038/s41586-023-06415-8), [opis etapów obliczeniowych](https://github.com/RosettaCommons/RFdiffusion).
+8. Hayes T. i in. Generowanie sekwencji i struktury przez ESM3. *Science* 387, 850–858 (2025). [doi:10.1126/science.ads0018](https://doi.org/10.1126/science.ads0018).
+
+</div>

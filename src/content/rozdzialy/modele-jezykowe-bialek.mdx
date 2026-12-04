@@ -1,0 +1,99 @@
+---
+lead: "Model językowy białek uczy się przewidywać aminokwasy na podstawie ich otoczenia w sekwencji. Powstałe reprezentacje można wykorzystać do porównywania białek, oceny wariantów i przewidywania struktury, ale każde z tych zadań wymaga innego odczytania wyniku."
+math: true
+---
+
+Zamiana jednej litery w sekwencji może zmienić działanie <T id="bialko">białka</T>, choć reszta łańcucha pozostaje identyczna. Do oceny tej zmiany przydaje się informacja o tym, jakie <T id="aminokwas">aminokwasy</T> zwykle występują w podobnym otoczeniu. <T id="model-jezykowy-bialek">Model językowy białek</T>, ang. *protein language model* lub pLM, uczy się takich zależności z dużych zbiorów sekwencji. Zasada uczenia przypomina uzupełnianie brakujących znaków; biologiczne znaczenie wyniku trzeba sprawdzić w zadaniu, do którego model ma być użyty.
+
+## Aminokwas jako token
+
+W modelach ESM-1b i ESM-2 podstawowy <T id="token">token</T> odpowiada zwykle jednemu aminokwasowi. Dochodzą do niego tokeny techniczne, np. początku i końca sekwencji, maski oraz dopełnienia długości. Litera `A` oznacza alaninę w sekwencji białka; w tym zastosowaniu nie jest adeniną w DNA. Tokenizer i alfabet muszą pochodzić od wybranego modelu (Rives i in. 2021; dokumentacja ESM).
+
+<T id="maskowany-model-jezykowy">Maskowany model językowy</T> dostaje sekwencję z ukrytą częścią tokenów i przewiduje brakujące tokeny na podstawie pozostałych. To <T id="uczenie-samonadzorowane">uczenie samonadzorowane</T>: odpowiedzi pochodzą z sekwencji wejściowej, bez ręcznego przypisywania funkcji każdemu białku. Przykładowy, wymyślony fragment można zapisać tak:
+
+```text
+wejście: M K <mask> G S V
+cel:           A
+```
+
+To schemat zadania, bez wyniku uruchomienia ESM. Podczas treningu model porównuje przewidywany rozkład aminokwasów z ukrytą literą. Sekwencje naturalnych białek zawierają ślady ograniczeń związanych z budową, działaniem i ewolucją. Dlatego reprezentacje wyuczone na takim zadaniu mogą pomagać w przewidywaniu cech biologicznych, choć sam cel treningowy nie mierzy tych cech bezpośrednio (Rives i in. 2021).
+
+## Co robi transformer
+
+<T id="transformer">Transformer</T> przetwarza reprezentacje tokenów w kolejnych warstwach. Jego <T id="mechanizm-uwagi">mechanizm uwagi</T> oblicza, jak połączyć informacje z różnych pozycji. Aminokwas na początku sekwencji może dzięki temu korzystać z informacji o odcinku położonym daleko w zapisie. W białku odległe pozycje sekwencji mogą znajdować się blisko siebie po zwinięciu (Vaswani i in. 2017).
+
+Wynikiem warstwy jest <T id="embedding">embedding</T>, czyli wektor reprezentujący token w jego kontekście. Ta sama alanina w różnych białkach otrzyma różne wektory. Wektor nie jest gotowym opisem „ten aminokwas wiąże ligand”; taką interpretację trzeba dopiero powiązać z etykietami, strukturą lub doświadczeniem. Wagi uwagi również nie są samodzielnym dowodem kontaktu atomów. W ESM przewidywanie kontaktów wykorzystuje dodatkowe przetwarzanie informacji z wielu głów i warstw uwagi (dokumentacja ESM).
+
+## Wektor pozycji i wektor białka
+
+Dla sekwencji o długości $L$ i wymiarze reprezentacji $d$ można otrzymać macierz $L\times d$, po jednym wektorze na aminokwas. Przy przewidywaniu cechy konkretnej pozycji zachowuje się tę macierz. Przy klasyfikacji całego białka często potrzebny jest jeden wektor stałej długości. <T id="pooling">Pooling</T> łączy wtedy wektory pozycji, np. przez średnią:
+
+$$
+\bar h = \frac{1}{L}\sum_{i=1}^{L}h_i.
+$$
+
+Średnią należy liczyć po rzeczywistych aminokwasach, z wyłączeniem dopełnienia i tokenów początku lub końca. Dokumentacja ESM pokazuje takie pominięcie tokenów specjalnych. Przy przetwarzaniu wielu sekwencji razem dopełnienie wyrównuje ich długości; maska dopełnienia wskazuje modelowi, które pozycje pominąć. Jest to inna rola niż maska celowo ukrywająca aminokwas w zadaniu treningowym.
+
+Uśrednienie usuwa informację o tym, z której pozycji pochodzi każdy wektor. Krótki fragment istotny dla zadania może mieć mały udział w średniej z długiego białka. Dlatego porównanie sposobów agregacji wykonuje się na <T id="zbior-walidacyjny">zbiorze walidacyjnym</T>. Dla zadania dotyczącego miejsca w sekwencji rozsądniejszym wejściem może być wektor tego miejsca lub jego otoczenia. Wybór warstwy także jest częścią procedury: reprezentacje z różnych warstw nie muszą działać tak samo.
+
+## Co oznaczają nazwy ESM
+
+Rodzina ESM obejmuje modele o różnych wejściach i wyjściach. Nazwy poniżej odnoszą się do wskazanych publikacji, a nie do rankingu aktualnie dostępnych modeli.
+
+| Model | Główna rola | Typowy wynik |
+| --- | --- | --- |
+| ESM-1b, Rives i in. 2021 | Maskowane uczenie na sekwencjach białkowych | Reprezentacje pozycji i rozkłady aminokwasów |
+| ESM-2, Lin i in. 2023 | Rodzina maskowanych modeli sekwencji o różnych rozmiarach | Reprezentacje użyteczne także dla przewidywania struktury |
+| ESMFold, Lin i in. 2023 | Przewidywanie struktury z użyciem reprezentacji ESM-2 i modułu strukturalnego | Współrzędne atomów oraz oszacowanie pewności |
+| ESM3, Hayes i in. 2025 | Generowanie z użyciem tokenów sekwencji, struktury i adnotacji funkcji | Uzupełnienia wybranych rodzajów danych, zależne od wejścia |
+
+ESMFold przy przewidywaniu nie wymaga wyszukania wielu podobnych sekwencji dla każdego nowego białka. Informacja z sekwencji naturalnych została wcześniej wykorzystana podczas uczenia jego części językowej. ESM3 pozwala natomiast łączyć częściowe dane różnych rodzajów, np. warunek strukturalny i fragment sekwencji. Jego wejście ma określony format tokenów oraz adnotacji; opis zadania trzeba przełożyć na format obsługiwany przez dany model. Przewidywanie i projektowanie struktury omawia <Ch slug="struktura-i-projektowanie-bialek">rozdział</Ch>.
+
+## Trzy sposoby użycia wyuczonego modelu
+
+| Sposób | Co jest uczone na danych zadania | Przykład |
+| --- | --- | --- |
+| Zamrożone reprezentacje | Mały model nad gotowymi embeddingami | Klasyfikator funkcji białka |
+| Dostrajanie | Część lub wszystkie parametry pLM oraz model wyjściowy | Predykcja pomierzonej właściwości |
+| Zero-shot | Brak uczenia na etykietach danego zadania | Ocena zamiany aminokwasu z rozkładów pLM |
+
+Przy pierwszym podejściu najpierw oblicza się embeddingi, a potem dopasowuje np. regresję lub klasyfikator. <T id="dostrajanie-modelu">Dostrajanie</T> zmienia również samą reprezentację. Pozwala dopasować ją do zadania, ale zwiększa liczbę parametrów, które mogą nauczyć się przypadkowych własności małego zbioru.
+
+<T id="zero-shot">Zero-shot</T> oznacza brak uczenia na etykietach ocenianego zadania. Model nadal przeszedł wcześniejszy trening na sekwencjach; może też znać badaną sekwencję z tego treningu. Dobre porównanie zaczyna się od prostego <T id="model-bazowy">modelu bazowego</T>, np. wyszukania podobnej sekwencji lub regresji na składzie aminokwasowym. Sposoby rozdzielenia danych opisuje <Ch slug="ocena-modeli-ai">rozdział</Ch>.
+
+## Ocena wariantu z ukrytej pozycji
+
+Meier i współpracownicy (2021) pokazali ocenianie zmian sekwencji przez modele językowe, w tym ESM-1v. Jedną ze strategii jest *masked marginal*: ukrywa się ocenianą pozycję i porównuje prawdopodobieństwa aminokwasu wyjściowego oraz alternatywnego w tym samym kontekście. Dla pojedynczej zamiany zapis ma postać:
+
+$$
+s = \ln p(x_i^{\mathrm{alt}}\mid x_{\setminus i})
+  - \ln p(x_i^{\mathrm{ref}}\mid x_{\setminus i}).
+$$
+
+$x_{\setminus i}$ oznacza sekwencję z zamaskowaną pozycją $i$. Dodatni wynik oznacza, że model przypisał alternatywie większe prawdopodobieństwo niż literze wyjściowej; ujemny wskazuje odwrotną relację. To logarytm naturalny ilorazu prawdopodobieństw.
+
+Przyjmijmy wymyślone wartości dla schematu `MK<mask>GSV`: $p(A)=0{,}20$ oraz $p(V)=0{,}05$. Ocena zamiany A→V wynosi wtedy $\ln(0{,}05/0{,}20)\approx-1{,}386$. Alternatywa ma w tym kontekście cztery razy mniejsze prawdopodobieństwo. Liczby służą wyłącznie pokazaniu rachunku; nie są predykcją dla prawdziwego białka.
+
+Taki wynik nie podaje procentowej utraty aktywności, zmiany stabilności ani prawdopodobieństwa choroby. Te wielkości wymagają własnych danych odniesienia. Suma ocen pojedynczych zamian może być użyteczną prostą oceną wielu zmian, ale nie opisuje automatycznie ich wzajemnych oddziaływań. Trzeba też zapisać strategię punktacji: ukrywanie ocenianej pozycji i odczytywanie jej prawdopodobieństwa z pełnej sekwencji to różne obliczenia.
+
+## Co zapisać przy obliczaniu reprezentacji
+
+W pliku wynikowym zachowaj identyfikator białka i dokładną sekwencję wejściową. Numeracja aminokwasów może różnić się między pełnym produktem genu, wybraną <T id="izoforma">izoformą</T> i dojrzałym białkiem po odcięciu fragmentu. Zamiana opisana pozycją musi odnosić się do tej samej wersji sekwencji (<Ch slug="nazewnictwo">dodatek</Ch>).
+
+Zapisz nazwę i wersję modelu, tokenizer, warstwę reprezentacji, sposób agregacji i obsługę nietypowych liter. Sprawdź limit długości oraz ustawienia obcinania w wybranej implementacji. Podział długiej sekwencji na okna usuwa część kontekstu między oknami; ciche obcięcie końca może usunąć właśnie ocenianą pozycję. Przy stałych reprezentacjach wyłącz mechanizmy losowe treningu zgodnie z interfejsem biblioteki i zachowaj ustawienia precyzji obliczeń.
+
+Losowy podział rekordów często rozdziela między trening i test bardzo podobne białka. Wynik może wtedy opisywać rozpoznawanie znanej rodziny, podczas gdy zastosowanie wymaga pracy na nowej rodzinie. Grupowanie sekwencji według podobieństwa, rozdzielenie rodzin i sprawdzenie danych wcześniejszego treningu pomagają ustalić zakres wniosków. W raporcie podaj, czy model oceniono na nowych wariantach znanego białka, nowych białkach znanej rodziny czy rodzinach niewidzianych podczas uczenia.
+
+## Źródła
+
+<div class="sources">
+
+1. Rives A. i in. Biological structure and function emerge from scaling unsupervised learning to 250 million protein sequences. *PNAS* 118, e2016239118 (2021). [doi:10.1073/pnas.2016239118](https://doi.org/10.1073/pnas.2016239118).
+2. Vaswani A. i in. Attention Is All You Need. *NeurIPS* (2017). [Publikacja o transformerze](https://arxiv.org/abs/1706.03762).
+3. Lin Z. i in. Evolutionary-scale prediction of atomic-level protein structure with a language model. *Science* 379, 1123–1130 (2023). [doi:10.1126/science.ade2574](https://doi.org/10.1126/science.ade2574).
+4. Hayes T. i in. Simulating 500 million years of evolution with a language model. *Science* 387, 850–858 (2025). [doi:10.1126/science.ads0018](https://doi.org/10.1126/science.ads0018).
+5. Meier J. i in. Language models enable zero-shot prediction of the effects of mutations on protein function. *NeurIPS* (2021). [Publikacja i materiały](https://papers.nips.cc/paper_files/paper/2021/hash/f51338d736f95dd42427296047067694-Abstract.html).
+6. ESM, oficjalne repozytorium modeli ESM-1b, ESM-2 i ESMFold. [Dokumentacja reprezentacji, tokenów i punktacji wariantów](https://github.com/Biohub/esm-archive).
+7. ESM3, oficjalne repozytorium. [Obsługiwane wejścia i generowanie](https://github.com/Biohub/esm).
+
+</div>

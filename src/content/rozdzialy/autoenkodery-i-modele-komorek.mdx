@@ -1,0 +1,105 @@
+---
+lead: "Autoenkoder uczy się odtwarzać wejściowy profil z krótszego opisu. W danych komórkowych taki opis może ułatwiać porównywanie komórek, ale jego znaczenie zależy od modelu pomiaru, przygotowania danych i tego, które różnice wolno usuwać."
+math: true
+---
+import AutoencoderFlow from '../../components/fig/AutoencoderFlow.astro';
+
+## Rekonstrukcja jako zadanie uczenia
+
+W <T id="macierz-zliczen">macierzy zliczeń</T> zapisanej jako komórki × geny jeden wiersz opisuje komórkę przez wiele kolumn genów. Część genów zmienia ekspresję razem, więc profil da się opisać mniejszą liczbą współrzędnych. Tak działa redukcja wymiaru przez <T id="pca">PCA</T>, przedstawiona w <Ch slug="scrna-seq">rozdziale</Ch>. <T id="autoenkoder">Autoenkoder</T> również tworzy krótki opis, ale może uczyć się zależności nieliniowych (Hinton i Salakhutdinov 2006).
+
+Sieć składa się z dwóch części. <T id="enkoder">Enkoder</T> przekształca wejście $x$ w wektor $z$. <T id="dekoder">Dekoder</T> próbuje z tego wektora odtworzyć wejście jako $\hat{x}$. Parametry obu części zmieniają się tak, by zmniejszać wybraną <T id="funkcja-straty">funkcję straty</T>, np. błąd rekonstrukcji. Odpowiedź do uczenia pochodzi z samego wejścia, bez nadawania komórkom etykiet typu.
+
+<Figure caption="Schemat autoenkodera z wąskim gardłem.">
+  <AutoencoderFlow />
+</Figure>
+
+Wąskie gardło ogranicza liczbę współrzędnych pomiędzy enkoderem a dekoderem. Zmusza model do wspólnego opisywania cech, które w danych często występują razem. Rekonstrukcja może pomijać rzadki sygnał, jeśli zachowanie go niewiele zmniejsza średnią stratę. Sieć o dużej pojemności może też nauczyć się odtwarzać szum. Dlatego liczba współrzędnych i jakość rekonstrukcji na nowych danych wymagają osobnego sprawdzenia.
+
+Wektor $z$ leży w <T id="przestrzen-ukryta">przestrzeni ukrytej</T>. Jej osie zwykle nie mają przypisanych z góry nazw, takich jak „aktywacja” czy „cykl komórkowy”. Związek osi z procesem biologicznym trzeba zbadać, a samo skorelowanie osi z zestawem genów nie wykazuje przyczyny. Do wyświetlenia komórek można później obliczyć <T id="umap">UMAP</T> z wektorów $z$. Ta mapa jest kolejnym przekształceniem; odległości na rysunku nie są wszystkimi odległościami w przestrzeni modelu.
+
+## VAE opisuje rozkład możliwych reprezentacji
+
+<T id="wariacyjny-autoenkoder">Wariacyjny autoenkoder</T>, VAE, nadaje rekonstrukcji interpretację probabilistyczną. Zakłada rozkład zmiennej ukrytej $p(z)$, nazywany rozkładem a priori, oraz model obserwacji $p_\theta(x\mid z)$. Po zobaczeniu $x$ interesuje nas <T id="rozklad-aposteriori">rozkład a posteriori</T> możliwych wartości $z$. Enkoder przybliża go rozkładem $q_\phi(z\mid x)$, np. normalnym o średniej i wariancji przewidywanych dla danej komórki (Kingma i Welling 2014).
+
+Typowa funkcja celu, zapisana jako strata do minimalizacji, ma dwie części:
+
+$$
+\mathcal L(x) =
+-\mathbb E_{q_\phi(z\mid x)}\!\left[\log p_\theta(x\mid z)\right]
++D_{\mathrm{KL}}\!\left(q_\phi(z\mid x)\,\Vert\,p(z)\right).
+$$
+
+Pierwsza część wymaga, by dekoder przypisywał obserwowanemu profilowi wysokie prawdopodobieństwo. Średnią liczy się po wartościach $z$ z rozkładu enkodera. Druga część, <T id="dywergencja-kl">dywergencja KL</T>, ogranicza odejście tego rozkładu od przyjętego $p(z)$. Parametry $\phi$ należą do enkodera, a $\theta$ do modelu obserwacji. Rozkład z enkodera daje modelowy opis niepewności reprezentacji; jego szerokość nie obejmuje automatycznie wszystkich błędów doświadczenia ani błędnych założeń modelu.
+
+W zwykłym autoenkoderze dekoder może zwracać pojedynczy wektor. W VAE zwraca parametry rozkładu obserwacji. Dla obrazu i dla zliczeń RNA potrzebne są inne założenia o tym rozkładzie. Dobry wynik rekonstrukcji jednego rodzaju danych nie gwarantuje dobrego modelu drugiego.
+
+## scVI modeluje zliczenia RNA
+
+<T id="scvi">scVI</T> wykorzystuje VAE do opisu danych pojedynczych komórek. Model uwzględnia zmienną ukrytą komórki, identyfikator partii oraz skalę związaną z liczbą zliczeń. Informacja o partii pozwala dekoderowi przypisywać część różnic między próbkami warunkom technicznym zamiast wymagać, by wszystko zapisało się w $z$ (Lopez i in. 2018).
+
+Rozkład obserwacji może być ujemny dwumianowy, NB, który dopuszcza wariancję większą od średniej. Wariant ZINB dokłada osobny składnik zwiększający prawdopodobieństwo zera. Samo występowanie wielu zer w macierzy nie uzasadnia jeszcze tego składnika: NB także może generować liczne zera. Wybór rozkładu jest częścią konfiguracji modelu, którą należy zapisać razem z wynikiem ([dokumentacja scVI](https://docs.scvi-tools.org/en/stable/user_guide/models/scvi.html)).
+
+Uproszczony zapis dla wariantu NB pokazuje rozdzielenie względnej ekspresji i skali:
+
+$$
+x_{ig}\sim\mathrm{NB}(\mu_{ig},r_g),
+\qquad \mu_{ig}=\ell_i\rho_g(z_i,b_i).
+$$
+
+$x_{ig}$ to zliczenie genu $g$ w komórce $i$, $b_i$ oznacza partię, a dekoder wyznacza względny udział genu $\rho_g$. Skala $\ell_i$ ustala łączną wielkość oczekiwanych zliczeń, a odwrotna dyspersja $r_g$ kontroluje rozrzut. Zależnie od konfiguracji scVI skala może wynikać z obserwowanej sumy zliczeń albo być zmienną modelowaną. Nie jest to pomiar całkowitej zawartości RNA w żywej komórce.
+
+Do modelu zliczeń podaje się nieujemne, nieprzekształcone zliczenia po kontroli jakości. Nie zastępuje się ich wartościami po `log1p`, skalowaniu do wariancji jeden ani regresji zmiennych technicznych. W obiekcie <T id="anndata">AnnData</T> można zachować zliczenia w osobnej warstwie, a wartości potrzebne do innych analiz w `X`. Nazwa `raw` nie gwarantuje zliczeń; opis formatu jest w <Ch slug="formaty-plikow">dodatku</Ch>. Tutorial autorów zachowuje warstwę zliczeń przed normalizacją i jawnie przekazuje ją do modelu ([scvi-tools, wprowadzenie](https://docs.scvi-tools.org/en/stable/tutorials/notebooks/quick_start/api_overview.html)).
+
+## Wygładzona ekspresja i zera
+
+Dekoder może przypisywać dodatnią średnią genu także komórce z obserwowanym zerem. Rozważmy wymyślony przykład: wejściowe zliczenie genu wynosi 0, a średnia rozkładu przewidywanego przez model 2,4. Ta liczba powstała z parametrów modelu i informacji o podobnych profilach. Nie oznacza, że w komórce przed eksperymentem znajdowały się dokładnie dwie albo trzy cząsteczki.
+
+Wynik dekodera może być użyteczny do porównywania przewidywanych profili, ale trzeba zachować obok oryginalną macierz oraz opis skali wyjścia. W scVI można uzyskać zarówno względne częstości, jak i wartości przeskalowane do ustalonej wielkości biblioteki. Nie wolno traktować ich zamiennie w kolejnych obliczeniach. Zaokrąglenie takich wartości do liczb całkowitych nie przywraca oryginalnego pomiaru.
+
+Wygładzanie może też osłabić rzadki stan komórki. Jeśli w danych treningowych określony typ prawie zawsze nie wykazuje genu, model może zaniżać jego ekspresję w nielicznych komórkach, w których sygnał rzeczywiście wystąpił. Porównuj zatem ekspresję oryginalną i modelową dla markerów, rzadkich populacji oraz genów związanych z badanym warunkiem.
+
+## Partia i biologia mogą być nierozdzielne
+
+<T id="efekt-partii">Efekt partii</T> oznacza różnicę wynikającą z przygotowania lub pomiaru. Załóżmy przykładowo, że wszystkie próbki kontrolne przygotowano w jednym dniu, a wszystkie próbki po stymulacji w drugim. Z tych danych nie da się jednoznacznie ustalić, jaka część różnicy pochodzi z dnia, a jaka ze stymulacji. Podanie dnia jako zmiennej modelu nie dostarcza brakującego porównania.
+
+<T id="integracja">Integrację</T> trzeba oceniać równocześnie przez mieszanie porównywalnych komórek z różnych partii i zachowanie ich biologicznych różnic. Wspólna chmura na UMAP może powstać także po usunięciu interesującego sygnału. Benchmark Luecken i współpracowników (2022) rozdzielał ocenę usuwania partii od zachowania biologii. Własną ocenę oprzyj na typach komórek, markerach, rzadkich stanach i <T id="replikat-biologiczny">replikatach biologicznych</T>; badaj również komórki bez odpowiedników w innych partiach.
+
+## scANVI, Geneformer i scGPT
+
+scANVI rozszerza scVI o etykiety typu lub stanu dla części komórek. Model wykorzystuje komórki opisane i nieopisane, aby wspólnie uczyć reprezentację oraz przypisywanie etykiet. To uczenie częściowo nadzorowane. Jakość etykiet wejściowych ma wpływ na wynik, a duża pewność przypisania do znanego typu nie dowodzi, że nowa komórka mieści się w zestawie typów treningowych (Xu i in. 2021).
+
+<T id="model-fundacyjny">Model fundacyjny</T> ma dostarczać reprezentacji przydatnych w wielu zadaniach po uczeniu na szerokim zbiorze. W analizie komórek przykłady stanowią Geneformer i scGPT. Ich sposób uczenia oraz zapis wejścia różnią się od VAE:
+
+| Model | Wejście i podstawowe zadanie uczenia |
+| --- | --- |
+| scVI | Macierz zliczeń; probabilistyczny opis obserwacji z reprezentacji komórki |
+| Geneformer z publikacji z 2023 r. | Lista wykrytych genów uporządkowana według ekspresji po skalowaniu właściwym dla genu; przewidywanie tożsamości zamaskowanych genów |
+| scGPT z publikacji z 2024 r. | Identyfikatory genów i przekształcone wartości ekspresji; przewidywanie ukrytych wartości w kontekście pozostałych genów i reprezentacji komórki |
+
+Geneformer i scGPT wykorzystują <T id="transformer">transformer</T>, omawiany w <Ch slug="modele-jezykowe-bialek">rozdziale</Ch>. <T id="token">Token</T> genu oznacza jego identyfikator; nie jest literą sekwencji DNA. Kolejność genów w komórce nie odtwarza kolejności na chromosomie. Trzeba zachować słownik identyfikatorów i przygotowanie wejścia zgodne z wybranymi wagami modelu (Theodoris i in. 2023; Cui i in. 2024).
+
+Gotowy model można wykorzystać do wyznaczenia <T id="embedding">embeddingu</T> albo poddać <T id="dostrajanie-modelu">dostrajaniu</T> do konkretnego zadania. Oceny tych dwóch zastosowań nie należy mieszać. Przewidywanie zamaskowanego genu i prognoza reakcji na jego wyłączenie są osobnymi zadaniami: współwystępowanie ekspresji nie wyznacza samo skutku interwencji. Nowy zbiór, dawca lub rodzaj zaburzenia wymaga odpowiedniej oceny, opisanej w <Ch slug="ocena-modeli-ai">rozdziale</Ch>.
+
+## Przed porównaniem modeli
+
+Najpierw ustal pytanie: odtwarzanie profili, integracja próbek, przeniesienie etykiet czy przewidywanie reakcji na zmianę warunku. Następnie ustal podział danych odpowiadający temu pytaniu. Jeżeli wynik ma działać dla nowych dawców, podziel dawców, a nie losowe komórki tych samych osób.
+
+Wybór <T id="geny-zmienne">genów wysoce zmiennych</T>, dopasowanie przekształceń i uczenie własnego enkodera przeprowadź na <T id="zbior-treningowy">zbiorze treningowym</T>. <T id="zbior-walidacyjny">Zbiór walidacyjny</T> służy do wyboru konfiguracji. Dopiero zamkniętą procedurę oceń na <T id="zbior-testowy">zbiorze testowym</T>. Przy integracji całego atlasu korzystanie z wszystkich nieopisanych komórek jest innym scenariuszem niż przewidywanie dla danych niewidzianych; nazwij go w opisie analizy.
+
+Zachowaj wersję programu, wagi modelu, identyfikatory i kolejność genów, warstwę wejściową, konfigurację rozkładu zliczeń oraz podział dawców. Porównanie PCA i nowej reprezentacji wykonaj przy tych samych podziałach oraz tym samym zadaniu końcowym. Sam spadek błędu rekonstrukcji nie rozstrzyga, który model lepiej odpowiada na pytanie biologiczne.
+
+## Źródła
+
+<div class="sources">
+
+1. Hinton G. E., Salakhutdinov R. R. Reducing the dimensionality of data with neural networks. *Science* 313, 504–507 (2006). [doi:10.1126/science.1127647](https://doi.org/10.1126/science.1127647).
+2. Kingma D. P., Welling M. Auto-Encoding Variational Bayes. *ICLR* (2014). [arXiv:1312.6114](https://arxiv.org/abs/1312.6114).
+3. Lopez R., Regier J., Cole M. B., Jordan M. I., Yosef N. Deep generative modeling for single-cell transcriptomics. *Nature Methods* 15, 1053–1058 (2018). [doi:10.1038/s41592-018-0229-2](https://doi.org/10.1038/s41592-018-0229-2).
+4. scvi-tools. [Model scVI, rozkłady obserwacji i skala biblioteki](https://docs.scvi-tools.org/en/stable/user_guide/models/scvi.html); [przygotowanie AnnData i wybór warstwy zliczeń](https://docs.scvi-tools.org/en/stable/tutorials/notebooks/quick_start/api_overview.html).
+5. Xu C. i in. Probabilistic harmonization and annotation of single-cell transcriptomics data with deep generative models. *Molecular Systems Biology* 17, e9620 (2021). [doi:10.15252/msb.20209620](https://doi.org/10.15252/msb.20209620).
+6. Luecken M. D. i in. Benchmarking atlas-level data integration in single-cell genomics. *Nature Methods* 19, 41–50 (2022). [doi:10.1038/s41592-021-01336-8](https://doi.org/10.1038/s41592-021-01336-8).
+7. Theodoris C. V. i in. Transfer learning enables predictions in network biology. *Nature* 618, 616–624 (2023). [doi:10.1038/s41586-023-06139-9](https://doi.org/10.1038/s41586-023-06139-9).
+8. Cui H. i in. scGPT: toward building a foundation model for single-cell multi-omics using generative AI. *Nature Methods* 21, 1470–1480 (2024). [doi:10.1038/s41592-024-02201-0](https://doi.org/10.1038/s41592-024-02201-0).
+
+</div>

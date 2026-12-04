@@ -3,7 +3,7 @@
 bialko:
   termin: "białko"
   ang: "protein"
-  krotko: "Łańcuch aminokwasów zwinięty w określony kształt. Białka robią w komórce prawie wszystko: przyspieszają reakcje, budują struktury, przenoszą sygnały."
+  krotko: "Cząsteczka zbudowana z jednego lub kilku łańcuchów aminokwasów. Może zawierać uporządkowane domeny i ruchome fragmenty. Białka przyspieszają reakcje, budują struktury i przenoszą sygnały."
 
 translacja:
   termin: "translacja"
@@ -30,7 +30,7 @@ antykodon:
 zwijanie-bialka:
   termin: "zwijanie białka"
   ang: "protein folding"
-  krotko: "Przyjmowanie przez łańcuch aminokwasów stałego kształtu przestrzennego, wyznaczonego przez sekwencję. Od kształtu zależy, co białko robi i z czym się łączy."
+  krotko: "Przyjmowanie struktury przestrzennej przez łańcuch aminokwasów. Zależy od sekwencji i warunków otoczenia. Białko może zmieniać kształt i zawierać fragmenty nieuporządkowane."
 
 jadro-komorkowe:
   termin: "jądro komórkowe"

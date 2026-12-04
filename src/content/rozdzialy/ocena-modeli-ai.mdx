@@ -1,0 +1,97 @@
+---
+lead: "Dobry wynik zależy od tego, co odłożono do testu. Nowa komórka znanego dawcy, nowe białko z poznanej rodziny i zupełnie nowa rodzina białek to trzy różne sprawdziany. Ocena modelu powinna odpowiadać sytuacji, w której później użyjemy jego predykcji."
+---
+import GroupedSplit from '../../components/fig/GroupedSplit.astro';
+
+Model rozpoznaje typy komórek w zbiorze, z którego pochodziły przykłady treningowe. Wynik może pogorszyć się po zmianie laboratorium, metody pomiaru albo tkanki. To <T id="zmiana-rozkladu">zmiana rozkładu danych</T>. Jej znaczenie zależy od zadania: przypisywanie etykiet kolejnym komórkom z tej samej próbki wymaga innego testu niż zastosowanie modelu do nowego dawcy.
+
+Zalecenia DOME rozdzielają opis danych, optymalizacji, modelu i oceny. Wymagają m.in. jawnego podziału danych, porównania z prostszymi metodami i informacji pozwalających odtworzyć wynik (Walsh i in. 2021). Poniższe przykłady pokazują, jak te decyzje zależą od biologicznej jednostki obserwacji.
+
+## Najpierw pytanie, potem podział
+
+<T id="zbior-treningowy">Zbiór treningowy</T> służy do dopasowania parametrów. <T id="zbior-walidacyjny">Zbiór walidacyjny</T> pomaga wybrać ustawienia i moment zakończenia uczenia. <T id="zbior-testowy">Zbiór testowy</T> ocenia gotową procedurę. Jeśli po obejrzeniu wyników testu wybieramy kolejny model, test zaczyna pełnić rolę walidacji.
+
+| Pytanie o zastosowanie | Co oddzielić między treningiem a testem |
+| --- | --- |
+| Czy model rozpozna komórki nowego dawcy? | Dawców, ze wszystkimi ich komórkami i próbkami |
+| Czy model przeniesie się do nowego laboratorium? | Badania lub laboratoria, z zachowaniem opisu ich metod |
+| Czy model obrazu zadziała na nowym preparacie? | Preparaty i dawców; wszystkie wycinki danego obrazu pozostają razem |
+| Czy model przewidzi kolejne warianty jednego białka? | Warianty, zgodnie z ustalonym zakresem zmian i podobieństwa |
+| Czy model zadziała dla nowych rodzin białek? | Grupy sekwencji wyznaczone przez pokrewieństwo, według jawnej procedury |
+| Czy model przewidzi nieobserwowaną perturbację? | Perturbacje, a zależnie od pytania także tła komórkowe i ich kombinacje |
+
+Przy danych grupowanych losowanie pojedynczych wierszy może rozdzielić silnie zależne obserwacje. Podział grupowy, np. `GroupKFold`, zachowuje wszystkie wiersze danej grupy po jednej stronie konkretnego podziału (dokumentacja scikit-learn). Trzeba jednak samodzielnie ustalić, co jest grupą: identyfikator pliku nie zawsze odpowiada dawcy.
+
+<Figure caption="Sześciu fikcyjnych dawców i po trzy komórki każdego.">
+  <GroupedSplit />
+</Figure>
+
+Na schemacie litera oznacza dawcę, a kwadrat komórkę. W górnym podziale wszystkie osoby występują w każdym zbiorze. Dolny podział pozwala sprawdzić wynik na dawcy F niewidzianym podczas treningu i wyboru modelu. To przykład konstrukcji podziału, bez wyników uczenia. Jeden dawca testowy nie wystarcza do wiarygodnego oszacowania zmienności między osobami; potrzebnych jest więcej niezależnych jednostek lub odpowiednio zaprojektowana walidacja grupowa.
+
+W białkach usunięcie identycznych sekwencji nie usuwa bliskich krewnych ewolucyjnych. Zapisz sposób porównania sekwencji, próg podobieństwa i wymagane pokrycie dopasowania. Oddzielenie rodzin daje inne zadanie niż przewidywanie nowych wariantów znanego białka. Żaden jeden próg podobieństwa nie ustanawia niezależności dla wszystkich pytań.
+
+## Przeciek może zacząć się przed uczeniem
+
+<T id="przeciek-danych">Przeciek danych</T> zachodzi, gdy podczas budowania lub wyboru modelu wykorzystujemy informacje, które według ocenianego scenariusza powinny być niedostępne. Nie wymaga skopiowania etykiet testowych do treningu.
+
+Przykładem jest wybór <T id="geny-zmienne">genów wysoce zmiennych</T> na całej macierzy przed wydzieleniem testu albo dopasowanie <T id="pca">PCA</T> do wszystkich próbek. W scenariuszu przewidywania dla nowych danych takie przekształcenia dopasuj wyłącznie na treningu i zastosuj bez ponownego uczenia do walidacji oraz testu. To samo dotyczy średnich używanych do standaryzacji i wyboru cech według etykiet. Stała, z góry ustalona operacja wykonywana niezależnie dla każdego obiektu ma inną rolę niż parametr szacowany z całego zbioru (scikit-learn, *Common pitfalls*).
+
+Kod używany do walidacji krzyżowej musi powtarzać dopasowanie tych etapów wewnątrz każdego podziału. Wcześniejsze policzenie jednej reprezentacji całego zbioru nie jest równoważne ponownemu uczeniu jej wyłącznie na kolejnych częściach treningowych.
+
+W analizie eksploracyjnej można celowo zbudować wspólną reprezentację wszystkich dostępnych komórek. Taki wynik opisuje analizowany zbiór. Jeżeli celem raportu jest działanie na nowych próbkach, trzeba ocenić osobno procedurę włączania nowej próbki, z dostępnymi dla niej informacjami i ewentualnym etapem adaptacji.
+
+## Model wstępnie uczony też ma historię danych
+
+Zamrożenie <T id="enkoder">enkodera</T> zatrzymuje zmianę jego wag. Nie usuwa informacji nabytej wcześniej. Sekwencja testowa mogła znaleźć się w zbiorze wstępnego uczenia, choć jej etykiety funkcjonalnej nigdy nie użyto. Test wykorzystania znanej sekwencji do nowego zadania i test pracy na nieznanej rodzinie powinny tę różnicę uwzględniać.
+
+Sprawdź zakres i datę danych treningowych modelu, wersję wag oraz dostępne informacje o wykluczeniach. Gdy pełnej listy sekwencji lub próbek nie udostępniono, nie da się potwierdzić ich rozłączności. Zapisz to jako ograniczenie konkretnego testu. Podział czasowy pomaga tylko wtedy, gdy później opublikowane rekordy nie są kopiami wcześniej dostępnych danych.
+
+W biologii etykiety mogą również pochodzić z predykcji wcześniejszego modelu. Uczenie na tych etykietach i sprawdzanie zgodności z tym samym programem ocenia odtwarzanie jego odpowiedzi. Osobną oceną jest zgodność z pomiarem eksperymentalnym, którego żaden etap tworzenia etykiet nie wykorzystał.
+
+## Porównaj z prostą metodą
+
+<T id="model-bazowy">Model bazowy</T> powinien odpowiadać zadaniu. Dla klasyfikacji zacznij od najczęstszej klasy oraz prostego klasyfikatora na dostępnych cechach. Dla przewidywania wartości liczbowej uwzględnij stałą wartość wyznaczoną z treningu. W analizie komórek porównaj wyuczony <T id="embedding">embedding</T> z reprezentacją opartą na PCA, zachowując ten sam podział danych i podobny budżet doboru ustawień.
+
+Kędzierska i współpracownicy (2025) badali scGPT i Geneformer w scenariuszu bez dostrajania. W analizowanych zadaniach reprezentacje tych modeli często przegrywały z prostszymi metodami, mimo wyników raportowanych dla dostrajania w innych pracach. Ten wniosek dotyczy sprawdzonych modeli, wersji i zadań; nie rozstrzyga o każdym późniejszym modelu komórek.
+
+Przy porównaniu zamrożonych reprezentacji użyj tego samego klasyfikatora i procedury jego doboru. Osobno raportuj wyniki <T id="dostrajanie-modelu">dostrajania</T> całego modelu. Podaj czas obliczeń i zapotrzebowanie na pamięć: niewielka różnica jakości może wiązać się z dużą różnicą kosztu zastosowania.
+
+## Metryka musi odpowiadać decyzji
+
+Wymyślony test zawiera 1000 obiektów, z których 20 należy do rzadkiej klasy. Reguła przypisująca wszystkim klasę częstą ma 98% poprawnych odpowiedzi i nie wykrywa żadnego obiektu rzadkiej klasy.
+
+Załóżmy, że inny model zaznaczył 30 obiektów jako rzadkie: 15 poprawnie i 15 błędnie. Pozostałe 5 obiektów rzadkiej klasy pominął. Otrzymujemy:
+
+| Miara | Rachunek | Wynik |
+| --- | --- | --- |
+| <T id="czulosc">Czułość</T> dla rzadkiej klasy | 15 wykrytych / 20 obecnych | 75% |
+| Precyzja wskazań rzadkiej klasy | 15 trafnych / 30 wskazanych | 50% |
+| Udział wszystkich poprawnych odpowiedzi | (15 trafień + 965 poprawnych odrzuceń) / 1000 | 98% |
+
+Obie metody mają tę samą ogólną poprawność, lecz tylko druga znajduje część rzadkich obiektów. Zmiana progu zmieni liczbę trafień i fałszywych wskazań. Podaj więc macierz pomyłek i wynik przy progu wybranym na walidacji, a przy rankingu kandydatów także jakość listy o długości odpowiadającej planowanemu zastosowaniu.
+
+Dla wyników ciągłych korelacja rang Spearmana opisuje kolejność, a błąd bezwzględny różnicę wartości. Predykcje stale zawyżone mogą zachowywać poprawny ranking. W badaniach wariantów białek rozdzielaj też rodzaje pomiarów: stabilność, wiązanie i aktywność są różnymi właściwościami. ProteinGym udostępnia zestawy eksperymentalne i procedury oceny dla wielu takich zadań (Notin i in. 2023). Średnia z wielu doświadczeń powinna być uzupełniona wynikami dla poszczególnych białek i rodzajów pomiaru.
+
+## Pewność, kalibracja i liczba niezależnych próbek
+
+Wysoki wynik klasyfikatora nie musi być prawdopodobieństwem poprawnej odpowiedzi. <T id="kalibracja-modelu">Kalibracja prawdopodobieństw</T> sprawdza ich zgodność z częstością zdarzeń. W grupie predykcji z pewnością przypisanej klasy bliską 0,8 oczekujemy około 80% trafień, jeśli model jest dobrze skalibrowany w tej populacji. Metody kalibracji, w tym skalowanie temperaturą opisane przez Guo i współpracowników (2017), dobiera się na odrębnych danych, a ocenia na teście. To zastosowanie temperatury różni się od jej roli w funkcji straty uczenia kontrastowego (<Ch slug="uczenie-kontrastowe">rozdział</Ch>).
+
+Przedziały niepewności powinny uwzględniać zależność obserwacji. Losowanie pojedynczych komórek do kolejnych prób bootstrapowych przy kilku dawcach nie odtwarza zmienności populacji dawców. Dla pytania o nowych dawców resampluje się odpowiednie niezależne jednostki, zachowując strukturę pomiarów. <T id="pseudoreplikacja">Pseudoreplikacja</T> może dać wąski przedział mimo małej liczby niezależnych próbek (<Ch slug="atlas-pulapek">rozdział</Ch>).
+
+Niski błąd rekonstrukcji, czytelny UMAP i zgodność wygenerowanej sekwencji z przewidzianą strukturą odpowiadają na różne pytania. Nie zastępują pomiaru funkcji biologicznej. W raporcie nazwij mierzoną właściwość, jednostkę testu, dane użyte przez każdy etap oraz źródło etykiety odniesienia.
+
+## Co zachować razem z wynikiem
+
+Zapisz listy identyfikatorów w każdym podziale, reguły grupowania, wersje danych i wag, kod przygotowania wejścia, ustawienia uczenia oraz regułę wyboru modelu. Dołącz predykcje dla poszczególnych obiektów, etykiety odniesienia i wyniki metod bazowych. Dzięki temu można przeliczyć metrykę po wykryciu duplikatu, błędnej etykiety lub zmiany definicji zadania, bez ponownego odgadywania przebiegu analizy.
+
+## Źródła
+
+<div class="sources">
+
+1. Walsh I. i in. DOME: recommendations for supervised machine learning validation in biology. *Nature Methods* 18, 1122–1127 (2021). [doi:10.1038/s41592-021-01205-4](https://doi.org/10.1038/s41592-021-01205-4).
+2. scikit-learn. [Cross-validation for grouped data](https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-iterators-for-grouped-data) oraz [Common pitfalls: data leakage](https://scikit-learn.org/stable/common_pitfalls.html#data-leakage).
+3. Kędzierska K. Z., Crawford L., Amini A. P., Lu A. X. Zero-shot evaluation reveals limitations of single-cell foundation models. *Genome Biology* 26, 101 (2025). [doi:10.1186/s13059-025-03574-x](https://doi.org/10.1186/s13059-025-03574-x).
+4. Notin P. i in. ProteinGym: Large-Scale Benchmarks for Protein Fitness Prediction and Design. *NeurIPS 2023*, Datasets and Benchmarks Track. [Publikacja i materiały](https://papers.nips.cc/paper_files/paper/2023/hash/cac723e5ff29f65e3fcbb0739ae91bee-Abstract-Datasets_and_Benchmarks.html).
+5. Guo C., Pleiss G., Sun Y., Weinberger K. Q. On Calibration of Modern Neural Networks. *ICML*, PMLR 70, 1321–1330 (2017). [Publikacja](https://proceedings.mlr.press/v70/guo17a.html).
+
+</div>

@@ -1,0 +1,41 @@
+uczenie-kontrastowe:
+  termin: "uczenie kontrastowe"
+  ang: "contrastive learning"
+  krotko: "Uczenie reprezentacji przez porównywanie par: model ma nadawać większe podobieństwo parom wskazanym jako pozytywne niż parom porównawczym. Znaczenie podobieństwa wynika z doboru par."
+  zobacz: [embedding, para-pozytywna, para-negatywna]
+
+para-pozytywna:
+  termin: "para pozytywna"
+  ang: "positive pair"
+  krotko: "Para danych, których reprezentacje model ma do siebie zbliżyć, np. RNA i ATAC zmierzone w tej samej komórce. Jej definicja zależy od zadania uczenia."
+  zobacz: [uczenie-kontrastowe, para-negatywna]
+
+para-negatywna:
+  termin: "para negatywna"
+  ang: "negative pair"
+  krotko: "Para porównawcza, której model ma przypisać mniejsze podobieństwo niż parze pozytywnej. Wylosowanie dwóch różnych rekordów nie dowodzi, że opisują odmienne funkcje lub typy komórek."
+  zobacz: [uczenie-kontrastowe, para-pozytywna]
+
+temperatura-kontrastowa:
+  termin: "temperatura w uczeniu kontrastowym"
+  ang: "contrastive temperature"
+  krotko: "Dodatni parametr dzielący podobieństwa przed funkcją softmax. Niższa wartość wyostrza rozkład wyboru kandydatów; dla ustalonych podobieństw nie zmienia ich kolejności."
+  zobacz: [infonce]
+
+infonce:
+  termin: "InfoNCE"
+  ang: "Information Noise-Contrastive Estimation"
+  krotko: "Funkcja straty oparta na wyborze właściwego partnera spośród kandydatów. W popularnym wariancie jest ujemnym logarytmem prawdopodobieństwa pary pozytywnej po przekształceniu podobieństw przez softmax."
+  zobacz: [funkcja-straty, uczenie-kontrastowe, temperatura-kontrastowa]
+
+augmentacja-danych:
+  termin: "augmentacja danych"
+  ang: "data augmentation"
+  krotko: "Tworzenie zmienionych wersji obserwacji na potrzeby treningu, np. obrotu obrazu. Przekształcenie powinno zachowywać informację istotną dla zadania; zmiana sekwencji może zmienić jej funkcję."
+  zobacz: [uczenie-samonadzorowane, para-pozytywna]
+
+zalamanie-reprezentacji:
+  termin: "załamanie reprezentacji"
+  ang: "representation collapse"
+  krotko: "Sytuacja, w której model przypisuje różnym obserwacjom takie same lub prawie takie same wektory. Reprezentacja traci wtedy zdolność rozróżniania obiektów."
+  zobacz: [embedding, uczenie-kontrastowe]

@@ -1,0 +1,31 @@
+---
+// Schematic classifier; the bars are illustrative and are not model outputs.
+import { Pen } from '../../lib/uklady';
+import { roundRect } from '../../lib/sketch';
+const p = new Pen('representation-flow');
+const title = 'Od zliczeń RNA przez enkoder do predykcji typu komórki';
+const box = (x: number, y: number, w: number, h: number, color: string) => p.shape(roundRect(x, y, w, h, 8), color, 1.4);
+box(18, 60, 140, 94, 'var(--paper-deep)');
+box(202, 60, 142, 94, 'var(--sky)');
+box(388, 60, 106, 94, 'var(--oat)');
+box(538, 60, 124, 94, 'var(--sage)');
+p.text(88, 32, 'wejście x', 'lbl-b', 'middle');
+p.text(273, 32, 'enkoder', 'lbl-b', 'middle');
+p.text(441, 32, 'wektor z', 'lbl-b', 'middle');
+p.text(600, 32, 'klasyfikator', 'lbl-b', 'middle');
+p.text(88, 98, 'zliczenia RNA', 'lbl', 'middle');
+p.text(88, 124, 'jednej komórki', 'lbl', 'middle');
+p.text(273, 106, 'z = fθ(x)', 'lbl-b', 'middle');
+[22, 42, 30, 52].forEach((h, i) => p.fill(roundRect(406 + i * 19, 132 - h, 10, h, 2), 'var(--clay)', undefined, [0, 0]));
+p.text(600, 98, 'wyniki dla', 'lbl', 'middle');
+p.text(600, 124, 'typów komórek', 'lbl', 'middle');
+for (const x of [158, 344, 494]) p.arrow([[x + 7, 107], [x + 35, 107]], 1.6);
+p.text(88, 184, 'ustalona kolejność genów', 'lbl-s', 'middle');
+p.text(273, 184, 'wyuczone parametry θ', 'lbl-s', 'middle');
+p.text(441, 184, 'embedding', 'lbl-s', 'middle');
+p.text(600, 184, 'osobne zadanie', 'lbl-s', 'middle');
+---
+<svg viewBox="0 0 680 210" role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={p.out()} />
+</svg>

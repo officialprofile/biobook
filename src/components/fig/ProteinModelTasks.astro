@@ -1,0 +1,48 @@
+---
+// Diagram of input/output roles, with invented sequence fragments and shapes.
+// No structure prediction or model inference is performed here.
+import { Pen } from '../../lib/uklady';
+import { roundRect, spline, type Pt } from '../../lib/sketch';
+
+const title = 'ESMFold: sekwencja do struktury. ProteinMPNN: szkielet do sekwencji. RFdiffusion: szum i warunki do szkieletu.';
+const p = new Pen('protein-model-tasks');
+const W = 680;
+const H = 340;
+const rows = [
+  { y: 82, model: 'ESMFold', input: 'sekwencja', output: 'struktura', color: 'var(--sky)' },
+  { y: 184, model: 'ProteinMPNN', input: 'szkielet', output: 'sekwencje', color: 'var(--sage)' },
+  { y: 286, model: 'RFdiffusion', input: 'szum + warunki', output: 'szkielety', color: 'var(--lav)' },
+];
+const backbone = (x: number, y: number, color: string) => {
+  const pts: Pt[] = [[x - 37, y + 4], [x - 30, y - 10], [x - 12, y - 8], [x - 15, y + 9], [x + 5, y + 12], [x + 22, y - 6], [x + 35, y - 1]];
+  p.line(spline(pts, false, 8), 3.4, color, 0.4, 2);
+};
+p.text(94, 24, 'wejście', 'lbl-b', 'middle');
+p.text(340, 24, 'model', 'lbl-b', 'middle');
+p.text(590, 24, 'wyjście', 'lbl-b', 'middle');
+rows.forEach((row, i) => {
+  if (i > 0) p.line([[20, row.y - 51], [660, row.y - 51]], 1, 'var(--rule)', 0.1, 0);
+  p.shape(roundRect(228, row.y - 27, 224, 54, 10), row.color, 1.7);
+  p.text(340, row.y + 6, row.model, 'lbl-b', 'middle', 'font-size="18"');
+  p.arrow([[174, row.y], [212, row.y]], 1.8, 'var(--ink-2)', 7);
+  p.arrow([[468, row.y], [508, row.y]], 1.8, 'var(--ink-2)', 7);
+  p.text(94, row.y - 23, row.input, 'lbl', 'middle', 'font-size="16"');
+  p.text(590, row.y - 23, row.output, 'lbl', 'middle', 'font-size="16"');
+  if (i === 0) {
+    p.text(94, row.y + 12, 'M K A …', 'mono', 'middle', 'font-size="18" fill="var(--ink)"');
+    backbone(590, row.y + 7, 'var(--denim)');
+  } else if (i === 1) {
+    backbone(94, row.y + 7, 'var(--teal)');
+    p.text(590, row.y + 6, 'M K A …', 'mono', 'middle', 'font-size="16" fill="var(--ink)"');
+    p.text(590, row.y + 26, 'M Q V …', 'mono', 'middle', 'font-size="16" fill="var(--ink)"');
+  } else {
+    p.line([[60, row.y + 1], [92, row.y + 15], [72, row.y + 23], [120, row.y + 2], [109, row.y + 22]], 1.7, 'var(--ink-3)', 0.9, 2);
+    backbone(574, row.y + 2, 'var(--denim)');
+    backbone(602, row.y + 19, 'var(--teal)');
+  }
+});
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={p.out()} />
+</svg>

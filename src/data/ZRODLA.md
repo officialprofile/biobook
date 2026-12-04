@@ -147,4 +147,27 @@ są założeniami rachunkowymi. Przybliżoną masę genomu policzono dla długo�
 a orientacyjne 10–30 pg RNA na komórkę ssaka i udział 1–5% mRNA z
 [instrukcji Dynabeads mRNA DIRECT, Rev. 009, s. 2](https://documents.thermofisher.com/TFS-Assets/LSG/manuals/dynabeads_mRNA_direct_man.pdf).
 
+Część X (AI i metody obliczeniowe): `RepresentationFlow`, `AutoencoderFlow`,
+`ProteinModelTasks` i `GroupedSplit` to schematy bez danych pomiarowych i bez wyników
+uruchomienia modeli. `GroupedSplit` przedstawia 18 wymyślonych komórek od sześciu
+fikcyjnych dawców A–F, po trzy komórki na dawcę, przy dwóch regułach podziału.
+Wektory `(1, 0)`, `(0,8, 0,6)` i `(0, 1)`, przykład obserwowanego zera i modelowej
+średniej 2,4, a także przykład dwóch dni przygotowania grup są wymyślone.
+
+`ContrastiveTemperature` oraz `src/lib/contrastive.ts` obliczają softmax i stratę
+InfoNCE dla stałych, wymyślonych podobieństw kosinusowych `[0.7, 0.65, 0.2, -0.1]`.
+Wzór pochodzi z [van den Oord i in. 2018](https://arxiv.org/abs/1807.03748).
+Suwak zmienia wyłącznie temperaturę; widżet nie trenuje sieci.
+
+Przykład punktacji wariantu białka używa wymyślonego fragmentu `MKAGSV` i wymyślonych
+prawdopodobieństw 0,20 i 0,05, aby pokazać logarytm ich ilorazu; metoda masked marginal
+jest opisana przez [Meiera i in. 2021](https://papers.nips.cc/paper_files/paper/2021/hash/f51338d736f95dd42427296047067694-Abstract.html).
+Średnia pLDDT 90 dla dwóch domen po 100 aminokwasów z wynikiem 95 i 20-pozycyjnego
+łącznika z wynikiem 40 to rachunek poglądowy. Progi interpretacji pLDDT pochodzą
+z [dokumentacji AlphaFold Database](https://alphafold.ebi.ac.uk/faq).
+Macierz pomyłek dla 1000 obiektów (20 w klasie rzadkiej, 15 trafień, 15 fałszywych
+wskazań, 5 pominięć, 965 poprawnych odrzuceń) jest przykładem rachunkowym.
+Publikacje i dokumentacje modeli są wymienione w źródłach poszczególnych rozdziałów.
+Do napisania części X nie pobierano wag modeli ani danych do ich treningu.
+
 Żadne liczby ani rysunki nie pochodzą z wyników laboratorium autora.

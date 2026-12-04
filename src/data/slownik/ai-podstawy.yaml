@@ -1,0 +1,86 @@
+siec-neuronowa:
+  termin: "sieć neuronowa"
+  ang: "neural network"
+  krotko: "Model złożony z warstw przekształceń liczbowych, których parametry dopasowuje się do danych. Nieliniowe przekształcenia pozwalają opisywać zależności bardziej złożone niż pojedyncza suma ważona cech."
+  zobacz: [funkcja-straty, enkoder]
+
+embedding:
+  termin: "embedding"
+  ang: "embedding"
+  krotko: "Wektor opisujący obiekt lub jego część, np. białko, aminokwas albo komórkę. W modelach AI zależy od danych i zadania uczenia; odległość między wektorami nie jest uniwersalną miarą podobieństwa biologicznego."
+  zobacz: [enkoder, przestrzen-ukryta]
+
+token:
+  termin: "token"
+  ang: "token"
+  krotko: "Jednostka wejścia modelu sekwencyjnego, np. aminokwas, fragment DNA albo identyfikator genu. Sposób podziału danych na tokeny jest częścią konkretnego modelu."
+  zobacz: [embedding]
+
+enkoder:
+  termin: "enkoder"
+  ang: "encoder"
+  krotko: "Część modelu przekształcająca dane wejściowe w reprezentację liczbową. Może kodować osobno pozycje sekwencji lub cały obiekt."
+  zobacz: [embedding, dekoder]
+
+funkcja-straty:
+  termin: "funkcja straty"
+  ang: "loss function"
+  krotko: "Wielkość minimalizowana podczas uczenia modelu. Określa, za jakie błędy model jest karany, np. za błędną etykietę, rekonstrukcję lub niedopasowanie par."
+
+uczenie-nadzorowane:
+  termin: "uczenie nadzorowane"
+  ang: "supervised learning"
+  krotko: "Uczenie modelu na przykładach z przypisanym wynikiem, np. sekwencji białka i zmierzonej aktywności. Model dopasowuje zależność między wejściem a tym wynikiem."
+  zobacz: [funkcja-straty, zbior-treningowy]
+
+uczenie-samonadzorowane:
+  termin: "uczenie samonadzorowane"
+  ang: "self-supervised learning"
+  krotko: "Uczenie, w którym cel przewidywania konstruuje się z samych danych, np. zasłaniając aminokwas w znanej sekwencji. Nie wymaga ręcznej etykiety dla każdego przykładu."
+  zobacz: [maskowany-model-jezykowy, uczenie-kontrastowe]
+
+zbior-treningowy:
+  termin: "zbiór treningowy"
+  ang: "training set"
+  krotko: "Dane używane do dopasowania parametrów modelu i przekształceń uczonych z danych. Powinny być oddzielone od przykładów służących do końcowej oceny."
+  zobacz: [zbior-walidacyjny, zbior-testowy]
+
+zbior-walidacyjny:
+  termin: "zbiór walidacyjny"
+  ang: "validation set"
+  krotko: "Dane używane podczas wyboru wariantu modelu, ustawień uczenia lub progu decyzji. Wielokrotne korzystanie z nich wpływa na wybór modelu, więc nie zastępują końcowego testu."
+  zobacz: [zbior-treningowy, zbior-testowy]
+
+zbior-testowy:
+  termin: "zbiór testowy"
+  ang: "test set"
+  krotko: "Dane odłożone do końcowej oceny ustalonej procedury. Wynik testu opisuje uogólnianie w warunkach reprezentowanych przez ten zbiór i sposób jego oddzielenia od treningu."
+  zobacz: [zbior-treningowy, przeciek-danych]
+
+przeciek-danych:
+  termin: "przeciek danych"
+  ang: "data leakage"
+  krotko: "Wykorzystanie przy uczeniu lub wyborze modelu informacji, która zgodnie z ocenianym scenariuszem miała pozostać niedostępna. Może wynikać z duplikatów, wspólnego dawcy albo przygotowania danych przed podziałem."
+  zobacz: [zbior-testowy, pseudoreplikacja]
+
+dostrajanie-modelu:
+  termin: "dostrajanie modelu"
+  ang: "fine-tuning"
+  krotko: "Dalsze uczenie wcześniej wytrenowanego modelu na nowym zadaniu lub zbiorze. Zmienia część albo wszystkie jego parametry; wymaga osobnej walidacji."
+  zobacz: [model-fundacyjny, uczenie-nadzorowane]
+
+model-bazowy:
+  termin: "model bazowy"
+  ang: "baseline model"
+  krotko: "Model lub prosta reguła używana jako punkt odniesienia, np. przewidywanie najczęstszej klasy lub regresja na cechach. Umożliwia ocenę korzyści z bardziej złożonej metody."
+
+kalibracja-modelu:
+  termin: "kalibracja prawdopodobieństw"
+  ang: "probability calibration"
+  krotko: "Zgodność przewidywanych prawdopodobieństw z częstością zdarzeń w odpowiednich grupach predykcji. Przy pewności przypisanej klasy około 0,8 oczekuje się około 80% poprawnych klasyfikacji, w ocenianej populacji."
+
+zmiana-rozkladu:
+  termin: "zmiana rozkładu danych"
+  ang: "distribution shift"
+  krotko: "Różnica między danymi użytymi do uczenia a danymi zastosowania, np. nowy gatunek, laboratorium lub sposób pomiaru. Może zmienić skuteczność i kalibrację modelu."
+  zobacz: [efekt-partii, kalibracja-modelu]

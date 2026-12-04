@@ -1,0 +1,47 @@
+autoenkoder:
+  termin: "autoenkoder"
+  ang: "autoencoder"
+  krotko: "Model uczący się odtwarzać wejście z reprezentacji utworzonej przez enkoder. Ograniczenia tej reprezentacji lub sposobu uczenia mają skłonić model do zachowania powtarzalnych zależności w danych."
+  zobacz: [enkoder, dekoder, przestrzen-ukryta]
+
+dekoder:
+  termin: "dekoder"
+  ang: "decoder"
+  krotko: "Część modelu przekształcająca reprezentację w przewidywane wyjście. W autoenkoderze odtwarza wejście, a w VAE wyznacza parametry rozkładu możliwych obserwacji."
+  zobacz: [autoenkoder, wariacyjny-autoenkoder]
+
+przestrzen-ukryta:
+  termin: "przestrzeń ukryta"
+  ang: "latent space"
+  krotko: "Przestrzeń współrzędnych używanych wewnątrz modelu do reprezentowania obserwacji. Jej osie zwykle nie mają biologicznych nazw nadanych z góry; ich znaczenie wymaga sprawdzenia."
+  zobacz: [embedding, autoenkoder]
+
+wariacyjny-autoenkoder:
+  termin: "wariacyjny autoenkoder (VAE)"
+  ang: "variational autoencoder"
+  krotko: "Model probabilistyczny, w którym enkoder przybliża rozkład zmiennych ukrytych po zobaczeniu wejścia, a dekoder opisuje rozkład obserwacji. Uczenie łączy dopasowanie danych z ograniczeniem rozkładu ukrytego."
+  zobacz: [autoenkoder, rozklad-aposteriori, dywergencja-kl]
+
+rozklad-aposteriori:
+  termin: "rozkład a posteriori"
+  ang: "posterior distribution"
+  krotko: "Rozkład możliwych wartości nieznanej zmiennej po uwzględnieniu obserwowanych danych i założeń modelu. W VAE enkoder uczy się przybliżenia takiego rozkładu dla reprezentacji wejścia."
+  zobacz: [wariacyjny-autoenkoder]
+
+dywergencja-kl:
+  termin: "dywergencja KL"
+  ang: "Kullback–Leibler divergence"
+  krotko: "Miara różnicy między rozkładami prawdopodobieństwa. W VAE ogranicza odejście rozkładu z enkodera od rozkładu przyjętego a priori. Zwykle zależy od kolejności porównywanych rozkładów."
+  zobacz: [wariacyjny-autoenkoder]
+
+scvi:
+  termin: "scVI"
+  ang: "single-cell variational inference"
+  krotko: "Model danych pojedynczych komórek oparty na VAE. Opisuje zliczenia RNA, uwzględniając reprezentację komórki, partię pomiarową i skalę biblioteki; umożliwia m.in. porównywanie komórek i modelowanie ekspresji."
+  zobacz: [wariacyjny-autoenkoder, efekt-partii, macierz-zliczen]
+
+model-fundacyjny:
+  termin: "model fundacyjny"
+  ang: "foundation model"
+  krotko: "Model uczony na szerokim zbiorze z zamiarem wykorzystania jego reprezentacji w wielu zadaniach. Może być używany bez zmiany wag albo dostrajany; przydatność trzeba ocenić osobno dla każdego zadania."
+  zobacz: [embedding, dostrajanie-modelu]

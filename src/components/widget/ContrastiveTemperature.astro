@@ -1,0 +1,64 @@
+---
+import { CONTRASTIVE_CANDIDATES, contrastiveDistribution } from '../../lib/contrastive';
+import { blob, roundRect } from '../../lib/sketch';
+const initialTemperature = 0.2;
+const initial = contrastiveDistribution(CONTRASTIVE_CANDIDATES.map((item) => item.similarity), initialTemperature);
+const fmt = (n: number, digits = 2) => n.toLocaleString('pl-PL', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const bar = (i: number) => blob(roundRect(0, 3, 592, 14, 3), { seed: `contrastive-${i}`, amp: 0.5, shift: [0, 0] });
+---
+<div class="widget contrastive" data-widget="contrastive">
+  <div class="controls">
+    <label>temperatura τ <input type="range" name="temperature" min="0.02" max="1" step="0.01" value={initialTemperature} /><output>{fmt(initialTemperature)}</output></label>
+  </div>
+  <dl class="probabilities" aria-live="polite" aria-atomic="true">
+    {CONTRASTIVE_CANDIDATES.map((item, i) => (
+      <div class="candidate">
+        <dt>{item.label} <small>cos = {fmt(item.similarity)}</small></dt>
+        <dd>
+          <output data-probability={i}>{fmt(initial.probabilities[i] * 100, 1)}%</output>
+          <svg viewBox="0 0 600 20" preserveAspectRatio="none" aria-hidden="true">
+            <path d={bar(i)} transform="translate(4 0)" fill="var(--rule)" opacity="0.35" />
+            <path data-bar={i} d={bar(i)} transform={`translate(4 0) scale(${initial.probabilities[i]} 1)`} fill={i === 0 ? 'var(--sage)' : 'var(--clay)'} />
+          </svg>
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <p class="loss" aria-live="polite">strata InfoNCE: <output data-loss>{fmt(initial.loss, 3)}</output></p>
+</div>
+
+<style>
+  .contrastive .controls { margin-top: 0; }
+  .contrastive .controls label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.6rem; width: 100%; max-width: 32rem; }
+  .contrastive .controls input { width: 100%; min-width: 0; }
+  .probabilities { margin: 1.2rem 0 0; font-family: var(--font-sans); font-size: 0.9rem; }
+  .candidate { position: relative; display: flex; justify-content: space-between; gap: 0.7rem; align-items: baseline; margin: 0.7rem 0; padding-bottom: 1.1rem; }
+  .candidate dt { min-width: 0; }
+  .candidate dd { margin: 0; flex-shrink: 0; }
+  .candidate small { color: var(--ink-2); white-space: nowrap; }
+  .candidate svg { position: absolute; left: 0; bottom: 0; display: block; width: 100%; min-width: 0; height: 1.1rem; }
+  .contrastive output { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .contrastive .loss { margin: 0.9rem 0 0; font-family: var(--font-sans); font-size: 0.95rem; }
+</style>
+
+<script>
+  import { CONTRASTIVE_CANDIDATES, contrastiveDistribution } from '../../lib/contrastive';
+  import { onVisible, fmt } from '../../lib/widget';
+  document.querySelectorAll<HTMLElement>('[data-widget="contrastive"]').forEach((el) => {
+    onVisible(el, () => {
+      const input = el.querySelector<HTMLInputElement>('[name="temperature"]')!;
+      const run = () => {
+        const temperature = +input.value;
+        const result = contrastiveDistribution(CONTRASTIVE_CANDIDATES.map((item) => item.similarity), temperature);
+        (input.nextElementSibling as HTMLOutputElement).value = fmt(temperature, 2);
+        result.probabilities.forEach((value, i) => {
+          el.querySelector<HTMLOutputElement>(`[data-probability="${i}"]`)!.value = `${fmt(value * 100, 1)}%`;
+          el.querySelector<SVGPathElement>(`[data-bar="${i}"]`)!.setAttribute('transform', `translate(4 0) scale(${value} 1)`);
+        });
+        el.querySelector<HTMLOutputElement>('[data-loss]')!.value = fmt(result.loss, 3);
+      };
+      input.addEventListener('input', run);
+      run();
+    });
+  });
+</script>

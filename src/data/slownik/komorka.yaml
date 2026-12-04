@@ -56,4 +56,4 @@ odsetek-mitochondrialny:
 macierz-zliczen:
   termin: "macierz zliczeń"
   ang: "count matrix"
-  krotko: "Tabela, w której wiersze to geny, kolumny to komórki (albo próbki), a wartości to liczby cząsteczek RNA lub odczytów przypisanych do genu."
+  krotko: "Tabela z liczbami cząsteczek RNA lub odczytów przypisanych do genów w komórkach albo próbkach. Osie zależą od formatu: macierz RNA z 10x ma geny w wierszach, a AnnData zwykle w kolumnach."

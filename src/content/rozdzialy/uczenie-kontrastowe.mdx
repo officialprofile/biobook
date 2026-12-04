@@ -1,0 +1,107 @@
+---
+lead: "RNA i ATAC tej samej komórki mają inne kolumny, a sekwencja białka i opis jego funkcji nawet inne alfabety. Uczenie kontrastowe pozwala porównywać takie obiekty przez wspólne reprezentacje. O tym, czego model się nauczy, decyduje sposób wskazania pasujących par."
+math: true
+---
+import ContrastiveTemperature from '../../components/widget/ContrastiveTemperature.astro';
+
+W pomiarze <T id="multiome">multiome</T> można szukać profilu RNA odpowiadającego wybranemu profilowi <T id="scatac-seq">ATAC</T>. Pierwszy zapisuje zliczenia dla genów, drugi dostępność odcinków <T id="chromatyna">chromatyny</T>. Nie mają wspólnych kolumn, które można po prostu od siebie odjąć. Dwa modele mogą jednak przeliczyć je na wektory tej samej długości i nauczyć się, które wektory powinny być podobne.
+
+<T id="uczenie-kontrastowe">Uczenie kontrastowe</T> porównuje wskazaną parę z parami konkurencyjnymi. Para zgodna ma otrzymać wyższy wynik podobieństwa. Powstały <T id="embedding">embedding</T> nadaje się potem do wyszukiwania partnerów, przenoszenia etykiet lub jako wejście kolejnego modelu. Jest zapisem wyuczonych zależności; jego odległości zależą od danych i zadania użytego podczas treningu.
+
+## Najpierw trzeba zdefiniować parę
+
+<T id="para-pozytywna">Para pozytywna</T> zawiera obserwacje, które mają do siebie pasować. <T id="para-negatywna">Para negatywna</T> jest porównaniem, względem którego model ma wyróżnić właściwego partnera. Te określenia dotyczą konstrukcji zadania. Nie oznaczają korzystnego lub niekorzystnego stanu biologicznego.
+
+| Zadanie | Para pozytywna | Kandydat na parę negatywną |
+| --- | --- | --- |
+| Uczenie z obrazów | Dwa przekształcenia tego samego obrazu | Przekształcenie innego obrazu |
+| Łączenie RNA i ATAC | Dwa pomiary tej samej komórki lub jądra | Pomiary różnych komórek |
+| Łączenie sekwencji z opisem | Sekwencja białka i przypisany jej opis | Opis innego rekordu |
+| Uczenie podobieństwa funkcji | Obiekty o potwierdzonej wspólnej funkcji | Obiekty o rozróżnianych funkcjach |
+
+Ostatni wiersz wymaga dodatkowej wiedzy o funkcji. Wcześniejsze mogą korzystać z tożsamości obiektu lub powiązań w bazie. To różne cele: odtworzenie pary pomiarów jednej komórki wymaga rozróżniania także dwóch podobnych komórek tego samego typu. Wyszukiwanie komórek tego samego typu powinno natomiast akceptować więcej niż jednego poprawnego partnera. Przed treningiem zapisz, które z tych znaczeń podobieństwa ma obowiązywać.
+
+## Dwa wejścia, wspólne miejsce porównania
+
+<T id="enkoder">Enkoder</T> przelicza obserwację na wektor. Dla dwóch wersji obrazu można użyć tej samej sieci ze wspólnymi parametrami. Dla RNA i ATAC albo sekwencji i tekstu wygodnie użyć osobnych enkoderów. Ich wyniki muszą trafić do wspólnej przestrzeni o tym samym wymiarze; dodatkowa warstwa uczona podczas treningu może wykonać takie przekształcenie.
+
+SimCLR tworzy dwie losowo przekształcone wersje każdego obrazu. Uczy je porównywać, a pozostałe obrazy w paczce obliczeniowej wykorzystuje jako przykłady konkurencyjne. Autorzy oddzielili reprezentację enkodera od dodatkowej sieci używanej do obliczania straty kontrastowej; w ich procedurze dalsze zadania korzystały z reprezentacji przed tą siecią. [Chen i in. 2020](https://proceedings.mlr.press/v119/chen20j.html).
+
+CLIP stosuje osobny enkoder obrazu i tekstu. Uczy oba kierunki dopasowania: dla obrazu wybiera opis, a dla opisu obraz. Porównuje wektory znormalizowane do długości 1, używając iloczynu skalarnego, który jest wtedy podobieństwem kosinusowym. Wartość bliska 1 oznacza podobny kierunek wektorów. [Radford i in. 2021](https://proceedings.mlr.press/v139/radford21a.html).
+
+## Co liczy InfoNCE
+
+Popularna <T id="funkcja-straty">funkcja straty</T> <T id="infonce">InfoNCE</T> zamienia podobieństwa na zadanie wyboru właściwego partnera. Dla obserwacji odniesienia $i$ oznaczmy jej podobieństwo do kandydata $j$ przez $s_{ij}$, a właściwego partnera przez znak $+$. Jedna składowa straty ma postać:
+
+$$
+\mathcal{L}_i = -\log p_i^+,
+\qquad
+p_i^+ = \frac{\exp(s_{i+}/\tau)}{\sum_{j\in C_i}\exp(s_{ij}/\tau)}.
+$$
+
+$C_i$ zawiera partnera pozytywnego i kandydatów negatywnych. W porównywaniu dwóch wersji tej samej obserwacji nie dodaje się do niego trywialnej pary wektora z nim samym. Funkcja softmax, widoczna w ułamku, normalizuje dodatnie wagi tak, aby sumowały się do 1. Logarytm jest naturalny. Wyższe prawdopodobieństwo właściwego partnera daje mniejszą stratę. To wariant celu wprowadzonego w pracy o Contrastive Predictive Coding. [Van den Oord i in. 2018](https://arxiv.org/abs/1807.03748).
+
+<T id="temperatura-kontrastowa">Temperatura</T> $\tau$ jest dodatnim parametrem. Mniejsza wartość wyostrza różnice między kandydatami. Dla ustalonych wektorów nie zmienia kolejności podobieństw, ale wpływa na prawdopodobieństwa i na gradienty używane przy uczeniu. Nie oznacza temperatury próbki.
+
+Przyjmijmy cztery wymyślone podobieństwa kosinusowe: 0,70 dla pary pozytywnej oraz 0,65, 0,20 i −0,10 dla trzech negatywnych. Dla $\tau=0{,}20$ para pozytywna otrzymuje około 53,2%, a strata wynosi około 0,631. Dla $\tau=0{,}02$ wartości zmieniają się na około 92,4% i 0,079. Żaden wektor się nie zmienił. Ten sam pierwszy kandydat prowadzi w obu rankingach.
+
+Kalkulator pokazuje ten rachunek przy stałych, syntetycznych podobieństwach. Suwak zmienia temperaturę; nie trenuje sieci i nie korzysta z wyników modelu biologicznego.
+
+<ContrastiveTemperature />
+
+Niższa strata uzyskana samą zmianą temperatury nie dowodzi lepszego rozpoznawania par. Gdy najwyższe podobieństwo ma niewłaściwy partner, obniżenie temperatury wzmacnia błędny wybór. W treningu dobiera się ją na danych walidacyjnych albo uczy jako parametr, zależnie od metody. Odczytanego z softmax wyniku 92,4% nie należy interpretować jako prawdopodobieństwa wspólnej funkcji białek: wynik zależy także od listy kandydatów.
+
+## Negatywy mogą być biologicznie podobne
+
+Wykorzystanie pozostałych obserwacji z paczki obliczeniowej jest tanie, bo ich wektory są już policzone. Zwiększenie paczki zmienia jednak liczbę i skład porównań. Przy jednakowych podobieństwach wszystkich $K$ kandydatów para pozytywna ma prawdopodobieństwo $1/K$, a strata wynosi $\log K$. Surowych wartości straty z różnych liczb kandydatów nie porównuje się bez uwzględnienia tej różnicy.
+
+Losowy negatyw może należeć do tej samej klasy co obserwacja odniesienia. Chuang i współpracownicy opisali ten problem i zaproponowali korektę celu kontrastowego. [Chuang i in. 2020](https://proceedings.neurips.cc/paper/2020/hash/63c3ddcc7b23daa1e42dc41f9a44a873-Abstract.html). Biologicznym przykładem są dwa <T id="limfocyt-t">limfocyty T</T> o podobnym stanie albo dwa białka o tej samej funkcji. Ich odpychanie może utrudniać zadanie późniejszej klasyfikacji, choć były poprawnymi negatywami w zadaniu rozróżniania konkretnych rekordów.
+
+Najbardziej podobny negatyw daje trudne porównanie. Może też być błędnie oznaczonym pozytywem. Dobór takich kandydatów powinien uwzględniać dostępne etykiety, pokrewieństwo sekwencji i powtarzające się opisy. Gdy kilka odpowiedzi jest prawidłowych, można zdefiniować wiele pozytywów albo wyłączyć niejednoznaczne pary z porównań.
+
+Gdy wszystkie obserwacje otrzymują taki sam wektor, reprezentacja przestaje je rozróżniać. To <T id="zalamanie-reprezentacji">załamanie reprezentacji</T>, ang. *collapse*. Samo zbliżanie par pozytywnych dopuszcza takie rozwiązanie. Porównanie z negatywami daje powód do odróżniania obiektów: identyczne wektory nie poprawią wyboru partnera ponad $1/K$. Nie zapewnia to jednak, że rozróżniane cechy będą biologicznie użyteczne. Model może wykorzystać wygląd tła lub <T id="efekt-partii">efekt partii</T>.
+
+## Augmentacja jest założeniem o biologii
+
+<T id="augmentacja-danych">Augmentacja danych</T> tworzy zmienioną wersję obserwacji. Użycie obu wersji jako pozytywów mówi modelowi, że dane przekształcenie powinno zachować podobieństwo. SimCLR pokazał znaczenie doboru przekształceń obrazu, w tym kadrowania i zmian koloru. Przeniesienie tych reguł do biologii wymaga ustalenia, jaką informację wolno usunąć.
+
+| Przekształcenie | Założenie wymagające sprawdzenia |
+| --- | --- |
+| Obrót obrazu tkanki | Orientacja obrazu nie jest celem przewidywania |
+| Zmiana barwy lub jasności | Zmieniony sygnał nie koduje mierzonego barwienia |
+| Usunięcie części zliczeń RNA | Słabszy pomiar zachowuje informację potrzebną do zadania |
+| Wycięcie fragmentu białka | Usunięta część nie jest potrzebna do rozpoznawanej funkcji |
+| Zamiana aminokwasu | Zmiana nie narusza funkcji, którą mają zachować pozytywy |
+
+Ostatnie dwa założenia bywają fałszywe: krótki <T id="motyw">motyw</T> albo pojedynczy <T id="aminokwas">aminokwas</T> może wpływać na działanie białka. Podobnie agresywne usuwanie zliczeń może wymazać sygnał rzadkiego typu komórki. To przykłady konsekwencji definicji pozytywów, a nie zalecenie stosowania tych przekształceń.
+
+## Pary RNA–ATAC i sekwencja–opis
+
+W sparowanym multiome <T id="barkod-komorkowy">barkod komórkowy</T> wskazuje odpowiadające sobie pomiary. scCLIP Xionga i współpracowników, przedstawiony na warsztacie NeurIPS AI for Science w 2023 roku, uczy wspólnej reprezentacji właśnie z par RNA–ATAC. [Praca scCLIP](https://openreview.net/pdf?id=KMtM5ZHxct), [kod autorów](https://github.com/jsxlei/scCLIP).
+
+Przy dwóch niesparowanych zbiorach nie ma tabeli prawdziwych partnerów dla poszczególnych komórek. Wspólna nazwa typu lub ten sam dawca nie ustala takiej pary. Można wykorzystać sparowany zbiór referencyjny albo dodatkowe założenia o podobieństwie populacji, ale uzyskane dopasowanie pozostaje wynikiem modelu. Wysoka skuteczność odtwarzania par w jednym zbiorze nie mierzy automatycznie jakości integracji z nową tkanką. Fizyczne pochodzenie par opisuje <Ch slug="multiome">rozdział</Ch>.
+
+ProtST łączy reprezentacje sekwencji białek z opisami ich właściwości z bazy Swiss-Prot. Obok zadania kontrastowego stosuje też przewidywanie zamaskowanych elementów. Wspólna przestrzeń pozwala szukać sekwencji za pomocą opisu funkcji. [Xu i in. 2023](https://proceedings.mlr.press/v202/xu23t.html).
+
+Przykładowe zapytanie „białko wiążące DNA” można zakodować enkoderem tekstu i porównać z wektorami sekwencji. Ranking daje kandydatów do sprawdzenia. Trzeba ustalić, czy ta sama sekwencja i jej opis były w treningu, czy wynik opiera się na bliskich krewnych sekwencji oraz czy opis funkcji pochodził z doświadczenia. Mechanizm modeli sekwencji rozwija <Ch slug="modele-jezykowe-bialek">rozdział</Ch>.
+
+## Jak ocenić wyszukiwanie
+
+Zdefiniuj zbiór poprawnych odpowiedzi dla każdego zapytania. W pomiarze sparowanym może to być jeden partner; przy wyszukiwaniu funkcji kilka sekwencji. Podaj, w ilu zapytaniach poprawna odpowiedź trafia na pierwsze miejsce lub do pierwszych $k$ wyników, oraz ile kandydatów było dostępnych. Usunięcie trudnych kandydatów może poprawić wynik bez zmiany modelu.
+
+Oddziel dawców, preparaty lub rodziny sekwencji między treningiem i testem zgodnie z przyszłym zastosowaniem. Przy biologii i partii technicznej, które zawsze występują razem, model może odróżniać technikę zamiast badanej cechy. Porównaj wyniki wewnątrz partii i przy przejściu do nowej partii, a dobór temperatury i przekształceń zakończ przed oceną testową. Podział danych oraz <T id="przeciek-danych">przeciek informacji</T> omawia <Ch slug="ocena-modeli-ai">rozdział</Ch>.
+
+Do opisu eksperymentu dołącz definicję pozytywów i negatywów, regułę tworzenia paczek, liczbę kandydatów, przekształcenia, temperaturę oraz sposób normalizacji wektorów. Zachowaj też identyfikatory rekordów i wersje opisów. Pozwala to odtworzyć, co faktycznie znaczyła bliskość dwóch embeddingów.
+
+## Źródła
+
+<div class="sources">
+
+1. Van den Oord A., Li Y., Vinyals O. Representation Learning with Contrastive Predictive Coding (2018). [arXiv:1807.03748](https://arxiv.org/abs/1807.03748).
+2. Chen T., Kornblith S., Norouzi M., Hinton G. A Simple Framework for Contrastive Learning of Visual Representations. *ICML*, PMLR 119, 1597–1607 (2020). [Publikacja SimCLR](https://proceedings.mlr.press/v119/chen20j.html).
+3. Radford A. i in. Learning Transferable Visual Models From Natural Language Supervision. *ICML*, PMLR 139, 8748–8763 (2021). [Publikacja CLIP](https://proceedings.mlr.press/v139/radford21a.html).
+4. Chuang C.-Y. i in. Debiased Contrastive Learning. *NeurIPS* 33 (2020). [Dobór negatywów](https://proceedings.neurips.cc/paper/2020/hash/63c3ddcc7b23daa1e42dc41f9a44a873-Abstract.html).
+5. Xiong L., Chen T., Kellis M. scCLIP: Multi-modal Single-cell Contrastive Learning Integration Pre-training. *NeurIPS AI for Science Workshop* (2023). [Publikacja](https://openreview.net/pdf?id=KMtM5ZHxct), [repozytorium autorów](https://github.com/jsxlei/scCLIP).
+6. Xu M., Yuan X., Miret S., Tang J. ProtST: Multi-Modality Learning of Protein Sequences and Biomedical Texts. *ICML*, PMLR 202, 38749–38767 (2023). [Publikacja ProtST](https://proceedings.mlr.press/v202/xu23t.html).
+
+</div>

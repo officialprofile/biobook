@@ -1,0 +1,35 @@
+---
+// Eighteen fictional cells from six fictional donors. No fitted model or scores.
+import { Pen } from '../../lib/uklady';
+import { roundRect } from '../../lib/sketch';
+const p = new Pen('grouped-split');
+const title = 'Podział tych samych fikcyjnych komórek według komórek albo według dawców';
+const donors = ['A', 'B', 'C', 'D', 'E', 'F'];
+const colors = ['var(--sky)', 'var(--sage)', 'var(--clay)', 'var(--oat)', 'var(--plum)', 'var(--teal)'];
+const headers = ['trening', 'walidacja', 'test'];
+const xs = [16, 242, 468];
+const groups = [
+  { y: 58, title: 'podział komórek', rows: [donors, donors, donors] },
+  { y: 244, title: 'podział dawców', rows: [['A', 'A', 'A', 'B', 'B', 'B', 'C', 'C', 'C', 'D', 'D', 'D'], ['E', 'E', 'E'], ['F', 'F', 'F']] },
+];
+for (const group of groups) {
+  p.text(16, group.y - 28, group.title, 'lbl-b');
+  for (let col = 0; col < 3; col++) {
+    const x = xs[col];
+    p.shape(roundRect(x, group.y, 196, 114, 7), 'var(--paper-deep)', 1.1, 'var(--ink-3)');
+    p.text(x + 98, group.y + 24, headers[col], 'lbl', 'middle');
+    group.rows[col].forEach((donor, k) => {
+      const xx = x + 13 + (k % 6) * 28;
+      const yy = group.y + 42 + Math.floor(k / 6) * 31;
+      p.shape(roundRect(xx, yy, 24, 24, 4), colors[donors.indexOf(donor)], 0.9);
+      p.text(xx + 12, yy + 17, donor, 'lbl-s', 'middle', 'fill="var(--ink)"');
+    });
+  }
+}
+p.text(16, 196, 'A–F pojawiają się w każdym zbiorze', 'lbl-s');
+p.text(16, 386, 'dawca F pojawia się wyłącznie w teście', 'lbl-s');
+---
+<svg viewBox="0 0 680 410" role="img" aria-label={title}>
+  <title>{title}</title>
+  <g set:html={p.out()} />
+</svg>
