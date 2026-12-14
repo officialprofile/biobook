@@ -1,0 +1,93 @@
+---
+lead: "C57BL/6J i CAST/EiJ oznaczają dwie historie pochodzenia i dwa zestawy odziedziczonych wariantów. Szczep pomaga przewidzieć, jakie allele ma mysz, ale do interpretacji doświadczenia potrzebne są też pełna nazwa podszczepu, genotyp i pochodzenie kolonii."
+---
+import MouseStrainOrigins from '../../components/fig/MouseStrainOrigins.astro';
+import MouseVariantScale from '../../components/fig/MouseVariantScale.astro';
+
+Dwie myszy mogą mieć ten sam zmodyfikowany gen i reagować inaczej, bo różnią się pozostałą częścią genomu. Ten odziedziczony zestaw wariantów nazywamy <T id="tlo-genetyczne">tłem genetycznym</T>. Nazwy C57BL/6J, C57BL/6NJ czy CAST/EiJ pozwalają ustalić jego pochodzenie. Sam zapis „mysz”, „B6” albo „typ dziki” zostawia zbyt wiele niewiadomych.
+
+## Co oznacza szczep wsobny
+
+<T id="szczep-wsobny">Szczep wsobny</T>, ang. *inbred strain*, powstaje przez wielopokoleniowe kojarzenie blisko spokrewnionych zwierząt. Standardowa definicja obejmuje co najmniej 20 kolejnych pokoleń kojarzeń brat–siostra lub równoważny schemat. Z czasem większość miejsc genomu staje się <T id="homozygota">homozygotyczna</T>: obie kopie chromosomu niosą ten sam allel. Zwierzęta jednego szczepu mają wtedy bardzo podobne genomy (MGI; JAX, nazewnictwo szczepów wsobnych).
+
+Homozygotyczność opisuje zgodność dwóch kopii u jednego osobnika. Nie mówi, czy jego allele są takie same jak u innego szczepu. W wymyślonym miejscu jedna linia może mieć `A/A`, druga `G/G`. Obie są homozygotyczne, choć różnią się między sobą. Ta różnica będzie przydatna do rozpoznawania chromosomów odziedziczonych po rodzicach.
+
+Podczas utrzymywania oddzielnych kolonii pojawiają się nowe mutacje. Część wariantów może też zostać utrwalona przez przypadek, gdy tylko niektóre zwierzęta przekazują geny następnym pokoleniom. To <T id="dryf-genetyczny">dryf genetyczny</T>. Wyodrębnione gałęzie szczepu, w których utrzymują się różnice, określa się jako <T id="podszczep">podszczepy</T>. Wysoka homozygotyczność nie zamraża genomu na zawsze.
+
+Nie wszystkie myszy laboratoryjne pochodzą ze szczepów wsobnych. W <T id="populacja-outbred">populacjach niewsobnych</T>, ang. *outbred*, utrzymuje się zróżnicowanie między osobnikami. Z kolei określenie *stock number* w katalogu dostawcy oznacza numer konkretnego zasobu, a nie stopień homozygotyczności. Nazwa szczepu i numer katalogowy pełnią różne funkcje; warto zapisać oba.
+
+## Skąd wzięły się C57BL/6J i CAST/EiJ
+
+Klasyczne szczepy laboratoryjne wywodzą się w dużej części z myszy hodowanych wcześniej dla umaszczenia i innych cech. Przodkowie tych zwierząt należeli do różnych linii myszy domowej. Genomy klasycznych szczepów są mozaiką pochodzenia, z przewagą wkładu podgatunku <i>Mus musculus domesticus</i>. Nie opisuje się ich trafnie jako wiernej kopii jednej współczesnej dzikiej populacji (Yang i in. 2011).
+
+Historia C57BL zaczyna się w 1921 roku, gdy Clarence C. Little założył linię z myszy pochodzących od hodowczyni Abbie Lathrop. Nazwa zachowała odniesienie do samicy numer 57 oraz czarnego umaszczenia, *black*. Późniejsze rozdzielenia linii doprowadziły m.in. do C57BL/6 i jego podszczepów. Gałąź utrzymywana w NIH od 1951 roku dała początek linii C57BL/6N (MGI, historia C57BL; JAX, profil C57BL/6J).
+
+CAST/EiJ ma inną historię. Powstał ze zwierząt podgatunku <i>Mus musculus castaneus</i> odłowionych w Tajlandii; przodków szczepu przekazano do The Jackson Laboratory w 1971 roku. Jest przykładem <T id="szczep-wild-derived">szczepu wyprowadzonego z dzikiej populacji</T>, ang. *wild-derived*. Następnie utrwalono jego genom przez hodowlę wsobną. Dzisiejszy CAST/EiJ jest więc laboratoryjnym szczepem wsobnym, a określenie *wild-derived* opisuje jego pochodzenie (JAX, CAST i CASA).
+
+<Figure caption="Dwie historie pochodzenia szczepów. Schemat nie jest pełnym drzewem rodowodowym.">
+  <MouseStrainOrigins />
+</Figure>
+
+Ta historia tłumaczy, dlaczego porównanie B6 z CAST ujawnia tak wiele różnic w sekwencji. Mouse Genomes Project kataloguje między szczepami zarówno pojedyncze zmiany liter, jak i krótkie wstawienia, delecje oraz większe przebudowy. Różnice mogą dotyczyć działania białek, regulacji genów i samej obecności fragmentów DNA. Wpływ konkretnego wariantu trzeba jednak sprawdzić; liczba różnic nie jest miarą „lepszego” szczepu (Keane i in. 2011; Sanger, Mouse Genomes Project).
+
+## Jak czytać pełną nazwę
+
+Końcówki nazw zachowują historię kolonii. `J` wiąże się z The Jackson Laboratory, `N` z NIH, a `Ei` z Evą Eicher. W `C57BL/6NJ` litera `N` pozostaje częścią nazwy linii, mimo że zasób utrzymuje JAX. C57BL/6NJ nie staje się przez to C57BL/6J. Numery `6` i `57` są elementami historycznej nazwy, a nie liczbą pokoleń czy chromosomów.
+
+| Pełna nazwa | Co warto zapamiętać | Przykładowy numer JAX |
+| --- | --- | --- |
+| C57BL/6J | Klasyczny szczep wsobny, często skracany do B6J; źródło głównej sekwencji referencji GRCm39. | 000664 |
+| C57BL/6NJ | Podszczep z gałęzi NIH, utrzymywany w JAX; odrębny od B6J. | 005304 |
+| CAST/EiJ | Szczep wsobny wyprowadzony z <i>M. m. castaneus</i>; w porównaniach zwykle skracany do CAST. | 000928 |
+
+Pełna nazwa ma znaczenie także w obrębie B6. W C57BL/6J opisano delecję obejmującą egzony 7–11 genu <i>Nnt</i>, istotną m.in. dla wydzielania insuliny i metabolizmu glukozy. C57BL/6NJ nie ma tej delecji. Z kolei w liniach C57BL/6N badanych przez Mattapallila i współpracowników wykryto allel <i>Crb1</i><sup>rd8</sup>, związany ze zmianami siatkówki; nie wykryto go w badanym C57BL/6J (Freeman i in. 2006; Mattapallil i in. 2012; dokumentacja JAX).
+
+To przykłady konkretnych alleli, a nie komplet różnic między gałęziami. Nie należy przenosić wyniku jednej linii na każdą nazwę zaczynającą się od `C57BL/6`. W doświadczeniu dotyczącym siatkówki lub metabolizmu sprawdza się właściwy zasób i jego genotyp. Inaczej zmianę pochodzącą z tła można przypisać badanemu genowi.
+
+## Allel, genotyp i haplotyp
+
+<T id="allel">Allel</T> jest wersją określonego miejsca genomu lub genu. Jeśli w tym samym miejscu jedna kopia DNA ma `A`, a druga `G`, <T id="genotyp">genotyp</T> to `A/G`: osobnik jest tam <T id="heterozygota">heterozygotą</T>. Kolejne warianty leżące razem na jednej kopii chromosomu tworzą <T id="haplotyp">haplotyp</T>. Można więc opisywać pojedynczą literę, parę wersji u osobnika albo dłuższy zestaw wariantów dziedziczony z jednym chromosomem.
+
+Allel genu może różnić się od drugiego w wielu miejscach. Zmiana może leżeć w części kodującej białko, w miejscu regulującym jego ilość albo w regionie, którego znaczenia nie znamy. Zapis nazwy allelu nie rozstrzyga też, czy jest on dominujący, recesywny lub obojętny dla badanej cechy.
+
+Szczep ma wiele wariantów naturalnych, nawet gdy nie wprowadzono do niego żadnej modyfikacji. „Typ dziki” w opisie doświadczenia zwykle oznacza stan odniesienia dla konkretnego badanego allelu. Nie oznacza braku różnic względem innych szczepów ani pochodzenia zwierzęcia bezpośrednio z natury. Myszy z allelem <T id="allel-flox">floxed</T> lub układem <T id="cre-lox">Cre-lox</T> mają dodatkowo określoną konstrukcję genetyczną, opisaną w <Ch slug="mysz-i-czlowiek">poprzednim rozdziale</Ch>.
+
+## SNP i CNV opisują różne zmiany
+
+<T id="snv">SNV</T> oznacza różnicę jednej litery DNA, np. `A` zamiast `G`. Nazwa <T id="snp">SNP</T>, ang. *single-nucleotide polymorphism*, podkreśla zmienność takiej pozycji w populacji. W klasycznej definicji używa się progu częstości 1%, ale katalogi i opisy wariantów stosują tę nazwę także szerzej. Na przykład dbSNP nie wymaga minimalnej częstości allelu. Określenie „SNP różniący B6 i CAST” nie oznacza, że każdy osobnik każdego szczepu ma w tym miejscu dwa różne allele (NCBI).
+
+<T id="indel">Indel</T> wstawia lub usuwa krótki odcinek. <T id="wariant-strukturalny">Wariant strukturalny</T> obejmuje większy fragment: może go usunąć, powielić, odwrócić lub przenieść. <T id="zmiana-liczby-kopii">CNV</T> opisuje zmianę liczby kopii odcinka, np. po delecji lub duplikacji. Odwrócenie fragmentu może zachować liczbę kopii, więc nie każdy wariant strukturalny jest CNV.
+
+<Figure caption="SNP, indel i duplikacja. Trzy umowne przykłady.">
+  <MouseVariantScale />
+</Figure>
+
+Na schemacie zmiana jednej litery zachowuje liczbę kopii genu. Duplikacja zwiększa ją z dwóch do trzech w pokazanej komórce. Sekwencje i położenia są ilustracyjne; nie przypisano tych zmian do rzeczywistych genomów B6 ani CAST.
+
+Dwa chromosomy homologiczne nie muszą oznaczać dwóch kopii każdego genu. Jeżeli w fikcyjnym szczepie gen został powielony na obu homologach, komórka ma cztery kopie tego genu. Krzyżówka z linią mającą po jednej kopii na homolog da potomstwo z trzema kopiami: dwie odziedziczone od jednego rodzica i jedną od drugiego. Jest to dziedziczny CNV, bez konieczności powstania nowotworu. <Ch slug="liczba-kopii">Rozdział o liczbie kopii</Ch> opisuje dodatkowo zmiany nabywane przez komórki.
+
+Więcej RNA z genu nie wystarcza do rozpoznania dodatkowej kopii DNA. Ekspresję zmieniają także typ komórki, stan tkanki i warianty regulacyjne. Wniosek o CNV wymaga danych pozwalających odróżnić liczbę kopii od ich aktywności.
+
+## Referencja reprezentuje konkretny genom
+
+Główna sekwencja <T id="genom-referencyjny">genomu referencyjnego</T> GRCm39 pochodzi z C57BL/6J (Genome Reference Consortium). Allel oznaczony jako referencyjny jest zgodny z tą sekwencją. Taki zapis nie dowodzi, że jest najczęstszy, starszy ewolucyjnie lub korzystniejszy biologicznie. Zmiana referencji może zamienić role REF i ALT bez zmiany DNA badanej myszy.
+
+Dla CAST/EiJ i innych szczepów dostępne są również osobne złożenia genomu i adnotacje. Lista SNP względem B6 i osobny genom CAST odpowiadają na różne potrzeby: pierwsza opisuje różnice w przyjętym układzie współrzędnych, drugi może zawierać także sekwencje nieobecne w referencji B6. Współrzędnych z tych plików nie łączy się bez sprawdzenia złożenia i sposobu przeniesienia pozycji (Sanger; Ensembl, Mouse Genomes Project).
+
+W opisie próbek zapisz pełną nazwę szczepu i podszczepu, źródło kolonii, numer zasobu, badane allele oraz wersję genomu i adnotacji. Przy krzyżówce dodaj, który szczep był matką, a który ojcem. Z takiego opisu można odtworzyć oczekiwany genotyp <Ch slug="krzyzowki-f1-i-allele">pokolenia F1</Ch> i sprawdzić go w odczytach.
+
+## Źródła
+
+<div class="sources">
+
+1. Mouse Genome Informatics. *Guidelines for Nomenclature of Mouse and Rat Strains*. [Definicje szczepów i podszczepów](https://www.informatics.jax.org/mgihome/nomen/2014_strains.shtml). The Jackson Laboratory. [Nomenclature of Inbred Mice](https://www.jax.org/jax-mice-and-services/customer-support/technical-support/genetics-and-nomenclature/inbred-mice).
+2. Yang H. i in. Subspecific origin and haplotype diversity in the laboratory mouse. *Nature Genetics* 43, 648–655 (2011). [doi:10.1038/ng.847](https://doi.org/10.1038/ng.847)
+3. Mouse Genome Informatics. [Inbred Strains of Mice: C57BL](https://www.informatics.jax.org/inbred_strains/mouse/docs/C57BL.shtml), [historia gałęzi C57BL/6N](https://www.informatics.jax.org/strain/MGI%3A6199956). The Jackson Laboratory. [Profile: C57BL/6J](https://www.jax.org/news-and-insights/1989/july/profile-c57bl-6j).
+4. The Jackson Laboratory. *Differences between CASA/RkJ and CAST/EiJ*. JAX Notes (1994). [Pochodzenie CAST/EiJ](https://www.jax.org/news-and-insights/1994/january/differences-between-casa-rkj-and-cast-eij). Rekordy zasobów: [C57BL/6J, 000664](https://www.jax.org/strain/000664), [C57BL/6NJ, 005304](https://www.jax.org/strain/005304), [CAST/EiJ, 000928](https://www.jax.org/strain/000928).
+5. Freeman H. C. i in. Deletion of nicotinamide nucleotide transhydrogenase: a new quantitive trait locus accounting for glucose intolerance in C57BL/6J mice. *Diabetes* 55, 2153–2156 (2006). [doi:10.2337/db06-0358](https://doi.org/10.2337/db06-0358)
+6. Mattapallil M. J. i in. The Rd8 mutation of the Crb1 gene is present in vendor lines of C57BL/6N mice and embryonic stem cells, and confounds ocular induced mutant phenotypes. *Investigative Ophthalmology & Visual Science* 53, 2921–2927 (2012). [doi:10.1167/iovs.12-9662](https://doi.org/10.1167/iovs.12-9662). The Jackson Laboratory. [Różnice między podszczepami B6J i B6N](https://www.jax.org/news-and-insights/2013/april/a-tool-for-telling-apart-c57bl-6j-versus-c57bl-6n-substrains).
+7. Keane T. M. i in. Mouse genomic variation and its effect on phenotypes and gene regulation. *Nature* 477, 289–294 (2011). [doi:10.1038/nature10413](https://doi.org/10.1038/nature10413)
+8. NCBI. [SNP: klasyczna definicja](https://medlineplus.gov/genetics/understanding/genomicresearch/snp/), [szerszy zakres wariantów w dbSNP](https://www.ncbi.nlm.nih.gov/projects/SNP/specs/How_to_submit_to_dbSNP.pdf).
+9. Genome Reference Consortium. [Mouse Genome Overview](https://www.ncbi.nlm.nih.gov/grc/mouse). Wellcome Sanger Institute. [Mouse Genomes Project](https://www.sanger.ac.uk/data/mouse-genomes-project/). Ensembl. [Genomy szczepów i pliki danych](https://projects.ensembl.org/mouse_genomes/).
+
+</div>

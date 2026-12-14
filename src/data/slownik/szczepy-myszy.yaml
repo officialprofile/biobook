@@ -1,0 +1,103 @@
+# Hasła rozdziałów o szczepach myszy, krzyżówkach i allelach.
+
+szczep-wsobny:
+  termin: "szczep wsobny"
+  ang: "inbred strain"
+  krotko: "Linia o bardzo podobnych genomach i wysokiej homozygotyczności, uzyskana przez co najmniej 20 pokoleń kojarzeń blisko spokrewnionych zwierząt według ustalonego schematu."
+  zobacz: [homozygota, podszczep]
+
+szczep-wild-derived:
+  termin: "szczep wyprowadzony z dzikiej populacji"
+  ang: "wild-derived strain"
+  krotko: "Szczep założony ze zwierząt odłowionych z populacji naturalnej. Może być następnie utrwalony wsobnie, jak CAST/EiJ; nazwa opisuje pochodzenie."
+  zobacz: [szczep-wsobny]
+
+populacja-outbred:
+  termin: "populacja niewsobna"
+  ang: "outbred stock"
+  krotko: "Populacja utrzymywana z ograniczaniem kojarzeń blisko spokrewnionych zwierząt, aby zachować zmienność genetyczną. Osobniki mogą mieć różne genotypy."
+  zobacz: [szczep-wsobny, genotyp]
+
+podszczep:
+  termin: "podszczep"
+  ang: "substrain"
+  krotko: "Wyodrębniona gałąź szczepu, w której wskutek osobnego utrzymywania mogą utrwalić się różnice genetyczne. C57BL/6J i C57BL/6NJ wymagają odrębnego oznaczenia."
+  zobacz: [szczep-wsobny, dryf-genetyczny]
+
+tlo-genetyczne:
+  termin: "tło genetyczne"
+  ang: "genetic background"
+  krotko: "Zestaw pozostałych odziedziczonych wariantów, na którym działa badany allel. Ten sam zmodyfikowany gen może dawać różne skutki na różnych tłach."
+  zobacz: [allel, genotyp]
+
+dryf-genetyczny:
+  termin: "dryf genetyczny"
+  ang: "genetic drift"
+  krotko: "Losowe zmiany częstości alleli wskutek tego, które osobniki przekażą geny kolejnemu pokoleniu. W małej kolonii mogą prowadzić do utrwalenia wariantu."
+  zobacz: [czestosc-allelu, podszczep]
+
+snp:
+  termin: "SNP"
+  ang: "single-nucleotide polymorphism"
+  krotko: "Zmienność pojedynczej litery DNA w populacji. Klasycznie dotyczy częstszych wariantów; w katalogach nazwa bywa używana szerzej i sama nie określa częstości ani skutku."
+  zobacz: [snv, allel]
+
+krzyzowka-f1:
+  termin: "pokolenie F1"
+  ang: "first filial generation"
+  krotko: "Pierwsze pokolenie potomne krzyżówki. W autosomalnym miejscu z dwiema kopiami potomstwo dwóch homozygotycznych linii ma po jednym allelu każdej linii i jest heterozygotyczne, gdy te allele się różnią."
+  zobacz: [krzyzowka-f2, heterozygota]
+
+krzyzowka-f2:
+  termin: "pokolenie F2"
+  ang: "second filial generation"
+  krotko: "Potomstwo krzyżówki osobników F1. Przy BC × BC w jednym miejscu autosomu oczekiwane proporcje genotypów to BB:BC:CC = 1:2:1, jeśli allele są przekazywane bez odchyleń i selekcji."
+  zobacz: [krzyzowka-f1, rekombinacja-mejotyczna]
+
+krzyzowanie-wsteczne:
+  termin: "krzyżowanie wsteczne"
+  ang: "backcross"
+  krotko: "Krzyżowanie potomka z jedną z linii rodzicielskich. Dla BC × BB oczekuje się w pojedynczym miejscu autosomu połowy BB i połowy BC przy zwykłym przekazywaniu alleli."
+  zobacz: [krzyzowka-f1]
+
+rekombinacja-mejotyczna:
+  termin: "rekombinacja mejotyczna"
+  ang: "meiotic recombination, crossing-over"
+  krotko: "Wymiana odpowiadających sobie odcinków między chromatydami homologicznych chromosomów podczas tworzenia komórek rozrodczych. Może utworzyć nowe zestawy alleli."
+  zobacz: [haplotyp, chromosomy-homologiczne]
+
+sprzezenie-genetyczne:
+  termin: "sprzężenie genetyczne"
+  ang: "genetic linkage"
+  krotko: "Współdziedziczenie miejsc leżących na tym samym chromosomie. Rekombinacja rozdziela bliskie warianty rzadziej niż odległe, więc ich losy nie są niezależne."
+  zobacz: [haplotyp, rekombinacja-mejotyczna]
+
+heterozja:
+  termin: "heterozja"
+  ang: "heterosis, hybrid vigour"
+  krotko: "Przewaga mieszańca nad liniami rodzicielskimi pod względem określonej cechy. Zależy od pary linii i mierzonej właściwości; nie oznacza poprawy każdej cechy F1."
+  zobacz: [krzyzowka-f1]
+
+krzyzowka-odwrotna:
+  termin: "krzyżówka odwrotna"
+  ang: "reciprocal cross"
+  krotko: "Zamiana szczepów matki i ojca, np. B6 ♀ × CAST ♂ na CAST ♀ × B6 ♂. Zmienia pochodzenie rodzicielskie alleli, mtDNA i chromosomy płci synów."
+  zobacz: [krzyzowka-f1, imprinting-genomowy]
+
+imprinting-genomowy:
+  termin: "piętnowanie genomowe"
+  ang: "genomic imprinting"
+  krotko: "Regulacja aktywności kopii genu zależna od tego, czy pochodzi od matki, czy od ojca. Jej przejawy zależą także od tkanki i etapu rozwoju."
+  zobacz: [krzyzowka-odwrotna, ekspresja-allelospecyficzna]
+
+regulacja-cis:
+  termin: "regulacja w cis"
+  ang: "cis regulation"
+  krotko: "Wpływ sekwencji na związaną z nią kopię genu, np. działanie wariantu promotora na ekspresję allelu z tego samego chromosomu."
+  zobacz: [regulacja-trans, promotor]
+
+regulacja-trans:
+  termin: "regulacja w trans"
+  ang: "trans regulation"
+  krotko: "Wpływ cząsteczki, np. czynnika transkrypcyjnego, na geny także na innych chromosomach. W komórce F1 takie czynniki mogą działać na obie kopie genu."
+  zobacz: [regulacja-cis, czynnik-transkrypcyjny]

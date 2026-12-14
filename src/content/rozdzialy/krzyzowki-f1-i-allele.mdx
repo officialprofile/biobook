@@ -1,0 +1,99 @@
+---
+lead: "Potomstwo dwóch szczepów wsobnych dostaje po jednym zestawie chromosomów od każdego rodzica. F1 pozwala porównać dwie wersje genu w tych samych komórkach. Kolejne pokolenie, F2, rozdziela je na różne genotypy i nowe kombinacje fragmentów chromosomów."
+math: true
+---
+import MouseCross from '../../components/widget/MouseCross.astro';
+import ReciprocalCross from '../../components/fig/ReciprocalCross.astro';
+import MouseRecombination from '../../components/fig/MouseRecombination.astro';
+import AllelicBalance from '../../components/widget/AllelicBalance.astro';
+
+W tym rozdziale B6 oznacza C57BL/6J, a CAST oznacza CAST/EiJ. To dwa <T id="szczep-wsobny">szczepy wsobne</T> opisane w <Ch slug="szczepy-myszy">poprzednim rozdziale</Ch>. Ich potomstwo jest <T id="krzyzowka-f1">pokoleniem F1</T>, czyli pierwszym pokoleniem potomnym z określonej krzyżówki. Litera F pochodzi od łacińskiego *filialis*, „potomny”.
+
+## Co F1 dziedziczy po rodzicach
+
+W <T id="diploidalny">diploidalnej</T> komórce ciała każda para <T id="autosom">autosomów</T> składa się z dwóch <T id="chromosomy-homologiczne">chromosomów homologicznych</T>: jednego od matki i jednego od ojca. U myszy typowy zestaw obejmuje 19 par autosomów oraz XX u samicy lub XY u samca; referencja GRCm39 zawiera chromosomy 1–19, X i Y. Gdy rodzice należą do dwóch ustalonych szczepów wsobnych, F1 ma w każdej parze autosomów jeden chromosom pochodzący z B6 i jeden z CAST. Zachowuje obie wersje sekwencji; ich litery nie uśredniają się podczas zapłodnienia.
+
+Rozważmy wymyśloną pozycję, w której B6 ma genotyp `A/A`, a CAST `G/G`. Każde F1 otrzyma `A/G` i będzie tam <T id="heterozygota">heterozygotą</T>. W innej pozycji oboje rodzice mogą mieć `T/T`; F1 także będzie miało `T/T`. Heterozygotyczność F1 obejmuje więc miejsca, w których rodzice przekazują różne allele. Nie obejmuje automatycznie całego genomu.
+
+Przy ustalonych homozygotycznych rodzicach osobniki F1 z tego samego kierunku krzyżówki mają bardzo podobny oczekiwany genotyp autosomalny. W rzeczywistej kolonii mogą występować pozostała heterozygotyczność i nowe mutacje. Ponadto jednakowy genotyp nie gwarantuje identycznej ekspresji, masy ciała czy reakcji na bodziec: wpływają na nie również płeć, wiek i środowisko (Silver, rozdz. 3.2; JAX, mieszańce F1).
+
+## F1, F2 i krzyżowanie wsteczne
+
+W przykładzie interaktywnym litery `B` i `C` oznaczają pochodzenie allelu w jednym umownym miejscu autosomu: z B6 lub CAST. Nie oznaczają nukleotydów ani dominacji jednej wersji nad drugą. Wybierz krzyżówkę, aby zobaczyć, jakie allele mogą trafić do komórek rozrodczych i jakie pary powstaną po ich połączeniu.
+
+<MouseCross />
+
+Krzyżówka `BB × CC` daje `BC` we wszystkich pokazanych kombinacjach. Po skrzyżowaniu dwóch osobników F1, `BC × BC`, powstaje <T id="krzyzowka-f2">pokolenie F2</T>. Każdy rodzic przekazuje `B` albo `C` z prawdopodobieństwem 1/2. Cztery połączenia to `BB`, `BC`, `CB` i `CC`. Dwa środkowe oznaczają ten sam genotyp heterozygotyczny, więc oczekiwane proporcje wynoszą 1/4 `BB`, 1/2 `BC` i 1/4 `CC`, czyli 1:2:1.
+
+<T id="krzyzowanie-wsteczne">Krzyżowanie wsteczne</T>, ang. *backcross*, łączy potomka z linią rodzicielską. Dla `BC × BB` oczekujemy połowy `BB` i połowy `BC`; dla `BC × CC` połowy `BC` i połowy `CC`. Każdy rachunek dotyczy jednego miejsca, zwykłego przekazywania alleli i braku różnic w przeżywaniu genotypów. To prawdopodobieństwa, a nie obowiązkowy skład małego miotu. Proporcja genotypów 1:2:1 nie jest też automatycznie proporcją widocznych cech: ich dziedziczenie zależy od działania alleli.
+
+## Dlaczego F2 różnią się między sobą
+
+W czasie tworzenia komórek rozrodczych chromosomy mogą wymieniać odpowiadające sobie odcinki. Tę <T id="rekombinacja-mejotyczna">rekombinację mejotyczną</T> nazywa się także *crossing-over*. U rodzica F1 po jednej stronie miejsca wymiany może pozostać sekwencja pochodząca z B6, a po drugiej sekwencja CAST. Gameta przenosi wtedy nową kombinację fragmentów, czyli nowy <T id="haplotyp">haplotyp</T>.
+
+<Figure caption="Przykładowa wymiana odcinków chromosomów F1 i dziedziczenie w F2.">
+  <MouseRecombination />
+</Figure>
+
+Pierwszy panel pokazuje dwa homologi F1 przed skopiowaniem DNA. W kolejnym każdy homolog ma już dwie <T id="chromatyda-siostrzana">chromatydy siostrzane</T>. Jedno pokazane zdarzenie wymiany obejmuje po jednej chromatydzie z każdego homologu. Dwie chromatydy zmieniają zestaw fragmentów, a dwie zachowują wcześniejszy układ. Dalej połączono po jednej wybranej gamecie z dwóch różnych rodziców F1. Pozycje wymiany są wymyślone; rzeczywiste chromosomy mogą mieć inne liczby i miejsca takich zdarzeń (Silver, rozdz. 5.1).
+
+Gdy dwie gamety F1 utworzą osobnika F2, kolejne odcinki jego genomu mogą mieć pochodzenie `BB`, `BC` albo `CC`. Dwa bliskie warianty na tym samym chromosomie częściej pozostają razem niż warianty daleko od siebie. To <T id="sprzezenie-genetyczne">sprzężenie genetyczne</T>. Nie można więc uznać każdego SNP na chromosomie za niezależny rzut monetą. Proporcja 1:2:1 w pojedynczym miejscu nie opisuje wszystkich kombinacji wielu miejsc naraz.
+
+Zróżnicowanie F2 pozwala szukać odcinków genomu współdziedziczonych z badaną cechą. W F1 z tych samych rodziców zwykle brakuje takiego zróżnicowania genotypów. Samo znalezienie współdziedziczonego odcinka nie wskazuje jeszcze jednej przyczynowej zmiany, bo wiele sąsiadujących wariantów może podróżować razem.
+
+## Co daje F1 w doświadczeniu
+
+F1 pozwala uzyskać powtarzalną kombinację dwóch teł genetycznych bez zróżnicowania autosomalnych genotypów charakterystycznego dla F2. W miejscach różniących rodziców dwie wersje genu trafiają do tych samych komórek. Można je porównywać przy wspólnym wieku zwierzęcia, stanie tkanki i środowisku komórkowym.
+
+Niektóre cechy mieszańca mogą być korzystniejsze niż u linii rodzicielskich. Zjawisko nazywa się <T id="heterozja">heterozją</T>. Jednym z możliwych powodów jest osłabienie skutków niekorzystnych alleli recesywnych, gdy druga linia wnosi inną wersję genu. Wynik zależy jednak od konkretnej cechy i pary linii. F1 nie gwarantuje poprawy każdej cechy, a jego ekspresja nie musi leżeć dokładnie w połowie między rodzicami (Green, rozdz. 9; Goncalves i in. 2012).
+
+F1 jest odpowiednią kontrolą wtedy, gdy odpowiada pytaniu i tłu badanego modelu. Linia ze zmodyfikowanym genem, utrzymywana na mieszaninie teł przez kolejne pokolenia, może mieć inne kombinacje odcinków niż świeżo uzyskane F1. Sama obecność nazw tych samych dwóch szczepów w rodowodzie nie zapewnia dopasowania kontroli.
+
+## Kierunek krzyżówki ma znaczenie
+
+Przy zapisie `B6 ♀ × CAST ♂` matką jest B6. <T id="krzyzowka-odwrotna">Krzyżówka odwrotna</T> to `CAST ♀ × B6 ♂`. W nazewnictwie mieszańców pierwszy podaje się szczep matki (JAX). Dla ustalonych rodziców oba kierunki dają ten sam zestaw par alleli autosomalnych, lecz zmieniają ich pochodzenie matczyne i ojcowskie.
+
+<Figure caption="Dwa kierunki krzyżówki: autosomy, chromosomy płci i mtDNA.">
+  <ReciprocalCross />
+</Figure>
+
+<T id="mtdna">DNA mitochondrialne</T> potomstwa pochodzi zasadniczo od matki. Córka otrzymuje jeden X od każdego rodzica, a syn X od matki i Y od ojca. W krzyżówce B6-matka syn ma więc X z B6 i Y z CAST; w odwrotnej X z CAST i Y z B6. Schemat pomija wymianę w krótkich <T id="region-pseudoautosomalny">regionach pseudoautosomalnych</T> X i Y. Genów chromosomów płci nie analizuje się według prostych reguł dwóch równorzędnych kopii autosomalnych.
+
+Potomstwo rozwija się ponadto w organizmie matki danego szczepu. Zmiana kierunku może zmienić środowisko rozwoju. Część genów podlega <T id="imprinting-genomowy">piętnowaniu genomowemu</T>, ang. *genomic imprinting*: ich aktywność zależy od tego, od którego rodzica pochodzi kopia. Różnica między krzyżówkami odwrotnymi może więc mieć kilka przyczyn. Sam kierunek zmiany ekspresji nie potwierdza imprintingu (DeVeale i in. 2012).
+
+## Jak odróżnić RNA dwóch alleli
+
+Załóżmy, że rodzic B6 ma w odczytywanym fragmencie genu `A/A`, a CAST `G/G`. F1 ma `A/G`. Odczyt RNA obejmujący tę pozycję może wskazać, z którego allelu pochodzi cząsteczka. Odczyt z fragmentu identycznego u obojga rodziców sam nie dostarczy takiej informacji. Do analizy wykorzystuje się zatem warianty rozróżniające oba haplotypy.
+
+Taki pomiar to <T id="ekspresja-allelospecyficzna">ekspresja allelospecyficzna</T>, ang. *allele-specific expression*, ASE. Przy jednej kopii DNA z każdego szczepu można otrzymać podobną ilość RNA z obu albo nierównowagę. Wynik 1:1 w DNA nie wymusza 1:1 w RNA. Znaczenie ma też liczba obserwowanych cząsteczek: kilka odczytów wyłącznie jednego allelu przy małym pokryciu nie wystarcza do stwierdzenia, że drugi jest wyłączony (<Ch slug="zmiennosc-genetyczna">rozdział o zmienności</Ch>).
+
+Poniższy przykład zakłada jedną kopię genu B6 i jedną CAST oraz 100 umownych informatywnych odczytów RNA przed filtrowaniem. Pierwszy suwak ustala rzeczywisty udział RNA B6. Drugi zmienia, jaka część odczytów CAST zostaje zachowana; wszystkie odczyty B6 pozostają w analizie. To obliczenia ilustracyjne, bez wyniku prawdziwego programu mapującego i bez przypisywania takiej straty rzeczywistemu szczepowi CAST.
+
+<AllelicBalance />
+
+Ustaw udział B6 na 50%, a zachowanie CAST na 60%. Z początkowych 50 odczytów B6 i 50 CAST pozostanie 50 oraz 30. B6 będzie stanowiło $50/(50+30)=62{,}5\%$ zaakceptowanych odczytów, chociaż ilość RNA przed filtrowaniem była równa. Belki pokazują wartości oczekiwane, które dla innych ustawień mogą być niecałkowite. Przykład pomija losowy szum pobierania odczytów.
+
+Mapowanie do jednej sekwencji referencyjnej może łatwiej zachowywać odczyty zgodne z referencją niż te zawierające inne allele. Metoda WASP podmienia allele w odczycie i ponownie go mapuje. Odrzuca odczyty, które po podmianie nie wracają jednoznacznie w to samo miejsce. Zastosowanie genomów rodzicielskich także pomaga, ale samo nie usuwa każdego rodzaju stronniczości. Potrzebne są zgodne warianty, kontrola miejsc o niejednoznacznym mapowaniu i ocena, czy oba allele mają porównywalną szansę zostać policzone (van de Geijn i in. 2015).
+
+## Różnica sekwencji czy pochodzenia rodzicielskiego
+
+W komórce F1 obie kopie genu spotykają się z tymi samymi czynnikami regulacyjnymi. Zmiana w <T id="promotor">promotorze</T> lub innym odcinku działającym na związaną z nim kopię genu jest przykładem <T id="regulacja-cis">regulacji w cis</T>. Cząsteczka, np. <T id="czynnik-transkrypcyjny">czynnik transkrypcyjny</T>, która może wpływać na obie kopie, działa <T id="regulacja-trans">w trans</T>. Porównanie całkowitej ekspresji u rodziców z proporcją alleli w F1 pomaga rozdzielać te mechanizmy; Goncalves i współpracownicy zastosowali je właśnie do B6 i CAST (2012).
+
+Utrzymanie przewagi allelu B6 w obu kierunkach krzyżówki jest zgodne z efektem związanym z jego sekwencją. Przewaga zawsze kopii matczynej oznaczałaby natomiast przewagę B6 w jednym kierunku i CAST w drugim. To różne wzory obserwacji, wymagające kontroli mapowania, liczby kopii, składu tkanki i powtarzalności między zwierzętami. Sam wynik jednego genu w jednej myszy nie rozstrzyga mechanizmu.
+
+Kilka SNP tego samego transkryptu pomaga sprawdzić zgodność przypisania, ale nie tworzy kilku niezależnych doświadczeń. Podobnie tysiące komórek jednej myszy pozostają pomiarami od jednego zwierzęcia. Analiza powinna zachować informację o zwierzęciu, kierunku krzyżówki, płci i tkance; inaczej <T id="pseudoreplikacja">pseudoreplikacja</T> może dać pozornie bardzo precyzyjny wynik.
+
+## Źródła
+
+<div class="sources">
+
+1. Silver L. M. *Mouse Genetics: Concepts and Applications* (1995). [Rozdział 3.2: Mouse crosses and standard strains](https://www.informatics.jax.org/silver/chapters/3-2.shtml), [rozdział 5.1: Quantifying the genome](https://www.informatics.jax.org/silver/chapters/5-1.shtml).
+2. The Jackson Laboratory. [Nomenclature of Hybrid Mice](https://www.jax.org/jax-mice-and-services/customer-support/technical-support/genetics-and-nomenclature/hybrid-mice). Definicje F1, F2, kolejność rodziców i różnice krzyżówek odwrotnych.
+3. Green E. L., red. *Biology of the Laboratory Mouse*, wyd. 2 (1966). [Rozdział 9: Multiple Factor Inheritance](https://www.informatics.jax.org/greenbook/chapters/chapter9.shtml).
+4. Goncalves A. i in. Extensive compensatory cis-trans regulation in the evolution of mouse gene expression. *Genome Research* 22, 2376–2384 (2012). [Pełny tekst](https://pmc.ncbi.nlm.nih.gov/articles/PMC3514667/).
+5. DeVeale B., van der Kooy D., Babak T. Critical Evaluation of Imprinted Gene Expression by RNA–Seq: A New Perspective. *PLoS Genetics* 8, e1002600 (2012). [doi:10.1371/journal.pgen.1002600](https://doi.org/10.1371/journal.pgen.1002600)
+6. van de Geijn B. i in. WASP: allele-specific software for robust molecular quantitative trait locus discovery. *Nature Methods* 12, 1061–1063 (2015). [doi:10.1038/nmeth.3582](https://doi.org/10.1038/nmeth.3582)
+7. Castel S. E. i in. Tools and best practices for data processing in allelic expression analysis. *Genome Biology* 16, 195 (2015). [doi:10.1186/s13059-015-0762-6](https://doi.org/10.1186/s13059-015-0762-6)
+8. Genome Reference Consortium. [Chromosomy w złożeniu GRCm39](https://www.ncbi.nlm.nih.gov/grc/mouse/data).
+
+</div>

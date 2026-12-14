@@ -12,6 +12,8 @@ Ułóż <T id="odczyt">odczyty</T> DNA jednej osoby pod <T id="genom-referencyjn
 
 Słowa <T id="allel">allel</T>, <T id="heterozygota">heterozygota</T> i <T id="homozygota">homozygota</T> wprowadza <Ch slug="genom-i-chromosomy">rozdział</Ch> o genomie i chromosomach. Tutaj chodzi o to, jak warianty wyglądają w danych, jak się je wykrywa i zapisuje i co mówią o próbce.
 
+Te same pojęcia służą do porównywania <Ch slug="szczepy-myszy">szczepów myszy</Ch>. Krzyżówka dwóch szczepów pozwala śledzić dziedziczenie ich wariantów i rozdzielać odczyty RNA według pochodzenia allelu, co pokazuje <Ch slug="krzyzowki-f1-i-allele">rozdział o F1</Ch>.
+
 ## Rodzaje wariantów
 
 Warianty dzieli się według tego, ile liter zmieniają. <T id="snv">SNV</T> (ang. *single-nucleotide variant*) zmienia jedną literę. <T id="mnv">MNV</T> (ang. *multi-nucleotide variant*) to kilka sąsiednich liter zmienionych razem, na tej samej kopii chromosomu. Program, który ocenia pozycje osobno, zapisze MNV jako dwa SNV obok siebie, a skutek dla białka policzy wtedy dla każdej litery z osobna, czyli źle.
@@ -102,7 +104,7 @@ Odczyty RNA pokazują warianty tylko w genach, które mają <T id="ekspresja">ek
 
 Pierwsze to złącza. Odczyt z dojrzałego mRNA przeskakuje <T id="intron">introny</T> i w pliku BAM ma lukę `N` w CIGAR. Program wywołujący warianty musi takie luki rozumieć, inaczej końce odczytów przy złączach dają fałszywe warianty.
 
-Drugie to <T id="ekspresja-allelospecyficzna">ekspresja allelospecyficzna</T>: jedna kopia genu daje więcej RNA niż druga, np. przez wariant w sekwencji regulatorowej, a w pojedynczych komórkach także przez wyłączenie jednego z dwóch chromosomów X. Allel z kodonem stop w środku genu bywa rozkładany przez <T id="nmd">NMD</T>. Heterozygota w DNA wygląda wtedy w RNA jak homozygota (Castel i in. 2015).
+Drugie to nierównowaga ujawniona przez pomiar <T id="ekspresja-allelospecyficzna">ekspresji allelospecyficznej</T>: jedna kopia genu daje więcej RNA niż druga, np. przez wariant w sekwencji regulatorowej, a w pojedynczych komórkach także przez wyłączenie jednego z dwóch chromosomów X. RNA z allelu z przedwczesnym kodonem stop bywa rozkładane przez <T id="nmd">NMD</T>. Heterozygota w DNA może wtedy wyglądać w RNA jak homozygota (Castel i in. 2015).
 
 Trzecie to <T id="edycja-rna">edycja RNA</T>. Enzym ADAR zamienia w gotowym RNA adenozynę w inozynę, którą <T id="odwrotna-transkryptaza">odwrotna transkryptaza</T> czyta jak G. W odczytach widać więc zamiany A→G (T→C dla genów na nici minus), których nie ma w DNA. Bazak i współpracownicy oszacowali, że dotyczy to ponad 100 mln miejsc, głównie w <T id="element-alu">elementach Alu</T>. Bazy takie jak REDIportal zbierają znane miejsca edycji (Picardi i in. 2017).
 

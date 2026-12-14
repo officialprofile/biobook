@@ -54,6 +54,8 @@ export const rozdzialy = [
   { czesc: 'VII', slug: 'tkanki-w-praktyce', tytul: 'Tkanki w praktyce' },
   { czesc: 'VII', slug: 'cykl-komorkowy', tytul: 'Cykl komórkowy, stres, śmierć' },
   { czesc: 'VII', slug: 'mysz-i-czlowiek', tytul: 'Mysz i człowiek' },
+  { czesc: 'VII', slug: 'szczepy-myszy', tytul: 'Szczepy myszy i ich genomy' },
+  { czesc: 'VII', slug: 'krzyzowki-f1-i-allele', tytul: 'Krzyżówki F1 i ekspresja alleliczna' },
   { czesc: 'VIII', slug: 'bakterie-i-wirusy', tytul: 'Bakterie i wirusy w danych' },
   { czesc: 'VIII', slug: 'zanieczyszczenia', tytul: 'Zanieczyszczenia laboratoryjne' },
   { czesc: 'IX', slug: 'atlas-pulapek', tytul: 'Atlas pułapek' },

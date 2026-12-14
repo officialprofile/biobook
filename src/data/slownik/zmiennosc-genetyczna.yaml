@@ -3,7 +3,7 @@
 snv:
   termin: "SNV"
   ang: "single-nucleotide variant"
-  krotko: "Wariant, który zmienia jedną literę DNA. Gdy jest częsty w populacji, nazywa się go też SNP."
+  krotko: "Wariant jednej pozycji DNA, np. A zamiast G. Nazwa opisuje rozmiar zmiany, niezależnie od jej częstości w populacji."
   zobacz: [wariant]
 
 mnv:
@@ -87,7 +87,7 @@ wywolywanie-wariantow:
 ekspresja-allelospecyficzna:
   termin: "ekspresja allelospecyficzna"
   ang: "allele-specific expression"
-  krotko: "Sytuacja, w której jedna kopia genu daje więcej RNA niż druga. Heterozygota w DNA ma wtedy w RNA udział allelu daleki od 0,5."
+  krotko: "Ekspresja mierzona oddzielnie dla alleli genu, rozróżnianych przez warianty sekwencji. Różne udziały ich RNA to nierównowaga alleliczna; może mieć przyczynę biologiczną albo techniczną."
 
 edycja-rna:
   termin: "edycja RNA (A-to-I)"

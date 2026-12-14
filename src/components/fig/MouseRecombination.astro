@@ -1,0 +1,77 @@
+---
+// Invented chromosome segments. Breakpoint positions have no biological scale.
+import { Pen } from '../../lib/uklady';
+import { roundRect } from '../../lib/sketch';
+const color = (origin: string) => origin === 'B' ? 'var(--sky)' : 'var(--clay)';
+const chromosome = (p: Pen, y: number, left: string, right = left, split = .6) => {
+  const x = 48, w = 246, h = 26;
+  p.fill(roundRect(x, y, w, h, 5), color(left), undefined, [0, 0], .25);
+  if (right !== left) p.fill(roundRect(x + w * split, y, w * (1 - split), h, 5), color(right), undefined, [0, 0], .25);
+  p.line(roundRect(x, y, w, h, 5), 1.2, 'var(--ink-3)', .2);
+  p.text(x + 28, y + 19, left, 'mono', 'middle', 'font-size="16" fill="var(--ink)"');
+  p.text(x + w - 28, y + 19, right, 'mono', 'middle', 'font-size="16" fill="var(--ink)"');
+};
+const parents = new Pen('mouse-recombination-f1');
+chromosome(parents, 65, 'B');
+chromosome(parents, 133, 'C');
+parents.text(171, 40, 'przed kopiowaniem DNA', 'lbl', 'middle', 'font-size="15"');
+parents.text(171, 202, 'jeden homolog B, drugi C', 'lbl', 'middle', 'font-size="15"');
+
+const chromatids = new Pen('mouse-recombination-chromatids');
+chromatids.text(171, 29, 'jeden crossing-over', 'lbl', 'middle', 'font-size="15"');
+chromosome(chromatids, 48, 'B');
+chromosome(chromatids, 93, 'B', 'C');
+chromosome(chromatids, 138, 'C', 'B');
+chromosome(chromatids, 183, 'C');
+const bx = 48 + 246 * .6;
+chromatids.raw(`<path d="M ${bx} 88 V 170" fill="none" stroke="var(--ink-2)" stroke-dasharray="3 4"/>`);
+
+const gametes = new Pen('mouse-recombination-gametes');
+gametes.text(171, 37, 'gameta od jednego F1', 'lbl', 'middle', 'font-size="15"');
+chromosome(gametes, 56, 'B', 'C');
+gametes.text(171, 129, 'gameta od drugiego F1', 'lbl', 'middle', 'font-size="15"');
+chromosome(gametes, 148, 'C', 'B', .3);
+gametes.text(171, 110, '+', 'lbl-b', 'middle', 'font-size="22"');
+
+const offspring = new Pen('mouse-recombination-f2');
+chromosome(offspring, 58, 'B', 'C');
+chromosome(offspring, 102, 'C', 'B', .3);
+for (const [fraction, genotype] of [[.12, 'BC'], [.45, 'BB'], [.85, 'BC']] as const) {
+  const x = 48 + 246 * fraction;
+  offspring.raw(`<path d="M ${x} 39 V 139" fill="none" stroke="var(--ink-2)" stroke-dasharray="3 4"/>`);
+  offspring.text(x, 164, genotype, 'mono', 'middle', 'font-size="17" fill="var(--ink)"');
+}
+offspring.text(171, 202, 'genotyp w trzech miejscach', 'lbl', 'middle', 'font-size="15"');
+const panels = [
+  { title: '1. Para chromosomów F1', svg: parents.out(), description: 'Przed kopiowaniem DNA F1 ma homolog pochodzący z B6 i homolog z CAST.' },
+  { title: '2. Cztery chromatydy', svg: chromatids.out(), description: 'Po skopiowaniu DNA i jednym crossing-over dwie chromatydy zachowują pochodzenie B lub C na całej długości. Dwie pozostałe wymieniają odpowiadające sobie odcinki i mają wzór B–C albo C–B.' },
+  { title: '3. Połączenie dwóch gamet', svg: gametes.out(), description: 'Przykładowa gameta jednego F1 ma wzór B–C, gameta drugiego F1 wzór C–B z innym miejscem wymiany. Każda gameta wnosi jeden chromosom z tej pary.' },
+  { title: '4. Para chromosomów F2', svg: offspring.out(), description: 'Obie gamety tworzą parę chromosomów F2. W trzech zaznaczonych miejscach genotyp wynosi BC, BB i BC. Położenia oraz długości odcinków są umowne.' },
+];
+---
+<div class="recombination" data-figure="mouse-recombination">
+  <div class="panels">
+    {panels.map(panel => (
+      <div class="panel">
+        <p class="panel-title">{panel.title}</p>
+        <svg viewBox="0 0 340 226" role="img" aria-label={panel.description}>
+          <title>{panel.title}</title><desc>{panel.description}</desc>
+          <g set:html={panel.svg} />
+        </svg>
+      </div>
+    ))}
+  </div>
+  <div class="legend"><span><i class="b"></i>odcinek z B6</span><span><i class="c"></i>odcinek z CAST</span><span>schemat jednej pary autosomów</span></div>
+</div>
+<style>
+  .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
+  .panel { min-width: 0; }
+  .panel-title { margin: 0 0 .35rem; font: 1rem var(--font-sans); text-align: center; }
+  .recombination svg { display: block; width: 100%; min-width: 0; max-width: 25rem; height: auto; margin: auto; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem 1.5rem; margin-top: 1rem; font: .85rem var(--font-sans); }
+  .legend span { display: inline-flex; align-items: center; gap: .5rem; }
+  .legend i { width: 1rem; height: .7rem; border: 1px solid var(--ink-3); border-radius: 2px; }
+  .b { background: var(--sky); }
+  .c { background: var(--clay); }
+  @media (max-width: 640px) { .panels { grid-template-columns: 1fr; gap: 1.3rem; } }
+</style>

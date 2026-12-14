@@ -1,0 +1,74 @@
+---
+// Historical routes into laboratory colonies, not a phylogeny or a genomic-distance plot.
+// Sources: JAX Notes (1989, 1994, 2013), MGI strain histories and ILAR lab codes.
+import { Pen } from '../../lib/uklady';
+import { roundRect } from '../../lib/sketch';
+const classical = new Pen('mouse-strain-classical');
+const wild = new Pen('mouse-strain-wild');
+const box = (p: Pen, x: number, y: number, width: number, title: string, detail: string, color: string) => {
+  p.shape(roundRect(x, y, width, 64, 9), color, 1.3, 'var(--ink-3)', 0.3);
+  p.text(x + width / 2, y + 26, title, 'lbl-b', 'middle', 'font-size="17"');
+  p.text(x + width / 2, y + 49, detail, 'lbl', 'middle', 'font-size="14"');
+};
+box(classical, 25, 10, 310, 'myszy z hodowli A. Lathrop', 'początek linii C57BL: 1921', 'var(--oat)');
+classical.arrow([[180, 83], [180, 116]], 1.4);
+box(classical, 65, 125, 230, 'C57BL/6', 'linia wyodrębniona w 1937', 'var(--sky)');
+classical.line([[180, 200], [180, 222], [91, 222], [91, 235]], 1.4);
+classical.line([[180, 222], [269, 222], [269, 235]], 1.4);
+classical.arrow([[91, 266], [91, 282]], 1.4);
+classical.arrow([[269, 266], [269, 282]], 1.4);
+classical.text(91, 255, 'kolonia JAX', 'lbl', 'middle', 'font-size="14"');
+classical.text(269, 255, 'do NIH: 1951', 'lbl', 'middle', 'font-size="14"');
+box(classical, 10, 292, 162, 'C57BL/6J', 'gałąź J', 'var(--sky)');
+box(classical, 188, 292, 162, 'C57BL/6N', 'gałąź N', 'var(--lav)');
+classical.text(180, 390, 'osobno utrzymywane kolonie', 'lbl', 'middle', 'font-size="15"');
+classical.text(180, 412, 'mogą utrwalać różne warianty', 'lbl', 'middle', 'font-size="15"');
+
+box(wild, 25, 10, 310, 'dzikie myszy z Tajlandii', 'Mus musculus castaneus', 'var(--sage)');
+wild.arrow([[180, 83], [180, 116]], 1.4);
+box(wild, 65, 125, 230, 'kolonia E. M. Eicher', 'w JAX od 1971', 'var(--oat)');
+wild.arrow([[180, 201], [180, 282]], 1.4);
+wild.text(194, 245, 'chów wsobny', 'lbl', 'start', 'font-size="15"');
+box(wild, 65, 292, 230, 'CAST/EiJ', 'szczep wsobny', 'var(--sage)');
+wild.text(180, 390, 'dzikie pochodzenie przodków', 'lbl', 'middle', 'font-size="15"');
+wild.text(180, 412, 'i utrwalony szczep laboratoryjny', 'lbl', 'middle', 'font-size="15"');
+
+const panels = [
+  { heading: 'Klasyczny szczep laboratoryjny', svg: classical.out(), description: 'Myszy hodowane przez A. Lathrop dały początek linii C57BL w 1921 roku. W 1937 wyodrębniono C57BL/6. Oddzielenie kolonii NIH w 1951 prowadzi do rozróżnienia gałęzi C57BL/6J i C57BL/6N.' },
+  { heading: 'Szczep wyprowadzony z dzikiej populacji', svg: wild.out(), description: 'Myszy Mus musculus castaneus z Tajlandii trafiły do kolonii Evy M. Eicher w Jackson Laboratory w 1971 roku. Chów wsobny utrwalił szczep CAST/EiJ.' },
+];
+---
+<div class="strain-origins" data-figure="mouse-strain-origins">
+  <div class="origin-panels">
+    {panels.map(panel => (
+      <div class="origin-panel">
+        <p class="panel-title">{panel.heading}</p>
+        <svg viewBox="0 0 360 432" role="img" aria-label={panel.description}>
+          <title>{panel.heading}</title>
+          <desc>{panel.description}</desc>
+          <g set:html={panel.svg} />
+        </svg>
+      </div>
+    ))}
+  </div>
+  <dl class="name-key" aria-label="Kody w nazwach szczepów">
+    <div><dt>J</dt><dd>The Jackson Laboratory</dd></div>
+    <div><dt>N</dt><dd>National Institutes of Health</dd></div>
+    <div><dt>Ei</dt><dd>Eva M. Eicher</dd></div>
+  </dl>
+</div>
+
+<style>
+  .origin-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .origin-panel { min-width: 0; }
+  .panel-title { margin: 0 0 0.7rem; font-family: var(--font-sans); font-size: 1rem; font-weight: 600; text-align: center; }
+  .strain-origins svg { display: block; min-width: 0; width: 100%; max-width: 27rem; height: auto; margin: auto; }
+  .name-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 1.6rem; padding-top: 0.8rem; border-top: 1px solid var(--rule); margin: 0.6rem 0 0; font-family: var(--font-sans); font-size: 0.85rem; }
+  .name-key > div { display: flex; align-items: baseline; gap: 0.45rem; }
+  .name-key dt { font-family: var(--font-mono); font-weight: 600; }
+  .name-key dd { margin: 0; }
+  @media (max-width: 640px) {
+    .origin-panels { grid-template-columns: 1fr; gap: 1.5rem; }
+    .name-key { justify-content: flex-start; }
+  }
+</style>

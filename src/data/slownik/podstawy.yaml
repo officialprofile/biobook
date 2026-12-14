@@ -160,18 +160,18 @@ gen:
 allel:
   termin: "allel"
   ang: "allele"
-  krotko: "Jedna z wersji danego miejsca genomu lub genu. Każda osoba ma dwa allele każdego miejsca na autosomach, po jednym od każdego z rodziców."
+  krotko: "Jedna z wersji danego miejsca genomu lub genu. W odcinku diploidalnym są dwie kopie, po jednej od każdego z rodziców; mogą nieść ten sam allel lub dwa różne."
   zobacz: [homozygota, heterozygota]
 
 homozygota:
   termin: "homozygotyczny"
   ang: "homozygous"
-  krotko: "Mający w danym miejscu dwa takie same allele. Wariant homozygotyczny widać w prawie 100 % odczytów."
+  krotko: "Mający w danym miejscu dwa takie same allele. Homozygota może mieć dwa allele referencyjne albo dwa jednakowe allele alternatywne."
 
 heterozygota:
   termin: "heterozygotyczny"
   ang: "heterozygous"
-  krotko: "Mający w danym miejscu dwa różne allele. Wariant heterozygotyczny widać w około połowie odczytów."
+  krotko: "Mający w danym miejscu dwa różne allele. Przy jednej kopii każdego allelu i bez błędów pomiaru oczekujemy około połowy odczytów DNA z każdego. Proporcja RNA może być inna."
 
 region-pseudoautosomalny:
   termin: "region pseudoautosomalny (PAR)"
@@ -504,7 +504,7 @@ klon:
 zmiana-liczby-kopii:
   termin: "zmiana liczby kopii (CNV)"
   ang: "copy-number variation"
-  krotko: "Odcinek genomu obecny w innej liczbie kopii niż dwie, np. w trzech (duplikacja) albo jednej (delecja). Zmienia proporcjonalnie liczbę odczytów z tego odcinka."
+  krotko: "Różnica liczby kopii odcinka DNA między genomami lub komórkami, np. trzy albo jedna kopia zamiast dwóch. W idealnym pomiarze liczba odczytów DNA rośnie z liczbą kopii; ekspresja RNA nie musi rosnąć proporcjonalnie."
 
 transkrypcja:
   termin: "transkrypcja"

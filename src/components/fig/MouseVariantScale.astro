@@ -1,0 +1,74 @@
+---
+// Independent, invented sequence and copy-number examples; no real mouse loci.
+import { Pen } from '../../lib/uklady';
+import { roundRect } from '../../lib/sketch';
+const snv = new Pen('mouse-variant-snv');
+const indel = new Pen('mouse-variant-indel');
+const cnv = new Pen('mouse-variant-cnv');
+
+const sequence = (p: Pen, sequence: string, y: number, marked: number[], row: string) => {
+  p.text(8, y + 24, row, 'lbl', 'start', 'font-size="15"');
+  [...sequence].forEach((letter, i) => {
+    const x = 106 + i * 31;
+    const changed = marked.includes(i);
+    const color = changed && letter !== '·' ? `var(--nt-${letter.toLowerCase()}-f)` : 'var(--paper-deep)';
+    p.shape(roundRect(x, y, 28, 35, 4), color, changed ? 1.5 : 0.7, changed ? 'var(--ink)' : 'var(--rule)', 0.2);
+    p.text(x + 14, y + 25, letter, 'mono', 'middle', 'font-size="19" fill="var(--ink)"');
+  });
+};
+sequence(snv, 'TCAGCT', 25, [2], 'homolog 1');
+sequence(snv, 'TCGGCT', 80, [2], 'homolog 2');
+snv.text(180, 149, 'A/G w jednej pozycji', 'lbl-b', 'middle', 'font-size="17"');
+snv.text(180, 176, 'dwie kopie odcinka DNA', 'lbl', 'middle', 'font-size="15"');
+
+sequence(indel, 'AC··GT', 25, [2,3], 'homolog 1');
+sequence(indel, 'ACTTGT', 80, [2,3], 'homolog 2');
+indel.text(180, 149, 'różnica długości: 2 zasady', 'lbl-b', 'middle', 'font-size="17"');
+indel.text(180, 176, 'kropki to luki w porównaniu', 'lbl', 'middle', 'font-size="15"');
+
+const chromosome = (x: number, y: number, copies: number, label: string) => {
+  cnv.text(x, y + 18, label, 'lbl', 'start', 'font-size="14"');
+  cnv.line([[x + 25,y + 44], [x + 147,y + 44]], 2, 'var(--ink-3)', 0.2);
+  const starts = copies === 1 ? [61] : [37,85];
+  starts.forEach(start => {
+    cnv.shape(roundRect(x + start, y + 29, 42, 30, 5), 'var(--teal)', 1.1, 'var(--ink-2)', 0.2);
+    cnv.text(x + start + 21, y + 50, 'Q', 'mono', 'middle', 'font-size="17" fill="var(--ink)"');
+  });
+};
+cnv.text(92, 23, 'układ 1', 'lbl-b', 'middle', 'font-size="17"');
+cnv.text(268, 23, 'układ 2', 'lbl-b', 'middle', 'font-size="17"');
+chromosome(8, 41, 1, 'homolog 1');
+chromosome(8, 115, 1, 'homolog 2');
+chromosome(184, 41, 2, 'homolog 1');
+chromosome(184, 115, 1, 'homolog 2');
+cnv.text(92, 210, '1 + 1 = 2 kopie', 'lbl-b', 'middle', 'font-size="17"');
+cnv.text(268, 210, '2 + 1 = 3 kopie', 'lbl-b', 'middle', 'font-size="17"');
+cnv.text(180, 242, 'Q: umowny odcinek obejmujący gen', 'lbl', 'middle', 'font-size="15"');
+
+const panels = [
+  { title: 'SNV / SNP: jedna litera', height: 194, svg: snv.out(), description: 'Dwa homologiczne fragmenty mają wymyślone sekwencje TCAGCT i TCGGCT. W trzeciej pozycji różnią się literą A lub G, więc genotyp w tej pozycji to A/G. Obie kopie odcinka są obecne.' },
+  { title: 'Mały indel: długość sekwencji', height: 194, svg: indel.out(), description: 'Dwa homologiczne fragmenty mają wymyślone sekwencje ACGT i ACTTGT. Dwie dodatkowe litery TT są wyrównane do dwóch luk w krótszym fragmencie.' },
+  { title: 'CNV: liczba kopii odcinka', height: 263, svg: cnv.out(), description: 'Dwa fikcyjne układy diploidalne. Pierwszy ma po jednej kopii odcinka Q na każdym homologu, razem dwie. Drugi ma dwie sąsiadujące kopie na homologu pierwszym i jedną na drugim, razem trzy. Każdy układ nadal ma dwa homologiczne chromosomy.' },
+];
+---
+<div class="variant-scale" data-figure="mouse-variant-scale">
+  {panels.map(panel => (
+    <div class="variant-panel">
+      <p class="panel-title">{panel.title}</p>
+      <svg viewBox={`0 0 360 ${panel.height}`} role="img" aria-label={panel.description}>
+        <title>{panel.title}</title>
+        <desc>{panel.description}</desc>
+        <g set:html={panel.svg} />
+      </svg>
+    </div>
+  ))}
+</div>
+
+<style>
+  .variant-scale { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1.5rem; }
+  .variant-panel { min-width: 0; }
+  .variant-panel:last-child { grid-column: 1 / -1; }
+  .panel-title { margin: 0 0 0.5rem; font-family: var(--font-sans); font-size: 1rem; font-weight: 600; text-align: center; }
+  .variant-scale svg { display: block; min-width: 0; width: 100%; max-width: 27rem; height: auto; margin: 0 auto; }
+  @media (max-width: 640px) { .variant-scale { grid-template-columns: 1fr; } }
+</style>

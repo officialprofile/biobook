@@ -1,0 +1,97 @@
+---
+import { blob, ink, roundRect } from '../../lib/sketch';
+import { allelicBalance } from '../../lib/allelic-balance';
+const initial = allelicBalance(50, 100);
+const track = roundRect(0, 3, 592, 28, 4);
+const bar = blob(track, { seed: 'allelic-balance-bar', amp: 0.3, shift: [0, 0] });
+const outline = ink(track, { seed: 'allelic-balance-outline', size: 1, amp: 0.2, closed: true });
+const transform = (start: number, length: number) => `translate(${4 + 5.92 * start} 0) scale(${length / 100} 1)`;
+---
+<div class="widget allelic-balance" data-widget="allelic-balance">
+  <div class="controls">
+    <label>udział RNA B6 <input name="b6" type="range" min="10" max="90" step="5" value="50" /><output>50%</output></label>
+    <label>zachowane odczyty CAST <input name="retention" type="range" min="20" max="100" step="10" value="100" /><output>100%</output></label>
+  </div>
+  <div class="dna">
+    <span><i class="b6"></i>DNA: 1 kopia genu z B6</span>
+    <span><i class="cast"></i>1 kopia genu z CAST</span>
+  </div>
+  <p class="scale-note">Wartości oczekiwane · 100 odczytów przed filtrowaniem</p>
+  <div class="readout" aria-live="polite" aria-atomic="true">
+    <div class="stage">
+      <p class="stage-name">Odczyty przed filtrowaniem</p>
+      <svg viewBox="0 0 600 38" preserveAspectRatio="none" aria-hidden="true">
+        <path d={bar} transform="translate(4 0)" fill="var(--paper-deep)" />
+        <path data-bar="before-b6" d={bar} transform={transform(0, initial.beforeB6)} fill="var(--sky)" />
+        <path data-bar="before-cast" d={bar} transform={transform(initial.beforeB6, initial.beforeCast)} fill="var(--clay)" />
+        <path d={outline} transform="translate(4 0)" fill="var(--ink-3)" />
+      </svg>
+      <p class="counts"><span>B6: <output data-count="beforeB6">50</output></span><span>CAST: <output data-count="beforeCast">50</output></span></p>
+    </div>
+    <div class="stage">
+      <p class="stage-name">Odczyty po filtrowaniu</p>
+      <svg viewBox="0 0 600 38" preserveAspectRatio="none" aria-hidden="true">
+        <path d={bar} transform="translate(4 0)" fill="var(--paper-deep)" />
+        <path data-bar="after-b6" d={bar} transform={transform(0, initial.afterB6)} fill="var(--sky)" />
+        <path data-bar="after-cast" d={bar} transform={transform(initial.afterB6, initial.afterCast)} fill="var(--clay)" />
+        <path data-bar="rejected" d={bar} transform={transform(initial.total, initial.rejectedCast)} fill="var(--slate)" />
+        <path d={outline} transform="translate(4 0)" fill="var(--ink-3)" />
+      </svg>
+      <p class="counts"><span>B6: <output data-count="afterB6">50</output></span><span>CAST: <output data-count="afterCast">50</output></span><span>odrzucone CAST: <output data-count="rejectedCast">0</output></span></p>
+    </div>
+    <p class="fraction">Udział B6 w zachowanych odczytach: <output data-fraction>50,0%</output></p>
+  </div>
+  <div class="legend" aria-hidden="true"><span><i class="b6"></i>B6</span><span><i class="cast"></i>CAST</span><span><i class="rejected"></i>odrzucone</span></div>
+</div>
+
+<style>
+  .allelic-balance { font-family: var(--font-sans); }
+  .allelic-balance .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1.5rem; margin-top: 0; }
+  .allelic-balance .controls label { display: grid; grid-template-columns: auto minmax(0, 1fr) 4ch; gap: .55rem; min-width: 0; }
+  .allelic-balance .controls input { width: 100%; min-width: 0; }
+  .allelic-balance .controls output { text-align: right; }
+  .dna { display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; margin-top: 1.5rem; padding-bottom: .8rem; border-bottom: 1px solid var(--rule); font-size: .88rem; }
+  .dna span, .legend span { display: inline-flex; gap: .4rem; align-items: center; }
+  .dna i, .legend i { width: .9rem; height: .65rem; display: inline-block; border: 1px solid var(--ink-3); border-radius: 2px; }
+  .b6 { background: var(--sky); }
+  .cast { background: var(--clay); }
+  .rejected { background: var(--slate); }
+  .scale-note { margin: .8rem 0 0; color: var(--ink-2); font-size: .82rem; }
+  .stage { margin-top: 1rem; }
+  .stage-name { margin: 0 0 .4rem; font-size: .95rem; font-weight: 500; }
+  .allelic-balance svg { display: block; min-width: 0; width: 100%; height: 2rem; }
+  .counts { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .25rem 0 0; font-size: .88rem; }
+  .counts output { font-weight: 600; }
+  .allelic-balance output { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .readout .fraction { margin: 1.2rem 0 0; font-size: 1rem; }
+  .fraction output { font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: .35rem 1.3rem; margin-top: 1rem; font-size: .8rem; color: var(--ink-2); }
+  @media (max-width: 640px) { .allelic-balance .controls { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { allelicBalance } from '../../lib/allelic-balance';
+  import { onVisible, fmt } from '../../lib/widget';
+  document.querySelectorAll<HTMLElement>('[data-widget="allelic-balance"]').forEach(el => {
+    onVisible(el, () => {
+      const b6 = el.querySelector<HTMLInputElement>('[name="b6"]')!;
+      const retention = el.querySelector<HTMLInputElement>('[name="retention"]')!;
+      const run = () => {
+        const values = allelicBalance(+b6.value, +retention.value);
+        for (const input of [b6, retention]) (input.nextElementSibling as HTMLOutputElement).value = `${input.value}%`;
+        const segments: [string, number, number][] = [
+          ['before-b6', 0, values.beforeB6], ['before-cast', values.beforeB6, values.beforeCast],
+          ['after-b6', 0, values.afterB6], ['after-cast', values.afterB6, values.afterCast],
+          ['rejected', values.total, values.rejectedCast],
+        ];
+        for (const [name, start, length] of segments) el.querySelector(`[data-bar="${name}"]`)!.setAttribute('transform', `translate(${4 + 5.92 * start} 0) scale(${length / 100} 1)`);
+        for (const name of ['beforeB6', 'beforeCast', 'afterB6', 'afterCast', 'rejectedCast'] as const) {
+          el.querySelector<HTMLOutputElement>(`[data-count="${name}"]`)!.value = values[name].toLocaleString('pl-PL', { maximumFractionDigits: 1 });
+        }
+        el.querySelector<HTMLOutputElement>('[data-fraction]')!.value = values.observedB6 === null ? '—' : `${fmt(values.observedB6, 1)}%`;
+      };
+      [b6, retention].forEach(input => input.addEventListener('input', run));
+      run();
+    });
+  });
+</script>

@@ -1,0 +1,59 @@
+---
+// Schematic origin of chromosomes in reciprocal F1 crosses. No measured loci.
+import { Pen } from '../../lib/uklady';
+import { circle, roundRect } from '../../lib/sketch';
+const origin = (allele: string) => allele === 'B' ? 'var(--sky)' : 'var(--clay)';
+const panels = [
+  { mother: 'B', father: 'C', title: 'matka B6 × ojciec CAST' },
+  { mother: 'C', father: 'B', title: 'matka CAST × ojciec B6' },
+].map(({ mother, father, title }, i) => {
+  const p = new Pen(`reciprocal-cross-${i}`);
+  p.text(162, 24, 'od matki', 'lbl', 'middle', 'font-size="16"');
+  p.text(272, 24, 'od ojca', 'lbl', 'middle', 'font-size="16"');
+  const rows = [
+    { label: 'autosom', y: 58, first: mother, second: father },
+    { label: 'córka XX', y: 126, first: `X${mother}`, second: `X${father}` },
+    { label: 'syn XY', y: 194, first: `X${mother}`, second: `Y${father}` },
+  ];
+  rows.forEach(row => {
+    p.text(10, row.y + 26, row.label, 'lbl', 'start', 'font-size="16"');
+    [row.first, row.second].forEach((value, j) => {
+      const x = 119 + j * 110;
+      const from = j === 0 ? mother : father;
+      p.shape(roundRect(x, row.y, 86, 42, 12), origin(from), 1.2, 'var(--ink-3)', .35);
+      p.text(x + 43, row.y + 28, value, 'mono', 'middle', 'font-size="21" fill="var(--ink)"');
+    });
+  });
+  p.text(10, 290, 'mtDNA', 'lbl', 'start', 'font-size="16"');
+  p.shape(circle(162, 283, 25), origin(mother), 1.2, 'var(--ink-3)', .35);
+  p.text(162, 290, mother, 'mono', 'middle', 'font-size="21" fill="var(--ink)"');
+  p.text(272, 290, '—', 'lbl', 'middle', 'font-size="21"');
+  return { title, svg: p.out(), description: `${title}. Autosom ${mother} od matki i ${father} od ojca. Córka X${mother} i X${father}, syn X${mother} i Y${father}. Mitochondrialne DNA pochodzi od matki ${mother}.` };
+});
+---
+<div class="reciprocal" data-figure="reciprocal-cross">
+  <div class="panels">
+    {panels.map(panel => (
+      <div class="panel">
+        <p class="panel-title">{panel.title}</p>
+        <svg viewBox="0 0 340 324" role="img" aria-label={panel.description}>
+          <title>{panel.title}</title>
+          <g set:html={panel.svg} />
+        </svg>
+      </div>
+    ))}
+  </div>
+  <div class="legend"><span><i class="b"></i>B: C57BL/6J</span><span><i class="c"></i>C: CAST/EiJ</span></div>
+</div>
+<style>
+  .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; }
+  .panel { min-width: 0; }
+  .panel-title { font: 1rem var(--font-sans); text-align: center; margin: 0 0 .6rem; }
+  .reciprocal svg { display: block; width: 100%; min-width: 0; max-width: 25rem; height: auto; margin: 0 auto; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.8rem; margin-top: .8rem; font: .85rem var(--font-sans); }
+  .legend span { display: inline-flex; align-items: center; gap: .5rem; }
+  .legend i { display: inline-block; width: .9rem; height: .7rem; border: 1px solid var(--ink-3); border-radius: 2px; }
+  .b { background: var(--sky); }
+  .c { background: var(--clay); }
+  @media (max-width: 640px) { .panels { grid-template-columns: 1fr; gap: 1.8rem; } }
+</style>

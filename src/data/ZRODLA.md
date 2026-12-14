@@ -215,4 +215,40 @@ Rozbudowane wizualizacje części X korzystają z autorskich przykładów dydakt
   poprawnych odpowiedzi, druga 40, 45, 50 i 55. Punkty pochodzą z `ai-visuals.ts`;
   linie między nimi jedynie ułatwiają śledzenie serii.
 
+Rozdziały „Szczepy myszy i ich genomy” oraz „Krzyżówki F1 i ekspresja alleliczna”:
+
+- `MouseStrainOrigins` przedstawia historię kolonii, bez skali odległości genetycznej.
+  Początek linii C57BL w 1921 i hodowla A. Lathrop pochodzą z
+  [profilu C57BL/6J, JAX](https://www.jax.org/news-and-insights/1989/july/profile-c57bl-6j),
+  wyodrębnienie C57BL/6 w 1937 z [historii szczepu w MGI](https://www.informatics.jax.org/strain/MGI%3A6199956),
+  a oddzielenie kolonii NIH w 1951 z [opisu podszczepów JAX](https://www.jax.org/news-and-insights/2013/august/all-black-6-mice-are-not-created-equal).
+  Pochodzenie CAST/EiJ z myszy M. m. castaneus z Tajlandii i przywóz do JAX w 1971
+  opisuje [JAX, CAST/EiJ i CASA/RkJ](https://www.jax.org/news-and-insights/1994/january/differences-between-casa-rkj-and-cast-eij).
+  Kod Ei oznaczający Evę M. Eicher pochodzi z [rejestru kodów ILAR](https://nap.nationalacademies.org/labcode/search_codes_nodep.php?cat=e).
+- `MouseVariantScale` pokazuje niezależne, fikcyjne przykłady: SNV `TCAGCT/TCGGCT`,
+  indel `ACGT/ACTTGT` i dwa układy liczby kopii odcinka Q: `1 + 1` oraz `2 + 1`.
+  Nie są to sekwencje ani warianty zmierzone u C57BL/6J lub CAST/EiJ.
+- `MouseCross` i `src/lib/mouse-cross.ts` obliczają prawdopodobieństwa dla jednego
+  umownego autosomalnego locus, przy równej segregacji alleli i niezależnym łączeniu
+  gamet. B i C oznaczają pochodzenie allelu, bez informacji o dominacji.
+  BB × CC daje BC z prawdopodobieństwem 1; BC × BC daje BB/BC/CC w proporcji
+  1:2:1, a krzyżówki BC × BB oraz BC × CC odpowiednie proporcje 1:1.
+  Nie symulowano miotu ani przeżywalności potomstwa.
+- `ReciprocalCross` jest schematem pochodzenia autosomów, X, Y i matczynego mtDNA
+  w dwóch kierunkach krzyżowania. Zakłada standardowy układ XX/XY i pomija
+  rekombinację w regionie pseudoautosomalnym. Zapis matki jako pierwszego rodzica
+  i rozróżnienie krzyżówek odwrotnych opisuje [JAX, Hybrid Mice](https://www.jax.org/jax-mice-and-services/customer-support/technical-support/genetics-and-nomenclature/hybrid-mice).
+- `MouseRecombination` przedstawia jedną umowną parę autosomów, skopiowanie DNA,
+  wymianę odpowiadających sobie fragmentów między dwiema chromatydami oraz
+  połączenie dwóch wybranych gamet w F2. Punkty wymiany przy 30% i 60% długości
+  rysunku są założeniami graficznymi, bez związku z mapą genetyczną myszy.
+- `AllelicBalance` i `src/lib/allelic-balance.ts` pokazują oczekiwane liczby ze
+  100 fikcyjnych informatywnych odczytów RNA. Gen w DNA ma jedną kopię z B6 i jedną
+  z CAST. Suwaki ustawiają udział RNA z B6 od 10% do 90% i odsetek zachowanych
+  odczytów CAST od 20% do 100%; wszystkie odczyty B6 są zachowywane.
+  Dla początkowych 50:50 i zachowania 60% CAST pozostaje 50:30, co daje udział B6
+  62,5%. Są to arbitralne parametry dydaktyczne, bez uruchamiania programu
+  mapującego i bez twierdzenia, że CAST ma taką wydajność mapowania.
+  Problem stronniczości mapowania opisuje [van de Geijn i in. 2015, WASP](https://doi.org/10.1038/nmeth.3582).
+
 Żadne liczby ani rysunki nie pochodzą z wyników laboratorium autora.

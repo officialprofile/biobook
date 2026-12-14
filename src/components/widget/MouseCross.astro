@@ -1,0 +1,114 @@
+---
+import { MOUSE_CROSSES, mouseCross } from '../../lib/mouse-cross';
+import { blob, ink, roundRect } from '../../lib/sketch';
+const outline = roundRect(2, 2, 38, 58, 12);
+const fill = blob(outline, { seed: 'mouse-cross-allele-fill', amp: 0.4, shift: [0.4, 0.4] });
+const border = ink(outline, { seed: 'mouse-cross-allele-ink', size: 1.2, amp: 0.3, closed: true });
+const percent = (n: number) => `${Math.round(n * 100)}%`;
+const panels = MOUSE_CROSSES.map(cross => ({ ...cross, result: mouseCross(cross.first, cross.second) }));
+---
+<div class="widget mouse-cross" data-widget="mouse-cross">
+  <div class="controls">
+    <label>krzyżowanie
+      <select name="cross">
+        {MOUSE_CROSSES.map(cross => <option value={cross.id}>{cross.label}</option>)}
+      </select>
+    </label>
+  </div>
+  <div class="cross-legend"><span><i class="b"></i>B: allel z C57BL/6J</span><span><i class="c"></i>C: allel z CAST/EiJ</span></div>
+  {panels.map((cross, index) => (
+    <div class="cross-panel" data-cross-panel={cross.id} hidden={index !== 0}>
+      <div class="parents">
+        {[{ name: cross.firstName, genotype: cross.first }, { name: cross.secondName, genotype: cross.second }].map((parent, i) => (
+          <div class="parent">
+            <p class="parent-name">rodzic {i + 1}<span>{parent.name}</span></p>
+            <div class="copies" role="img" aria-label={`Dwie kopie w tym miejscu: ${parent.genotype.join(' i ')}`}>
+              {parent.genotype.map(allele => (
+                <svg viewBox="0 0 42 64" aria-hidden="true">
+                  <path d={fill} fill={allele === 'B' ? 'var(--sky)' : 'var(--clay)'} />
+                  <path d={border} fill="var(--ink-3)" />
+                  <text class="lbl-b" x="21" y="39" font-size="22" text-anchor="middle">{allele}</text>
+                </svg>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="table-label">gamety rodzica 1 ↓ · gamety rodzica 2 →</p>
+      <table class="punnett" aria-label={`Kwadrat Punnetta dla ${cross.label}`}>
+        <thead>
+          <tr><th scope="col">gamety</th>{cross.result.columns.map(gamete => <th scope="col"><span class:list={['allele', gamete.allele.toLowerCase()]}>{gamete.allele}</span><small>{percent(gamete.probability)}</small></th>)}</tr>
+        </thead>
+        <tbody>
+          {cross.result.rows.map((gamete, i) => (
+            <tr>
+              <th scope="row"><span class:list={['allele', gamete.allele.toLowerCase()]}>{gamete.allele}</span><small>{percent(gamete.probability)}</small></th>
+              {cross.result.cells[i].map(cell => <td><span class="child-genotype">{cell.genotype}</span><small>{percent(cell.probability)}</small></td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="probabilities" role="img" aria-label={`Prawdopodobieństwa: BB ${percent(cross.result.totals.BB)}, BC ${percent(cross.result.totals.BC)}, CC ${percent(cross.result.totals.CC)}.`}>
+        {Object.entries(cross.result.totals).map(([genotype, probability]) => (
+          <div class="probability" data-genotype={genotype}>
+            <span>{genotype}</span><div class="track"><i style={`width:${probability * 100}%`} class:list={[genotype.toLowerCase()]}></i></div><output>{percent(probability)}</output>
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
+  <output class="sr-only" data-cross-summary aria-live="polite" aria-atomic="true">Rodzice → F1. BB: 0%, BC: 100%, CC: 0%.</output>
+</div>
+
+<style>
+  .mouse-cross .controls { margin-top: 0; }
+  .mouse-cross .controls label { display: flex; flex-wrap: wrap; gap: .5rem .8rem; width: 100%; }
+  .mouse-cross select { max-width: 100%; padding: .35rem .7rem; border: 1px solid var(--ink-3); border-radius: .35rem; background: var(--paper); color: var(--ink); font: inherit; }
+  .cross-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.3rem; margin: 1rem 0; font: .85rem var(--font-sans); }
+  .cross-legend span { display: inline-flex; gap: .4rem; align-items: center; }
+  .cross-legend i { width: .9rem; height: .65rem; border: 1px solid var(--ink-3); border-radius: 2px; }
+  .b, .bb { background: var(--sky); }
+  .c, .cc { background: var(--clay); }
+  .bc { background: linear-gradient(90deg, var(--sky) 50%, var(--clay) 50%); }
+  .cross-panel[hidden] { display: none; }
+  .parents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: 32rem; margin: 1.2rem auto; }
+  .parent { text-align: center; }
+  .parent-name { margin: 0 0 .6rem; font: .85rem var(--font-sans); }
+  .parent-name span { display: block; font-size: 1rem; margin-top: .2rem; }
+  .copies { display: flex; justify-content: center; gap: .35rem; }
+  .mouse-cross .copies svg { width: 2.8rem; min-width: 0; height: auto; }
+  .table-label { font: .8rem var(--font-sans); text-align: center; margin: 1.3rem 0 .3rem; }
+  .mouse-cross .punnett { display: table; table-layout: fixed; border-collapse: separate; border-spacing: 5px; width: 100%; max-width: 32rem; margin: 0 auto 1.3rem; font-family: var(--font-sans); }
+  .punnett th { padding: .4rem .3rem; text-align: center; font-size: .85rem; font-weight: 400; border: 0; }
+  .punnett th:first-child { width: 28%; }
+  .punnett td { border: 1px solid var(--ink-3); border-radius: .5rem; background: var(--paper); padding: .55rem .3rem; text-align: center; }
+  .punnett small { display: block; margin-top: .2rem; font: .8rem var(--font-sans); color: var(--ink-2); }
+  .allele { display: inline-block; min-width: 1.8rem; border: 1px solid var(--ink-3); border-radius: .3rem; font: 1.1rem var(--font-mono); color: var(--ink); }
+  .child-genotype { font: 1.5rem var(--font-mono); }
+  .probabilities { max-width: 32rem; margin: 0 auto; font-family: var(--font-sans); }
+  .probability { display: grid; grid-template-columns: 2ch minmax(0, 1fr) 4ch; align-items: center; gap: .8rem; margin: .55rem 0; }
+  .probability output { text-align: right; font-variant-numeric: tabular-nums; }
+  .track { height: .85rem; background: var(--rule); border-radius: .2rem; overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: .2rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+</style>
+
+<script>
+  import { onVisible } from '../../lib/widget';
+  import { MOUSE_CROSSES, mouseCross } from '../../lib/mouse-cross';
+  document.querySelectorAll<HTMLElement>('[data-widget="mouse-cross"]').forEach(el => {
+    onVisible(el, () => {
+      const select = el.querySelector<HTMLSelectElement>('[name="cross"]')!;
+      const panels = el.querySelectorAll<HTMLElement>('[data-cross-panel]');
+      const summary = el.querySelector<HTMLOutputElement>('[data-cross-summary]')!;
+      const update = () => {
+        const cross = MOUSE_CROSSES.find(item => item.id === select.value)!;
+        panels.forEach(panel => panel.hidden = panel.dataset.crossPanel !== cross.id);
+        const { totals } = mouseCross(cross.first, cross.second);
+        summary.value = `${cross.label}. BB: ${totals.BB * 100}%, BC: ${totals.BC * 100}%, CC: ${totals.CC * 100}%.`;
+      };
+      select.addEventListener('change', update);
+      update();
+    });
+  });
+</script>
