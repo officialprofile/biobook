@@ -1,5 +1,5 @@
 ---
-lead: "PCR powiela każdą cząsteczkę biblioteki setki razy, więc ta sama cząsteczka trafia do danych wielokrotnie. Odsetek takich powtórzeń mówi, ile różnych cząsteczek naprawdę było w probówce i czy dalsze sekwencjonowanie coś jeszcze wniesie."
+lead: "PCR tworzy wiele kopii tych samych cząsteczek biblioteki. Odsetek powtórzeń rośnie też z głębokością sekwencjonowania. Krzywa nasycenia pomaga ocenić, ile nowych cząsteczek można jeszcze odczytać."
 math: true
 ---
 import PcrCycle from '../../components/fig/PcrCycle.astro';
@@ -7,7 +7,9 @@ import PcrGrowth from '../../components/fig/PcrGrowth.astro';
 import UmiNetwork from '../../components/fig/UmiNetwork.astro';
 import PcrSaturation from '../../components/widget/PcrSaturation.astro';
 
-Picard podaje w raporcie `PERCENT_DUPLICATION`, Cell Ranger `Sequencing Saturation`, a obie liczby rosną z każdym kolejnym milionem <T id="odczyt">odczytów</T>, czyli sekwencji fragmentów DNA z sekwenatora. Obie podają, jaka część odczytów pochodzi z cząsteczek, które już raz przeczytano. Takie powtórzenia to <T id="duplikat-pcr">duplikaty PCR</T>. Powstają, bo przed sekwencjonowaniem <T id="biblioteka">bibliotekę</T>, czyli zbiór fragmentów DNA przygotowanych do sekwencjonowania, powiela się w reakcji <T id="pcr">PCR</T>, a sekwenator losuje do odczytu cząsteczki z puli pełnej kopii.
+W raporcie Picarda `PERCENT_DUPLICATION` podaje, jaką część zmapowanych <T id="odczyt">odczytów</T> program oznaczył jako duplikaty. W raporcie Cell Rangera `Sequencing Saturation` opisuje, jak często odczyty uwzględnione w obliczeniu reprezentują już zaobserwowaną kombinację komórki, genu i <T id="umi">UMI</T>, czyli znacznika cząsteczki. Obie miary zwykle rosną, gdy coraz głębiej sekwencjonujemy tę samą <T id="biblioteka">bibliotekę</T>.
+
+Jednym ze źródeł powtórzeń jest powielanie DNA przed sekwencjonowaniem. Po <T id="pcr">PCR</T> w probówce znajduje się wiele kopii tych samych cząsteczek. Gdy sekwenator odczyta więcej niż jedną kopię danej cząsteczki, w danych pojawiają się <T id="duplikat-pcr">duplikaty PCR</T>.
 
 ## Jak działa PCR
 
@@ -39,7 +41,9 @@ Wzrost nie trwa w nieskończoność. Po kilkudziesięciu cyklach reakcja zwalnia
   <PcrGrowth />
 </Figure>
 
-Biblioteki powiela się krócej, zwykle kilkanaście cykli, żeby zatrzymać się w fazie wykładniczej. Instrukcja 10x Genomics dla bibliotek 3′ v3.1 zaleca 11–13 cykli powielania cDNA, zależnie od liczby komórek, i 5–16 cykli PCR dodającego indeksy próbek, zależnie od ilości cDNA na wejściu. Im więcej materiału na starcie, tym mniej cykli potrzeba i tym więcej różnych cząsteczek trafia do sekwenatora.
+W jednej metodzie przygotowania biblioteki może występować kilka osobnych reakcji PCR. W instrukcji 10x Genomics dla 3′ v3.1 (CG000204, wersja D, s. 34 i 44) tabela dla powielania cDNA podaje 11–13 cykli zależnie od docelowej liczby odzyskanych komórek. Tabela dla dodawania indeksów podaje 5–16 cykli zależnie od masy cDNA użytej do budowy biblioteki. Te zakresy dotyczą konkretnych etapów tej wersji metody. Większa masa po PCR może pochodzić z większej liczby kopii tych samych fragmentów.
+
+Jak rozpoznać fazy wzrostu na wykresie fluorescencji, pokazuje <Ch slug="wykresy-qpcr">rozdział</Ch> o qPCR. W <Ch slug="bioanalyzer-i-jakosc-biblioteki">rozdziale</Ch> o kontroli jakości porównasz wyniki uzyskane po 8, 10, 12 i 14 cyklach PCR w symulacji.
 
 ## Skąd biorą się nierówności
 

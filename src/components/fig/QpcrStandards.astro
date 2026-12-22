@@ -1,0 +1,55 @@
+---
+// Synthetic standards. The line stops at the two outer standards.
+import { Pen } from '../../lib/uklady';
+import { roundRect } from '../../lib/sketch';
+
+const standards = [1, 10, 100, 1000, 10000];
+const cq = (q: number) => 32 - Math.log2(q);
+const sampleCq = 27;
+const sampleQ = 2 ** (32 - sampleCq);
+const x = (q: number) => 46 + 90 * Math.log10(q);
+const y = (value: number) => 360 - (value - 18) * 18;
+const p = new Pen('qpcr-standards');
+const sx = x(sampleQ);
+const sy = y(sampleCq);
+p.fill(roundRect(x(1), y(36), x(10000) - x(1), y(32) - y(36), 3), 'var(--oat)', .72, [0, 0], .2);
+p.text(x(1), 18, 'Cq (cykle)', 'lbl', 'start', 'font-size="17"');
+p.text(x(100), y(34) + 6, 'Cq = 34 poza zakresem wzorców', 'lbl', 'middle', 'font-size="17"');
+for (const tick of [18, 20, 22, 24, 26, 28, 30, 32, 34, 36]) {
+  if (tick <= 32) p.line([[x(1), y(tick)], [x(10000), y(tick)]], .85, 'var(--rule)', .1, 0);
+  p.text(x(1) - 10, y(tick) + 5, String(tick), 'lbl', 'end', 'font-size="16"');
+}
+for (const q of standards) {
+  p.line([[x(q), y(18)], [x(q), y(18) + 6]], 1.4, 'var(--ink-2)', .1, 0);
+  p.text(x(q), y(18) + 25, q.toLocaleString('pl-PL'), 'lbl', 'middle', 'font-size="16"');
+}
+p.line([[x(1), y(36)], [x(1), y(18)], [x(10000) + 3, y(18)]], 1.5, 'var(--ink-2)', .15, 0);
+p.line([[x(1), y(cq(1))], [x(10000), y(cq(10000))]], 2.4, 'var(--nt-c)', .12, 0);
+p.text(x(1) - 10, sy + 5, String(sampleCq), 'lbl-b', 'end', 'font-size="16" fill="var(--accent)"');
+p.text(sx, y(18) + 25, String(sampleQ), 'lbl-b', 'middle', 'font-size="16" fill="var(--accent)"');
+p.line([[sx + 11, sy - 4], [sx + 40, sy - 23]], 1.3, 'var(--ink-2)', .2, 0);
+p.text(sx + 48, sy - 28, 'Cq = 27', 'lbl-b', 'start', 'font-size="18"');
+p.text(sx + 48, sy - 6, 'Q = 32', 'lbl-b', 'start', 'font-size="18"');
+---
+<div class="standards" data-figure="qpcr-standards">
+  <div class="legend"><span><i class="standard"></i>wzorce</span><span><i class="sample"></i>próbka</span></div>
+  <svg viewBox="0 0 448 398" role="img" aria-label="Symulowana krzywa wzorcowa qPCR. Na osi logarytmicznej ilość Q wzrasta od 1 do 10 000. Na liniowej osi pionowej Cq maleje od 32 do około 18,71 dla kolejnych wzorców. Przecięcie prostej z poziomem Cq 27 wskazuje Q równe 32. Cq 34 wykracza poza zakres wzorców.">
+    <title>Odczyt ilości Q z krzywej wzorcowej</title>
+    <g set:html={p.out()} />
+    {standards.map(q => <circle cx={x(q)} cy={y(cq(q))} r="5.4" fill="var(--nt-c)" stroke="var(--paper)" stroke-width="1.5" />)}
+    <path d={`M${x(1)} ${sy} H${sx} V${y(18)}`} stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="6 4" fill="none" />
+    <path d={`M${sx - 6} ${y(18) - 8} h12 l-6 9z`} fill="var(--accent)" />
+    <path d={`M${sx} ${sy - 9} l9 9 -9 9 -9 -9z`} fill="var(--accent)" stroke="var(--paper)" stroke-width="1.6" />
+  </svg>
+  <p>ilość Q w jednostkach umownych (skala logarytmiczna)</p>
+</div>
+<style>
+  .standards { max-width: 37rem; margin: auto; font-family: var(--font-sans); }
+  .legend { display: flex; justify-content: center; gap: 1.4rem; margin-bottom: .45rem; font-size: .9rem; }
+  .legend span { display: inline-flex; gap: .55rem; align-items: center; }
+  .legend i { width: .68rem; height: .68rem; }
+  .standard { border-radius: 50%; background: var(--nt-c); }
+  .sample { transform: rotate(45deg); background: var(--accent); }
+  .standards svg { display: block; min-width: 0; width: 100%; height: auto; }
+  .standards p { margin: 0; text-align: center; font-size: .9rem; line-height: 1.35; }
+</style>

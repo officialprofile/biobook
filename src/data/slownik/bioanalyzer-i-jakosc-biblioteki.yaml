@@ -1,0 +1,23 @@
+elektroforeza:
+  termin: "elektroforeza"
+  ang: "electrophoresis"
+  krotko: "Rozdzielanie naładowanych cząsteczek w polu elektrycznym. W żelu krótsze fragmenty liniowego DNA zwykle przemieszczają się szybciej od dłuższych."
+  zobacz: [elektroferogram]
+
+elektroferogram:
+  termin: "elektroferogram"
+  ang: "electropherogram"
+  krotko: "Wykres sygnału detektora względem czasu migracji. Po kalibracji oś pozioma może podawać długość fragmentów."
+  zobacz: [elektroforeza, drabinka-dna]
+
+drabinka-dna:
+  termin: "drabinka DNA"
+  ang: "DNA ladder"
+  krotko: "Mieszanina fragmentów DNA o znanych długościach. Ich czasy migracji pozwalają oszacować długości fragmentów próbki."
+  zobacz: [elektroforeza]
+
+heterodupleks:
+  termin: "heterodupleks"
+  ang: "heteroduplex"
+  krotko: "Cząsteczka utworzona przez dwie częściowo komplementarne nici. Niesparowane odcinki mogą zmieniać jej ruchliwość w żelu."
+  zobacz: [hybrydyzacja, elektroforeza]

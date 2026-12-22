@@ -54,7 +54,8 @@ split-pool:
 dimer-adapterow:
   termin: "dimer adapterów"
   ang: "adapter dimer"
-  krotko: "Cząsteczka złożona z samych adapterów, bez insertu. W bibliotekach Illuminy daje pik około 120–170 pz i tworzy klastry chętniej niż właściwe cząsteczki."
+  krotko: "Cząsteczka złożona z samych adapterów, bez insertu. W wielu bibliotekach Illuminy daje pik w okolicy 120–170 pz. Dokładna długość zależy od konstrukcji adapterów."
+  zobacz: [insert, elektroferogram]
 
 pusty-konstrukt:
   termin: "pusty konstrukt"

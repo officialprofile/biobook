@@ -73,7 +73,7 @@ Biblioteka ATAC ma ten sam odcinek z barkodami, ale insertem jest DNA wycięte p
 
 ## Dimery adapterów i puste konstrukty
 
-Część cząsteczek w każdej bibliotece nie ma insertu. Długość takich dwuniciowych cząsteczek podaje się w <T id="para-zasad">parach zasad</T> (pz). Najczęstsze to <T id="dimer-adapterow">dimery adapterów</T>, adaptery sklejone ze sobą bez badanego DNA. W bibliotece z adapterami TruSeq z dwoma indeksami taki dimer ma 136 pz, tyle co oba adaptery razem, a na wykresie długości cząsteczek daje pik przy 120–170 pz. Krótkie cząsteczki tworzą <T id="klaster-sekwencjonowania">klastry</T> chętniej niż długie, więc dimery zabierają nieproporcjonalnie dużo odczytów. Illumina zaleca nie więcej niż 0,5 % dimerów na komorach z regularnym wzorem studzienek i 5 % na pozostałych. Usuwa się je oczyszczaniem na kulkach magnetycznych, które wiążą dłuższe DNA.
+W bibliotece mogą się znaleźć cząsteczki bez insertu. Długość takich dwuniciowych cząsteczek podaje się w <T id="para-zasad">parach zasad</T> (pz). Najczęstsze to <T id="dimer-adapterow">dimery adapterów</T>, adaptery sklejone ze sobą bez badanego DNA. W bibliotece z adapterami TruSeq z dwoma indeksami taki dimer ma 136 pz, tyle co oba adaptery razem, a na wykresie długości cząsteczek daje pik przy 120–170 pz. Krótkie cząsteczki tworzą <T id="klaster-sekwencjonowania">klastry</T> chętniej niż długie, więc dimery zabierają nieproporcjonalnie dużo odczytów. Illumina zaleca nie więcej niż 0,5 % dimerów na komorach z regularnym wzorem studzienek i 5 % na pozostałych. Usuwa się je oczyszczaniem na kulkach magnetycznych, które wiążą dłuższe DNA.
 
 <Figure caption="Dimer adapterów TruSeq. R1 czyta od razu adapter z drugiego końca, a za końcem cząsteczki sekwenator dwukolorowy zapisuje same G.">
   <Construct kind="dimer" />
@@ -110,7 +110,7 @@ Zabezpieczeniem są <T id="udi">unikalne podwójne indeksy</T>: każda próbka m
 - Sprawdź, w jakiej orientacji sekwenator czyta i5, zanim uznasz, że indeksy w arkuszu są złe.
 - Przytnij adaptery przed mapowaniem, zwłaszcza w ATAC-seq, w bibliotekach z FFPE i przy długich odczytach.
 - Używaj unikalnych podwójnych indeksów, gdy próbki dzielą komorę przepływową, a dane trafiają do analizy rzadkich wariantów albo pojedynczych komórek.
-- Duży pik przy 120–170 pz na wykresie długości cząsteczek to dimery adapterów. Lepiej je usunąć przed sekwencjonowaniem niż odfiltrować potem.
+- Pik przy 120–170 pz może pochodzić od dimerów adapterów. Porównaj jego położenie z długością samych adapterów i oczekiwaną długością produktu tej metody. W bibliotece z krótkimi insertami oba sygnały mogą leżeć blisko siebie. Przykłady pokazuje <Ch slug="bioanalyzer-i-jakosc-biblioteki">rozdział</Ch> o profilach z Bioanalyzera.
 
 ## Źródła
 
@@ -119,7 +119,7 @@ Zabezpieczeniem są <T id="udi">unikalne podwójne indeksy</T>: każda próbka m
 1. Head S. R. i in. Library construction for next-generation sequencing: overviews and challenges. *BioTechniques* 56, 61–77 (2014). [doi:10.2144/000114133](https://doi.org/10.2144/000114133)
 2. Illumina. Sequences to use for adapter trimming. Baza wiedzy Illumina, artykuł 000001314. [knowledge.illumina.com](https://knowledge.illumina.com/library-preparation/general/library-preparation-general-reference_material-list/000001314)
 3. Illumina. Indexed Sequencing Overview Guide (15057455): Dual-indexed sequencing. [support-docs.illumina.com](https://support-docs.illumina.com/SHARE/IndexedSeq/Content/SHARE/IndexedSequencing/DualIndexSeq.htm)
-4. Illumina. Adapter dimers: causes, effects, and how to remove them. Baza wiedzy Illumina, artykuł 000001911. [knowledge.illumina.com](https://knowledge.illumina.com/library-preparation/general-library-prep/library-preparation-general-library-prep-reference_material-list/000001911)
+4. Illumina. Adapter dimers: causes, effects, and how to remove them. Baza wiedzy Illumina, artykuł 000001911. [Illumina](https://support.illumina.com/bulletins/2019/10/what-are-adapter-dimers-.html)
 5. Illumina. Effects of index misassignment on multiplexing and downstream analysis. White paper 770-2017-004. [illumina.com](https://www.illumina.com/content/dam/illumina-marketing/documents/products/whitepapers/index-hopping-white-paper-770-2017-004.pdf)
 6. Adey A. i in. Rapid, low-input, low-bias construction of shotgun fragment libraries by high-density in vitro transposition. *Genome Biology* 11, R119 (2010). [doi:10.1186/gb-2010-11-12-r119](https://doi.org/10.1186/gb-2010-11-12-r119)
 7. Zheng G. X. Y. i in. Massively parallel digital transcriptional profiling of single cells. *Nature Communications* 8, 14049 (2017). [doi:10.1038/ncomms14049](https://doi.org/10.1038/ncomms14049)

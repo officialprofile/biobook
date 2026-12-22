@@ -1,0 +1,131 @@
+---
+import { ink } from '../../lib/sketch';
+import { DNA_MARKERS, LIBRARY_PROFILES, TRACE_AXES, libraryTrace, signalY, sizeX } from '../../lib/library-profiles';
+const { left, right, top, bottom } = TRACE_AXES;
+const initial = libraryTrace('broad');
+const axis = ink([[left, top], [left, bottom], [right, bottom]], { size: 1.4, amp: .12, seed: 'library-profile-axis', taper: 0 });
+const bands = DNA_MARKERS.map(sizeX);
+---
+<div class="widget library-profiles" data-widget="library-profiles">
+  <div class="controls">
+    <label class="profile-select">Profil
+      <select name="profile">
+        {LIBRARY_PROFILES.map(({ id, label }) => <option value={id}>{label}</option>)}
+      </select>
+    </label>
+    <label class="wide-toggle">
+      <input type="checkbox" name="wide" />
+      szerszy przedział 100–1500 pz
+    </label>
+  </div>
+  <div class="plot">
+    <p class="scale">Fluorescencja w jednostkach umownych</p>
+    <svg viewBox="0 0 492 260" role="img" aria-label={initial.description}>
+      <title>Przykładowy elektroferogram biblioteki DNA</title>
+      <rect data-region x={sizeX(initial.window![0])} y={top} width={sizeX(initial.window![1]) - sizeX(initial.window![0])}
+        height={bottom - top} fill="var(--teal)" fill-opacity=".29" stroke="var(--ink-3)" stroke-width=".9" stroke-dasharray="4 4" />
+      {bands.map((x, i) => (
+        <g data-marker={i === 0 ? 'lower' : 'upper'}>
+          <rect x={x - 11} y={top} width="22" height={bottom - top} fill="var(--lav)" opacity=".55" />
+          <path d={`M${x},33 V${top - 3}`} stroke="var(--ink-2)" stroke-width="1.2" />
+          <text x={x} y="23" text-anchor="middle" class="lbl-b" font-size="17">{i === 0 ? 'marker dolny' : 'marker górny'}</text>
+        </g>
+      ))}
+      <text data-missing x={right} y="23" class="lbl-b" font-size="17" text-anchor="end" fill="var(--accent)" display="none">brak górnego markera</text>
+      {[0, 25, 50, 75, 100].map(value => (
+        <g>
+          <line x1={left} x2={right} y1={signalY(value)} y2={signalY(value)} stroke="var(--ink-3)" opacity=".38" stroke-dasharray="2 5" />
+          <text x={left - 8} y={signalY(value) + 6} font-size="17" class="lbl" text-anchor="end">{value}</text>
+        </g>
+      ))}
+      <path data-area d={initial.area} fill="var(--sky)" opacity=".6" />
+      <path data-curve d={initial.line} fill="none" stroke="var(--ink)" stroke-width="2.25" stroke-linejoin="round" />
+      <g data-peak transform={`translate(${initial.coordinate!.x} 0)`}>
+        <line x1="0" x2="0" y1={initial.coordinate!.y} y2={bottom} stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" />
+        <circle cx="0" cy={initial.coordinate!.y} r="5.6" stroke="var(--paper)" stroke-width="1.8" fill="var(--accent)" />
+      </g>
+      <path d={axis} fill="var(--ink-2)" />
+      <g data-size-ticks>
+        {[35, 100, 300, 1000, 3000, 10380].map(bp => (
+          <g>
+            <path d={`M${sizeX(bp)},${bottom} v6`} stroke="var(--ink-2)" stroke-width="1.5" />
+            <text x={sizeX(bp)} y={bottom + 26} text-anchor="middle" class="lbl" font-size="17">{bp.toLocaleString('pl-PL')}</text>
+          </g>
+        ))}
+      </g>
+    </svg>
+    <p class="scale x-axis" data-axis>długość fragmentu [pz] · skala logarytmiczna</p>
+  </div>
+  <dl aria-live="polite" aria-atomic="true">
+    <div><dt>Piki próbki</dt><dd><output data-peaks>{initial.peakLabel}</output></dd></div>
+    <div><dt><i class="region" aria-hidden="true"></i>Przedział</dt><dd><output data-range>{initial.rangeLabel}</output></dd></div>
+    <div><dt><i class="peak" aria-hidden="true"></i>Maksimum w przedziale</dt><dd><output data-maximum>{initial.maximumLabel}</output></dd></div>
+  </dl>
+</div>
+<style>
+  .library-profiles { font-family: var(--font-sans); }
+  .library-profiles .controls { margin-top: 0; align-items: center; gap: .75rem 1.6rem; }
+  .profile-select { min-width: 0; max-width: 100%; }
+  .profile-select select { min-width: 0; max-width: 100%; padding: .4rem .55rem; background: var(--paper); border: 1px solid var(--ink-3); border-radius: .35rem; font: inherit; color: var(--ink); }
+  .wide-toggle input { margin: 0; width: 1rem; height: 1rem; accent-color: var(--accent); }
+  .wide-toggle:has(input:disabled) { color: var(--ink-3); }
+  .plot { margin: 1.5rem auto 1.1rem; max-width: 42rem; }
+  .library-profiles svg { display: block; width: 100%; height: auto; min-width: 0; }
+  .plot .scale { color: var(--ink-2); margin: 0 0 .45rem; font-size: .85rem; }
+  .plot .x-axis { margin: .2rem 0 0; text-align: center; }
+  .library-profiles dl { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: start; gap: .7rem 1.3rem; padding-top: .9rem; margin: 0; border-top: 1px solid var(--rule); }
+  .library-profiles dt { display: flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--ink-2); }
+  .library-profiles dd { margin: .2rem 0 0; font-size: 1.04rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .region { width: .9rem; height: .75rem; background: color-mix(in srgb, var(--teal) 45%, var(--paper)); border: 1px dashed var(--ink-3); }
+  .peak { width: .62rem; height: .62rem; border-radius: 50%; background: var(--accent); }
+  @media (max-width: 430px) {
+    .library-profiles svg { width: calc(100% + 1.5rem); margin-inline: -.75rem; }
+    .library-profiles svg text { font-size: 19px; }
+  }
+  @media (max-width: 640px) {
+    .library-profiles dl { justify-content: start; }
+    .library-profiles dl > div:first-child { flex-basis: 100%; }
+    .profile-select { flex-wrap: wrap; }
+  }
+</style>
+
+<script>
+  import { onVisible } from '../../lib/widget';
+  import { LIBRARY_PROFILES, libraryTrace, sizeX } from '../../lib/library-profiles';
+  document.querySelectorAll<HTMLElement>('[data-widget="library-profiles"]').forEach(el => {
+    onVisible(el, () => {
+      const select = el.querySelector<HTMLSelectElement>('[name="profile"]')!;
+      const wide = el.querySelector<HTMLInputElement>('[name="wide"]')!;
+      const sizeLabel = el.querySelector('[data-axis]')!;
+      const calibratedLabel = sizeLabel.textContent;
+      const update = () => {
+        const selection = LIBRARY_PROFILES.find(p => p.id === select.value)!;
+        const trace = libraryTrace(selection.id, wide.checked);
+        wide.disabled = !trace.calibrated;
+        el.querySelector('svg')!.setAttribute('aria-label', trace.description);
+        el.querySelector('[data-area]')!.setAttribute('d', trace.area);
+        el.querySelector('[data-curve]')!.setAttribute('d', trace.line);
+        for (const selector of ['[data-size-ticks]', '[data-marker="upper"]', '[data-region]', '[data-peak]']) {
+          el.querySelector(selector)!.setAttribute('display', trace.calibrated ? 'inline' : 'none');
+        }
+        el.querySelector('[data-missing]')!.setAttribute('display', trace.calibrated ? 'none' : 'inline');
+        sizeLabel.textContent = trace.calibrated ? calibratedLabel : 'czas migracji →';
+        if (trace.window && trace.coordinate) {
+          const region = el.querySelector('[data-region]')!;
+          region.setAttribute('x', String(sizeX(trace.window[0])));
+          region.setAttribute('width', String(sizeX(trace.window[1]) - sizeX(trace.window[0])));
+          const peak = el.querySelector('[data-peak]')!;
+          peak.setAttribute('transform', `translate(${trace.coordinate.x} 0)`);
+          peak.querySelector('line')!.setAttribute('y1', String(trace.coordinate.y));
+          peak.querySelector('circle')!.setAttribute('cy', String(trace.coordinate.y));
+        }
+        el.querySelector<HTMLOutputElement>('[data-peaks]')!.value = trace.peakLabel;
+        el.querySelector<HTMLOutputElement>('[data-range]')!.value = trace.rangeLabel;
+        el.querySelector<HTMLOutputElement>('[data-maximum]')!.value = trace.maximumLabel;
+      };
+      select.addEventListener('change', () => { wide.checked = false; update(); });
+      wide.addEventListener('change', update);
+      update();
+    });
+  });
+</script>

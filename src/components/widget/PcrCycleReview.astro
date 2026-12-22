@@ -1,0 +1,120 @@
+---
+// Four independent, illustrative measurements. No interpolation between rows.
+import { ink, roundRect } from '../../lib/sketch';
+
+const tests = [
+  { cycles: 8, mass: 16, a: 49 },
+  { cycles: 10, mass: 50, a: 47 },
+  { cycles: 12, mass: 130, a: 39 },
+  { cycles: 14, mass: 172, a: 33 },
+];
+const target = 40;
+const tolerance = 5;
+const maximum = 200;
+const first = tests.find(test => test.mass >= target && Math.abs(50 - test.a) <= tolerance);
+const outline = ink(roundRect(1, 2, 398, 20, 2), { seed: 'cycle-review', size: 1.65, amp: .35, closed: true });
+---
+<div class="widget cycle-review" data-widget="pcr-cycle-review">
+  <div class="controls">
+    <label>Wymagana masa
+      <input type="range" name="target" min="10" max={maximum} step="5" value={target} />
+      <output>{target} ng</output>
+    </label>
+    <label>Maks. odchylenie od 50 %
+      <input type="range" name="tolerance" min="0" max="20" step="1" value={tolerance} />
+      <output>{tolerance} p.p.</output>
+    </label>
+  </div>
+  <div class="measure headers" aria-hidden="true">
+    <span>Cykle</span>
+    <span>Masa DNA</span>
+    <span>Udział A i B</span>
+  </div>
+  {tests.map(({ cycles, mass, a }) => (
+    <div class="measure test" data-cycles={cycles} data-mass={mass} data-deviation={Math.abs(50 - a)} data-selected={String(cycles === first?.cycles)}>
+      <span class="cycles">{cycles}<span class="sr-only"> cykli</span></span>
+      <div class="plot">
+        <svg viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+          <rect y="2" width={400 * mass / maximum} height="20" fill="var(--teal)" />
+          <path d={outline} fill="var(--ink-2)" />
+          <line data-target x1={400 * target / maximum} x2={400 * target / maximum} y1="0" y2="24" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+        </svg>
+        <span>{mass} ng</span>
+      </div>
+      <div class="plot">
+        <svg viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+          <rect y="2" width="400" height="20" fill="var(--clay)" />
+          <rect y="2" width={4 * a} height="20" fill="var(--sky)" />
+          <path d={outline} fill="var(--ink-2)" />
+          <line x1="200" x2="200" y1="0" y2="24" stroke="var(--ink)" stroke-width="1.7" stroke-dasharray="4 2" vector-effect="non-scaling-stroke" />
+        </svg>
+        <span>A {a} % · B {100 - a} %</span>
+      </div>
+    </div>
+  ))}
+  <div class="key">
+    <span><i></i>wymagana masa</span><span><i></i>równy udział A i B</span>
+  </div>
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <span>Najkrótszy wariant spełniający oba warunki</span>
+    <output data-choice>{first ? first.cycles + ' cykli' : 'żaden z czterech'}</output>
+  </div>
+</div>
+
+<style>
+  .cycle-review { font-family: var(--font-sans); font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .cycle-review .controls { display: grid; margin: 0 0 1.3rem; }
+  .cycle-review .controls label { display: grid; grid-template-columns: 15rem minmax(0, 1fr) 4rem; }
+  .cycle-review .controls input { min-width: 0; width: 100%; }
+  .cycle-review .controls output { text-align: right; white-space: nowrap; }
+  .measure { display: grid; grid-template-columns: 3rem 1fr 1fr; gap: .9rem; text-align: center; padding: .5rem; align-items: center; }
+  .headers { font-weight: 500; color: var(--ink-2); }
+  .test { border: 1px solid transparent; border-radius: .4rem; }
+  .test[data-selected="true"] { border-color: var(--accent); background: var(--paper); }
+  .cycles { font-size: 1.1rem; font-weight: 600; }
+  .plot { min-width: 0; }
+  .cycle-review .plot svg { display: block; min-width: 0; width: 100%; height: 1.3rem; margin-bottom: .15rem; overflow: visible; }
+  .key, .result { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem 1rem; text-align: center; }
+  .key { margin: .7rem 0 1rem; font-size: .83rem; color: var(--ink-2); }
+  .key span { display: inline-flex; gap: .4rem; align-items: center; }
+  .key i { height: 1rem; border-left: 2.5px solid var(--accent); }
+  .key span + span i { border-left: 2px dashed var(--ink); }
+  .result { padding-top: .9rem; border-top: 1px solid var(--rule); }
+  .result output { font-weight: 600; font-size: 1.05rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 680px) {
+    .cycle-review .controls label { grid-template-columns: minmax(0, 1fr) auto; gap: .25rem; }
+    .controls input { grid-column: 1 / -1; grid-row: 2; }
+    .measure { grid-template-columns: 2.25rem 1fr 1.2fr; gap: .6rem; padding: .4rem .2rem; font-size: .78rem; }
+  }
+</style>
+
+<script>
+  import { onVisible } from '../../lib/widget';
+  document.querySelectorAll<HTMLElement>('[data-widget="pcr-cycle-review"]').forEach(el => {
+    onVisible(el, () => {
+      const target = el.querySelector<HTMLInputElement>('[name="target"]')!;
+      const tolerance = el.querySelector<HTMLInputElement>('[name="tolerance"]')!;
+      const tests = Array.from(el.querySelectorAll<HTMLElement>('[data-cycles]'));
+      const choice = el.querySelector<HTMLOutputElement>('[data-choice]')!;
+      const update = () => {
+        const mass = target.valueAsNumber;
+        const deviation = tolerance.valueAsNumber;
+        (target.nextElementSibling as HTMLOutputElement).value = mass + ' ng';
+        (tolerance.nextElementSibling as HTMLOutputElement).value = deviation + ' p.p.';
+        const first = tests.find(test => Number(test.dataset.mass) >= mass && Number(test.dataset.deviation) <= deviation);
+        const x = String(400 * mass / Number(target.max));
+        for (const test of tests) {
+          test.dataset.selected = String(test === first);
+          const line = test.querySelector('[data-target]')!;
+          line.setAttribute('x1', x);
+          line.setAttribute('x2', x);
+        }
+        choice.value = first ? first.dataset.cycles + ' cykli' : 'żaden z czterech';
+      };
+      target.addEventListener('input', update);
+      tolerance.addEventListener('input', update);
+      update();
+    });
+  });
+</script>

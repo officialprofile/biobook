@@ -1,0 +1,91 @@
+---
+import { blob, ink, roundRect } from '../../lib/sketch';
+
+// Two hypothetical dsDNA lengths, including the adapters.
+const short = 130;
+const long = 390;
+const mass = 10;
+const molecules = 100 * (mass / short) / (mass / short + (100 - mass) / long);
+const shares = [
+  { id: 'mass', label: 'Udział w masie DNA', value: mass },
+  { id: 'molecules', label: 'Udział w liczbie cząsteczek', value: molecules },
+];
+const track = roundRect(0, 3, 600, 28, 4);
+const bar = blob(track, { seed: 'library-share-fill', amp: 0.3, shift: [0, 0] });
+const outline = ink(track, { seed: 'library-share-outline', size: 1.3, amp: 0.25, closed: true });
+const percent = (n: number) => `${n.toLocaleString('pl-PL', { maximumFractionDigits: 2 })} %`;
+---
+<div class="widget mass-share" data-widget="library-mass-share" data-short-length={short} data-long-length={long}>
+  <div class="controls">
+    <label>
+      <span>Udział fragmentów {short} pz w masie DNA</span>
+      <input type="range" name="mass" min="0" max="30" step="1" value={mass} aria-valuetext={percent(mass)} />
+      <output>{percent(mass)}</output>
+    </label>
+  </div>
+  <dl aria-live="polite" aria-atomic="true">
+    {shares.map(({ id, label, value }) => (
+      <div data-share={id}>
+        <dt>{label}</dt>
+        <dd>
+          <svg viewBox="-2 0 604 35" preserveAspectRatio="none" aria-hidden="true">
+            <path d={bar} fill="var(--sky)" />
+            <path data-segment d={bar} transform={`scale(${value / 100} 1)`} fill="var(--clay)" />
+            <path d={outline} fill="var(--ink-2)" />
+          </svg>
+          <div class="fractions">
+            <span><i class="short"></i>{short} pz <output data-short>{percent(value)}</output></span>
+            <span><i class="long"></i>{long} pz <output data-long>{percent(100 - value)}</output></span>
+          </div>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</div>
+
+<style>
+  .mass-share { font-family: var(--font-sans); }
+  .mass-share .controls { margin-top: 0; }
+  .mass-share .controls label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; width: 100%; }
+  .mass-share .controls input { width: 100%; min-width: 0; }
+  .mass-share output { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mass-share dl, .mass-share dd { margin: 0; }
+  .mass-share dt { margin: 1.2rem 0 .35rem; font-size: .95rem; font-weight: 500; }
+  .mass-share svg { display: block; min-width: 0; width: 100%; height: 1.9rem; }
+  .fractions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .6rem; margin-top: .2rem; font-size: .85rem; }
+  .fractions span { display: inline-flex; gap: .4rem; align-items: center; }
+  .fractions i { width: .85rem; height: .65rem; border: 1px solid var(--ink-3); border-radius: 2px; }
+  .short { background: var(--clay); }
+  .long { background: var(--sky); }
+  @media (max-width: 640px) {
+    .mass-share .controls label { grid-template-columns: minmax(0, 1fr) auto; }
+    .controls label span { grid-column: 1 / -1; }
+  }
+</style>
+
+<script>
+  import { onVisible } from '../../lib/widget';
+  document.querySelectorAll<HTMLElement>('[data-widget="library-mass-share"]').forEach(el => {
+    onVisible(el, () => {
+      const input = el.querySelector<HTMLInputElement>('[name="mass"]')!;
+      const short = Number(el.dataset.shortLength);
+      const long = Number(el.dataset.longLength);
+      const percent = (n: number) => `${n.toLocaleString('pl-PL', { maximumFractionDigits: 2 })} %`;
+      const update = () => {
+        const mass = input.valueAsNumber;
+        const molecules = 100 * (mass / short) / (mass / short + (100 - mass) / long);
+        input.setAttribute('aria-valuetext', percent(mass));
+        (input.nextElementSibling as HTMLOutputElement).value = percent(mass);
+        for (const [id, value] of Object.entries({ mass, molecules })) {
+          const row = el.querySelector<HTMLElement>(`[data-share="${id}"]`)!;
+          row.querySelector('[data-segment]')!.setAttribute('transform', `scale(${value / 100} 1)`);
+          const rounded = Math.round(value * 100) / 100;
+          row.querySelector<HTMLOutputElement>('[data-short]')!.value = percent(rounded);
+          row.querySelector<HTMLOutputElement>('[data-long]')!.value = percent(100 - rounded);
+        }
+      };
+      input.addEventListener('input', update);
+      update();
+    });
+  });
+</script>

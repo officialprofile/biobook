@@ -1,0 +1,65 @@
+qpcr:
+  termin: "qPCR"
+  ang: "quantitative real-time PCR"
+  krotko: "PCR z pomiarem fluorescencji w kolejnych cyklach. Pozwala oszacować początkową ilość DNA, które ulega powieleniu."
+  zobacz: [pcr, cq, rt-qpcr]
+
+cq:
+  termin: "Cq"
+  ang: "quantification cycle"
+  krotko: "Numer cyklu wyznaczony z krzywej qPCR. W metodzie progowej odpowiada przecięciu krzywej z progiem fluorescencji i bywa oznaczany Ct."
+  zobacz: [qpcr, krzywa-wzorcowa]
+
+linia-bazowa:
+  termin: "linia bazowa w qPCR"
+  ang: "baseline"
+  krotko: "Tło fluorescencji oszacowane z cykli, w których sygnał produktu jest jeszcze niewidoczny."
+  zobacz: [cq]
+
+ntc:
+  termin: "NTC"
+  ang: "no-template control"
+  krotko: "Kontrola PCR zawierająca odczynniki bez dodanej matrycy. Wzrost sygnału może wskazywać na zanieczyszczenie lub powstanie produktów ubocznych."
+  zobacz: [kontrola-negatywna, dimer-starterow]
+
+kontrola-bez-rt:
+  termin: "kontrola bez RT"
+  ang: "no-RT control"
+  krotko: "Próba z badanym RNA z pominięciem odwrotnej transkrypcji. Pomaga wykryć wkład DNA do sygnału RT-qPCR."
+  zobacz: [rt-qpcr, ntc]
+
+powtorzenie-techniczne:
+  termin: "powtórzenie techniczne"
+  ang: "technical replicate"
+  krotko: "Kolejny pomiar tego samego materiału. Pozwala ocenić zmienność etapów, które wykonano niezależnie."
+  zobacz: [replikat-biologiczny]
+
+krzywa-topnienia:
+  termin: "krzywa topnienia"
+  ang: "melting curve"
+  krotko: "Wykres zmiany sygnału podczas rozdzielania nici DNA w rosnącej temperaturze. Piki ujemnej pochodnej sygnału wskazują temperatury najszybszego spadku fluorescencji."
+  zobacz: [temperatura-topnienia, amplikon]
+
+dimer-starterow:
+  termin: "dimer starterów"
+  ang: "primer dimer"
+  krotko: "Krótki produkt PCR powstały, gdy startery połączyły się ze sobą i posłużyły polimerazie za matryce."
+  zobacz: [primer, dimer-adapterow]
+
+krzywa-wzorcowa:
+  termin: "krzywa wzorcowa w qPCR"
+  ang: "standard curve"
+  krotko: "Zależność Cq od logarytmu znanej ilości matrycy. Służy do szacowania wydajności PCR i ilości matrycy w badanej próbce."
+  zobacz: [cq, wydajnosc-pcr]
+
+granica-wykrywalnosci:
+  termin: "granica wykrywalności (LOD)"
+  ang: "limit of detection"
+  krotko: "Najmniejsza ilość celu, którą metoda wykrywa z ustalonym prawdopodobieństwem."
+  zobacz: [granica-oznaczalnosci]
+
+granica-oznaczalnosci:
+  termin: "dolna granica oznaczalności (LLOQ)"
+  ang: "lower limit of quantification"
+  krotko: "Najmniejsza ilość celu, dla której wynik liczbowy spełnia przyjęte wymagania dokładności i precyzji."
+  zobacz: [granica-wykrywalnosci]

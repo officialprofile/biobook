@@ -29,7 +29,8 @@ gen-podstawowy:
 rt-qpcr:
   termin: "RT-qPCR"
   ang: "reverse transcription quantitative PCR"
-  krotko: "Pomiar ilości RNA wybranego genu: RNA przepisuje się na cDNA, a w PCR mierzy się, po ilu cyklach produkt przekracza próg. Wynik odnosi się do genu referencyjnego."
+  krotko: "Pomiar RNA po przepisaniu go na cDNA i oznaczeniu tego cDNA metodą qPCR. W badaniach ekspresji wynik często odnosi się do stabilnych genów referencyjnych."
+  zobacz: [qpcr, cdna]
 
 ekspresja-roznicowa:
   termin: "ekspresja różnicowa"

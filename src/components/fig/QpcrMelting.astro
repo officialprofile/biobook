@@ -1,0 +1,58 @@
+---
+// Synthetic derivative peaks for a dye-based melt analysis. The temperatures,
+// widths and amplitudes do not come from a measured product.
+import { Pen } from '../../lib/uklady';
+import type { Pt } from '../../lib/sketch';
+
+const x = (t: number) => 38 + (t - 65) * 10;
+const y = (v: number) => 206 - 138 * v;
+const peak = (t: number, centre: number, width: number) => Math.exp(-0.5 * ((t - centre) / width) ** 2);
+const panels = [
+  { heading: 'Jeden pik', extra: false, description: 'Szczyt przy 84 °C.' },
+  { heading: 'Dwa piki', extra: true, description: 'Główny szczyt przy 84 °C i niższy przy 74 °C.' },
+].map(({ heading, extra, description }) => {
+  const pen = new Pen(`qpcr-melt-${extra}`);
+  const points: Pt[] = Array.from({ length: 301 }, (_, i) => {
+    const t = 65 + i / 10;
+    const height = peak(t, 84, 1.1) + (extra ? 0.48 * peak(t, 74, 0.95) : 0);
+    return [x(t), y(height)];
+  });
+  for (const tick of [0, 0.5, 1]) {
+    pen.line([[x(65), y(tick)], [x(95), y(tick)]], .9, 'var(--rule)', .12);
+    pen.text(x(65) - 8, y(tick) + 5, tick.toLocaleString('pl-PL'), 'lbl', 'end', 'font-size="14"');
+  }
+  for (const tick of [65, 70, 75, 80, 85, 90, 95]) {
+    pen.line([[x(tick), y(0)], [x(tick), y(0) + 6]], 1.3, 'var(--ink-2)', .1, 0);
+    pen.text(x(tick), y(0) + 24, String(tick), 'lbl', 'middle', 'font-size="14"');
+  }
+  pen.text(x(65), 18, '−dF/dT (jednostki umowne)', 'lbl', 'start', 'font-size="15"');
+  pen.text(x(80), 260, 'temperatura (°C)', 'lbl', 'middle', 'font-size="16"');
+  pen.line([[x(65), 40], [x(65), y(0)], [x(95), y(0)]], 1.4, 'var(--ink-2)', .15, 0);
+  pen.fill(points, 'var(--sky)', .34, [0, 0], .15);
+  pen.line(points, 2.8, 'var(--nt-c)', .15, 0);
+  for (const t of extra ? [74, 84] : [84]) {
+    const centreY = y(t === 74 ? 0.48 : 1);
+    pen.raw(`<path d="M${x(t)} ${centreY + 6} V${y(0)}" stroke="var(--ink-2)" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>`);
+    pen.text(x(t), centreY - 12, `${t} °C`, 'lbl-b', 'middle', 'font-size="16"');
+  }
+  return { heading, description, svg: pen.out() };
+});
+---
+<div class="melt-panels" data-figure="qpcr-melting">
+  {panels.map(panel => (
+    <div class="melt-panel">
+      <p class="panel-name">{panel.heading}</p>
+      <svg viewBox="0 0 360 272" role="img" aria-label={`Przykładowa krzywa topnienia, ujemna pochodna fluorescencji względem temperatury. ${panel.description}`}>
+        <title>{panel.heading} na krzywej topnienia</title>
+        <g set:html={panel.svg} />
+      </svg>
+    </div>
+  ))}
+</div>
+<style>
+  .melt-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; max-width: 54rem; }
+  .melt-panel { min-width: 0; }
+  .panel-name { margin: 0 0 .65rem; font-family: var(--font-sans); font-size: 1rem; font-weight: 600; text-align: center; }
+  .melt-panels svg { display: block; min-width: 0; max-width: 27rem; width: 100%; height: auto; margin: auto; }
+  @media (max-width: 640px) { .melt-panels { grid-template-columns: 1fr; } }
+</style>

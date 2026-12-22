@@ -1,0 +1,94 @@
+---
+// Synthetic qPCR traces. For a requested interpolated Cq = n + r, the
+// signal over background is 20/(1+r) at n and doubles by n+1.
+import { ink } from '../../lib/sketch';
+import { QPCR } from '../../lib/qpcr-threshold';
+
+const x = (n: number) => 38 + 288 * n / QPCR.cycles;
+const y = (f: number) => 196 - 1.55 * f;
+const axes = ink([[x(0), y(100)], [x(0), y(0)], [x(QPCR.cycles), y(0)]], {
+  seed: 'qpcr-controls-axes', size: 1.45, amp: .14, taper: 0,
+});
+const trace = (name: string, cq: number | null) => {
+  const points = Array.from({ length: QPCR.cycles + 1 }, (_, cycle) => {
+    if (cq === null) return [x(cycle), y(cycle === 27 ? 55 : QPCR.baseline)];
+    const n = Math.floor(cq);
+    const k = cycle - n;
+    const amount = (QPCR.initialThreshold - QPCR.baseline) / (1 + cq - n);
+    const f = k <= 1
+      ? QPCR.baseline + amount * 2 ** k
+      : QPCR.plateau - (QPCR.plateau - QPCR.baseline - 2 * amount) * 0.6 ** (k - 1);
+    return [x(cycle), y(f)];
+  });
+  const label = cq === null ? 'skok w cyklu 27' : `Cq ${cq.toLocaleString('pl-PL', { minimumFractionDigits: 1 })}`;
+  return { name, label, points: points.map(pair => pair.map(v => v.toFixed(2)).join(',')).join(' ') };
+};
+const replicates = (third: number) => [trace('dołek 1', 22), trace('dołek 2', 22.2), trace('dołek 3', third)];
+const panels = [
+  { title: 'Zgodne powtórzenia', traces: replicates(22.1) },
+  { title: 'Opóźniony dołek', traces: replicates(28.1) },
+  { title: 'Późny sygnał w NTC', traces: [trace('próbka', 33), trace('NTC', 34)] },
+  { title: 'Pojedynczy skok', traces: [trace('próbka', null)] },
+];
+---
+<div class="qpcr-controls" data-figure="qpcr-controls">
+  <p class="threshold-key"><i></i>próg fluorescencji 25</p>
+  <div class="panels">
+    {panels.map(panel => (
+      <div class="panel">
+        <p class="panel-title">{panel.title}</p>
+        <svg viewBox="0 0 350 248" role="img" aria-label={`${panel.title}. ${panel.traces.map(item => `${item.name}, ${item.label}`).join('. ')}. Próg 25 w umownych jednostkach fluorescencji.`}>
+          <title>{panel.title}</title>
+          <text class="lbl" x={x(0)} y="18" font-size="15">fluorescencja (jednostki umowne)</text>
+          {[0, 25, 50, 75, 100].map(tick => (
+            <g>
+              <line x1={x(0)} x2={x(40)} y1={y(tick)} y2={y(tick)} stroke="var(--rule)" />
+              <text class="lbl" x={x(0) - 7} y={y(tick) + 5} text-anchor="end" font-size="14">{tick}</text>
+            </g>
+          ))}
+          <path d={axes} fill="var(--ink-2)" />
+          {[0, 10, 20, 30, 40].map(tick => (
+            <g>
+              <line x1={x(tick)} x2={x(tick)} y1={y(0)} y2={y(0) + 5} stroke="var(--ink-2)" />
+              <text class="lbl" x={x(tick)} y={y(0) + 21} text-anchor="middle" font-size="14">{tick}</text>
+            </g>
+          ))}
+          <text class="lbl" x={x(20)} y="240" text-anchor="middle" font-size="15">numer cyklu</text>
+          <line x1={x(0)} x2={x(40)} y1={y(QPCR.initialThreshold)} y2={y(QPCR.initialThreshold)} stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="10 5" />
+          {panel.traces.map((item, i) => (
+            <polyline class={`series-${i}`} points={item.points} fill="none" stroke="currentColor" stroke-width={i === 0 ? 3.4 : 2.8}
+              stroke-linejoin="round" stroke-linecap="round" stroke-dasharray={i === 1 ? '6 7' : i === 2 ? '.4 6' : undefined} />
+          ))}
+          {panel.traces.length === 1 && <circle cx={x(27)} cy={y(55)} r="4.3" fill="var(--nt-c)" stroke="var(--paper)" stroke-width="1.3" />}
+        </svg>
+        <dl>
+          {panel.traces.map((item, i) => (
+            <div>
+              <dt><i class={`series-${i}`}></i>{item.name}</dt>
+              <dd>{item.label}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    ))}
+  </div>
+</div>
+<style>
+  .qpcr-controls { max-width: 54rem; font-family: var(--font-sans); }
+  .threshold-key { display: flex; justify-content: center; align-items: center; gap: .55rem; margin: 0 0 1.25rem; font-size: .9rem; }
+  .threshold-key i { width: 2rem; border-top: 2px dashed var(--ink-2); }
+  .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.4rem; }
+  .panel { min-width: 0; }
+  .panel-title { margin: 0 0 .65rem; font-size: 1rem; text-align: center; font-weight: 600; }
+  .qpcr-controls svg { display: block; min-width: 0; max-width: 27rem; width: 100%; height: auto; margin: auto; }
+  .series-0 { color: var(--nt-c); }
+  .series-1 { color: var(--accent); }
+  .series-2 { color: var(--nt-a); }
+  dl { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: .45rem .8rem; margin: .55rem auto 0; max-width: 27rem; text-align: center; font-size: .85rem; }
+  dt { display: inline-flex; gap: .35rem; align-items: center; color: var(--ink-2); }
+  dt i { width: 1.4rem; border-top: 3px solid currentColor; }
+  dt .series-1 { border-top-style: dashed; }
+  dt .series-2 { border-top-style: dotted; }
+  dd { margin: .1rem 0 0; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) { .panels { grid-template-columns: 1fr; } }
+</style>

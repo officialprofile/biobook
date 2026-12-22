@@ -251,4 +251,47 @@ Rozdziały „Szczepy myszy i ich genomy” oraz „Krzyżówki F1 i ekspresja a
   mapującego i bez twierdzenia, że CAST ma taką wydajność mapowania.
   Problem stronniczości mapowania opisuje [van de Geijn i in. 2015, WASP](https://doi.org/10.1038/nmeth.3582).
 
+Rozdziały „Jak czytać wykresy qPCR” oraz „Bioanalyzer, jakość biblioteki i liczba cykli PCR”
+
+- `QpcrThreshold` i `src/lib/qpcr-threshold.ts` symulują 40 cykli i punkt początkowy.
+  Do cyklu 21 włącznie sygnał A wynosi 5 + 20 × 2^(n−20), potem 95 − 50 × 0,6^(n−21).
+  Krzywa B jest przesunięta o 3 cykle, a NTC ma stały sygnał 5. Cq wyznacza
+  interpolacja liniowa sąsiednich odczytów. Przy progu 25 przecięcia wypadają
+  w cyklach 20 i 23. Granice użytecznego progu wynikają z tego modelu.
+  Interpretacja według [MIQE 2.0](https://doi.org/10.1093/clinchem/hvaf043)
+  i [Thermo Fisher Scientific](https://tools.thermofisher.com/content/sfs/appendix/PCR_RTPCR/Important%20Parameters%20of%20qPCR.pdf).
+- `QpcrControls` korzysta z tego samego tła, progu i plateau. Dla Cq = n + r,
+  gdzie n jest częścią całkowitą, sygnał nad tłem w cyklu n to 20/(1+r).
+  Podwaja się do n+1, potem w każdym cyklu maleje o 40 % odstęp do plateau.
+  Symulowane Cq to 22,0, 22,2 i 22,1 w pierwszym panelu oraz 22,0, 22,2 i 28,1
+  w drugim. W trzecim próbka ma Cq 33, a NTC 34. W ostatnim sygnał wynosi 5
+  z wyjątkiem pojedynczego skoku do 55 w cyklu 27.
+- `QpcrMelting` przedstawia model ujemnej pochodnej fluorescencji. W 301 punktach
+  od 65 do 95 °C narysowano krzywą Gaussa o maksimum 1 przy 84 °C i odchyleniu
+  standardowym 1,1 °C. W drugim panelu dodano pik o wysokości 0,48 przy 74 °C
+  z odchyleniem 0,95 °C. Temperatury są umowne.
+- `QpcrStandards` używa zależności Cq = 32 − log₂ Q i pięciu umownych wzorców
+  od 1 do 10 000. Dla Cq 27 otrzymujemy Q = 32. Cq 34 wypada poza wzorcami.
+  Oddzielny przykład odtworzenia stężenia 8 nM z dwóch rozcieńczeń jest fikcyjny.
+  Wpływ długości produktu opisuje [NEB](https://www.neb.com/en-us/faqs/does-the-library-quant-require-a-size-correction).
+- `LibraryProfiles` i `src/lib/library-profiles.ts` używają położeń markerów 35
+  oraz 10 380 pz z [instrukcji Agilent High Sensitivity DNA](https://www.agilent.com/cs/library/usermanuals/public/G2938-90322_HighSensitivityDNA_QSG.pdf).
+  [Zakres wyznaczania długości próbki](https://www.agilent.com/cs/library/technicaloverviews/public/5990-4417EN.pdf)
+  wynosi 50–7000 pz. Przebiegi próbek to sumy krzywych Gaussa na osi ln(długości).
+  Maksima sumy znaleziono dla całkowitych długości, bez markerów. W kolejnych
+  profilach wypadają przy 430 pz, 130 i 430 pz, 430 i 1100 pz oraz 185, 360,
+  550 i 740 pz. Przedziały 200–800, 145–900 i 100–1500 pz wybrano do ćwiczenia.
+  Wariant bez górnego markera powstał niezależnie na umownej osi czasu.
+  Kontekst profilu ATAC-seq podają [Grandi i in. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9189070/).
+- `LibraryMassShare` przelicza udział p w masie dwuniciowego DNA na udział
+  cząsteczek według (p/130)/(p/130 + (1−p)/390). Długości 130 i 390 pz są
+  umowne. Udział 10 % masy krótszej frakcji daje 25 % cząsteczek.
+  Wykres nie pobiera wartości z elektroferogramu.
+- `PcrCycleReview` zestawia cztery fikcyjne pomiary po 8, 10, 12 i 14 cyklach.
+  Masy wynoszą odpowiednio 16, 50, 130 i 172 ng. Niezależne udziały kontrolnego
+  fragmentu A to 49 %, 47 %, 39 % i 33 %. Udział B dopełnia je do 100 %.
+  Pokazano pierwszy wiersz spełniający oba kryteria, bez interpolacji.
+  Wartości i zakresy suwaków służą wyłącznie do porównania fikcyjnych wyników.
+  Mechanizmy nierównego powielania omawiają [Aird i in. 2011](https://doi.org/10.1186/gb-2011-12-2-r18).
+
 Żadne liczby ani rysunki nie pochodzą z wyników laboratorium autora.

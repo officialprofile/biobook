@@ -1,0 +1,120 @@
+---
+lead: "Dwie próbki kończą pomiar z taką samą fluorescencją. Jedna przekroczyła próg w cyklu 20, druga w cyklu 23. Ile DNA było w nich na początku i kiedy można ufać tej różnicy?"
+math: true
+---
+import QpcrThreshold from '../../components/widget/QpcrThreshold.astro';
+import QpcrControls from '../../components/fig/QpcrControls.astro';
+import QpcrMelting from '../../components/fig/QpcrMelting.astro';
+import QpcrStandards from '../../components/fig/QpcrStandards.astro';
+
+W <T id="qpcr">qPCR</T> aparat mierzy fluorescencję w kolejnych cyklach <T id="pcr">PCR</T>. Gdy dwie reakcje powielają ten sam fragment z taką samą wydajnością, próbka z większą liczbą jego kopii na starcie zwykle da zauważalny sygnał wcześniej. Na wykresie widać to jako przesunięcie krzywej w lewo.
+
+Co dokładnie liczymy? Decydują o tym materiał i <T id="primer">startery</T> (primery), czyli krótkie sekwencje wyznaczające początek kopiowania.
+
+- W pomiarze konkretnego fragmentu DNA sprawdzamy, ile jego kopii trafiło do reakcji.
+- W <T id="rt-qpcr">RT-qPCR</T> najpierw <T id="odwrotna-transkryptaza">odwrotna transkryptaza</T> przepisuje RNA na <T id="cdna">cDNA</T>. Na wynik wpływa też wydajność tego przepisywania.
+- W pomiarze gotowej <T id="biblioteka">biblioteki</T> startery mogą rozpoznawać <T id="adapter">adaptery</T> na obu końcach. Wtedy wspólnie liczą wiele różnych fragmentów, w tym kopie powstałe już podczas przygotowania biblioteki.
+
+## Jak odczytać Cq
+
+Oś pozioma podaje numer cyklu. Na osi pionowej aparat może pokazywać względne jednostki fluorescencji (RFU) albo sygnał po normalizacji i odjęciu tła (np. ΔRn). Wartości z tych skal nie są bezpośrednio porównywalne. Na krzywej czytanej od lewej do prawej widać cztery odcinki.
+
+1. Na początku sygnał produktu ginie w tle. Z wczesnych pomiarów program szacuje <T id="linia-bazowa">linię bazową</T>. Odejmując ją, oddziela przyrost sygnału od fluorescencji obecnej od początku.
+2. Sygnał ponad tłem rośnie wykładniczo. W każdym cyklu mnoży się przez podobny czynnik. Po przełączeniu dodatniego sygnału skorygowanego o tło na skalę logarytmiczną ten odcinek jest prawie prosty.
+3. Reakcja zwalnia. Każdy cykl daje coraz mniejszy przyrost w stosunku do ilości produktu, która już jest w próbce.
+4. Na końcu krzywa się wypłaszcza. Wysokość tego plateau słabo informuje o początkowej ilości DNA.
+
+W metodzie progowej przez wykres prowadzimy poziomą linię powyżej wahań tła, tak by przecinała porównywane krzywe w fazie wzrostu wykładniczego. Z miejsca przecięcia schodzimy pionowo na oś cykli. To <T id="cq">Cq</T>, w wielu raportach oznaczone Ct. Program może oszacować przecięcie między dwoma pomiarami, stąd ułamkowe wartości. Inne algorytmy wyznaczają Cq z kształtu krzywej. Przed zestawieniem raportów sprawdź ustawienia analizy.
+
+W symulacji poniżej linia kropkowana to <T id="ntc">NTC</T>, kontrola z odczynnikami bez dodanej matrycy. Przy progu 25 próbka A ma Cq 20,0, a B ma 23,0. Przesuń próg na 15, a potem na 5 i 70.
+
+<QpcrThreshold />
+
+Przy progu 15 oba wyniki przesuwają się o jeden cykl w lewo, a różnica pozostaje równa trzem. Przy 5 linia pokrywa się z tłem. Przy 70 przecina krzywe już po spowolnieniu wzrostu. W tych dwóch sytuacjach wykres pomija odczyt Cq. Liczby na suwaku dotyczą tylko tej symulacji. W rzeczywistym raporcie program może podać liczbę nawet dla źle ustawionego progu.
+
+## Ile znaczy różnica trzech cykli
+
+Przy <T id="wydajnosc-pcr">wydajności PCR</T> $E$ każdy cykl mnoży liczbę kopii przez $1+E$. Próbka B potrzebowała trzech dodatkowych cykli, by osiągnąć taki sam sygnał jak A. Jeśli oba pomiary mają wspólny próg, ten sam produkt i tę samą stałą wydajność w fazie wykładniczej, stosunek początkowych liczb kopii wynosi
+
+$$
+\frac{N_{0,A}}{N_{0,B}}=(1+E)^{Cq_B-Cq_A}.
+$$
+
+Przy podwojeniu liczby kopii w każdym cyklu A zawierała $2^3=8$ razy więcej kopii niż B. Przy wydajności 90 % ten sam odstęp oznacza $1{,}9^3 \approx 6{,}86$ razy więcej kopii. Jeżeli krzywe mają różne nachylenia na skali logarytmicznej, sprawdź wydajność i możliwość hamowania reakcji przez składniki próbki.
+
+Ten rachunek porównuje liczby kopii w dwóch reakcjach. Do porównania stężeń w pierwotnych próbkach trzeba uwzględnić rozcieńczenia i objętości. Przy ocenie <T id="ekspresja">ekspresji</T> genu dochodzi jeszcze ilość RNA na wejściu i wybór punktu odniesienia. Załóżmy, że w próbce A krzywe badanego genu i wszystkich stabilnych genów referencyjnych przecinają próg o trzy cykle wcześniej niż w B. Przy jednakowej wydajności stosunek ilości badanego RNA do ilości referencyjnego RNA pozostaje wtedy taki sam w obu próbkach. Dobór genów referencyjnych opisuje <Ch slug="markery-i-geny-podstawowe">rozdział</Ch> o markerach.
+
+## Czy można ufać przecięciu z progiem
+
+Zacznij od kontroli z tej samej serii. Dopiero potem porównaj <T id="powtorzenie-techniczne">powtórzenia techniczne</T>, czyli pomiary tego samego materiału w oddzielnych dołkach płytki.
+
+<Figure caption="Cztery symulowane przebiegi. W każdym panelu próg wynosi 25 jednostek.">
+  <QpcrControls />
+</Figure>
+
+| Co widać w raporcie | Co sprawdzić przed interpretacją |
+| --- | --- |
+| Kontrola dodatnia ze znaną matrycą nie rośnie lub wypada dużo później niż zwykle | Sprawdź przebieg reakcji, kanał odczytu i zakres oczekiwany dla kontroli. Brak sygnału w badanej próbce pozostaje niewyjaśniony. |
+| NTC przecina próg blisko słabych próbek | Porównaj kształt krzywych i produkty. Sygnał może pochodzić z zanieczyszczenia lub z produktów ubocznych. |
+| W RT-qPCR rośnie też <T id="kontrola-bez-rt">kontrola bez RT</T> | Zawiera badany materiał z pominięciem przepisywania RNA na cDNA. Obecne w próbce DNA może dawać sygnał nawet przy płaskiej NTC. |
+| Sygnał przecina próg w jednym punkcie i zaraz wraca do tła | Obejrzyj surową fluorescencję. Pojedynczy skok nie przypomina narastania produktu przez kolejne cykle. |
+
+W drugim panelu trzy dołki dały Cq 22,0, 22,2 i 28,1. Średnia 24,1 wypada daleko od każdego pomiaru. Trzecia krzywa ma podobny kształt, lecz startuje później. Czy program dobrze odjął tło? Czy widać ten sam produkt? O wykluczeniu dołka powinny decydować ustalone wcześniej kryteria jakości. Jeżeli rozbieżność pozostaje niewyjaśniona, pokaż poszczególne wyniki i zaznacz niepewność. Trzy dołki z jednej próbki wciąż reprezentują jeden <T id="replikat-biologiczny">replikat biologiczny</T>.
+
+## Co mówi krzywa topnienia
+
+Barwnik taki jak SYBR Green świeci po związaniu z dwuniciowym DNA. Rejestruje też produkty uboczne. Po zakończeniu PCR można śledzić spadek fluorescencji w miarę ogrzewania produktu i rozdzielania jego nici. Tym razem pozioma oś <T id="krzywa-topnienia">krzywej topnienia</T> pokazuje temperaturę. Program często rysuje $-\mathrm{d}F/\mathrm{d}T$. Im szybciej spada fluorescencja $F$, tym wyższy pik na tym wykresie.
+
+<Figure caption="Symulowane topnienie produktów PCR z barwnikiem wiążącym dwuniciowe DNA.">
+  <QpcrMelting />
+</Figure>
+
+W tej symulacji znany <T id="amplikon">amplikon</T>, czyli produkt powielania wybranego odcinka, ma maksimum przy 84 °C. Na drugim wykresie widać jeszcze pik przy 74 °C. Gdy pik przy 74 °C występuje również w NTC, może pochodzić od <T id="dimer-starterow">dimeru starterów</T>. Taki krótki produkt powstaje, gdy startery łączą się ze sobą i służą za matryce do kopiowania.
+
+Jeden pik zgodny z kontrolą wspiera rozpoznanie produktu. Kilka różnych sekwencji może jednak topić się w podobnej temperaturze, a jeden długi produkt może topić się etapami. Przy wątpliwościach dodatkowej informacji dostarcza długość produktu lub jego sekwencja.
+
+W pomiarze z <T id="sonda">sondą</T> fluorescencyjną sygnał zależy od rozpoznania konkretnej sekwencji. Taki raport może w ogóle nie zawierać krzywej topnienia. Z kolei cała biblioteka po fragmentacji zawiera wiele długości i sekwencji. Oczekiwanie jednego ostrego piku, typowe dla prostego testu jednego amplikonu, byłoby tu mylące.
+
+## Jak odczytać ilość z krzywej wzorcowej
+
+Dla serii znanych ilości DNA nanosimy na wykres Cq każdego wzorca. Na osi poziomej <T id="krzywa-wzorcowa">krzywej wzorcowej</T> równe odstępy oznaczają kolejne dziesięciokrotne zmiany ilości. Im więcej DNA na wejściu, tym mniej cykli potrzeba do osiągnięcia progu. Dlatego prosta opada.
+
+<Figure caption="Pięć umownych wzorców i odczyt dla próbki o Cq równym 27.">
+  <QpcrStandards />
+</Figure>
+
+Od 27 na osi pionowej przejdź w prawo do prostej, a następnie w dół. Odczytasz 32 jednostki w reakcji. Można to też policzyć. Wzorzec zawierający jedną jednostkę DNA osiąga próg w cyklu 32. Próbka wyprzedza go o pięć cykli, co przy podwajaniu daje $2^5=32$.
+
+Dla prostej $Cq=b+m\log_{10} Q$, gdzie $Q$ oznacza ilość matrycy, z nachylenia $m$ można obliczyć wydajność
+
+$$
+E=10^{-1/m}-1.
+$$
+
+Nachylenie około −3,32 oznacza wydajność około 100 %. O około 3,32 cyklu różnią się więc Cq sąsiednich wzorców na rysunku. W rzeczywistej serii obejrzyj rozrzut powtórzeń i odchylenia od prostej na obu końcach skali. Nawet przy wysokim $R^2$, czyli dobrym dopasowaniu całej prostej, najsłabszy wzorzec może wypadać niestabilnie.
+
+Dla Cq 34 na rysunku zabrakło wzorców po stronie małych ilości. Nie ma podstaw, żeby odczytać dokładną ilość z przedłużenia tej prostej. Zakres, w którym metoda daje wiarygodne wyniki liczbowe, trzeba potwierdzić na powtórzeniach. Może być węższy od zakresu wzorców.
+
+- <T id="granica-wykrywalnosci">Granica wykrywalności</T> (LOD) mówi, od jakiej ilości metoda wykrywa cel z ustalonym prawdopodobieństwem.
+- <T id="granica-oznaczalnosci">Dolna granica oznaczalności</T> (LLOQ) mówi, od jakiej ilości wynik jest dostatecznie dokładny i powtarzalny.
+
+Jeśli sygnał spełnia kryteria wykrycia, a wypada poniżej LLOQ, można podać „wykryto poniżej zakresu oznaczalności”. Zapis `Undetermined` oznacza, że program nie wyznaczył Cq. Wstawienie w to miejsce ostatniego cyklu tworzyłoby fikcyjny pomiar. Sam numer cyklu, na przykład 35, nie rozstrzyga o wykryciu we wszystkich testach.
+
+## Dwa raporty z tej samej biblioteki
+
+W teście z barwnikiem wiążącym dwuniciowe DNA dłuższa cząsteczka może związać więcej barwnika. Sprawdź, jak dobrano wzorzec do biblioteki i czy instrukcja testu przewiduje korektę wyniku ze względu na różnicę długości. Przykładem jest [korekta w teście NEBNext](https://www.neb.com/en-us/faqs/does-the-library-quant-require-a-size-correction).
+
+W przykładowym raporcie wzorce opisano w nM. Do każdej reakcji trafiła taka sama objętość wzorca lub rozcieńczonej biblioteki. Po uwzględnieniu wymaganej korekty długości wynik dla 100-krotnego rozcieńczenia wynosi 0,08 nM, a dla 200-krotnego 0,04 nM. Oba wyniki mieszczą się w potwierdzonym zakresie oznaczalności. W wyjściowej probówce mamy zatem $0{,}08 \times 100 = 0{,}04 \times 200 = 8$ nM. Sprawdź w eksporcie, czy program sam uwzględnił rozcieńczenie. Współczynnik stosuje się raz. Zgodność rozcieńczeń nie ujawni błędu wspólnego dla obu pomiarów, np. błędnie wpisanego stężenia wzorca.
+
+Wynik dotyczy cząsteczek rozpoznawanych przez wybraną parę starterów. Drugi raport, z rozdziału DNA według długości, może ujawnić, że część tych cząsteczek jest za krótka, by zawierać oczekiwany fragment. Jak połączyć oba raporty i odróżnić pomiar gotowej biblioteki od oceny liczby cykli podczas jej przygotowania, pokazuje <Ch slug="bioanalyzer-i-jakosc-biblioteki">rozdział</Ch> o Bioanalyzerze.
+
+## Źródła
+
+<div class="sources">
+
+1. Bustin S. A. i in. (2025). [MIQE 2.0](https://doi.org/10.1093/clinchem/hvaf043). Kontrole, ocena swoistości, powtórzenia i granice pomiaru.
+2. Thermo Fisher Scientific. [Important Parameters of Quantitative PCR Analysis](https://tools.thermofisher.com/content/sfs/appendix/PCR_RTPCR/Important%20Parameters%20of%20qPCR.pdf). Tło, próg i wydajność z nachylenia prostej.
+3. Thermo Fisher Scientific. [DyNAmo SYBR Green 2-Step qRT-PCR Kit](https://assets.thermofisher.com/TFS-Assets/LSG/manuals/MAN0012390_DyNAmo_SYBR_Green_2Step_qRTPCR_UG.pdf#page=18). Wykres pochodnej fluorescencji podczas topnienia.
+4. Illumina. [qPCR Quantification Protocol Guide](https://support.illumina.com/content/dam/illumina-support/documents/documentation/chemistry_documentation/qpcr/qPCR_Quant_Protocol_Guide_11322363_A.pdf). Wzorce i ilościowy pomiar bibliotek.
+
+</div>

@@ -1,0 +1,136 @@
+---
+lead: "Na wykresie widać szerokie pasmo przy 430 pz i wąski, wyższy pik przy 130 pz. Które fragmenty trafią do sekwencjonowania? Odpowiedź wymaga zestawienia profilu długości z pomiarem ilości DNA i budową biblioteki."
+math: true
+---
+import LibraryProfiles from '../../components/widget/LibraryProfiles.astro';
+import LibraryMassShare from '../../components/widget/LibraryMassShare.astro';
+import PcrCycleReview from '../../components/widget/PcrCycleReview.astro';
+
+Zanim spojrzysz na piki, sprawdź nazwę próbki i etap przygotowania. Ten sam aparat może pokazać jakość wyjściowego RNA, długości <T id="cdna">cDNA</T> po powieleniu albo gotową <T id="biblioteka">bibliotekę</T> DNA z <T id="adapter">adapterami</T>. Długi fragment cDNA może być oczekiwanym produktem przed fragmentacją. W gotowej bibliotece po fragmentacji ten sam rozmiar wymaga wyjaśnienia. Wskaźniki <T id="rin">RIN</T> i <T id="dv200">DV200</T> opisują stan RNA. Do oceny gotowej biblioteki DNA potrzebujemy innych miar.
+
+## Jak powstaje elektroferogram
+
+Bioanalyzer rozdziela cząsteczki w wąskich kanałach wypełnionych żelem. Pod wpływem pola elektrycznego ujemnie naładowane DNA przemieszcza się w stronę dodatniej elektrody. Krótsze fragmenty liniowego, dwuniciowego DNA zwykle pokonują tę drogę szybciej. Tę metodę rozdzielania nazywamy <T id="elektroforeza">elektroforezą</T>. Detektor rejestruje fluorescencję znakowanych barwnikiem cząsteczek przechodzących przez punkt pomiaru.
+
+Wykres sygnału w czasie to <T id="elektroferogram">elektroferogram</T>. Po kalibracji z osi poziomej można odczytać długość fragmentu w <T id="para-zasad">parach zasad</T> (pz, w raportach `bp`). Na osi pionowej pozostaje fluorescencja, często opisana jako `FU`. Na wykresie <T id="qpcr">qPCR</T> sygnał rośnie w miarę kopiowania DNA. Tutaj kolejne piki oznaczają przejście przez detektor kolejnych grup cząsteczek.
+
+Do odczytu długości potrzebne są dwa rodzaje wzorców.
+
+1. W osobnym dołku znajduje się <T id="drabinka-dna">drabinka DNA</T>, mieszanina fragmentów o znanych długościach. Z ich czasów migracji program wyznacza skalę. Obejrzyj, czy rozpoznał wszystkie oczekiwane piki drabinki we właściwej kolejności.
+2. Do każdej próbki trafiają markery wewnętrzne. Program używa ich do wyrównania przebiegu próbki względem drabinki. Dwa ostre skrajne piki mogą więc pochodzić z odczynników zestawu. Pomiń je przy opisie biblioteki.
+
+W zestawie Agilent High Sensitivity DNA dla 2100 Bioanalyzer markery mają 35 i 10 380 pz. Zakres wyznaczania długości fragmentów próbki wynosi 50–7000 pz. Górny marker leży już poza nim. Inny zestaw, także na tym samym aparacie, może mieć inne markery i zakres. Przy odczycie raportu z TapeStation sprawdź parametry użytego zestawu ScreenTape.
+
+## Pięć profili do porównania
+
+Na wykresie wybierz „Dodatkowy krótki pik”. Odszukaj obydwa markery i odczytaj maksimum w zacieniowanym przedziale. Potem zaznacz szerszy przedział. Na koniec wybierz profil bez górnego markera i spójrz na podpis osi poziomej. Wszystkie przebiegi próbek są symulowane.
+
+<LibraryProfiles />
+
+### Biblioteka po fragmentacji
+
+Wiele różnych długości daje szerokie pasmo, w raportach nazywane `smear`. W pierwszym przykładzie w przedziale 200–800 pz najwyższy sygnał wypada przy 430 pz. To położenie maksimum. Średnia długość i granice rozkładu to osobne wyniki. W raporcie sprawdź, dla jakiego przedziału program je obliczył.
+
+W gotowej bibliotece aparat mierzy cały fragment. Jeśli w naszym przykładzie oba adaptery i pozostałe stałe sekwencje zajmują łącznie 130 pz, to cząsteczka o długości 430 pz zawiera około 300 pz <T id="insert">insertu</T>, czyli badanego DNA. Sumę stałych odcinków odczytaj ze schematu konkretnej biblioteki na danym etapie przygotowania. Budowę takiego fragmentu pokazuje <Ch slug="biblioteka">rozdział</Ch> o bibliotece.
+
+### Dodatkowy krótki pik
+
+Po rozszerzeniu przedziału do 100–1500 pz maksimum przeskakuje z 430 na 130 pz. Próbka pozostała ta sama. Wcześniej krótki pik leżał poza zakresem obliczeń.
+
+Jeśli 130 pz odpowiada samym połączonym adapterom, podejrzewamy <T id="dimer-adapterow">dimer adapterów</T>. Taka cząsteczka może mieć oba końce potrzebne do utworzenia <T id="klaster-sekwencjonowania">klastra</T> na sekwenatorze i zużyć odczyt, choć nie zawiera badanego DNA. <T id="dimer-starterow">Dimer starterów</T> powstaje w inny sposób, podczas PCR. Sam rozmiar nie identyfikuje sekwencji. W bibliotece małych RNA właściwy produkt też może leżeć blisko piku samych adapterów.
+
+### Druga populacja po prawej
+
+Obok pasma przy 430 pz widać drugie maksimum około 1100 pz. Jedną możliwością są rzeczywiście dłuższe fragmenty. Inną są <T id="heterodupleks">heterodupleksy</T>. Pod koniec intensywnego powielania nici różnych fragmentów mogą połączyć się wspólnymi końcami adapterów. Niedopasowane środki pozostają rozdzielone. Taka struktura porusza się w żelu wolniej i program przypisuje jej większą długość.
+
+Sprawdź, czy sygnał mieści się w zakresie pomiarowym zestawu, a następnie porównaj profile sprzed PCR i po nim, jeżeli są dostępne. Pojawienie się drugiego pasma dopiero po długim powielaniu wspiera hipotezę o heterodupleksach. Z położenia tego pasma nie da się odtworzyć liczby wykonanych cykli.
+
+### Biblioteka ATAC-seq
+
+W przykładzie <T id="atac-seq">ATAC-seq</T> piki leżą przy 185, 360, 550 i 740 pz. Krótkie fragmenty mogą pochodzić z dostępnego DNA między <T id="nukleosom">nukleosomami</T>. Dłuższe mogą obejmować jeden, dwa lub więcej nukleosomów. Dlatego kilka regularnie oddalonych pików bywa oczekiwaną cechą takiej biblioteki.
+
+Te długości zawierają adaptery. Histogram długości fragmentów wyznaczony po <T id="mapowanie">mapowaniu</T> par odczytów opisuje odcinki genomu i może być przesunięty w lewo. Słabo widoczne odstępy na elektroferogramie same nie przesądzają o jakości. Po sekwencjonowaniu sprawdź liczbę różnych fragmentów oraz <T id="tss-enrichment">wzbogacenie sygnału przy miejscach startu transkrypcji</T>. Ich interpretację pokazuje <Ch slug="scatac-seq">rozdział</Ch> o scATAC-seq.
+
+### Brak górnego markera
+
+Na ostatnim wykresie pasmo próbki nadal wygląda znajomo. Programowi brakuje jednak jednego z punktów potrzebnych do wyrównania przebiegu. Dlatego wykres pokazuje jedynie czas migracji. Sprawdź raport drabinki, oznaczenie obu markerów i ostrzeżenia programu. Gdy problem dotyczy wielu dołków, sprawdź najpierw to, co mają wspólnego. Do czasu potwierdzenia kalibracji pomiń długości i wyliczone z nich stężenia molowe.
+
+## Wysokość piku, masa i liczba cząsteczek
+
+Wąski wysoki pik może zawierać mniej DNA niż szerokie, niższe pasmo. Do oszacowania ilości DNA program korzysta z sygnału w całym wybranym przedziale, po uwzględnieniu tła i kalibracji. W programie 2100 Expert służy do tego m.in. `Smear Analysis`. Obejrzyj granice przedziałów oraz tło. Na ekranie z logarytmiczną osią długości pole liczone z pikseli byłoby zniekształcone.
+
+Załóżmy, że w osobnym przykładzie znamy już udział każdej frakcji w masie dwuniciowego DNA. Krótkie fragmenty mają 130 pz, długie 390 pz. Jedna długa cząsteczka waży w przybliżeniu tyle, co trzy krótkie. Zmień suwakiem udział krótkiej frakcji i porównaj obie belki.
+
+<LibraryMassShare />
+
+Przy 10 % masy krótkiej frakcji na każde 10 jednostek masy krótkiego DNA przypada 90 jednostek długiego. Liczbę cząsteczek w każdej grupie przybliżamy, dzieląc jej masę przez długość fragmentu. Wspólny przelicznik masy na parę zasad skraca się w ilorazie.
+
+$$
+\frac{10/130}{10/130 + 90/390} = \frac{1}{4}.
+$$
+
+Co czwarta cząsteczka jest krótka. Jej udział w odczytach może być inny, bo fragmenty różnią się zdolnością do powielania i tworzenia klastrów. Z wysokości piku przy 130 pz na poprzednim wykresie nie wyliczymy tych 10 % masy.
+
+## Jak zestawić Bioanalyzer, Qubit i qPCR
+
+| Pomiar | Jaką informację wnosi | Czego sam nie rozstrzyga |
+| --- | --- | --- |
+| Bioanalyzer z zestawem do DNA | Rozkład długości i oszacowanie ilości w wybranych przedziałach | Czy cząsteczki danego rozmiaru mają właściwe końce |
+| Qubit z testem dsDNA | Stężenie masowe dwuniciowego DNA, np. w ng/µl | Ile cząsteczek zawiera insert i oba adaptery |
+| qPCR z parą starterów do biblioteki | Ilość cząsteczek, które dają się powielić między wskazanymi miejscami na adapterach | Ile jest różnych insertów i jaka część produktów jest pusta |
+
+Dla przykładowej biblioteki o wąskim rozkładzie wokół 500 pz wynik 2 ng/µl odpowiada w przybliżeniu <T id="stezenie-molowe">stężeniu molowemu</T> 6,06 nM. W 20 µl jest łącznie 40 ng DNA, a w 5 µl przy tym samym stężeniu tylko 10 ng. Kalkulator w <Ch slug="skale-i-liczby">dodatku</Ch> o skalach pokazuje przeliczenie dla różnych długości i objętości.
+
+Jeśli qPCR daje znacznie niższe stężenie niż przeliczenie z masy, zacznij od jednostek, rozcieńczeń i długości użytej w rachunku. Sprawdź zakres wzorców i zgodność wyników dla różnych rozcieńczeń jak w <Ch slug="wykresy-qpcr">rozdziale</Ch> o qPCR. Gdy różnica się utrzymuje, możliwą przyczyną jest obecność DNA bez obu wymaganych miejsc wiązania starterów lub hamowanie PCR.
+
+Możliwa jest też zgodność obu pomiarów przy wyraźnym krótkim piku. Dimer z kompletem sekwencji <T id="p5-p7">P5 i P7</T> może dać sygnał w teście qPCR rozpoznającym te końce. Dlatego nawet zgodny wynik stężenia wymaga sprawdzenia, co znajduje się w zakresie długości oczekiwanego produktu.
+
+## Jak ocenić liczbę cykli PCR
+
+Przygotowanie biblioteki może obejmować kilka reakcji PCR, każdą z inną funkcją. Zapis „12 cykli” ma sens dopiero po wskazaniu etapu, ilości materiału na wejściu i wersji metody.
+
+- W instrukcji 10x Genomics dla 3′ v3.1 (CG000204, wersja D) liczba cykli powielania cDNA zależy od docelowej liczby odzyskanych komórek. Dla późniejszego PCR z indeksami punktem wyjścia jest masa cDNA przeznaczona do budowy biblioteki. Obie tabele omawia <Ch slug="pcr-i-duplikaty">rozdział</Ch> o PCR.
+- W pracy Buenrostro i współpracowników o ATAC-seq przebieg powielania części materiału obserwowano w osobnej reakcji qPCR. Autorzy użyli określonego w tej metodzie punktu na rosnącej części krzywej, żeby ograniczyć dalsze powielanie i zniekształcenia składu biblioteki.
+- Pomiar rozcieńczonej, gotowej biblioteki daje <T id="cq">Cq</T> zależne również od rozcieńczenia i ustawień analizy. Jeśli próbka przekroczyła próg w cyklu 20, nie wynika z tego, ile cykli należało zastosować podczas przygotowania.
+
+Na symulowanej krzywej A w poprzednim rozdziale sygnał po odjęciu tła rośnie z 20 do 40 jednostek między cyklami 20 i 21. Między cyklami 30 i 31 przybywa już tylko około 0,2 jednostki. W pobliżu plateau zysk z kolejnego cyklu jest mały. Wysokość końcowego plateau nie mówi, czy zachowały się wyjściowe proporcje fragmentów.
+
+Za mało produktu może uniemożliwić kolejny etap. Przy dłuższym powielaniu nawet niewielkie różnice wydajności między fragmentami zmieniają ich proporcje. Wpływają na to między innymi długość i <T id="zawartosc-gc">zawartość GC</T>. Dodatkowe kopie nie przywrócą fragmentów utraconych wcześniej. Dlatego przy porównaniu dostępnych wariantów szukamy najkrótszego, który zapewnia wymaganą ilość użytecznej biblioteki i spełnia ustalone kryteria jakości.
+
+### Cztery wyniki dla tego samego materiału
+
+W tym ćwiczeniu porównujemy cztery równe porcje tego samego materiału po różnej liczbie cykli PCR. Przyjmij, że wszystkie mają oczekiwany rozkład długości i właściwe adaptery. Dwa rozróżnialne fragmenty kontrolne A i B były na początku równie liczne. Ich udziały po PCR znamy z osobnego zliczenia sekwencji kontrolnych. Bioanalyzer nie rozróżniłby dwóch sekwencji o tej samej długości.
+
+Dla tego przykładu potrzeba 40 ng produktu. Dopuszczamy zmianę udziału A o 5 punktów procentowych (p.p.), czyli do przedziału 45–55 %. Zmień wymaganą masę na 80 ng, pozostawiając drugi suwak bez zmian. Wszystkie wyniki i kryteria w ćwiczeniu są fikcyjne.
+
+<PcrCycleReview />
+
+Przy początkowych kryteriach 8 cykli daje tylko 16 ng. Po 10 cyklach mamy 50 ng i udział A równy 47 %, czyli odchylenie o 3 p.p. To najkrótszy z badanych wariantów spełniający oba warunki. Wariant z 9 cyklami pozostaje niewiadomą.
+
+Przy wymaganiu 80 ng dwa dłuższe warianty dają wystarczającą masę, ale udział A spada do 39 % i 33 %. Żaden z czterech wyników nie spełnia obu warunków. W realnej ocenie taka rozbieżność wymaga sprawdzenia materiału wejściowego, strat na poszczególnych etapach i zgodności z metodą. Dwa fragmenty kontrolne opisują tylko wycinek zachowania całej biblioteki.
+
+## Co zapisać w raporcie jakości
+
+Dla profilu z dodatkowym pikiem zapis może wyglądać tak.
+
+> Gotowa biblioteka DNA po PCR. Drabinka i oba markery rozpoznane. W przedziale 200–800 pz szerokie pasmo z maksimum przy 430 pz. Poza tym przedziałem wąski pik przy 130 pz, zgodny z długością połączonych adapterów. Do ustalenia pozostaje udział krótkich cząsteczek w całej bibliotece.
+
+Do takiego opisu dołącz metodę oznaczenia stężenia, objętość, etap i liczbę cykli PCR. Po sekwencjonowaniu sprawdź, gdzie zaczyna się sekwencja adaptera. Jeśli poprzedza ją fragment badanego DNA, sekwenator dotarł do końca krótkiego insertu i doszło do <T id="odczyt-adaptera">odczytania adaptera</T>. Sam odsetek odczytów z adapterem nie określa więc udziału dimerów.
+
+Przy tej samej liczbie odczytów porównaj też liczbę różnych fragmentów. Dwie biblioteki mogą mieć niemal identyczny elektroferogram, choć jedna zawiera głównie kopie niewielu fragmentów. Różnicę ujawnia ocena <T id="zlozonosc-biblioteki">złożoności biblioteki</T> i <T id="saturacja">saturacji</T>.
+
+## Źródła
+
+<div class="sources">
+
+1. Agilent. [High Sensitivity DNA Kit Quick Start Guide](https://www.agilent.com/cs/library/usermanuals/public/G2938-90322_HighSensitivityDNA_QSG.pdf) oraz [charakterystyka zestawu](https://www.agilent.com/cs/library/technicaloverviews/public/5990-4417EN.pdf). Markery i zakres wyznaczania długości.
+2. Agilent. [2100 Expert Software User’s Guide](https://www.agilent.com/cs/library/usermanuals/public/2100_Bioanalyzer_Expert_USR.pdf). Kalibracja, przypisywanie markerów i analiza przedziałów.
+3. Illumina. [Library Quantification](https://support-docs.illumina.com/SHARE/ClusterOptimize/Content/SHARE/ClusterOptimize/LibraryQuantification.htm) i New England Biolabs. [The Quantitation Question](https://www.neb.com/tools-and-resources/feature-articles/the-quantitation-question-how-does-accurate-library-quantitation-influence-sequencing). Porównanie pomiarów stężenia.
+4. Illumina. [Adapter dimers](https://support.illumina.com/bulletins/2019/10/what-are-adapter-dimers-.html) oraz [Bubble products in sequencing libraries](https://support.illumina.com/ko-kr/bulletins/2019/10/bubble-products-in-sequencing-libraries--causes--identification-.html). Produkty uboczne na elektroferogramach.
+5. Buenrostro J. D. i in. (2013). [Transposition of native chromatin for fast and sensitive epigenomic profiling of open chromatin, DNA-binding proteins and nucleosome position](https://doi.org/10.1038/nmeth.2688). Ocena powielania biblioteki w ATAC-seq.
+6. Grandi F. C. i in. (2022). [Chromatin accessibility profiling by ATAC-seq](https://pmc.ncbi.nlm.nih.gov/articles/PMC9189070/). Profile długości i jakość sygnału po sekwencjonowaniu.
+7. 10x Genomics. [Chromium Next GEM Single Cell 3′ v3.1, CG000204, wersja D](https://cdn.10xgenomics.com/image/upload/v1660261285/support-documents/CG000204_ChromiumNextGEMSingleCell3_v3.1_Rev_D.pdf). Tabele na s. 34 i 44.
+8. Aird D. i in. (2011). [Analyzing and minimizing PCR amplification bias in Illumina sequencing libraries](https://doi.org/10.1186/gb-2011-12-2-r18). Wpływ składu sekwencji na jej reprezentację po PCR.
+9. Illumina. [How short inserts affect sequencing performance](https://knowledge.illumina.com/library-preparation/general/library-preparation-general-reference_material-list/000003874). Odczytanie adaptera za krótkim insertem.
+
+</div>
