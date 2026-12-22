@@ -1,91 +1,166 @@
 ---
-// Four independent, illustrative measurements. No interpolation between rows.
+// Zajac et al. (2025), supplementary table S1. The linked CSV is the sole
+// source for both the plotted fractions and the counts in the expanded table.
+import csv from '../../../public/dane/zajac-2025-novaseq6000.csv?raw';
 import { ink, roundRect } from '../../lib/sketch';
+import { fmt } from '../../lib/widget';
 
-const tests = [
-  { cycles: 8, mass: 16, a: 49 },
-  { cycles: 10, mass: 50, a: 47 },
-  { cycles: 12, mass: 130, a: 39 },
-  { cycles: 14, mass: 172, a: 33 },
-];
-const target = 40;
-const tolerance = 5;
-const maximum = 200;
-const first = tests.find(test => test.mass >= target && Math.abs(50 - test.a) <= tolerance);
-const outline = ink(roundRect(1, 2, 398, 20, 2), { seed: 'cycle-review', size: 1.65, amp: .35, closed: true });
+const fields = [
+  ['SubsampledReadNumber', 'W analizie'],
+  ['LowQuality', 'Niska jakość'],
+  ['TooShort', 'Za krótkie'],
+  ['Passed_fastp_filter_reads', 'Po filtracji'],
+  ['UnMapped', 'Niezmapowane'],
+  ['RawReads_Mapped', 'Zmapowane'],
+  ['Duplicates_Mapped', 'Duplikaty'],
+  ['UniqueReads_Mapped', 'Po deduplikacji'],
+  ['UniqueMappedCounted', 'Przypisane do genów'],
+  ['UniqueMappedNotCounted', 'Bez przypisania do genu'],
+  ['Detected_genes', 'Wykryte geny'],
+] as const;
+type Counts = Record<typeof fields[number][0], number>;
+type Row = { cycles: number; counts: Counts };
+const segments = [
+  ['UniqueReads_Mapped', 'po deduplikacji', 'var(--teal)'],
+  ['Duplicates_Mapped', 'duplikaty', 'var(--clay)'],
+  ['TooShort', 'za krótkie', 'var(--plum)'],
+  ['UnMapped', 'niezmapowane', 'var(--sky)'],
+  ['LowQuality', 'niska jakość', 'var(--mustard)'],
+] as const;
+
+// This export contains only unquoted identifiers and integer fields.
+const [header, ...lines] = csv.trim().split(/\r?\n/);
+const columns = header.split(',');
+const groups = new Map<number, Row[]>();
+for (const line of lines) {
+  const values = line.split(',');
+  const read = (key: string) => values[columns.indexOf(key)];
+  const mass = Number(read('Amount (ng)'));
+  const cycles = Number(read('Cycles'));
+  const c = Object.fromEntries(fields.map(([key]) => [key, Number(read(key))])) as Counts;
+  if (read('Sequencer') !== 'Novaseq6000' || !(mass > 0) || !(cycles > 0) ||
+      !Object.values(c).every(n => Number.isSafeInteger(n) && n >= 0) ||
+      c.SubsampledReadNumber !== 2_000_000 ||
+      c.SubsampledReadNumber !== c.LowQuality + c.TooShort + c.Passed_fastp_filter_reads ||
+      c.Passed_fastp_filter_reads !== c.UnMapped + c.RawReads_Mapped ||
+      c.RawReads_Mapped !== c.Duplicates_Mapped + c.UniqueReads_Mapped ||
+      c.UniqueReads_Mapped !== c.UniqueMappedCounted + c.UniqueMappedNotCounted) {
+    throw new Error('Niespójne dane w tabeli S1 dla ' + read('Id'));
+  }
+  if (!groups.has(mass)) groups.set(mass, []);
+  groups.get(mass)!.push({ cycles, counts: c });
+}
+
+const initial = 62;
+const panels = Array.from(groups, ([mass, rows]) => ({ mass, rows: rows.sort((a, b) => a.cycles - b.cycles) }));
+if (!groups.has(initial) || panels.some(({ rows }) => rows.length !== 3 || new Set(rows.map(r => r.cycles)).size !== 3)) {
+  throw new Error('Brak trzech różnych liczb cykli dla jednej z mas RNA w tabeli S1');
+}
+const percent = (n: number, total: number) => fmt(100 * n / total, 1) + ' %';
+const outline = ink(roundRect(1, 2, 798, 24, 2), { seed: 'cycle-review', size: 1.65, amp: .35, closed: true });
+function bar(counts: Counts) {
+  let offset = 0;
+  return segments.map(([key, label, fill]) => {
+    const x = offset;
+    const width = 800 * counts[key] / counts.SubsampledReadNumber;
+    offset += width;
+    return { key, x, width, fill, title: label + ' · ' + fmt(counts[key]) };
+  });
+}
 ---
 <div class="widget cycle-review" data-widget="pcr-cycle-review">
   <div class="controls">
-    <label>Wymagana masa
-      <input type="range" name="target" min="10" max={maximum} step="5" value={target} />
-      <output>{target} ng</output>
+    <label>Masa RNA na wejściu
+      <select name="rna">
+        {panels.map(({ mass }) => <option value={mass} selected={mass === initial}>{mass} ng</option>)}
+      </select>
     </label>
-    <label>Maks. odchylenie od 50 %
-      <input type="range" name="tolerance" min="0" max="20" step="1" value={tolerance} />
-      <output>{tolerance} p.p.</output>
-    </label>
+    <span>NovaSeq 6000 · 2 mln odczytów na bibliotekę</span>
   </div>
-  <div class="measure headers" aria-hidden="true">
-    <span>Cykle</span>
-    <span>Masa DNA</span>
-    <span>Udział A i B</span>
-  </div>
-  {tests.map(({ cycles, mass, a }) => (
-    <div class="measure test" data-cycles={cycles} data-mass={mass} data-deviation={Math.abs(50 - a)} data-selected={String(cycles === first?.cycles)}>
-      <span class="cycles">{cycles}<span class="sr-only"> cykli</span></span>
-      <div class="plot">
-        <svg viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
-          <rect y="2" width={400 * mass / maximum} height="20" fill="var(--teal)" />
-          <path d={outline} fill="var(--ink-2)" />
-          <line data-target x1={400 * target / maximum} x2={400 * target / maximum} y1="0" y2="24" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke" />
-        </svg>
-        <span>{mass} ng</span>
-      </div>
-      <div class="plot">
-        <svg viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
-          <rect y="2" width="400" height="20" fill="var(--clay)" />
-          <rect y="2" width={4 * a} height="20" fill="var(--sky)" />
-          <path d={outline} fill="var(--ink-2)" />
-          <line x1="200" x2="200" y1="0" y2="24" stroke="var(--ink)" stroke-width="1.7" stroke-dasharray="4 2" vector-effect="non-scaling-stroke" />
-        </svg>
-        <span>A {a} % · B {100 - a} %</span>
-      </div>
-    </div>
-  ))}
   <div class="key">
-    <span><i></i>wymagana masa</span><span><i></i>równy udział A i B</span>
+    {segments.map(([, label, fill]) => <span><i style={{ background: fill }}></i>{label}</span>)}
   </div>
-  <div class="result" aria-live="polite" aria-atomic="true">
-    <span>Najkrótszy wariant spełniający oba warunki</span>
-    <output data-choice>{first ? first.cycles + ' cykli' : 'żaden z czterech'}</output>
+  <div aria-live="polite" aria-atomic="true" data-pagefind-ignore>
+    {panels.map(({ mass, rows }) => (
+      <div data-rna-panel={mass} hidden={mass !== initial}>
+        <span class="mass">{mass} ng RNA · NovaSeq 6000 · 2 mln odczytów na bibliotekę</span>
+        {rows.map(({ cycles, counts: c }) => (
+          <div class="row" data-cycles={cycles}>
+            <div class="bar-title">
+              <span class="cycles">{cycles} cykli</span>
+              <span>Po deduplikacji <span data-retained>{fmt(c.UniqueReads_Mapped)}</span> (<span data-yield>{percent(c.UniqueReads_Mapped, c.SubsampledReadNumber)}</span>)</span>
+            </div>
+            <svg viewBox="0 0 800 28" preserveAspectRatio="none" aria-hidden="true">
+              {bar(c).map(({ key, x, width, fill, title }) => (
+                <rect data-part={key} x={x} y="2" width={width} height="24" fill={fill}><title>{title}</title></rect>
+              ))}
+              <path d={outline} fill="var(--ink-2)" pointer-events="none" />
+            </svg>
+            <dl>
+              <div><dt>Za krótkie z ogółu</dt><dd data-short>{percent(c.TooShort, c.SubsampledReadNumber)}</dd></div>
+              <div><dt>Duplikaty wśród zmapowanych</dt><dd data-duplicates>{percent(c.Duplicates_Mapped, c.RawReads_Mapped)}</dd></div>
+              <div><dt>Wykryte geny</dt><dd data-genes>{fmt(c.Detected_genes)}</dd></div>
+            </dl>
+          </div>
+        ))}
+      </div>
+    ))}
   </div>
+  <details data-pagefind-ignore>
+    <summary>Dokładne liczby odczytów i genów</summary>
+    {panels.map(({ mass, rows }) => (
+      <div data-rna-table={mass} hidden={mass !== initial}>
+        <table aria-label={'Wyniki dla ' + mass + ' ng RNA'}>
+          <thead>
+            <tr><th scope="col">Miara</th>{rows.map(({ cycles }) => <th scope="col">{cycles} cykli</th>)}</tr>
+          </thead>
+          <tbody>
+            {fields.map(([key, label]) => (
+              <tr data-field={key}>
+                <th scope="row">{label}</th>
+                {rows.map(({ cycles, counts }) => <td data-label={cycles + ' cykli'}>{fmt(counts[key])}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+  </details>
 </div>
 
 <style>
-  .cycle-review { font-family: var(--font-sans); font-size: .9rem; font-variant-numeric: tabular-nums; }
-  .cycle-review .controls { display: grid; margin: 0 0 1.3rem; }
-  .cycle-review .controls label { display: grid; grid-template-columns: 15rem minmax(0, 1fr) 4rem; }
-  .cycle-review .controls input { min-width: 0; width: 100%; }
-  .cycle-review .controls output { text-align: right; white-space: nowrap; }
-  .measure { display: grid; grid-template-columns: 3rem 1fr 1fr; gap: .9rem; text-align: center; padding: .5rem; align-items: center; }
-  .headers { font-weight: 500; color: var(--ink-2); }
-  .test { border: 1px solid transparent; border-radius: .4rem; }
-  .test[data-selected="true"] { border-color: var(--accent); background: var(--paper); }
-  .cycles { font-size: 1.1rem; font-weight: 600; }
-  .plot { min-width: 0; }
-  .cycle-review .plot svg { display: block; min-width: 0; width: 100%; height: 1.3rem; margin-bottom: .15rem; overflow: visible; }
-  .key, .result { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem 1rem; text-align: center; }
-  .key { margin: .7rem 0 1rem; font-size: .83rem; color: var(--ink-2); }
+  .cycle-review { font: .9rem/1.45 var(--font-sans); font-variant-numeric: tabular-nums; container-type: inline-size; }
+  .cycle-review .controls { margin: 0; align-items: center; justify-content: space-between; gap: .45rem 1rem; }
+  .cycle-review .controls label { flex-wrap: wrap; }
+  .cycle-review select { padding: .35rem .7rem; border: 1px solid var(--ink-3); border-radius: .35rem; background: var(--paper); color: var(--ink); font: inherit; }
+  .key { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 1rem 0 .4rem; font-size: .83rem; }
   .key span { display: inline-flex; gap: .4rem; align-items: center; }
-  .key i { height: 1rem; border-left: 2.5px solid var(--accent); }
-  .key span + span i { border-left: 2px dashed var(--ink); }
-  .result { padding-top: .9rem; border-top: 1px solid var(--rule); }
-  .result output { font-weight: 600; font-size: 1.05rem; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  @media (max-width: 680px) {
-    .cycle-review .controls label { grid-template-columns: minmax(0, 1fr) auto; gap: .25rem; }
-    .controls input { grid-column: 1 / -1; grid-row: 2; }
-    .measure { grid-template-columns: 2.25rem 1fr 1.2fr; gap: .6rem; padding: .4rem .2rem; font-size: .78rem; }
+  .key i { width: .9rem; height: .7rem; border: 1px solid var(--ink-3); border-radius: 2px; }
+  .mass { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .row { padding: .85rem 0; border-top: 1px solid var(--rule); }
+  .bar-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .15rem 1rem; align-items: baseline; }
+  .cycles, [data-retained] { font-size: 1rem; font-weight: 600; white-space: nowrap; }
+  .cycle-review .row svg { display: block; min-width: 0; width: 100%; height: 1.7rem; margin: .25rem 0 .4rem; }
+  dl { display: flex; justify-content: space-between; gap: .2rem .75rem; margin: 0; }
+  dt { color: var(--ink-2); font-size: .82rem; }
+  dd { margin: 0; font-weight: 500; }
+  details { border-top: 1px solid var(--rule); padding-top: .75rem; }
+  summary { cursor: pointer; color: var(--accent); }
+  .cycle-review table { display: table; width: 100%; margin: .5rem 0 0; font-size: .85rem; }
+  .cycle-review th, .cycle-review td { padding: .35rem .2rem; }
+  .cycle-review th:not(:first-child), .cycle-review td { text-align: right; white-space: nowrap; }
+  @container (max-width: 33rem) {
+    dl { display: grid; grid-template-columns: minmax(0, 1fr); }
+    dl > div { display: flex; gap: .5rem; justify-content: space-between; align-items: baseline; }
+    .cycle-review table, .cycle-review tbody { display: block; }
+    .cycle-review thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .cycle-review tbody tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: .2rem; }
+    .cycle-review th { grid-column: 1/-1; padding: .5rem 0 0; border: none; }
+    .cycle-review td { padding: 0 0 .4rem; font-size: .8rem; text-align: left; }
+    .cycle-review td::before { content: attr(data-label); display: block; font-size: .75rem; color: var(--ink-2); }
+  }
+  @media print {
+    .mass { position: static; clip-path: none; }
   }
 </style>
 
@@ -93,27 +168,12 @@ const outline = ink(roundRect(1, 2, 398, 20, 2), { seed: 'cycle-review', size: 1
   import { onVisible } from '../../lib/widget';
   document.querySelectorAll<HTMLElement>('[data-widget="pcr-cycle-review"]').forEach(el => {
     onVisible(el, () => {
-      const target = el.querySelector<HTMLInputElement>('[name="target"]')!;
-      const tolerance = el.querySelector<HTMLInputElement>('[name="tolerance"]')!;
-      const tests = Array.from(el.querySelectorAll<HTMLElement>('[data-cycles]'));
-      const choice = el.querySelector<HTMLOutputElement>('[data-choice]')!;
+      const input = el.querySelector<HTMLSelectElement>('[name="rna"]')!;
+      const panels = el.querySelectorAll<HTMLElement>('[data-rna-panel], [data-rna-table]');
       const update = () => {
-        const mass = target.valueAsNumber;
-        const deviation = tolerance.valueAsNumber;
-        (target.nextElementSibling as HTMLOutputElement).value = mass + ' ng';
-        (tolerance.nextElementSibling as HTMLOutputElement).value = deviation + ' p.p.';
-        const first = tests.find(test => Number(test.dataset.mass) >= mass && Number(test.dataset.deviation) <= deviation);
-        const x = String(400 * mass / Number(target.max));
-        for (const test of tests) {
-          test.dataset.selected = String(test === first);
-          const line = test.querySelector('[data-target]')!;
-          line.setAttribute('x1', x);
-          line.setAttribute('x2', x);
-        }
-        choice.value = first ? first.dataset.cycles + ' cykli' : 'żaden z czterech';
+        for (const panel of panels) panel.hidden = (panel.dataset.rnaPanel ?? panel.dataset.rnaTable) !== input.value;
       };
-      target.addEventListener('input', update);
-      tolerance.addEventListener('input', update);
+      input.addEventListener('change', update);
       update();
     });
   });

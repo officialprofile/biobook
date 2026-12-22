@@ -1,0 +1,183 @@
+---
+import regionCSV from '../../../public/dane/alasoo-2017-regiony.csv?raw';
+import traceCSV from '../../../public/dane/alasoo-2017-sygnal.csv?raw';
+import { frame, modes, numberPL, readRegions, readRun, tracePlot } from '../../lib/atac-run';
+import { ink } from '../../lib/sketch';
+
+const csv = 'dane/alasoo-2017-sygnal.csv';
+const pdf = import.meta.env.BASE_URL + 'dane/heja_pelm_120815.pdf';
+const regions = readRegions(regionCSV);
+const run = readRun(traceCSV, regions);
+const initial = [0, 7];
+const plot = tracePlot(run, initial[0], initial[1], 0);
+const { left, right, top, bottom } = frame;
+const axes = ink([[left, top], [left, bottom], [right, bottom]], {seed: 'heja-axes', size: 1.5, amp: .14, taper: 0});
+const rows = [
+  ['lower', 'Dolny marker', 2, 's'], ['upper', 'Górny marker', 2, 's'],
+  ['time', 'Maksimum 150–250 pz', 2, 's'], ['aligned', 'Czas po wyrównaniu', 3, 's'],
+  ['size', 'Długość w maksimum', 0, 'pz'],
+  ['percent', 'Udział w całości', 0, '%'], ['mean', 'Średnia długość', 0, 'pz'],
+  ['cv', 'Zmienność długości (CV)', 1, '%'], ['mass', 'Stężenie masowe', 2, 'pg/µl'],
+  ['molar', 'Stężenie molowe', 1, 'pmol/l'],
+] as const;
+---
+<div class="widget atac-run" data-widget="atac-run" data-src={import.meta.env.BASE_URL + csv}
+  data-regions={JSON.stringify(regions)} data-pdf={pdf}>
+  <div class="controls">
+    {initial.map((selected, i) => (
+      <label class:list={[i === 0 ? 'first' : 'second']}>
+        <i></i>{i === 0 ? 'A' : 'B'}
+        <select name={i === 0 ? 'trace-a' : 'trace-b'} disabled>
+          {regions.map((r,j) => <option value={j} selected={j===selected}>{r.name}</option>)}
+        </select>
+      </label>
+    ))}
+    <label>Oś X
+      <select name="mode" disabled>
+        {modes.map((mode, i) => <option value={i}>{mode}</option>)}
+      </select>
+    </label>
+  </div>
+  <p data-error hidden>Nie udało się wczytać CSV. Widoczne są początkowe pomiary heja1 i pelm4.</p>
+  <p class="scale">Surowy sygnał detektora · RawSignal</p>
+  <svg viewBox="0 0 520 270" role="img" aria-label={plot.description}>
+    <title>Przebiegi z bioanalizatora Agilent 2100, ATAC-seq</title>
+    <rect data-region x="0" y={top} width="0" height={bottom-top} fill="var(--teal)" fill-opacity=".29" />
+    {[100, 150, 200, 250, 300, 350, 400].map(v => {
+      const y = bottom - (v - 100) / 300 * (bottom - top);
+      return <g>
+        <line x1={left} x2={right} y1={y} y2={y} stroke="var(--rule)" />
+        <text x={left-7} y={y+6} font-size="17" text-anchor="end" class="lbl">{v}</text>
+      </g>;
+    })}
+    <path d={axes} fill="var(--ink-2)" />
+    {Array.from({ length: 8 }, (_, i) => (
+      <g data-tick display={plot.ticks[i] ? 'inline' : 'none'} transform={'translate(' + (plot.ticks[i]?.x ?? 0) + ' 0)'}>
+        <path d={'M0 ' + bottom + 'v6'} stroke="var(--ink-2)" />
+        <text y={bottom+34} font-size="17" text-anchor="middle" class="lbl">{plot.ticks[i]?.label}</text>
+      </g>
+    ))}
+    <polyline data-path points={plot.paths[0]} stroke="var(--nt-c)" fill="none" stroke-width="2.2" stroke-linejoin="round" />
+    <polyline data-path points={plot.paths[1]} stroke="var(--accent)" fill="none" stroke-width="2.2" stroke-dasharray="6 3" stroke-linejoin="round" />
+    {Array.from({length: 15}, (_, i) => (
+      <circle data-mark cx={plot.markers[i]?.x ?? 0} cy={plot.markers[i]?.y ?? 0} r="5"
+        display={plot.markers[i] ? 'inline' : 'none'} stroke="var(--paper)" stroke-width="1.5"
+        fill={i === 1 ? 'var(--accent)' : 'var(--nt-c)'} />
+    ))}
+  </svg>
+  <p class="scale centered" data-axis>{plot.xlabel}</p>
+  <p class="legend" data-key>Kropki oznaczają maksima w paśmie 150–250 pz.</p>
+  <div class="results" aria-live="polite">
+    <div class="row heading">
+      <span>Pomiar z XAD</span>
+      {plot.samples.map(s => <span data-name>{s.region.name}</span>)}
+    </div>
+    {rows.map(([key,label,precision,unit]) => (
+      <>
+        {key === 'percent' && <p class="heading">Raport aparatu · region 200–1000 pz</p>}
+        <div class="row" data-metric={key} data-precision={precision}>
+          <span>{label} <small>[{unit}]</small></span>
+          {plot.samples.map(s => {
+            const values = {...s.region, time: s.peak.time, aligned: s.peak.aligned, size: s.size};
+            return <span data-result>{numberPL(values[key],precision)}</span>;
+          })}
+        </div>
+      </>
+    ))}
+    <div class="row">
+      <span>Oryginalny PDF</span>
+      {plot.samples.map(s => <a data-page href={pdf+'#page='+s.region.page}>s. {s.region.page}</a>)}
+    </div>
+  </div>
+</div>
+
+<style>
+  .atac-run { font-family: var(--font-sans); font-size: .89rem; line-height: 1.35; }
+  .atac-run .controls { margin: 0; gap: .75rem 1.2rem; }
+  .atac-run select { font: inherit; color: var(--ink); background: var(--paper); padding: .35rem .5rem; border: 1px solid var(--ink-3); border-radius: .35rem; }
+  label i { width: 1.7rem; border-top: 3px solid var(--nt-c); }
+  .second i { border-top: 3px dashed var(--accent); }
+  .atac-run svg { display: block; min-width: 0; width: 100%; max-width: 43rem; margin: auto; height: auto; }
+  .atac-run .scale, .atac-run .legend { color: var(--ink-2); margin: 1.2rem auto .3rem; max-width: 43rem; font-size: .85rem; }
+  .atac-run .centered, .atac-run .legend { margin-top: .35rem; text-align: center; }
+  .results { font-variant-numeric: tabular-nums; }
+  .row { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(2, minmax(0, 1fr)); gap: .3rem; padding: .32rem 0; align-items: center; }
+  .row > :nth-child(n+2) { white-space: nowrap; text-align: right; }
+  .row small { font-size: .9em; white-space: nowrap; color: var(--ink-2); }
+  .atac-run .heading { margin: 1rem 0 .1rem; padding: .5rem 0; font-weight: 600; border-block: 1px solid var(--rule); }
+  [data-name]:nth-child(2) { color: var(--nt-c); }
+  [data-name]:nth-child(3) { color: var(--accent); }
+  [data-metric="size"] { font-weight: 600; }
+  @media (max-width: 500px) {
+    .atac-run { padding-inline: .7rem; font-size: .8rem; }
+    .atac-run .controls { gap: .55rem .9rem; }
+    .atac-run label { gap: .35rem; }
+    .atac-run label i { width: 1rem; }
+    .atac-run svg { width: calc(100% + 1rem); margin-inline: -.5rem; }
+    .row { grid-template-columns: minmax(0, 1fr) repeat(2, 9.2ch); }
+    .row:first-child { font-size: .8rem; }
+  }
+</style>
+
+<script>
+  import { onVisible } from '../../lib/widget';
+  import { numberPL, readRun, tracePlot, type Region } from '../../lib/atac-run';
+  document.querySelectorAll<HTMLElement>('[data-widget="atac-run"]').forEach(el => {
+    onVisible(el, async () => {
+      const [a, b, mode] = el.querySelectorAll('select');
+      const svg = el.querySelector('svg')!;
+      const regions: Region[] = JSON.parse(el.dataset.regions!);
+      const run = await fetch(el.dataset.src!).then(res => {
+        if (!res.ok) throw Error(String(res.status));
+        return res.text();
+      }).then(csv => readRun(csv, regions)).catch(() => null);
+      if (!run) {
+        el.querySelector<HTMLElement>('[data-error]')!.hidden = false;
+        return;
+      }
+      const update = () => {
+        const plot = tracePlot(run, Number(a.value), Number(b.value), Number(mode.value));
+        svg.setAttribute('aria-label', plot.description);
+        el.querySelector('[data-axis]')!.textContent = plot.xlabel;
+        el.querySelector('[data-key]')!.textContent = plot.ladder
+          ? 'Piętnaście wzorców. Tabela poniżej zachowuje wyniki wybranej pary.'
+          : 'Kropki oznaczają maksima w paśmie 150–250 pz.' + (plot.region ? ' Kolor tła wyróżnia region 200–1000 pz.' : '');
+        const band = svg.querySelector('[data-region]')!;
+        band.setAttribute('x', String(plot.region?.x ?? 0));
+        band.setAttribute('width', String(plot.region?.width ?? 0));
+        svg.querySelectorAll('[data-tick]').forEach((el,i) => {
+          const tick = plot.ticks[i];
+          el.setAttribute('display', tick ? 'inline' : 'none');
+          if (!tick) return;
+          el.setAttribute('transform', 'translate(' + tick.x + ' 0)');
+          el.querySelector('text')!.textContent = tick.label;
+        });
+        svg.querySelectorAll('[data-path]').forEach((el, i) => el.setAttribute('points', plot.paths[i] ?? ''));
+        svg.querySelectorAll('[data-mark]').forEach((el,i) => {
+          const p = plot.markers[i];
+          el.setAttribute('display', p ? 'inline' : 'none');
+          if (!p) return;
+          el.setAttribute('fill', i === 1 && !plot.ladder ? 'var(--accent)' : 'var(--nt-c)');
+          el.setAttribute('cx', String(p.x));
+          el.setAttribute('cy', String(p.y));
+        });
+        const values = plot.samples.map(s => ({ ...s.region, time: s.peak.time, aligned: s.peak.aligned, size: s.size }));
+        el.querySelectorAll('[data-name]').forEach((e,i) => e.textContent = values[i].name);
+        el.querySelectorAll<HTMLElement>('[data-metric]').forEach(row => {
+          const key = row.dataset.metric as Exclude<keyof typeof values[number], 'name'>;
+          row.querySelectorAll('[data-result]').forEach((e,i) =>
+            e.textContent = numberPL(values[i][key],Number(row.dataset.precision)));
+        });
+        el.querySelectorAll<HTMLAnchorElement>('[data-page]').forEach((e,i) => {
+          e.href = el.dataset.pdf + '#page=' + values[i].page;
+          e.textContent = 's. ' + values[i].page;
+        });
+      };
+      for (const select of [a,b,mode]) {
+        select.disabled = false;
+        select.addEventListener('change', update);
+      }
+      update();
+    });
+  });
+</script>

@@ -1,0 +1,33 @@
+---
+// Unmodified panels of supplementary figure 1, Hussing et al. (2018), CC BY 4.0.
+const examples = [
+  ['a', 'Dobra amplifikacja', 'W obszarze produktu widać kilka bliskich pików. Ich najwyższy punkt leży tuż pod 50 FU.'],
+  ['b', 'Dużo dimerów adapterów', 'Porównaj z A sygnał po lewej stronie pasma produktu. Krótsze cząsteczki silniej zaznaczają się na tle reszty profilu.'],
+  ['c', 'Podejrzenie hamowania PCR', 'Sprawdź podziałkę. Górna etykieta to 140 FU. Wysokie skrajne piki to markery, a sygnał produktu jest słaby.'],
+];
+---
+<div class="examples" data-figure="assay-traces">
+  {examples.map(([key, title, note]) => (
+    <div class="example">
+      <img src={import.meta.env.BASE_URL + 'img/hussing-2018-s1' + key + '.png'} width="485" height="297"
+        loading="lazy" alt={'Profil ' + key.toUpperCase() + ' z bioanalizatora. ' + title + '.'} />
+      <div>
+        <span>{key.toUpperCase()} · {title}</span>
+        <p>{note}</p>
+      </div>
+    </div>
+  ))}
+</div>
+<style>
+  .examples { font-family: var(--font-sans); max-width: 53rem; }
+  .example { display: grid; grid-template-columns: minmax(0, 485px) minmax(14rem, 1fr); align-items: center; gap: 1.4rem; }
+  .example + .example { border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1rem; }
+  img { display: block; width: 100%; height: auto; }
+  span { font-size: 1rem; font-weight: 600; }
+  .example p { margin: .4rem 0 0; font-size: .91rem; line-height: 1.45; }
+  @media (max-width: 800px) {
+    .example { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+    img { max-width: 485px; }
+  }
+  @media print { .example { break-inside: avoid; } }
+</style>

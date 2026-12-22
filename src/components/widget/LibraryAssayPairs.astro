@@ -1,0 +1,125 @@
+---
+// Hussing et al. (2018), table 3, rows 1–18. Values are means of duplicates.
+import csv from '../../../public/dane/hussing-2018-tab3.csv?raw';
+import { blob, ink, roundRect } from '../../lib/sketch';
+
+const methods = ['Qubit', 'Bioanalizator', 'qPCR IonLibQuant'];
+const samples = csv.trim().split(/\r?\n/).slice(1).map((line, i) => {
+  const [row, group, ...values] = line.split(',');
+  const pg = values.map(Number);
+  if (Number(row) !== i + 1 || !group || pg.length !== methods.length || pg.some(v => !(v > 0) || !Number.isFinite(v))) {
+    throw new Error('Niepoprawny wiersz w hussing-2018-tab3.csv ' + row);
+  }
+  return { row, group, pg };
+});
+const sides = ['A', 'B'];
+const initial = [samples[11], samples[15]];
+const extent = Math.ceil(Math.max(...initial.flatMap(s => s.pg)) / 100) * 100;
+const ratio = new Intl.NumberFormat('pl-PL', { minimumSignificantDigits: 3, maximumSignificantDigits: 3 });
+const shape = roundRect(1, 2, 398, 19, 3);
+const fill = blob(shape, { seed: 'assay-pairs-fill', amp: .4, shift: [0, 0] });
+const outline = ink(shape, { seed: 'assay-pairs-line', amp: .28, size: 1.4, closed: true });
+---
+<div class="widget assay-pairs" data-widget="library-assay-pairs" data-samples={JSON.stringify(samples)}>
+  <div class="controls">
+    {sides.map((side, i) => (
+      <label>Biblioteka {side}
+        <select name={i === 0 ? 'sample-a' : 'sample-b'}>
+          {samples.map(s => <option value={s.row} selected={s === initial[i]}>wiersz {s.row}</option>)}
+        </select>
+      </label>
+    ))}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    <dl class="groups">
+      {initial.map((s, i) => (
+        <div>
+          <dt><i class={sides[i]}></i>{sides[i]} · nr <span data-number>{s.row}</span></dt>
+          <dd data-group>{s.group}</dd>
+        </div>
+      ))}
+    </dl>
+    <div class="axis">
+      <span>Stężenie [pg/µl]</span>
+      <span class="ticks" aria-hidden="true"><span>0</span><span data-mid>{extent / 2}</span><span data-end>{extent}</span></span>
+    </div>
+    {methods.map((method, j) => (
+      <div class="method" data-assay={['qubit', 'bioanalizator', 'ionlibquant'][j]}>
+        <div class="header">
+          <span>{method}</span>
+          <span>B/A = <output data-ratio>{ratio.format(initial[1].pg[j] / initial[0].pg[j])}</output></span>
+        </div>
+        {initial.map((s, i) => (
+          <div class="measure">
+            <span>{sides[i]}</span>
+            <div class="track" aria-hidden="true">
+              <svg data-bar viewBox="0 0 400 24" preserveAspectRatio="none" style={{ width: s.pg[j] / extent * 100 + '%' }}>
+                <path d={fill} class={sides[i]} />
+                <path d={outline} fill="var(--ink-2)" />
+              </svg>
+            </div>
+            <output data-value={sides[i]}>{s.pg[j]}</output>
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .assay-pairs { font-family: var(--font-sans); font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .assay-pairs .controls { margin-top: 0; justify-content: space-around; }
+  .assay-pairs select { font: inherit; border: 1px solid var(--ink-3); background: var(--paper); color: var(--ink); padding: .35rem; border-radius: .35rem; }
+  .groups { display: flex; flex-wrap: wrap; gap: .45rem 1rem; justify-content: space-around; margin: .85rem 0 1.15rem; }
+  .groups > div { display: flex; flex-wrap: wrap; gap: .15rem .55rem; }
+  .groups dt { font-weight: 500; white-space: nowrap; }
+  .groups dd { color: var(--ink-2); margin: 0; }
+  .groups i { display: inline-block; width: .9rem; height: .7rem; border-radius: 2px; margin-right: .4rem; border: 1px solid var(--ink-3); }
+  .A { fill: var(--sky); background-color: var(--sky); }
+  .B { fill: var(--clay); background-color: var(--clay); }
+  .axis { text-align: center; font-size: .83rem; color: var(--ink-2); }
+  .ticks { display: flex; justify-content: space-between; margin: .3rem 3.5rem .3rem 1.5rem; }
+  .method { border-top: 1px solid var(--rule); padding: .6rem 0; }
+  .method:last-child { padding-bottom: 0; }
+  .header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem; font-weight: 500; margin-bottom: .35rem; }
+  .header span { white-space: nowrap; }
+  .header output { font-weight: 600; }
+  .measure { display: grid; grid-template-columns: 1rem minmax(0, 1fr) 3rem; align-items: center; gap: .5rem; }
+  .measure output { text-align: right; }
+  .track { border-inline: 1px solid var(--ink-3); background: linear-gradient(to right, transparent calc(50% - .5px), var(--rule) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px)); }
+  .assay-pairs .track svg { display: block; min-width: 0; height: 1.1rem; }
+  @media (max-width: 700px) {
+    .assay-pairs .controls, .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+    .assay-pairs .controls label, .groups > div { align-items: start; flex-direction: column; gap: .25rem; }
+    .groups { font-size: .83rem; line-height: 1.35; }
+    .header { font-size: .85rem; }
+  }
+</style>
+
+<script>
+  import { onVisible } from '../../lib/widget';
+  document.querySelectorAll<HTMLElement>('[data-widget="library-assay-pairs"]').forEach(el => {
+    onVisible(el, () => {
+      const samples: Array<{row: string, group: string, pg: number[]}> = JSON.parse(el.dataset.samples!);
+      const selects = [...el.querySelectorAll('select')];
+      const ratio = new Intl.NumberFormat('pl-PL', { minimumSignificantDigits: 3, maximumSignificantDigits: 3 });
+      const update = () => {
+        const pair = selects.map(select => samples[select.selectedIndex]);
+        const extent = Math.ceil(Math.max(...pair.flatMap(s => s.pg)) / 100) * 100;
+        el.querySelector('[data-mid]')!.textContent = String(extent / 2);
+        el.querySelector('[data-end]')!.textContent = String(extent);
+        el.querySelectorAll('[data-number]').forEach((num, i) => num.textContent = pair[i].row);
+        el.querySelectorAll('[data-group]').forEach((group, i) => group.textContent = pair[i].group);
+        el.querySelectorAll('[data-assay]').forEach((method, j) => {
+          method.querySelectorAll<SVGSVGElement>('[data-bar]').forEach((bar, i) => {
+            bar.style.width = pair[i].pg[j] / extent * 100 + '%';
+          });
+          method.querySelectorAll<HTMLOutputElement>('[data-value]').forEach((o, i) => o.value = String(pair[i].pg[j]));
+          method.querySelector<HTMLOutputElement>('[data-ratio]')!.value = ratio.format(pair[1].pg[j] / pair[0].pg[j]);
+        });
+      };
+      selects.forEach(select => select.addEventListener('change', update));
+      update();
+    });
+  });
+</script>

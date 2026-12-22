@@ -287,11 +287,58 @@ Rozdziały „Jak czytać wykresy qPCR” oraz „Bioanalizator i jakość bibli
   cząsteczek według (p/130)/(p/130 + (1−p)/390). Długości 130 i 390 pz są
   umowne. Udział 10 % masy krótszej frakcji daje 25 % cząsteczek.
   Wykres nie pobiera wartości z elektroferogramu.
-- `PcrCycleReview` zestawia cztery fikcyjne pomiary po 8, 10, 12 i 14 cyklach.
-  Masy wynoszą odpowiednio 16, 50, 130 i 172 ng. Niezależne udziały kontrolnego
-  fragmentu A to 49 %, 47 %, 39 % i 33 %. Udział B dopełnia je do 100 %.
-  Pokazano pierwszy wiersz spełniający oba kryteria, bez interpolacji.
-  Wartości i zakresy suwaków służą wyłącznie do porównania fikcyjnych wyników.
-  Mechanizmy nierównego powielania omawiają [Aird i in. 2011](https://doi.org/10.1186/gb-2011-12-2-r18).
+
+Pomiary bibliotek w rozdziale „Bioanalizator i jakość bibliotek”
+
+Każda z trzech poniższych serii pochodzi z odrębnego badania. Dane źródłowe są
+dostępne na licencji [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Pliki do pobrania znajdują się w `public/dane/`.
+
+- `AtacRun`, `src/lib/atac-run.ts` i `scripts/data/alasoo_atac.py` korzystają z
+  [pomiarów ATAC-seq z bioanalizatora](https://doi.org/10.5281/zenodo.242383)
+  autorstwa K. Alasoo, J. Rodrigues i D. Gaffneya (2017). Plik `bioanalyser.tar.gz`
+  zawiera m.in. parę `heja_pelm_120815.xad` i `heja_pelm_120815.pdf`. Skrypt
+  sprawdza sumy SHA-256 obu plików i zapisuje niezmieniony raport PDF.
+  `alasoo-2017-sygnal.csv` pochodzi z kanału `RedFluorescence`, pola `RawSignal`.
+  Odczyty float32 zapisano z dziewięcioma cyframi znaczącymi. `ScriptStep` 10
+  odpowiada drabince, a 15, 20, …, 50 ośmiu kolejnym dołkom. Każdy przebieg
+  zawiera 3000 pomiarów co 0,05 s od początku kroku. Wykres pokazuje odcinek
+  35–125 s bez wygładzania i odejmowania tła. Jednostki pionowej osi surowego
+  sygnału nie odpowiadają skorygowanym FU z raportu.
+  Pozycje piętnastu wzorców i dwóch markerów w każdej próbce wskazano na tych
+  konkretnych krzywych. Skrypt sprawdza, czy są lokalnymi maksimami. Czasy
+  markerów dołączono do `alasoo-2017-regiony.csv` obok przepisanych z PDF
+  (s. 5–10) wyników `Region table` dla przedziału 200–1000 pz. Przeliczenie
+  czasu względem markerów i interpolacja liniowa pomiędzy kolejnymi wzorcami
+  są obliczeniami własnymi. Maksimum surowego sygnału w przedziale 150–250 pz
+  jest niezależne od detekcji pików w programie 2100 Expert.
+- `LibraryAssayPairs` i `hussing-2018-tab3.csv` wykorzystują pierwsze 18 wierszy
+  [tabeli 3 pracy C. Hussinga i in. (2018)](https://doi.org/10.1038/s41598-018-19574-w).
+  Zostawiono średnie z dwóch oznaczeń w pg/µl dla Qubita, bioanalizatora i qPCR
+  IonLibQuant. Nazwy grup przetłumaczono, wiersze ponumerowano w kolejności tabeli.
+  Ilorazy i ich statystyki obliczono na potrzeby rozdziału. `AssayTraces` pokazuje
+  panele A–C z [ryciny S1, s. 2](https://pmc-oa-opendata.s3.amazonaws.com/PMC5773690.1/41598_2018_19574_MOESM1_ESM.pdf#page=2)
+  tej samej pracy, wyodrębnione z PDF bez zmiany wykresów. Pliki w `public/img/`
+  mają nazwy `hussing-2018-s1a.png`, `hussing-2018-s1b.png` i `hussing-2018-s1c.png`.
+  Polskie komentarze dodano osobno. Paneli nie łączono z numerami wierszy.
+- `PcrCycleReview` i `zajac-2025-novaseq6000.csv` oparto na
+  [N. Zajac i in. (2025)](https://doi.org/10.1186/s13059-025-03613-7),
+  [plik dodatkowy 2, tabela S1](https://media.springernature.com/original/springer-static/esm/art%3A10.1186%2Fs13059-025-03613-7/MediaObjects/13059_2025_3613_MOESM2_ESM.xlsx).
+  Wybrano `Novaseq6000`, dodatnią masę RNA oraz trzy pozycje po 2 mln odczytów
+  dla danej masy. Wyłączono kontrolę i całą serię 15 ng, ponieważ przy 12 cyklach
+  pozostało 1 915 886 odczytów wejściowych. Zachowano wszystkie 18 kolumn
+  i uporządkowano 30 wierszy według masy RNA oraz liczby cykli. Odsetek duplikatów
+  obliczono wśród zmapowanych, a odsetki utraconych z powodu długości i zachowanych
+  po deduplikacji względem wszystkich analizowanych odczytów.
+- Wyniki dla trzech dodatkowych bibliotek z ryc. 3d–f
+  [Grandi i in. (2022)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9189070/)
+  zestawiono w autorskiej tabeli. Są niezależne od ośmiu próbek Alasoo i in.
+
+Odtworzenie danych z XAD i pakietu ćwiczeń z katalogu głównego projektu
+
+```sh
+python3 scripts/data/alasoo_atac.py /ścieżka/do/bioanalyser.tar.gz
+python3 -m zipfile -c public/dane/analiza-bibliotek.zip scripts/data/analiza-bibliotek.ipynb public/dane/alasoo-2017-regiony.csv public/dane/alasoo-2017-sygnal.csv public/dane/hussing-2018-tab3.csv public/dane/zajac-2025-novaseq6000.csv
+```
 
 Żadne liczby ani rysunki nie pochodzą z wyników laboratorium autora.
