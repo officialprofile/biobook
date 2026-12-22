@@ -10,7 +10,7 @@ Zanim spojrzysz na piki, sprawdź nazwę próbki i etap przygotowania. Ten sam a
 
 ## Jak powstaje elektroferogram
 
-Bioanalyzer rozdziela cząsteczki w wąskich kanałach wypełnionych żelem. Pod wpływem pola elektrycznego ujemnie naładowane DNA przemieszcza się w stronę dodatniej elektrody. Krótsze fragmenty liniowego, dwuniciowego DNA zwykle pokonują tę drogę szybciej. Tę metodę rozdzielania nazywamy <T id="elektroforeza">elektroforezą</T>. Detektor rejestruje fluorescencję znakowanych barwnikiem cząsteczek przechodzących przez punkt pomiaru.
+Bioanalizator rozdziela cząsteczki w wąskich kanałach wypełnionych żelem. Pod wpływem pola elektrycznego ujemnie naładowane DNA przemieszcza się w stronę dodatniej elektrody. Krótsze fragmenty liniowego, dwuniciowego DNA zwykle pokonują tę drogę szybciej. Tę metodę rozdzielania nazywamy <T id="elektroforeza">elektroforezą</T>. Detektor rejestruje fluorescencję znakowanych barwnikiem cząsteczek przechodzących przez punkt pomiaru.
 
 Wykres sygnału w czasie to <T id="elektroferogram">elektroferogram</T>. Po kalibracji z osi poziomej można odczytać długość fragmentu w <T id="para-zasad">parach zasad</T> (pz, w raportach `bp`). Na osi pionowej pozostaje fluorescencja, często opisana jako `FU`. Na wykresie <T id="qpcr">qPCR</T> sygnał rośnie w miarę kopiowania DNA. Tutaj kolejne piki oznaczają przejście przez detektor kolejnych grup cząsteczek.
 
@@ -19,7 +19,7 @@ Do odczytu długości potrzebne są dwa rodzaje wzorców.
 1. W osobnym dołku znajduje się <T id="drabinka-dna">drabinka DNA</T>, mieszanina fragmentów o znanych długościach. Z ich czasów migracji program wyznacza skalę. Obejrzyj, czy rozpoznał wszystkie oczekiwane piki drabinki we właściwej kolejności.
 2. Do każdej próbki trafiają markery wewnętrzne. Program używa ich do wyrównania przebiegu próbki względem drabinki. Dwa ostre skrajne piki mogą więc pochodzić z odczynników zestawu. Pomiń je przy opisie biblioteki.
 
-W zestawie Agilent High Sensitivity DNA dla 2100 Bioanalyzer markery mają 35 i 10 380 pz. Zakres wyznaczania długości fragmentów próbki wynosi 50–7000 pz. Górny marker leży już poza nim. Inny zestaw, także na tym samym aparacie, może mieć inne markery i zakres. Przy odczycie raportu z TapeStation sprawdź parametry użytego zestawu ScreenTape.
+W zestawie High Sensitivity DNA do bioanalizatora Agilent 2100 markery mają 35 i 10 380 pz. Zakres wyznaczania długości fragmentów próbki wynosi 50–7000 pz. Górny marker leży już poza nim. Inny zestaw, także na tym samym aparacie, może mieć inne markery i zakres. Przy odczycie raportu z TapeStation sprawdź parametry użytego zestawu ScreenTape.
 
 ## Pięć profili do porównania
 
@@ -71,11 +71,11 @@ $$
 
 Co czwarta cząsteczka jest krótka. Jej udział w odczytach może być inny, bo fragmenty różnią się zdolnością do powielania i tworzenia klastrów. Z wysokości piku przy 130 pz na poprzednim wykresie nie wyliczymy tych 10 % masy.
 
-## Jak zestawić Bioanalyzer, Qubit i qPCR
+## Co mierzą bioanalizator, Qubit i qPCR
 
 | Pomiar | Jaką informację wnosi | Czego sam nie rozstrzyga |
 | --- | --- | --- |
-| Bioanalyzer z zestawem do DNA | Rozkład długości i oszacowanie ilości w wybranych przedziałach | Czy cząsteczki danego rozmiaru mają właściwe końce |
+| Bioanalizator z zestawem do DNA | Rozkład długości i oszacowanie ilości w wybranych przedziałach | Czy cząsteczki danego rozmiaru mają właściwe końce |
 | Qubit z testem dsDNA | Stężenie masowe dwuniciowego DNA, np. w ng/µl | Ile cząsteczek zawiera insert i oba adaptery |
 | qPCR z parą starterów do biblioteki | Ilość cząsteczek, które dają się powielić między wskazanymi miejscami na adapterach | Ile jest różnych insertów i jaka część produktów jest pusta |
 
@@ -99,7 +99,7 @@ Za mało produktu może uniemożliwić kolejny etap. Przy dłuższym powielaniu 
 
 ### Cztery wyniki dla tego samego materiału
 
-W tym ćwiczeniu porównujemy cztery równe porcje tego samego materiału po różnej liczbie cykli PCR. Przyjmij, że wszystkie mają oczekiwany rozkład długości i właściwe adaptery. Dwa rozróżnialne fragmenty kontrolne A i B były na początku równie liczne. Ich udziały po PCR znamy z osobnego zliczenia sekwencji kontrolnych. Bioanalyzer nie rozróżniłby dwóch sekwencji o tej samej długości.
+W tym ćwiczeniu porównujemy cztery równe porcje tego samego materiału po różnej liczbie cykli PCR. Przyjmij, że wszystkie mają oczekiwany rozkład długości i właściwe adaptery. Dwa rozróżnialne fragmenty kontrolne A i B były na początku równie liczne. Ich udziały po PCR znamy z osobnego zliczenia sekwencji kontrolnych. Bioanalizator nie rozróżniłby dwóch sekwencji o tej samej długości.
 
 Dla tego przykładu potrzeba 40 ng produktu. Dopuszczamy zmianę udziału A o 5 punktów procentowych (p.p.), czyli do przedziału 45–55 %. Zmień wymaganą masę na 80 ng, pozostawiając drugi suwak bez zmian. Wszystkie wyniki i kryteria w ćwiczeniu są fikcyjne.
 

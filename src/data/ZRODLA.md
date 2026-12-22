@@ -251,7 +251,7 @@ Rozdziały „Szczepy myszy i ich genomy” oraz „Krzyżówki F1 i ekspresja a
   mapującego i bez twierdzenia, że CAST ma taką wydajność mapowania.
   Problem stronniczości mapowania opisuje [van de Geijn i in. 2015, WASP](https://doi.org/10.1038/nmeth.3582).
 
-Rozdziały „Jak czytać wykresy qPCR” oraz „Bioanalyzer, jakość biblioteki i liczba cykli PCR”
+Rozdziały „Jak czytać wykresy qPCR” oraz „Bioanalizator i jakość bibliotek”
 
 - `QpcrThreshold` i `src/lib/qpcr-threshold.ts` symulują 40 cykli i punkt początkowy.
   Do cyklu 21 włącznie sygnał A wynosi 5 + 20 × 2^(n−20), potem 95 − 50 × 0,6^(n−21).

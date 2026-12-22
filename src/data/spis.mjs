@@ -28,7 +28,7 @@ export const rozdzialy = [
   { czesc: 'II', slug: 'pcr-i-duplikaty', tytul: 'PCR i duplikaty' },
   { czesc: 'II', slug: 'biblioteka', tytul: 'Biblioteka do sekwencjonowania' },
   { czesc: 'II', slug: 'wykresy-qpcr', tytul: 'Jak czytać wykresy qPCR' },
-  { czesc: 'II', slug: 'bioanalyzer-i-jakosc-biblioteki', tytul: 'Bioanalyzer, jakość biblioteki i liczba cykli PCR' },
+  { czesc: 'II', slug: 'bioanalyzer-i-jakosc-biblioteki', tytul: 'Bioanalizator i jakość bibliotek' },
   { czesc: 'III', slug: 'illumina', tytul: 'Illumina' },
   { czesc: 'III', slug: 'aviti-i-nanopore', tytul: 'AVITI i Nanopore' },
   { czesc: 'III', slug: 'jakosc-i-fastq', tytul: 'Jakość odczytu i FASTQ' },
