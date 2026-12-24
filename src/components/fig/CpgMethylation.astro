@@ -1,0 +1,135 @@
+---
+// DNA methylation. A: cytosine and 5-methylcytosine (the methyl group sits on
+// carbon 5, away from the edge that pairs with G). B: a CpG reads CpG on both
+// strands, so both cytosines of the pair are methylated. C: after replication
+// each daughter molecule has one old, methylated strand and one new, bare one;
+// DNMT1 recognises such half-methylated CpGs and methylates the new strand.
+import { ink, blob, circle, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Metylacja cytozyny w pozycjach CpG i jej kopiowanie przy podziale komórki' } = Astro.props;
+const W = 680;
+const H = 420;
+const pen = new Pen('cpg');
+const txt: { x: number; y: number; t: string; cls: string; anchor?: string; fill?: string; size?: number; weight?: string }[] = [];
+const ball = (x: number, y: number, seed: string, fill = 'var(--mustard)') => {
+  pen.shapes.push({ d: blob(circle(x, y, 6, { n: 14 }), { seed: `${seed}f`, amp: 0.2, shift: [0.5, 0.5] }), fill });
+  pen.shapes.push({ d: ink(circle(x, y, 6, { n: 14 }), { size: 0.9, closed: true, seed: `${seed}i`, amp: 0.1, taper: 0.5 }), fill: 'var(--ink)' });
+};
+
+// ---- A: the two rings
+const ringR = 26;
+const ring = (cx: number, cy: number, methyl: boolean, seed: string) => {
+  const ang = [-90, -30, 30, 90, 150, 210].map((d) => (d * Math.PI) / 180);
+  const v = ang.map((a) => [cx + Math.cos(a) * ringR, cy + Math.sin(a) * ringR] as Pt);
+  const names = ['C4', 'C5', 'C6', 'N1', 'C2', 'N3'];
+  const isN = (i: number) => names[i][0] === 'N';
+  const trim = (a: Pt, b: Pt, ta: number, tb: number): Pt[] => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const ux = (b[0] - a[0]) / l;
+    const uy = (b[1] - a[1]) / l;
+    return [[a[0] + ux * ta, a[1] + uy * ta], [b[0] - ux * tb, b[1] - uy * tb]];
+  };
+  for (let i = 0; i < 6; i++) {
+    const j = (i + 1) % 6;
+    pen.line(trim(v[i], v[j], isN(i) ? 8 : 0, isN(j) ? 8 : 0), 'var(--ink)', 1.6, 0.15, 0.4);
+  }
+  // inner lines of the double bonds C5=C6 and N3=C4
+  for (const [i, j] of [[1, 2], [5, 0]]) {
+    const a: Pt = [cx + (v[i][0] - cx) * 0.74, cy + (v[i][1] - cy) * 0.74];
+    const b: Pt = [cx + (v[j][0] - cx) * 0.74, cy + (v[j][1] - cy) * 0.74];
+    pen.line(trim(a, b, j === 0 || i === 5 ? 6 : 3, 3), 'var(--ink)', 1.4, 0.1, 0.4);
+  }
+  const out = (i: number, len: number, trimEnd = 0): Pt[] => {
+    const dx = v[i][0] - cx;
+    const dy = v[i][1] - cy;
+    const l = Math.hypot(dx, dy);
+    return trim(v[i], [v[i][0] + (dx / l) * len, v[i][1] + (dy / l) * len], isN(i) ? 8 : 0, trimEnd);
+  };
+  // C4-NH2, C2=O, N1-sugar, C5-H or CH3
+  pen.line(out(0, 22, 8), 'var(--ink)', 1.6, 0.1, 0.4);
+  txt.push({ x: v[0][0], y: v[0][1] - 26, t: 'NH₂', cls: 'lbl', anchor: 'middle' });
+  const o = out(4, 22, 8);
+  pen.line(o, 'var(--ink)', 1.6, 0.1, 0.4);
+  pen.line(o.map((p) => [p[0] + 2.5, p[1] + 4.3] as Pt), 'var(--ink)', 1.6, 0.1, 0.4);
+  txt.push({ x: v[4][0] - 25, y: v[4][1] + 18, t: 'O', cls: 'lbl', anchor: 'middle' });
+  pen.line(out(3, 20), 'var(--ink)', 1.6, 0.1, 0.4);
+  txt.push({ x: v[3][0], y: v[3][1] + 34, t: 'cukier nici', cls: 'lbl-s', anchor: 'middle' });
+  pen.line(out(1, methyl ? 22 : 16, methyl ? 2 : 6), methyl ? 'var(--accent)' : 'var(--ink)', 1.6, 0.1, 0.4);
+  if (methyl) {
+    ball(v[1][0] + 25, v[1][1] - 15, `${seed}m`);
+    txt.push({ x: v[1][0] + 34, y: v[1][1] - 26, t: 'CH₃', cls: 'lbl-b', fill: 'var(--accent)' });
+  } else txt.push({ x: v[1][0] + 18, y: v[1][1] - 6, t: 'H', cls: 'lbl' });
+  [3, 5].forEach((i) => txt.push({ x: v[i][0], y: v[i][1] + 5, t: 'N', cls: 'lbl', anchor: 'middle' }));
+  txt.push({ x: v[1][0] + 5, y: v[1][1] + 18, t: '5', cls: 'lbl-s', fill: 'var(--ink-3)' });
+};
+ring(80, 112, false, 'c');
+ring(230, 112, true, 'mc');
+txt.push({ x: 80, y: 196, t: 'cytozyna', cls: 'lbl-b', anchor: 'middle' });
+txt.push({ x: 230, y: 196, t: '5-metylocytozyna', cls: 'lbl-b', anchor: 'middle' });
+txt.push({ x: 18, y: 24, t: 'A', cls: 'lbl-b' });
+
+// ---- B: CpG on both strands
+txt.push({ x: 360, y: 24, t: 'B', cls: 'lbl-b' });
+const top = 'ACGTTACGAA';
+const comp: Record<string, string> = { A: 'T', C: 'G', G: 'C', T: 'A' };
+const bx0 = 410;
+const bdx = 24;
+const yT = 92;
+const yB = 132;
+txt.push({ x: bx0 - 26, y: yT + 5, t: '5′', cls: 'lbl-s', anchor: 'middle' });
+txt.push({ x: bx0 + top.length * bdx - 4, y: yT + 5, t: '3′', cls: 'lbl-s', anchor: 'middle' });
+txt.push({ x: bx0 - 26, y: yB + 5, t: '3′', cls: 'lbl-s', anchor: 'middle' });
+txt.push({ x: bx0 + top.length * bdx - 4, y: yB + 5, t: '5′', cls: 'lbl-s', anchor: 'middle' });
+[...top].forEach((c, i) => {
+  const x = bx0 + i * bdx;
+  const b = comp[c];
+  txt.push({ x, y: yT + 6, t: c, cls: 'mono', anchor: 'middle', size: 17, weight: c === 'C' && top[i + 1] === 'G' ? '700' : undefined });
+  txt.push({ x, y: yB + 6, t: b, cls: 'mono', anchor: 'middle', size: 17, weight: b === 'C' && top[i - 1] === 'C' ? '700' : undefined });
+  pen.line([[x, yT + 11], [x, yB - 13]], 'var(--ink-3)', 1.1, 0.1, 0.3);
+  if (c === 'C' && top[i + 1] === 'G') {
+    ball(x, yT - 20, `b${i}t`);
+    ball(x + bdx, yB + 22, `b${i}b`);
+    pen.line([[x - 9, yT - 34], [x - 9, yT - 40], [x + bdx + 9, yT - 40], [x + bdx + 9, yT - 34]], 'var(--ink-2)', 1.2, 0.1, 0.4);
+    txt.push({ x: x + bdx / 2, y: yT - 46, t: 'CpG', cls: 'lbl-s', anchor: 'middle', weight: '600' });
+  }
+});
+txt.push({ x: bx0 + 4.5 * bdx, y: yB + 56, t: 'na drugiej nici, czytanej od 5′, to też CpG', cls: 'lbl-s', anchor: 'middle' });
+
+// ---- C: copying the pattern
+txt.push({ x: 18, y: 236, t: 'C', cls: 'lbl-b' });
+const block = (x: number, y: number, topNew: boolean, botNew: boolean, mTop: 'old' | 'new' | null, mBot: 'old' | 'new' | null, seed: string) => {
+  const col = (isNew: boolean) => (isNew ? 'var(--accent)' : 'var(--ink)');
+  txt.push({ x, y, t: 'C', cls: 'mono', anchor: 'middle', size: 16, weight: '700', fill: col(topNew) });
+  txt.push({ x: x + 20, y, t: 'G', cls: 'mono', anchor: 'middle', size: 16, fill: col(topNew) });
+  txt.push({ x, y: y + 30, t: 'G', cls: 'mono', anchor: 'middle', size: 16, fill: col(botNew) });
+  txt.push({ x: x + 20, y: y + 30, t: 'C', cls: 'mono', anchor: 'middle', size: 16, weight: '700', fill: col(botNew) });
+  [x, x + 20].forEach((xx) => pen.line([[xx, y + 5], [xx, y + 14]], 'var(--ink-3)', 1, 0.1, 0.3));
+  if (mTop) ball(x, y - 22, `${seed}t`);
+  if (mBot) ball(x + 20, y + 44, `${seed}b`);
+  for (const [m, xx, yy] of [[mTop, x, y - 22], [mBot, x + 20, y + 44]] as const) {
+    if (m === 'new') pen.line(circle(xx, yy, 9.5, { n: 20 }).concat([[xx + 9.5, yy]]), 'var(--accent)', 1.3, 0.2, 0.5);
+  }
+};
+block(78, 300, false, false, 'old', 'old', 'k1');
+pen.arrow([[130, 300], [210, 300]], 'var(--ink-2)', 1.6, 8);
+txt.push({ x: 170, y: 290, t: 'podwojenie DNA', cls: 'lbl-s', anchor: 'middle' });
+block(300, 250, false, true, 'old', null, 'k2');
+block(300, 356, true, false, null, 'old', 'k3');
+txt.push({ x: 346, y: 262, t: 'pół-zmetylowane:', cls: 'lbl-s' });
+txt.push({ x: 346, y: 278, t: 'nowa nić bez grup', cls: 'lbl-s' });
+txt.push({ x: 346, y: 374, t: 'pół-zmetylowane', cls: 'lbl-s' });
+pen.arrow([[460, 300], [530, 300]], 'var(--ink-2)', 1.6, 8);
+txt.push({ x: 495, y: 290, t: 'DNMT1', cls: 'lbl-b', anchor: 'middle' });
+block(580, 250, false, true, 'old', 'new', 'k4');
+block(580, 356, true, false, 'new', 'old', 'k5');
+txt.push({ x: 18, y: 412, t: 'zwykłe litery: nić stara; kolorowe: nowa', cls: 'lbl-s', fill: 'var(--ink-2)' });
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {txt.map((t) => <text class={t.cls} x={t.x} y={t.y} text-anchor={t.anchor} fill={t.fill ?? (t.cls === 'mono' ? 'var(--ink)' : undefined)} font-size={t.size} font-weight={t.weight}>{t.t}</text>)}
+</svg>

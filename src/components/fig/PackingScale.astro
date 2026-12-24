@@ -1,0 +1,77 @@
+---
+// Why winding DNA on histones saves space: chromosome 1 as a free DNA coil
+// (ideal worm-like chain, persistence length 50 nm, no self-repulsion) drawn to
+// scale next to a 6 µm nucleus. The coil is a seeded persistent random walk,
+// rescaled so that its radius of gyration matches sqrt(L * lp / 3) = 37.6 µm.
+import { ink, blob, circle, rng, simplify, type Pt } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Chromosom 1 jako swobodny kłębek DNA i jądro komórki w tej samej skali' } = Astro.props;
+const W = 680;
+const H = 440;
+const pxPerUm = 3.6;
+const L_nm = 249e6 * 0.34;
+const rgUm = Math.sqrt((L_nm * 50) / 3) / 1000; // 37.6 µm
+const cx = 232;
+const cy = 220;
+
+// persistent random walk; among a few seeds keep the one whose coil fits the
+// space left of the labels best (the size statistic, Rg, is fixed by rescaling)
+const makeWalk = (seed: string) => {
+  const r = rng(seed);
+  const gauss = () => {
+    const u = Math.max(1e-9, r());
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
+  };
+  let a = 0;
+  let p: Pt = [0, 0];
+  const w: Pt[] = [p];
+  for (let i = 0; i < 900; i++) {
+    a += gauss() * 0.55;
+    p = [p[0] + Math.cos(a), p[1] + Math.sin(a)];
+    w.push(p);
+  }
+  const mx = w.reduce((s, q) => s + q[0], 0) / w.length;
+  const my = w.reduce((s, q) => s + q[1], 0) / w.length;
+  const rg = Math.sqrt(w.reduce((s, q) => s + (q[0] - mx) ** 2 + (q[1] - my) ** 2, 0) / w.length);
+  const k = (rgUm * pxPerUm) / rg;
+  const pts = w.map((q) => [cx + (q[0] - mx) * k, cy + (q[1] - my) * k] as Pt);
+  const spill = Math.max(...pts.map((q) => Math.max(8 - q[0], q[0] - 455, 8 - q[1], q[1] - (H - 8), 0)));
+  return { pts, spill };
+};
+const best = Array.from({ length: 60 }, (_, i) => makeWalk(`packing${i}`)).sort((a, b) => a.spill - b.spill)[0];
+const coil = simplify(best.pts, 1.2);
+
+const pen = new Pen('pk');
+const coilD = 'M' + coil.map((q) => `${q[0].toFixed(0)} ${q[1].toFixed(0)}`).join('L');
+// radius of gyration ring
+const ring = circle(cx, cy, rgUm * pxPerUm, { n: 90 });
+pen.shapes.push({ d: ink(ring, { size: 1.2, closed: true, seed: 'pk-ring', amp: 0.6, taper: 2 }), fill: 'var(--ink-3)' });
+// nucleus to scale, in the middle and once more on the right
+const nucR = 3 * pxPerUm;
+for (const [x, y, s] of [[cx, cy, 'a'], [560, 150, 'b']] as const) {
+  pen.shapes.push({ d: blob(circle(x, y, nucR, { n: 30 }), { seed: `pk-n${s}`, amp: 0.3, shift: [0.6, 0.6] }), fill: 'var(--plum)' });
+  pen.shapes.push({ d: ink(circle(x, y, nucR, { n: 30 }), { size: 1.6, closed: true, seed: `pk-ni${s}`, amp: 0.2, taper: 1 }), fill: 'var(--ink)' });
+}
+pen.arrow([[470, 120], [400, 150], [cx + nucR + 4, cy - 4]], 'var(--ink-2)', 1.5, 8);
+// scale bar 10 µm
+const sb = 10 * pxPerUm;
+pen.line([[520, 330], [520 + sb, 330]], 'var(--ink)', 2, 0.1, 0.5);
+pen.line([[520, 324], [520, 336]], 'var(--ink)', 1.4, 0.1, 0.5);
+pen.line([[520 + sb, 324], [520 + sb, 336]], 'var(--ink)', 1.4, 0.1, 0.5);
+const diam = Math.round(2 * rgUm);
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <path d={coilD} fill="none" stroke="var(--denim)" stroke-width="1.1" stroke-linejoin="round" opacity="0.75" />
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  <text class="hand" x="476" y="112">jądro, średnica 6 µm</text>
+  <text class="lbl-s" x="560" y={150 + nucR + 18} text-anchor="middle">to samo jądro obok</text>
+  <text class="lbl-b" x="476" y="232">chromosom 1 bez histonów</text>
+  <text class="lbl-s" x="476" y="250">249 mln pz, 8,5 cm DNA</text>
+  <text class="lbl-s" x="476" y="266">{`kłębek o średnicy ok. ${diam} µm (okrąg)`}</text>
+  <text class="lbl-s" x={520 + sb / 2} y="354" text-anchor="middle">10 µm</text>
+</svg>

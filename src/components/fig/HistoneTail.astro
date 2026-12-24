@@ -1,0 +1,117 @@
+---
+// Histone marks. Top: the first 37 amino acids of the histone H3 tail (human
+// H3.1, initiator methionine removed) with the marks of an active promoter on
+// its lysines, and how a mark's name is built. Bottom: every nucleosome has two
+// H3 tails; an antibody against the mark pulls down the same piece of DNA
+// whether one or both tails carry it.
+import { ink, blob, circle, type Pt } from '../../lib/sketch';
+import { Pen, wavy } from '../../lib/rnafig';
+import { nucleosomeGlyph } from '../../lib/shapes';
+import { antibody } from '../../lib/warstwy';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Znaczniki na ogonie histonu H3 i dwie kopie H3 w nukleosomie' } = Astro.props;
+const W = 680;
+const H = 480;
+const pen = new Pen('ht');
+const seq = 'ARTKQTARKSTGGKAPRKQLATKAARKSAPATGGVKK';
+const x0 = 46;
+const dx = 16.6;
+const yb = 96;
+const beads = [...seq].map((aa, i) => ({ aa, n: i + 1, x: x0 + i * dx }));
+const marks: Record<number, 'me3' | 'ac'> = { 4: 'me3', 9: 'ac', 14: 'ac', 27: 'ac' };
+// backbone
+pen.line([[x0 - 26, yb + 16], [x0 - 8, yb + 2], [x0 + (seq.length - 1) * dx + 10, yb]], 'var(--ink-3)', 1.6, 0.4, 2);
+const beadFill = blob(circle(0, 0, 7.6, { n: 18 }), { seed: 'htb', amp: 0.25, shift: [0.6, 0.6] });
+const beadInk = ink(circle(0, 0, 7.6, { n: 18 }), { size: 1, closed: true, seed: 'hto', amp: 0.15, taper: 0.5 });
+const chips: { x: number; y: number; t: string; fill: string }[] = [];
+for (const [nS, kind] of Object.entries(marks)) {
+  const b = beads[Number(nS) - 1];
+  pen.line([[b.x, yb - 8], [b.x, yb - 18]], 'var(--ink-2)', 1.2, 0.1, 0.5);
+  if (kind === 'me3') {
+    [0, 1, 2].forEach((j) => {
+      const y = yb - 25 - j * 11;
+      pen.shapes.push({ d: blob(circle(b.x, y, 5, { n: 14 }), { seed: `htm${nS}${j}`, amp: 0.2, shift: [0.4, 0.4] }), fill: 'var(--mustard)' });
+      pen.shapes.push({ d: ink(circle(b.x, y, 5, { n: 14 }), { size: 0.9, closed: true, seed: `htmi${nS}${j}`, amp: 0.1, taper: 0.5 }), fill: 'var(--ink)' });
+    });
+    chips.push({ x: b.x, y: yb - 58, t: 'me3', fill: 'var(--ink)' });
+  } else {
+    const d: Pt[] = [[b.x, yb - 34], [b.x + 7, yb - 25], [b.x, yb - 16], [b.x - 7, yb - 25], [b.x, yb - 34]];
+    pen.shapes.push({ d: blob(d, { seed: `hta${nS}`, amp: 0.2, shift: [0.4, 0.4] }), fill: 'var(--sage)' });
+    pen.shapes.push({ d: ink(d, { size: 0.9, closed: true, seed: `htai${nS}`, amp: 0.1, taper: 0.5 }), fill: 'var(--ink)' });
+    chips.push({ x: b.x, y: yb - 40, t: 'ac', fill: 'var(--ink)' });
+  }
+}
+const numbered = [4, 9, 14, 18, 23, 27, 36];
+// name decoding for H3K4me3
+const dy = 212;
+const parts = [
+  { t: 'H3', x: 150, note: 'histon H3' },
+  { t: 'K4', x: 300, note: 'lizyna (K) nr 4 w ogonie' },
+  { t: 'me3', x: 470, note: 'trzy grupy metylowe' },
+];
+parts.forEach((p) => {
+  pen.line([[p.x - 50, dy + 10], [p.x - 50, dy + 16], [p.x + 50, dy + 16], [p.x + 50, dy + 10]], 'var(--ink-2)', 1.3, 0.2, 0.5);
+});
+
+// two copies of H3: three nucleosomes
+const ny = 410;
+const nucs = [
+  { x: 130, marked: [false, false], t1: 'bez znacznika', t2: 'przeciwciało nie wiąże' },
+  { x: 340, marked: [true, false], t1: 'znacznik na jednym ogonie', t2: 'ten sam 1 fragment DNA' },
+  { x: 550, marked: [true, true], t1: 'znacznik na obu ogonach', t2: 'ten sam 1 fragment DNA' },
+];
+const markR = 7;
+nucs.forEach((n, i) => {
+  pen.line([[n.x - 90, ny + 6], [n.x + 90, ny + 6]], 'var(--denim)', 2.6, 0.4, 3);
+  pen.shapes.push(...nucleosomeGlyph(n.x, ny, 2.4, `htn${i}`));
+  ([-1, 1] as const).forEach((side, j) => {
+    const base: Pt = [n.x + side * 16, ny - 12];
+    const tip: Pt = [n.x + side * 40, ny - 62];
+    pen.line(wavy(base, tip, 3, 2.5), 'var(--terra)', 2.2, 0.3, 2);
+    if (n.marked[j]) {
+      pen.shapes.push({ d: blob(circle(tip[0], tip[1] - 5, markR, { n: 16 }), { seed: `htk${i}${j}`, amp: 0.2, shift: [0.5, 0.5] }), fill: 'var(--plum)' });
+      pen.shapes.push({ d: ink(circle(tip[0], tip[1] - 5, markR, { n: 16 }), { size: 1, closed: true, seed: `htki${i}${j}`, amp: 0.1, taper: 0.5 }), fill: 'var(--ink)' });
+      const ab = antibody(tip[0], tip[1] - 13, 0.8, `htab${i}${j}`);
+      pen.shapes.push(...ab.shapes);
+    }
+  });
+});
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <defs>
+    <g id="ht-bead"><path d={beadFill} fill="var(--rose)" /><path d={beadInk} fill="var(--ink)" /></g>
+    <g id="ht-k"><path d={beadFill} fill="var(--clay)" /><path d={beadInk} fill="var(--ink)" /></g>
+  </defs>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {beads.map((b) => <use href={b.aa === 'K' ? '#ht-k' : '#ht-bead'} x={b.x.toFixed(1)} y={yb} />)}
+  <text class="lbl-b" x="20" y="22">Ogon histonu H3, aminokwasy 1–37, przykład z aktywnego promotora</text>
+  <text class="lbl-s" x={x0 - 30} y={yb + 34}>rdzeń</text>
+  {beads.map((b) => <text class="mono" x={b.x} y={yb + 3.5} text-anchor="middle" font-size="10" fill="var(--ink)">{b.aa}</text>)}
+  {numbered.map((n) => <text class="lbl-s" x={beads[n - 1].x} y={yb + 24} text-anchor="middle" font-size="10">{n}</text>)}
+  {chips.map((c) => <text class="lbl-s" x={c.x} y={c.y} text-anchor="middle" font-weight="600">{c.t}</text>)}
+  <text class="lbl-s" x="20" y="150">K = lizyna</text>
+  <g>
+    <circle cx="112" cy="146" r="5" fill="var(--mustard)" stroke="var(--ink)" stroke-width="0.9" />
+    <text class="lbl-s" x="122" y="150">grupa metylowa (me)</text>
+    <path d="M250 139l6 7l-6 7l-6 -7z" fill="var(--sage)" stroke="var(--ink)" stroke-width="0.9" />
+    <text class="lbl-s" x="262" y="150">grupa acetylowa (ac)</text>
+  </g>
+  {parts.map((p) => (
+    <g>
+      <text class="mono" x={p.x} y={dy} text-anchor="middle" font-size="22" font-weight="600" fill="var(--ink)">{p.t}</text>
+      <text class="lbl-s" x={p.x} y={dy + 32} text-anchor="middle">{p.note}</text>
+    </g>
+  ))}
+  <text class="lbl-b" x="20" y="282">Dwie kopie H3, każda z własnym ogonem</text>
+  {nucs.map((n) => (
+    <g>
+      <text class="lbl-s" x={n.x} y={ny + 36} text-anchor="middle" font-weight="600">{n.t1}</text>
+      <text class="lbl-s" x={n.x} y={ny + 52} text-anchor="middle">{n.t2}</text>
+    </g>
+  ))}
+  <text class="hand" x="496" y="330" text-anchor="end">przeciwciało</text>
+</svg>

@@ -1,0 +1,60 @@
+---
+// Why long ATAC fragments are rarer: a fragment lies between two consecutive
+// cuts, so a fragment over k nucleosomes needs k-1 linkers inside it left uncut.
+// Example probabilities assume each linker is cut with probability 0.3,
+// independently: P(next cut k linkers further) = 0.7^(k-1) * 0.3.
+import { roundRect } from '../../lib/sketch';
+import { Pen } from '../../lib/rnafig';
+import { nucleosomeGlyph, cutMark } from '../../lib/shapes';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Fragment obejmujący więcej nukleosomów wymaga łączników bez cięcia' } = Astro.props;
+const W = 680;
+const p = 0.3;
+const rows = [1, 2, 3, 4];
+const rowH = 74;
+const y0 = 62;
+const H = y0 + rows.length * rowH + 44;
+const pen = new Pen('fg');
+const x0 = 28;
+const unit = 62;
+const nN = 5;
+const nucX = Array.from({ length: nN }, (_, i) => x0 + 40 + i * unit);
+const linkerX = Array.from({ length: nN + 1 }, (_, i) => x0 + 40 - unit / 2 + i * unit);
+const barX = 470;
+const barMax = 170;
+const glyph = nucleosomeGlyph(0, 0, 1.25, 'fgn');
+const uses: [number, number][] = [];
+const txt: { x: number; y: number; t: string; cls: string; anchor?: string; fill?: string }[] = [];
+const fmt = (v: number) => (v * 100).toFixed(0).replace('.', ',') + ' %';
+rows.forEach((k, ri) => {
+  const y = y0 + ri * rowH;
+  // uncut linkers inside the fragment
+  for (let j = 1; j < k; j++) pen.fill(roundRect(linkerX[j] - 12, y - 20, 24, 30, 5), 'var(--accent-soft)', undefined, 0.3, [0, 0]);
+  pen.line([[x0, y], [x0 + 40 + (nN - 1) * unit + 40, y]], 'var(--denim)', 2.6, 0.4, 3);
+  nucX.forEach((x) => uses.push([x, y]));
+  for (const j of [0, k]) pen.shapes.push(...cutMark(linkerX[j], y - 5, `fg${ri}c${j}`));
+  const a = linkerX[0];
+  const b = linkerX[k];
+  pen.line([[a, y + 16], [a, y + 22], [b, y + 22], [b, y + 16]], 'var(--ink-2)', 1.4, 0.2, 0.5);
+  const prob = Math.pow(1 - p, k - 1) * p;
+  pen.fill(roundRect(barX, y - 10, barMax * (prob / p), 16, 3), 'var(--clay)', undefined, 0.3, [1, 1]);
+  txt.push({ x: barX + barMax * (prob / p) + 8, y: y + 3, t: fmt(prob), cls: 'lbl-b' });
+  const formula = k === 1 ? '0,3' : k === 2 ? '0,7 × 0,3' : `0,7${k === 3 ? '²' : '³'} × 0,3`;
+  txt.push({ x: barX, y: y + 24, t: formula, cls: 'lbl-s', fill: 'var(--ink-2)' });
+  txt.push({ x: (a + b) / 2, y: y + 36, t: k === 1 ? '1 nukleosom' : `${k} nukleosomy`, cls: 'lbl-s', anchor: 'middle' });
+});
+txt.push({ x: x0, y: 22, t: 'cięcie w pierwszym łączniku; gdzie będzie następne?', cls: 'lbl-b' });
+txt.push({ x: barX, y: 22, t: 'szansa, gdy łącznik tnie się w 30 %', cls: 'lbl-b' });
+pen.fill(roundRect(x0, H - 34, 24, 18, 4), 'var(--accent-soft)', undefined, 0.3, [0, 0]);
+txt.push({ x: x0 + 32, y: H - 20, t: 'łącznik, którego Tn5 nie może przeciąć, bo rozbiłby fragment', cls: 'lbl-s' });
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
+  <title>{title}</title>
+  <defs><g id="fg-nuc">{glyph.map((s) => <path d={s.d} fill={s.fill} />)}</g></defs>
+  {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
+  {uses.map(([x, y]) => <use href="#fg-nuc" x={x} y={y.toFixed(1)} />)}
+  {txt.map((t) => <text class={t.cls} x={t.x} y={t.y} text-anchor={t.anchor} fill={t.fill}>{t.t}</text>)}
+</svg>

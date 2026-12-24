@@ -250,7 +250,7 @@ histon:
 dna-lacznikowe:
   termin: "DNA łącznikowe"
   ang: "linker DNA"
-  krotko: "Odcinek DNA między dwoma nukleosomami, zwykle 20–80 pz. Jest odsłonięty, więc enzymy takie jak Tn5 łatwo go tną."
+  krotko: "Odcinek DNA między dwoma nukleosomami, w komórkach człowieka około 30–60 pz. Jest odsłonięty, więc enzymy takie jak Tn5 łatwo go tną."
 
 heterochromatyna:
   termin: "heterochromatyna"
@@ -271,7 +271,7 @@ promotor:
 tss:
   termin: "miejsce startu transkrypcji (TSS)"
   ang: "transcription start site"
-  krotko: "Pozycja w genomie, od której zaczyna się cząsteczka RNA genu. Jeden gen może mieć kilka TSS."
+  krotko: "Pozycja w genomie, od której zaczyna się cząsteczka RNA genu. Gen z kilkoma promotorami ma kilka TSS, a RNA z każdego z nich to izoformy tego samego genu."
 
 czynnik-transkrypcyjny:
   termin: "czynnik transkrypcyjny"
