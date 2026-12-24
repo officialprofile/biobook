@@ -56,6 +56,20 @@ Wąskie piki wyznacza MACS2 w trybie domyślnym. ChIP-seq czyta początek fragme
 
 Szerokie znaczniki wymagają też głębszego sekwencjonowania. Standardy ENCODE4 dla modyfikacji histonów zalecają 20 mln użytecznych fragmentów na powtórzenie dla znaczników o wąskich pikach i 45 mln dla szerokich; minimum to odpowiednio 10 i 20 mln.
 
+## Kilka znaczników naraz
+
+Dwa piki w tym samym miejscu, np. H3K4me3 i H3K27me3, nie dowodzą, że oba znaczniki siedzą na jednym nukleosomie. Każdy eksperyment mierzy jeden znacznik i sumuje sygnał z tysięcy komórek. Piki mogą więc pochodzić z różnych komórek, z dwóch kopii chromosomu albo z dwóch ogonów H3 jednego nukleosomu (<Ch slug="chromatyna-i-nukleosomy">rozdział</Ch>). Każde z tych pytań wymaga innej metody:
+
+| Pytanie | Metoda | Co mierzy |
+|---|---|---|
+| Czy oba znaczniki są na tym samym kawałku chromatyny? | sekwencyjny ChIP: najpierw przeciwciało na jeden znacznik, potem na drugi | DNA, które przeszło przez oba wychwyty; po pocięciu chromatyny na pojedyncze nukleosomy jest to ten sam nukleosom |
+| Na jednym ogonie H3 czy na obu? | nukleosomy złapane przeciwciałem i zbadane <T id="spektrometria-mas">spektrometrią mas</T> | ułamek ogonów H3 ze znacznikiem: około 100 % dla nukleosomów symetrycznych, około 50 % dla asymetrycznych (Voigt i in. 2012) |
+| Które znaczniki są razem na jednej cząsteczce histonu? | spektrometria mas całych ogonów albo całych histonów | kombinacje znaczników na jednym ogonie; zwykła spektrometria tnie histony na krótkie kawałki i widzi tylko znaczniki leżące blisko siebie, np. K27 i K36 |
+| Które znaczniki ma każdy nukleosom osobno? | obrazowanie pojedynczych nukleosomów przyczepionych do szkiełka, oznaczonych przeciwciałami z barwnikami (Shema i in. 2016) | kombinacje na pojedynczych nukleosomach, bez sekwencji DNA |
+| Czy znaczniki występują w tej samej komórce? | CUT&Tag z kilkoma przeciwciałami naraz, np. MulTI-Tag (Meers i in. 2023) i nano-CUT&Tag (Bartosovic i Castelo-Branco 2023) | każdy fragment niesie barkod przeciwciała, które go wycięło, i barkod komórki |
+
+Bez tych metod zostaje współwystępowanie w populacji komórek. ChromHMM dzieli genom na kafelki po 200 pz, zaznacza w każdym obecność lub brak każdego znacznika i uczy ukryty model Markowa, który zamienia kombinacje znaczników w kilkanaście stanów chromatyny, np. aktywny promotor, enhancer, przepisywany gen, domenę Polycomb i heterochromatynę (Ernst i Kellis 2012). Stany odczytuje się z tabeli częstości znaczników w każdym stanie. Tak opisany jest też promotor dwuwartościowy, z H3K4me3 i H3K27me3 naraz, który Bernstein i współpracownicy (2006) znaleźli przy genach rozwoju w komórkach macierzystych zarodka myszy. Że oba znaczniki bywają na jednym nukleosomie, na dwóch różnych ogonach H3, pokazała dopiero spektrometria mas (Voigt i in. 2012).
+
 ## Metylacja DNA
 
 Grupa metylowa na cytozynie nie zmienia parowania zasad, więc zwykłe sekwencjonowanie jej nie widzi. Trzeba ją przetłumaczyć na różnicę liter.
@@ -122,19 +136,25 @@ Na tym barkodowaniu opierają się przestrzenne wersje ATAC-seq (Deng i in. 2022
 12. Zhang Y. i in. Model-based Analysis of ChIP-Seq (MACS). *Genome Biology* 9, R137 (2008). [doi:10.1186/gb-2008-9-9-r137](https://doi.org/10.1186/gb-2008-9-9-r137)
 13. Zang C. i in. A clustering approach for identification of enriched domains from histone modification ChIP-Seq data. *Bioinformatics* 25, 1952–1958 (2009). [doi:10.1093/bioinformatics/btp340](https://doi.org/10.1093/bioinformatics/btp340)
 14. Roadmap Epigenomics Consortium i in. Integrative analysis of 111 reference human epigenomes. *Nature* 518, 317–330 (2015). [doi:10.1038/nature14248](https://doi.org/10.1038/nature14248)
-15. Frommer M. i in. A genomic sequencing protocol that yields a positive display of 5-methylcytosine residues in individual DNA strands. *PNAS* 89, 1827–1831 (1992). [doi:10.1073/pnas.89.5.1827](https://doi.org/10.1073/pnas.89.5.1827)
-16. Krueger F., Andrews S. R. Bismark: a flexible aligner and methylation caller for Bisulfite-Seq applications. *Bioinformatics* 27, 1571–1572 (2011). [doi:10.1093/bioinformatics/btr167](https://doi.org/10.1093/bioinformatics/btr167)
-17. Lister R. i in. Human DNA methylomes at base resolution show widespread epigenomic differences. *Nature* 462, 315–322 (2009). [doi:10.1038/nature08514](https://doi.org/10.1038/nature08514)
-18. Lister R. i in. Global epigenomic reconfiguration during mammalian brain development. *Science* 341, 1237905 (2013). [doi:10.1126/science.1237905](https://doi.org/10.1126/science.1237905)
-19. Huang Y. i in. The behaviour of 5-hydroxymethylcytosine in bisulfite sequencing. *PLoS ONE* 5, e8888 (2010). [doi:10.1371/journal.pone.0008888](https://doi.org/10.1371/journal.pone.0008888)
-20. Vaisvila R. i in. Enzymatic methyl sequencing detects DNA methylation at single-base resolution from picograms of DNA. *Genome Research* 31, 1280–1289 (2021). [doi:10.1101/gr.266551.120](https://doi.org/10.1101/gr.266551.120)
-21. Pidsley R. i in. Critical evaluation of the Illumina MethylationEPIC BeadChip microarray for whole-genome DNA methylation profiling. *Genome Biology* 17, 208 (2016). [doi:10.1186/s13059-016-1066-1](https://doi.org/10.1186/s13059-016-1066-1)
-22. Kaur D. i in. Comprehensive evaluation of the Infinium human MethylationEPIC v2 BeadChip. *Epigenetics Communications* 3, 6 (2023). [doi:10.1186/s43682-023-00021-5](https://doi.org/10.1186/s43682-023-00021-5)
-23. Simpson J. T. i in. Detecting DNA cytosine methylation using nanopore sequencing. *Nature Methods* 14, 407–410 (2017). [doi:10.1038/nmeth.4184](https://doi.org/10.1038/nmeth.4184)
-24. Flusberg B. A. i in. Direct detection of DNA methylation during single-molecule, real-time sequencing. *Nature Methods* 7, 461–465 (2010). [doi:10.1038/nmeth.1459](https://doi.org/10.1038/nmeth.1459)
-25. Smallwood S. A. i in. Single-cell genome-wide bisulfite sequencing for assessing epigenetic heterogeneity. *Nature Methods* 11, 817–820 (2014). [doi:10.1038/nmeth.3035](https://doi.org/10.1038/nmeth.3035)
-26. Deng Y. i in. Spatial profiling of chromatin accessibility in mouse and human tissues. *Nature* 609, 375–383 (2022). [doi:10.1038/s41586-022-05094-1](https://doi.org/10.1038/s41586-022-05094-1)
-27. Deng Y. i in. Spatial-CUT&Tag: spatially resolved chromatin modification profiling at the cellular level. *Science* 375, 681–686 (2022). [doi:10.1126/science.abg7216](https://doi.org/10.1126/science.abg7216)
-28. Zhang D. i in. Spatial epigenome–transcriptome co-profiling of mammalian tissues. *Nature* 616, 113–122 (2023). [doi:10.1038/s41586-023-05795-1](https://doi.org/10.1038/s41586-023-05795-1)
+15. Voigt P. i in. Asymmetrically modified nucleosomes. *Cell* 151, 181–193 (2012). [doi:10.1016/j.cell.2012.09.002](https://doi.org/10.1016/j.cell.2012.09.002)
+16. Shema E. i in. Single-molecule decoding of combinatorially modified nucleosomes. *Science* 352, 717–721 (2016). [doi:10.1126/science.aad7701](https://doi.org/10.1126/science.aad7701)
+17. Meers M. P. i in. Multifactorial profiling of epigenetic landscapes at single-cell resolution using MulTI-Tag. *Nature Biotechnology* 41, 708–716 (2023). [doi:10.1038/s41587-022-01522-9](https://doi.org/10.1038/s41587-022-01522-9)
+18. Bartosovic M., Castelo-Branco G. Multimodal chromatin profiling using nanobody-based single-cell CUT&Tag. *Nature Biotechnology* 41, 794–805 (2023). [doi:10.1038/s41587-022-01535-4](https://doi.org/10.1038/s41587-022-01535-4)
+19. Ernst J., Kellis M. ChromHMM: automating chromatin-state discovery and characterization. *Nature Methods* 9, 215–216 (2012). [doi:10.1038/nmeth.1906](https://doi.org/10.1038/nmeth.1906)
+20. Bernstein B. E. i in. A bivalent chromatin structure marks key developmental genes in embryonic stem cells. *Cell* 125, 315–326 (2006). [doi:10.1016/j.cell.2006.02.041](https://doi.org/10.1016/j.cell.2006.02.041)
+21. Frommer M. i in. A genomic sequencing protocol that yields a positive display of 5-methylcytosine residues in individual DNA strands. *PNAS* 89, 1827–1831 (1992). [doi:10.1073/pnas.89.5.1827](https://doi.org/10.1073/pnas.89.5.1827)
+22. Krueger F., Andrews S. R. Bismark: a flexible aligner and methylation caller for Bisulfite-Seq applications. *Bioinformatics* 27, 1571–1572 (2011). [doi:10.1093/bioinformatics/btr167](https://doi.org/10.1093/bioinformatics/btr167)
+23. Lister R. i in. Human DNA methylomes at base resolution show widespread epigenomic differences. *Nature* 462, 315–322 (2009). [doi:10.1038/nature08514](https://doi.org/10.1038/nature08514)
+24. Lister R. i in. Global epigenomic reconfiguration during mammalian brain development. *Science* 341, 1237905 (2013). [doi:10.1126/science.1237905](https://doi.org/10.1126/science.1237905)
+25. Huang Y. i in. The behaviour of 5-hydroxymethylcytosine in bisulfite sequencing. *PLoS ONE* 5, e8888 (2010). [doi:10.1371/journal.pone.0008888](https://doi.org/10.1371/journal.pone.0008888)
+26. Vaisvila R. i in. Enzymatic methyl sequencing detects DNA methylation at single-base resolution from picograms of DNA. *Genome Research* 31, 1280–1289 (2021). [doi:10.1101/gr.266551.120](https://doi.org/10.1101/gr.266551.120)
+27. Pidsley R. i in. Critical evaluation of the Illumina MethylationEPIC BeadChip microarray for whole-genome DNA methylation profiling. *Genome Biology* 17, 208 (2016). [doi:10.1186/s13059-016-1066-1](https://doi.org/10.1186/s13059-016-1066-1)
+28. Kaur D. i in. Comprehensive evaluation of the Infinium human MethylationEPIC v2 BeadChip. *Epigenetics Communications* 3, 6 (2023). [doi:10.1186/s43682-023-00021-5](https://doi.org/10.1186/s43682-023-00021-5)
+29. Simpson J. T. i in. Detecting DNA cytosine methylation using nanopore sequencing. *Nature Methods* 14, 407–410 (2017). [doi:10.1038/nmeth.4184](https://doi.org/10.1038/nmeth.4184)
+30. Flusberg B. A. i in. Direct detection of DNA methylation during single-molecule, real-time sequencing. *Nature Methods* 7, 461–465 (2010). [doi:10.1038/nmeth.1459](https://doi.org/10.1038/nmeth.1459)
+31. Smallwood S. A. i in. Single-cell genome-wide bisulfite sequencing for assessing epigenetic heterogeneity. *Nature Methods* 11, 817–820 (2014). [doi:10.1038/nmeth.3035](https://doi.org/10.1038/nmeth.3035)
+32. Deng Y. i in. Spatial profiling of chromatin accessibility in mouse and human tissues. *Nature* 609, 375–383 (2022). [doi:10.1038/s41586-022-05094-1](https://doi.org/10.1038/s41586-022-05094-1)
+33. Deng Y. i in. Spatial-CUT&Tag: spatially resolved chromatin modification profiling at the cellular level. *Science* 375, 681–686 (2022). [doi:10.1126/science.abg7216](https://doi.org/10.1126/science.abg7216)
+34. Zhang D. i in. Spatial epigenome–transcriptome co-profiling of mammalian tissues. *Nature* 616, 113–122 (2023). [doi:10.1038/s41586-023-05795-1](https://doi.org/10.1038/s41586-023-05795-1)
 
 </div>

@@ -64,9 +64,10 @@ const nucs = [
   { x: 550, marked: [true, true], t1: 'znacznik na obu ogonach', t2: 'ten sam 1 fragment DNA' },
 ];
 const markR = 7;
+const under = new Pen('htu');
+const nucGlyph = nucleosomeGlyph(0, 0, 2.4, 'htn');
 nucs.forEach((n, i) => {
-  pen.line([[n.x - 90, ny + 6], [n.x + 90, ny + 6]], 'var(--denim)', 2.6, 0.4, 3);
-  pen.shapes.push(...nucleosomeGlyph(n.x, ny, 2.4, `htn${i}`));
+  under.line([[n.x - 90, ny + 6], [n.x + 90, ny + 6]], 'var(--denim)', 2.6, 0.4, 3);
   ([-1, 1] as const).forEach((side, j) => {
     const base: Pt = [n.x + side * 16, ny - 12];
     const tip: Pt = [n.x + side * 40, ny - 62];
@@ -85,7 +86,10 @@ nucs.forEach((n, i) => {
   <defs>
     <g id="ht-bead"><path d={beadFill} fill="var(--rose)" /><path d={beadInk} fill="var(--ink)" /></g>
     <g id="ht-k"><path d={beadFill} fill="var(--clay)" /><path d={beadInk} fill="var(--ink)" /></g>
+    <g id="ht-nuc">{nucGlyph.map((s) => <path d={s.d} fill={s.fill} />)}</g>
   </defs>
+  {under.shapes.map((s) => <path d={s.d} fill={s.fill} />)}
+  {nucs.map((n) => <use href="#ht-nuc" x={n.x} y={ny} />)}
   {pen.shapes.map((s) => <path d={s.d} fill={s.fill} opacity={s.op} />)}
   {beads.map((b) => <use href={b.aa === 'K' ? '#ht-k' : '#ht-bead'} x={b.x.toFixed(1)} y={yb} />)}
   <text class="lbl-b" x="20" y="22">Ogon histonu H3, aminokwasy 1–37, przykład z aktywnego promotora</text>

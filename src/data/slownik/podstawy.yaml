@@ -247,6 +247,23 @@ histon:
   ang: "histone"
   krotko: "Białko, na które nawija się DNA. Rdzeń nukleosomu tworzą po dwie kopie histonów H2A, H2B, H3 i H4."
 
+histon-h1:
+  termin: "histon H1"
+  ang: "linker histone H1"
+  krotko: "Histon łącznikowy. Nie należy do rdzenia nukleosomu: siada na nim z zewnątrz, przytrzymuje około 20 pz DNA łącznikowego i pomaga ciaśniej zwijać łańcuch nukleosomów."
+  zobacz: [nukleosom, dna-lacznikowe]
+
+wariant-histonu:
+  termin: "wariant histonu"
+  ang: "histone variant"
+  krotko: "Histon o nieco innej sekwencji niż zwykły, wstawiany w wybrane miejsca genomu, np. H3.3 w przepisywane geny, H2A.Z przy promotorach, CENP-A w centromerach."
+  zobacz: [histon]
+
+ubikwityna:
+  termin: "ubikwityna"
+  ang: "ubiquitin"
+  krotko: "Małe białko (76 aminokwasów) doczepiane do innych białek. Na histonach działa jak znacznik, np. H2AK119ub1 przy genach wyłączonych przez Polycomb."
+
 dna-lacznikowe:
   termin: "DNA łącznikowe"
   ang: "linker DNA"
